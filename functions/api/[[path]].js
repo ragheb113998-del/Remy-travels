@@ -154,13 +154,6 @@ export async function onRequest({ request, env }) {
     return json({ ok: true });
   }
 
-  if (path.startsWith("media/") && method === "GET") {
- if (!env.MEDIA) return json({error:"Media storage is not configured."},503);
- const key=decodeURIComponent(path.slice(6)); if (!key || key.includes("..") || key.startsWith("/")) return json({error:"Invalid media key."},400);
- const object=await env.MEDIA.get(key); if (!object) return json({error:"Media not found."},404);
- const headers=new Headers(corsHeaders); headers.set("Content-Type",object.httpMetadata?.contentType||"application/octet-stream"); headers.set("Cache-Control","public, max-age=31536000, immutable");
- return new Response(object.body,{headers});
-}
 if (path === "media/upload" && method === "POST") {
  if (!env.MEDIA) return json({error:"Connect the R2 bucket using the MEDIA binding."},503);
  const form=await request.formData(); const file=form.get("file"); if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose a file."},400);
