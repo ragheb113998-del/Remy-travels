@@ -66,7 +66,7 @@ export async function onRequest({ request, env }) {
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
 
-  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API" });
+  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET) });
 
   if (path === "login" && method === "POST") {
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Admin secrets are not configured." }, 503);
