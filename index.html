@@ -46,17 +46,24 @@ async function loadPublicTours(){
 }
 document.getElementById('lang').addEventListener('change',e=>{lang=e.target.value;render()});document.getElementById('menu').onclick=()=>document.getElementById('links').classList.toggle('show');document.querySelectorAll('.links a').forEach(a=>a.onclick=()=>document.getElementById('links').classList.remove('show'));function openBooking(id){const t=tours.find(x=>x[0]===id);document.getElementById('modalTitle').textContent=t[titleIndex[lang]];document.querySelector('#bookingForm [name=experience]').value=t[titleIndex[lang]]+' ('+t[8]+')';document.getElementById('modal').classList.add('open')}document.getElementById('close').onclick=()=>document.getElementById('modal').classList.remove('open');document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('open')};function whatsapp(form){const d=new FormData(form);const msg=['REMY TRAVELS – '+(lang==='ar'?'طلب جديد':'New enquiry'),...Array.from(d.entries()).filter(([k,v])=>v).map(([k,v])=>k+': '+v)].join('\n');window.open('https://wa.me/201554185751?text='+encodeURIComponent(msg),'_blank','noopener')}async function saveEnquiry(form,type){
   const data=Object.fromEntries(new FormData(form).entries());
-  const payload=type==='custom'
-    ? {name:data.name,contact:data.contact,serviceType:'custom-trip',service:data.interest||'Custom trip',date:data.date||'',guests:data.travellers||'1',duration:data.length||'',notes:data.notes||''}
+  const isCustom=type==='custom';
+  const interest=String(data.interest||'');
+  const requestType=isCustom
+    ? (/hotel|apartment|chalet|accommodation/i.test(interest)?'hotel':(/airport/i.test(interest)?'airport':(/transfer/i.test(interest)?'transfer':'custom_trip')))
+    : null;
+  const payload=isCustom
+    ? {requestType,name:data.name,contact:data.contact,details:data}
     : {name:data.name,contact:data.contact,serviceType:'tour',service:data.experience||'Tour enquiry',date:data.date||'',guests:data.travellers||'1',notes:data.notes||''};
   const button=form.querySelector('button[type="submit"]');
   const original=button.textContent;
   const waWindow=window.open('about:blank','_blank');button.disabled=true;button.textContent=lang==='ar'?'جارٍ إرسال الطلب...':'Sending request...';
   try{
-    const response=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const endpoint=isCustom?'/api/service-requests':'/api/bookings';
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(result.error||'Could not save your request. Please try again.');
-    const msg=['REMY TRAVELS – '+(lang==='ar'?'طلب جديد':'New enquiry'),'Booking code: '+result.bookingCode,...Object.entries(data).filter(([k,v])=>v).map(([k,v])=>k+': '+v)].join('\\n');
+    const reference=isCustom?result.requestCode:result.bookingCode;
+    const msg=['REMY TRAVELS – '+(lang==='ar'?'طلب جديد':'New enquiry'),(isCustom?'Request reference: ':'Booking code: ')+reference,...Object.entries(data).filter(([k,v])=>v).map(([k,v])=>k+': '+v)].join('\\n');
     const waUrl='https://wa.me/201554185751?text='+encodeURIComponent(msg);
     if(waWindow){waWindow.opener=null;waWindow.location.href=waUrl}else{window.location.href=waUrl}
     button.textContent=lang==='ar'?'تم حفظ الطلب بنجاح':'Request saved — WhatsApp opened';
