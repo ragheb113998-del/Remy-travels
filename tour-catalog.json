@@ -2,7 +2,7 @@
   {
     "slug": "white",
     "name": "White Canyon, Ain Khudra Oasis, Mushroom Stone & Colored Canyon",
-    "description": "A full desert day with canyon walks, oasis lunch, Bedouin tea, water, protected-area permit and local English-speaking guide.",
+    "description": "Guided 4x4 safari from Dahab to White Canyon, Ain Khudra Oasis, Mushroom Stone and Colored Canyon, with walks, oasis lunch, Bedouin tea, water and local guide.",
     "price": "€45",
     "duration": "08:00 – 14:30",
     "category": "Desert safari",
@@ -16,7 +16,7 @@
   {
     "slug": "blue",
     "name": "Blue Hole, Abu Galum & Blue Lagoon",
-    "description": "A full day by the Red Sea with lunch, mask, life jacket, guide, transfers and ticket.",
+    "description": "Full-day Dahab trip to Blue Hole, Abu Galum and Blue Lagoon, with transfers, lunch, mask, life jacket and local guide; route subject to sea conditions.",
     "price": "$35",
     "duration": "08:30 – 17:00",
     "category": "Sea & snorkeling",
@@ -30,9 +30,9 @@
   {
     "slug": "combo",
     "name": "Canyon & Blue Sea Combo",
-    "description": "Combine the canyon adventure with Blue Hole, Abu Galum and Blue Lagoon.",
+    "description": "Two signature South Sinai experiences: canyon safari and Blue Hole–Abu Galum–Blue Lagoon sea day, with hotel transfers and meals for both outings.",
     "price": "$60",
-    "duration": "Two experiences",
+    "duration": "Two experiences · scheduled separately",
     "category": "Best of Sinai",
     "active": true,
     "sort_order": 2,
@@ -44,7 +44,7 @@
   {
     "slug": "weshwash",
     "name": "Wadi Al-Weshwash & Ras Shaitan",
-    "description": "A hidden nature escape with lunch, water, guide, mask and life jacket.",
+    "description": "Full-day nature trip to Wadi Al-Weshwash and Ras Shaitan near Nuweiba, with lunch, water, local guide, mask and life jacket.",
     "price": "€45",
     "duration": "Full day",
     "category": "Hidden nature",
@@ -58,9 +58,9 @@
   {
     "slug": "horse",
     "name": "Sunset Horse Riding",
-    "description": "A sunset ride with local trainer, transfers, phone photos and water. Extra hour €20. Professional photos not included.",
+    "description": "Sunset horse ride at Laguna Beach with local trainer, transfers, water and casual phone photos; extra hour €20, professional photos excluded.",
     "price": "€25",
-    "duration": "Laguna Beach",
+    "duration": "Sunset · Laguna Beach",
     "category": "Sunset moments",
     "active": true,
     "sort_order": 4,
@@ -72,9 +72,9 @@
   {
     "slug": "camel",
     "name": "Camel Riding at Three Pools",
-    "description": "Experience a traditional camel ride in the Three Pools area.",
+    "description": "Guided camel ride in the Three Pools area from €25 per person; exact duration, transfers and inclusions are confirmed for the selected date.",
     "price": "€25",
-    "duration": "Three Pools",
+    "duration": "Three Pools area",
     "category": "Bedouin tradition",
     "active": true,
     "sort_order": 5,
@@ -86,7 +86,7 @@
   {
     "slug": "sub",
     "name": "Submarine Experience",
-    "description": "Two-hour submarine trip, transfer and a drink. Pickup around 12:30; return around 15:30.",
+    "description": "Two-hour submarine experience from Dahab with transfers and one drink; typical pickup around 12:30, submarine 13:00–15:00.",
     "price": "€25",
     "duration": "13:00 – 15:00",
     "category": "Underwater world",
@@ -100,7 +100,7 @@
   {
     "slug": "sinai",
     "name": "Mount Sinai & St Catherine",
-    "description": "Night mountain trip with English-speaking Bedouin guide, five rest stops and three bathroom stops.",
+    "description": "Night trip from Dahab to Mount Sinai and St Catherine with an English-speaking Bedouin guide, five rest stops and three bathroom stops.",
     "price": "€40",
     "duration": "22:00 – 11:30",
     "category": "Mountain adventure",
@@ -114,9 +114,9 @@
   {
     "slug": "petra",
     "name": "Petra, Jordan",
-    "description": "Transfers, local guide, breakfast, lunch, Petra ticket and Aqaba boat ticket. Subject to border, visa, permit and operational confirmation.",
+    "description": "Cross-border day trip from Dahab to Petra with transfers, local guide, breakfast, lunch and Petra ticket; border, visa and boat arrangements require confirmation.",
     "price": "€250",
-    "duration": "Sat · Mon · Wed · Request",
+    "duration": "03:00 – 23:00 · selected days by request",
     "category": "Jordan · Request only",
     "active": true,
     "sort_order": 8,
@@ -128,7 +128,7 @@
   {
     "slug": "cairo",
     "name": "Pyramids, Grand Egyptian Museum & Nile Cruise",
-    "description": "Pyramids of Giza, Grand Egyptian Museum and Nile cruise, including lunch, tickets and transfers.",
+    "description": "Long Cairo trip from Dahab to the Giza Pyramids, Grand Egyptian Museum and Nile cruise, with transfers, listed tickets and lunch.",
     "price": "€170",
     "duration": "23:00 – next day 23:30",
     "category": "Ancient Egypt",
