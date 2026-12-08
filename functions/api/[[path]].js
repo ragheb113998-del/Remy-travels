@@ -55,6 +55,17 @@ function sessionCookie(value, maxAge = 28800) {
   return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
+async function ensureTourMediaColumns(db) {
+  const info = await db.prepare("PRAGMA table_info(tours)").all();
+  const columns = new Set((info.results || []).map(column => column.name));
+  if (!columns.has("image_urls")) {
+    await db.prepare("ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'").run();
+  }
+  if (!columns.has("video_url")) {
+    await db.prepare("ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''").run();
+  }
+}
+
 async function body(request) {
   try { return await request.json(); } catch { return null; }
 }
@@ -65,6 +76,12 @@ export async function onRequest({ request, env }) {
 
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
+
+  // Upgrade older D1 databases automatically before using the media columns.
+  if (path === "tours" || path.startsWith("tours/")) {
+    try { await ensureTourMediaColumns(env.DB); }
+    catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
+  }
 
   if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) });
 
