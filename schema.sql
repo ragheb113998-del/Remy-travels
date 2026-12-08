@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS bookings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_code TEXT NOT NULL UNIQUE,
+  customer_name TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  service_type TEXT NOT NULL DEFAULT 'tour',
+  service_name TEXT NOT NULL,
+  travel_date TEXT,
+  guests INTEGER NOT NULL DEFAULT 1,
+  pickup_location TEXT,
+  duration TEXT,
+  budget TEXT,
+  notes TEXT,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','pending','confirmed','cancelled','completed')),
+  source TEXT NOT NULL DEFAULT 'website',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_bookings_status_created ON bookings(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(travel_date);
+
+CREATE TABLE IF NOT EXISTS tours (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  price TEXT NOT NULL DEFAULT '',
+  duration TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'tour',
+  active INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS service_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_type TEXT NOT NULL CHECK (request_type IN ('hotel','transfer','airport','custom_trip')),
+  customer_name TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  details TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','pending','confirmed','cancelled','completed')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_service_requests_status ON service_requests(status, created_at DESC);
