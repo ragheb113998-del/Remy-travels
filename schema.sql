@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS tours (
   category TEXT NOT NULL DEFAULT 'tour',
   active INTEGER NOT NULL DEFAULT 1,
   sort_order INTEGER NOT NULL DEFAULT 0,
+  image_urls TEXT NOT NULL DEFAULT '[]',
+  video_url TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
