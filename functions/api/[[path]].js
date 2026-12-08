@@ -162,7 +162,27 @@ if (path === "media/upload" && method === "POST") {
  const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8); const key="tours/"+crypto.randomUUID()+"."+ext;
  await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:type}}); return json({ok:true,key,url:"/api/media/"+encodeURIComponent(key)},201);
 }
-if (path === "tours" && method === "POST") {
+if (path === "tours/import" && method === "POST") {
+    const data = await body(request);
+    if (!data || !Array.isArray(data.tours) || data.tours.length > 100) return json({ error: "Invalid catalogue import." }, 400);
+    let imported = 0;
+    for (let i = 0; i < data.tours.length; i++) {
+      const t = data.tours[i] || {};
+      const slug = String(t.slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0,80);
+      const name = String(t.name || "").trim().slice(0,160);
+      if (!slug || !name) continue;
+      const images = Array.isArray(t.image_urls) ? t.image_urls.filter(u => typeof u === "string" && /^https:\/\//i.test(u)).slice(0,12) : [];
+      const result = await env.DB.prepare("INSERT OR IGNORE INTO tours (slug,name,description,price,duration,category,active,sort_order,image_urls,video_url) VALUES (?,?,?,?,?,?,?,?,?,?)")
+        .bind(slug, name, String(t.description || "").slice(0,2000), String(t.price || "").slice(0,40),
+          String(t.duration || "").slice(0,80), String(t.category || "tour").slice(0,60),
+          t.active === false ? 0 : 1, Number.isFinite(Number(t.sort_order)) ? Number(t.sort_order) : i,
+          JSON.stringify(images), String(t.video_url || "").slice(0,500)).run();
+      imported += Number(result.meta.changes || 0);
+    }
+    return json({ ok: true, imported, received: data.tours.length });
+  }
+
+  if (path === "tours" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
