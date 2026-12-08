@@ -40,19 +40,19 @@ document.getElementById('lang').addEventListener('change',e=>{lang=e.target.valu
     : {name:data.name,contact:data.contact,serviceType:'tour',service:data.experience||'Tour enquiry',date:data.date||'',guests:data.travellers||'1',notes:data.notes||''};
   const button=form.querySelector('button[type="submit"]');
   const original=button.textContent;
-  button.disabled=true;button.textContent=lang==='ar'?'جارٍ إرسال الطلب...':'Sending request...';
+  const waWindow=window.open('about:blank','_blank');button.disabled=true;button.textContent=lang==='ar'?'جارٍ إرسال الطلب...':'Sending request...';
   try{
     const response=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(result.error||'Could not save your request. Please try again.');
     const msg=['REMY TRAVELS – '+(lang==='ar'?'طلب جديد':'New enquiry'),'Booking code: '+result.bookingCode,...Object.entries(data).filter(([k,v])=>v).map(([k,v])=>k+': '+v)].join('\\n');
     const waUrl='https://wa.me/201554185751?text='+encodeURIComponent(msg);
-    window.open(waUrl,'_blank','noopener');
+    if(waWindow){waWindow.opener=null;waWindow.location.href=waUrl}else{window.location.href=waUrl}
     button.textContent=lang==='ar'?'تم حفظ الطلب بنجاح':'Request saved — WhatsApp opened';
     form.reset();
     if(type==='tour')document.getElementById('modal').classList.remove('open');
   }catch(err){
-    button.textContent=original;
+    if(waWindow)waWindow.close();button.textContent=original;
     alert((lang==='ar'?'تعذر حفظ الطلب: ':'Could not save request: ')+err.message);
   }finally{button.disabled=false;if(button.textContent==='Sending request...')button.textContent=original}
 }
