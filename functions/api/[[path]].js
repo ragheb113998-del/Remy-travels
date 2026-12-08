@@ -121,6 +121,18 @@ export async function onRequest({ request, env }) {
     return json({ tours: rows.results || [] });
   }
 
+  if (path.startsWith("media/") && method === "GET") {
+    if (!env.MEDIA) return json({error:"Media storage is not configured."},503);
+    const key=decodeURIComponent(path.slice(6));
+    if (!key || key.includes("..") || key.startsWith("/")) return json({error:"Invalid media key."},400);
+    const object=await env.MEDIA.get(key);
+    if (!object) return json({error:"Media not found."},404);
+    const headers=new Headers(corsHeaders);
+    headers.set("Content-Type",object.httpMetadata?.contentType||"application/octet-stream");
+    headers.set("Cache-Control","public, max-age=31536000, immutable");
+    return new Response(object.body,{headers});
+  }
+
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
   }
@@ -189,6 +201,14 @@ if (path === "tours" && method === "POST") {
   if (path === "service-requests" && method === "GET") {
     const rows = await env.DB.prepare("SELECT * FROM service_requests ORDER BY created_at DESC LIMIT 500").all();
     return json({ requests: rows.results || [] });
+  }
+  const serviceMatch = path.match(/^service-requests\/(\d+)$/);
+  if (serviceMatch && method === "PATCH") {
+    const data = await body(request);
+    const allowed = ["new","pending","confirmed","cancelled","completed"];
+    if (!data || !allowed.includes(data.status)) return json({error:"Invalid request status."},400);
+    await env.DB.prepare("UPDATE service_requests SET status=?, updated_at=datetime('now') WHERE id=?").bind(data.status,Number(serviceMatch[1])).run();
+    return json({ok:true});
   }
 
   return json({ error: "Not found." }, 404);
