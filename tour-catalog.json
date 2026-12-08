@@ -1,0 +1,730 @@
+[
+  {
+    "slug": "white",
+    "name": "White Canyon, Ain Khudra Oasis, Mushroom Stone & Colored Canyon",
+    "description": "A full desert day with canyon walks, oasis lunch, Bedouin tea, water, protected-area permit and local English-speaking guide.",
+    "price": "€49",
+    "duration": "08:00 – 14:30",
+    "category": "Desert safari",
+    "active": true,
+    "sort_order": 0,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/White_canyon%2C_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "blue",
+    "name": "Blue Hole, Abu Galum & Blue Lagoon",
+    "description": "A full day by the Red Sea with lunch, mask, life jacket, guide, transfers and ticket.",
+    "price": "€55",
+    "duration": "08:30 – 17:00",
+    "category": "Sea & snorkeling",
+    "active": true,
+    "sort_order": 1,
+    "image_urls": [
+      "https://images.pexels.com/photos/37126188/pexels-photo-37126188/free-photo-of-diving-adventure-in-dahab-s-crystal-waters.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "combo",
+    "name": "Canyon & Blue Sea Combo",
+    "description": "Combine the canyon adventure with Blue Hole, Abu Galum and Blue Lagoon.",
+    "price": "€89",
+    "duration": "Two experiences",
+    "category": "Best of Sinai",
+    "active": true,
+    "sort_order": 2,
+    "image_urls": [
+      "https://images.pexels.com/photos/40359550/pexels-photo-40359550/free-photo-of-scenic-view-of-dahab-s-rocky-coastline.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "weshwash",
+    "name": "Wadi Al-Weshwash & Ras Shaitan",
+    "description": "A hidden nature escape with lunch, water, guide, mask and life jacket.",
+    "price": "€49",
+    "duration": "Full day",
+    "category": "Hidden nature",
+    "active": true,
+    "sort_order": 3,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Wadi_Wishwashi.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "horse",
+    "name": "Sunset Horse Riding",
+    "description": "A sunset ride with local trainer, transfers, phone photos and water. Extra hour €20. Professional photos not included.",
+    "price": "€30",
+    "duration": "Laguna Beach",
+    "category": "Sunset moments",
+    "active": true,
+    "sort_order": 4,
+    "image_urls": [
+      "https://images.pexels.com/photos/33643758/pexels-photo-33643758/free-photo-of-horseback-riding-in-dahab-at-sunset.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "camel",
+    "name": "Camel Riding at Three Pools",
+    "description": "Experience a traditional camel ride in the Three Pools area.",
+    "price": "€30",
+    "duration": "Three Pools",
+    "category": "Bedouin tradition",
+    "active": true,
+    "sort_order": 5,
+    "image_urls": [
+      "https://images.pexels.com/photos/27693788/pexels-photo-27693788.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "sub",
+    "name": "Submarine Experience",
+    "description": "Two-hour submarine trip, transfer and a drink. Pickup around 12:30; return around 15:30.",
+    "price": "€39",
+    "duration": "13:00 – 15:00",
+    "category": "Underwater world",
+    "active": true,
+    "sort_order": 6,
+    "image_urls": [
+      "https://images.pexels.com/photos/37126189/pexels-photo-37126189/free-photo-of-underwater-adventure-in-dahab-egypt.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "sinai",
+    "name": "Mount Sinai & St Catherine",
+    "description": "Night mountain trip with English-speaking Bedouin guide, five rest stops and three bathroom stops.",
+    "price": "€55",
+    "duration": "22:00 – 11:30",
+    "category": "Mountain adventure",
+    "active": true,
+    "sort_order": 7,
+    "image_urls": [
+      "https://images.pexels.com/photos/35749881/pexels-photo-35749881/free-photo-of-hiker-exploring-rugged-sinai-mountains.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "petra",
+    "name": "Petra, Jordan",
+    "description": "Transfers, local guide, breakfast, lunch, Petra ticket and Aqaba boat ticket. Subject to border, visa, permit and operational confirmation.",
+    "price": "€295",
+    "duration": "Sat · Mon · Wed · Request",
+    "category": "Jordan · Request only",
+    "active": true,
+    "sort_order": 8,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Treasury_at_Petra,_Jordan.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "cairo",
+    "name": "Pyramids, Grand Egyptian Museum & Nile Cruise",
+    "description": "Pyramids of Giza, Grand Egyptian Museum and Nile cruise, including lunch, tickets and transfers.",
+    "price": "€185",
+    "duration": "23:00 – next day 23:30",
+    "category": "Ancient Egypt",
+    "active": true,
+    "sort_order": 9,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramid_of_Giza.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "rasmohammed",
+    "name": "Ras Mohammed & White Island Yacht Cruise",
+    "description": "A Red Sea yacht day with reef stops, snorkeling, lunch on board and White Island when sea and park conditions allow. Pickup from Dahab or Sharm by arrangement.",
+    "price": "€95",
+    "duration": "Full day · Sharm pickup",
+    "category": "Ras Mohammed & White Island",
+    "active": true,
+    "sort_order": 10,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ras_Mohammed.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "rasroad",
+    "name": "Ras Mohammed National Park by Road",
+    "description": "Explore the national park by road with selected viewpoints, mangroves and shore snorkeling stops subject to park access and conditions.",
+    "price": "€75",
+    "duration": "Half / full day",
+    "category": "Ras Mohammed by Road",
+    "active": true,
+    "sort_order": 11,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ras_Mohammed_National_Park.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "tiran",
+    "name": "Tiran Island Morning Yacht Trip",
+    "description": "Morning departure from Sharm for reef snorkeling, relaxing on board and lunch. Route and stops depend on weather and maritime permissions.",
+    "price": "€95",
+    "duration": "Morning · Full day",
+    "category": "Tiran Island Yacht",
+    "active": true,
+    "sort_order": 12,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Tiran_Island.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "morningyacht",
+    "name": "Morning Yacht Cruise from Sharm",
+    "description": "A relaxed morning at sea with swimming, snorkeling, sun deck time and lunch where included in the selected boat package.",
+    "price": "€75",
+    "duration": "Morning · 4–8 hours",
+    "category": "Morning Yacht Cruise",
+    "active": true,
+    "sort_order": 13,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Red_sea_dahab.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "sunsetboat",
+    "name": "Sunset Boat Trip in Dahab",
+    "description": "Enjoy the Red Sea at golden hour with a calm coastal cruise. Food, drinks and swimming depend on the selected boat.",
+    "price": "€55",
+    "duration": "Afternoon · Sunset",
+    "category": "Sunset Yacht & Sea",
+    "active": true,
+    "sort_order": 14,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Red_sea_dahab.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "diving",
+    "name": "Discover Scuba Diving & Certified Diving",
+    "description": "Introductory dives and guided dives for certified divers through a qualified dive centre. Site choice depends on experience, conditions and safety assessment.",
+    "price": "From €55",
+    "duration": "2–4 hours",
+    "category": "Scuba Diving in Dahab",
+    "active": true,
+    "sort_order": 15,
+    "image_urls": [
+      "https://images.pexels.com/photos/37126188/pexels-photo-37126188/free-photo-of-diving-adventure-in-dahab-s-crystal-waters.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "freedive",
+    "name": "Freediving Experience in Dahab",
+    "description": "Freediving coaching or guided sessions with qualified instructors; level, equipment and medical suitability are confirmed by the provider.",
+    "price": "From €75",
+    "duration": "By course / session",
+    "category": "Freediving Experience",
+    "active": true,
+    "sort_order": 16,
+    "image_urls": [
+      "https://images.pexels.com/photos/37126189/pexels-photo-37126189/free-photo-of-underwater-adventure-in-dahab-egypt.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "snorkel",
+    "name": "Dahab Snorkeling & Coral Reefs",
+    "description": "Visit selected reef areas with a local guide, equipment and transfers according to the chosen itinerary and sea conditions.",
+    "price": "€35",
+    "duration": "Half / full day",
+    "category": "Dahab Snorkeling Day",
+    "active": true,
+    "sort_order": 17,
+    "image_urls": [
+      "https://images.pexels.com/photos/37126188/pexels-photo-37126188/free-photo-of-diving-adventure-in-dahab-s-crystal-waters.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "threepools",
+    "name": "Three Pools, Wadi Gnai & ATV Safari",
+    "description": "Combine a coastal stop with a guided desert ATV ride. Route, operator, age limits and safety equipment are confirmed before booking.",
+    "price": "€39",
+    "duration": "Half day",
+    "category": "Three Pools & Canyon",
+    "active": true,
+    "sort_order": 18,
+    "image_urls": [
+      "https://images.pexels.com/photos/40359550/pexels-photo-40359550/free-photo-of-scenic-view-of-dahab-s-rocky-coastline.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "quad",
+    "name": "Sinai Desert Quad Bike Safari",
+    "description": "Guided quad ride through approved desert routes with safety briefing and equipment from the local operator.",
+    "price": "€45",
+    "duration": "Sunrise / sunset",
+    "category": "Sinai Quad Bike Safari",
+    "active": true,
+    "sort_order": 19,
+    "image_urls": [
+      "https://images.pexels.com/photos/16959272/pexels-photo-16959272.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "buggy",
+    "name": "Desert Buggy Adventure",
+    "description": "Off-road buggy experience on an approved route. Driver requirements, passenger limits and insurance are confirmed with the operator.",
+    "price": "€85",
+    "duration": "2–3 hours",
+    "category": "Desert Buggy Adventure",
+    "active": true,
+    "sort_order": 20,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sinai_desert.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "bedouinnight",
+    "name": "Authentic Bedouin Dinner Under the Stars",
+    "description": "A mountain or desert evening with Bedouin hospitality, tea, traditional dinner and stargazing. Menu and camp location are confirmed in advance.",
+    "price": "€39",
+    "duration": "Evening · 3–5 hours",
+    "category": "Bedouin Dinner & Stargazing",
+    "active": true,
+    "sort_order": 21,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Bedouin_camp_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "tawilat",
+    "name": "Tawilat Bedouin Night & Live Show",
+    "description": "A lively local evening with traditional atmosphere, music and performances where scheduled. Program and transport are confirmed before departure.",
+    "price": "€35",
+    "duration": "Evening",
+    "category": "Tawilat Bedouin Night",
+    "active": true,
+    "sort_order": 22,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Bedouin_camp_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "lagunabbq",
+    "name": "Laguna Beach BBQ & Music Night",
+    "description": "A relaxed beach gathering with BBQ and music. Private group setup, food options and beach access are subject to confirmation.",
+    "price": "€45",
+    "duration": "Sunset · Evening",
+    "category": "Laguna Beach BBQ",
+    "active": true,
+    "sort_order": 23,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Dahab_Laguna_Beach.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "sharmcity",
+    "name": "Sharm El Sheikh City Tour – Old Market, Naama Bay & SOHO",
+    "description": "Explore Sharm highlights with free time for shopping, cafés and photos. Pickup from Dahab or Sharm by arrangement.",
+    "price": "€39",
+    "duration": "Evening · 3–5 hours",
+    "category": "Sharm El Sheikh City Tour",
+    "active": true,
+    "sort_order": 24,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Naama_Bay_Sharm_El_Sheikh.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "farsha",
+    "name": "Farsha Café & Sharm Evening",
+    "description": "An evening visit to the famous cliffside café area, subject to entry rules, crowd levels and transport arrangements.",
+    "price": "€35",
+    "duration": "Evening",
+    "category": "Farsha Cafe Evening",
+    "active": true,
+    "sort_order": 25,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Farsha_Cafe_Sharm_El_Sheikh.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "rasnasrani",
+    "name": "Sharm El Sheikh Beaches & Bays",
+    "description": "A flexible coastal day visiting selected beaches and bays. Beach entry, transport and facilities depend on the chosen venue.",
+    "price": "€35",
+    "duration": "Half / full day",
+    "category": "Sharm Beaches & Bays",
+    "active": true,
+    "sort_order": 26,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sharks_Bay_Sharm_el_Sheikh.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "nabaq",
+    "name": "Nabq Protected Area & Mangroves",
+    "description": "Nature outing to mangroves, desert coast and viewpoints with access subject to current protected-area rules.",
+    "price": "€49",
+    "duration": "Half / full day",
+    "category": "Nabq Protected Area",
+    "active": true,
+    "sort_order": 27,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Nabq_Protected_Area.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "dahabcity",
+    "name": "Dahab Town, Lighthouse & Local Market",
+    "description": "A relaxed walking tour through Dahab's promenade, Lighthouse area, local shops and cafés with optional local food stops.",
+    "price": "€20",
+    "duration": "2–3 hours",
+    "category": "Dahab Town & Lighthouse Walk",
+    "active": true,
+    "sort_order": 28,
+    "image_urls": [
+      "https://images.pexels.com/photos/35192352/pexels-photo-35192352/free-photo-of-stunning-sunrise-over-dahab-beach.jpeg?auto=compress&cs=tinysrgb&w=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "nuweiba",
+    "name": "Nuweiba, Ras Shaitan & Beach Camps",
+    "description": "Discover Nuweiba's coast and beach camps. Day-use, overnight stays and activities are arranged according to camp availability.",
+    "price": "€65",
+    "duration": "Full day / overnight",
+    "category": "Nuweiba & Ras Shaitan",
+    "active": true,
+    "sort_order": 29,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Nuweiba_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "taba",
+    "name": "Taba Fjord & Pharaoh's Island",
+    "description": "Explore the Taba coast and Pharaoh's Island area. Boat access, fortress entry and border-area permissions require prior confirmation.",
+    "price": "€95",
+    "duration": "Full day",
+    "category": "Taba Fjord & Pharaoh Island",
+    "active": true,
+    "sort_order": 30,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Pharaohs_Island_Taba.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "stcatherine",
+    "name": "St Catherine's Monastery & Heritage",
+    "description": "Visit the historic monastery area subject to opening times, visitor rules and local access arrangements.",
+    "price": "€55",
+    "duration": "Full day",
+    "category": "St Catherine Monastery",
+    "active": true,
+    "sort_order": 31,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Catherine_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "mountcatherine",
+    "name": "Mount Catherine Mountain Trek",
+    "description": "A demanding mountain trek with local guide, suitable fitness preparation and weather/access checks. Itinerary is individually confirmed.",
+    "price": "€125",
+    "duration": "2 days / 1 night",
+    "category": "Mount Catherine Trek",
+    "active": true,
+    "sort_order": 32,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Sinai_Egypt.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "bluecanyon",
+    "name": "Blue Desert & Wadi Ghazala",
+    "description": "A scenic desert expedition to distinctive rock formations and mountain landscapes, subject to route access and guide availability.",
+    "price": "€65",
+    "duration": "Full day",
+    "category": "Blue Desert & Wadi Ghazala",
+    "active": true,
+    "sort_order": 33,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Blue_Desert_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "wadinakb",
+    "name": "Wadi Gnai Nature & Rock Climbing",
+    "description": "Explore the granite valley on a guided walk or arrange climbing with a qualified local provider and appropriate safety gear.",
+    "price": "€35",
+    "duration": "Half / full day",
+    "category": "Wadi Gnai Rock & Nature",
+    "active": true,
+    "sort_order": 34,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Wadi_Gnai_Sinai.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "serabit",
+    "name": "Serabit El Khadim & Waini Oasis",
+    "description": "A cultural and desert expedition to remote South Sinai heritage sites. Route permits, guide and overnight logistics must be confirmed.",
+    "price": "€195",
+    "duration": "2 days / 1 night",
+    "category": "Serabit El Khadim & Wadi Feiran",
+    "active": true,
+    "sort_order": 35,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Serabit_el_Khadim.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "cairotrip",
+    "name": "Cairo Pyramids, Sphinx & Grand Egyptian Museum",
+    "description": "A full Cairo cultural day with transport, licensed guide and entry tickets as specified in the confirmed package.",
+    "price": "€185",
+    "duration": "By road / flight",
+    "category": "Cairo Pyramids & GEM",
+    "active": true,
+    "sort_order": 36,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramid_of_Giza.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "luxor",
+    "name": "Luxor, Karnak & Valley of the Kings",
+    "description": "Explore ancient Thebes, Karnak Temple and the Valley of the Kings with transport, guide and tickets arranged to your itinerary.",
+    "price": "€240",
+    "duration": "2 days / flight option",
+    "category": "Luxor Temples & Valley of Kings",
+    "active": true,
+    "sort_order": 37,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Karnak_Temple.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "aswan",
+    "name": "Aswan, Philae & Abu Simbel",
+    "description": "A southern Egypt itinerary with Philae Temple, Nile views and optional Abu Simbel, subject to transport and site schedules.",
+    "price": "€295",
+    "duration": "2–3 days",
+    "category": "Aswan & Abu Simbel",
+    "active": true,
+    "sort_order": 38,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Simbel_Temple.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "alex",
+    "name": "Alexandria Heritage & Mediterranean Coast",
+    "description": "Discover Alexandria's coastal landmarks and heritage sites with a private itinerary and confirmed opening times.",
+    "price": "€175",
+    "duration": "Full day / overnight",
+    "category": "Alexandria Heritage Day",
+    "active": true,
+    "sort_order": 39,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Alexandria_Egypt_Citadel.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "whiteisland",
+    "name": "White Island & Ras Mohammed Snorkeling",
+    "description": "A boat-based visit to White Island and nearby reefs when sea conditions, park rules and boat permits allow.",
+    "price": "€95",
+    "duration": "Boat day",
+    "category": "White Island Boat Stop",
+    "active": true,
+    "sort_order": 40,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/White_Island_Ras_Mohammed.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "parasailing",
+    "name": "Parasailing & Water Sports in Sharm",
+    "description": "Water sports arranged with licensed local operators, subject to age, health, weather and operator safety rules.",
+    "price": "€45",
+    "duration": "1–2 hours",
+    "category": "Parasailing in Sharm",
+    "active": true,
+    "sort_order": 41,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Parasailing_Red_Sea.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "semisub",
+    "name": "Semi-Submarine Coral Reef Tour",
+    "description": "A family-friendly underwater viewing experience from a glass-windowed semi-submarine; departure and visibility depend on conditions.",
+    "price": "€39",
+    "duration": "2–3 hours",
+    "category": "Semi-Submarine Reef Tour",
+    "active": true,
+    "sort_order": 42,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Semi_submarine_Red_Sea.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "airport",
+    "name": "Airport Pickup & Private Transfers",
+    "description": "Private airport pickups and intercity transfers between Sharm, Dahab, Nuweiba and other destinations. Vehicle and route confirmed in advance.",
+    "price": "From €35 / vehicle",
+    "duration": "Any time · Pre-booking",
+    "category": "Airport Transfers",
+    "active": true,
+    "sort_order": 43,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sharm_El_Sheikh_Airport.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "hotel",
+    "name": "Hotels, Apartments & Beach Chalets",
+    "description": "Accommodation requests in Dahab, Sharm, Nuweiba and across Egypt. Send dates, guests and preferred style for options.",
+    "price": "From €45 / night",
+    "duration": "By dates",
+    "category": "Hotels, Apartments & Chalets",
+    "active": true,
+    "sort_order": 44,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Dahab_Laguna_Beach.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "fayoum",
+    "name": "Fayoum Oasis, Wadi El Rayan & Tunis Village",
+    "description": "Discover lakes, waterfalls, desert scenery and local crafts in Fayoum with a private or small-group itinerary.",
+    "price": "€145",
+    "duration": "1–2 days",
+    "category": "Fayoum Oasis & Wadi El Rayan",
+    "active": true,
+    "sort_order": 45,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Wadi_El_Rayan_Waterfalls.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "siwa",
+    "name": "Siwa Oasis, Salt Lakes & Shali Fortress",
+    "description": "A multi-day journey to Siwa's oasis landscapes, salt lakes, heritage sites and desert sunsets. Transport and accommodation confirmed individually.",
+    "price": "€295",
+    "duration": "3–4 days",
+    "category": "Siwa Oasis Expedition",
+    "active": true,
+    "sort_order": 46,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Siwa_Oasis_Egypt.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "whitedesert",
+    "name": "White Desert, Black Desert & Bahariya Oasis",
+    "description": "A desert expedition with distinctive chalk formations, camp night and Bahariya landscapes. Permits, 4x4 transport and camp details require confirmation.",
+    "price": "€245",
+    "duration": "2–3 days",
+    "category": "White Desert & Bahariya",
+    "active": true,
+    "sort_order": 47,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/White_Desert_Egypt.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "hurghada",
+    "name": "Hurghada Beaches, Islands & Snorkeling",
+    "description": "Plan a Red Sea stay in Hurghada with island cruises, snorkeling, diving and beach time. Transport and hotel options on request.",
+    "price": "€145",
+    "duration": "2+ days",
+    "category": "Hurghada Red Sea Escape",
+    "active": true,
+    "sort_order": 48,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Hurghada_Red_Sea.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "marsa",
+    "name": "Marsa Alam, Abu Dabbab & Dolphin House",
+    "description": "Explore southern Red Sea reefs and marine-life excursions with responsible wildlife viewing and local licensed providers.",
+    "price": "€185",
+    "duration": "2+ days",
+    "category": "Marsa Alam & Abu Dabbab",
+    "active": true,
+    "sort_order": 49,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Dabbab_Bay.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "nilecruise",
+    "name": "Nile Cruise – Luxor to Aswan",
+    "description": "A multi-night Nile cruise with temples and guided visits. Cruise dates, cabin category, meals and excursions are confirmed before booking.",
+    "price": "From €495",
+    "duration": "3–4 nights",
+    "category": "Nile Cruise",
+    "active": true,
+    "sort_order": 50,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Nile_cruise_boat_Luxor_Aswan.jpg?width=1400"
+    ],
+    "video_url": ""
+  },
+  {
+    "slug": "private",
+    "name": "Private Tours & Tailor-Made Egypt Itineraries",
+    "description": "Build a private day or multi-day itinerary around your interests, dates, pace, pickup point and budget.",
+    "price": "From €95",
+    "duration": "Flexible",
+    "category": "Private Custom Tour",
+    "active": true,
+    "sort_order": 51,
+    "image_urls": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sinai_desert.jpg?width=1400"
+    ],
+    "video_url": ""
+  }
+]
