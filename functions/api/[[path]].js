@@ -44,7 +44,7 @@ async function makeSession(secret) {
 async function validSession(request, secret) {
   const token = cookieValue(request, cookieName);
   const [payload, signature] = token.split(".");
-  if (!payload || !signature || !(await sign(payload, secret)).localeCompare(signature) === 0) return false;
+  if (!payload || !signature || (await sign(payload, secret)) !== signature) return false;
   try {
     const data = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
     return data.exp > Date.now();
