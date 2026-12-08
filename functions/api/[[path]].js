@@ -100,6 +100,12 @@ export async function onRequest({ request, env }) {
     return json({ ok: true, bookingCode: code, id: result.meta.last_row_id }, 201);
   }
 
+  // Public catalogue: only active tours are visible on the website.
+  if (path === "tours" && method === "GET") {
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    return json({ tours: rows.results || [] });
+  }
+
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
   }
@@ -119,11 +125,6 @@ export async function onRequest({ request, env }) {
     await env.DB.prepare("UPDATE bookings SET status = ?, updated_at = datetime('now') WHERE id = ?")
       .bind(data.status, Number(bookingMatch[1])).run();
     return json({ ok: true });
-  }
-
-  if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT * FROM tours ORDER BY sort_order, name").all();
-    return json({ tours: rows.results || [] });
   }
 
   if (path === "tours" && method === "POST") {
