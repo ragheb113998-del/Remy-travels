@@ -100,6 +100,21 @@ export async function onRequest({ request, env }) {
     return json({ ok: true, bookingCode: code, id: result.meta.last_row_id }, 201);
   }
 
+  // Public service enquiries are stored separately from tour bookings.
+  if (path === "service-requests" && method === "POST") {
+    const data = await body(request);
+    const allowedTypes = ["hotel", "transfer", "airport", "custom_trip"];
+    const requestType = String(data?.requestType || "custom_trip");
+    if (!data || !allowedTypes.includes(requestType) || !String(data.name || "").trim() || !String(data.contact || "").trim()) {
+      return json({ error: "A valid request type, name and contact are required." }, 400);
+    }
+    const details = JSON.stringify(data.details && typeof data.details === "object" ? data.details : {});
+    const result = await env.DB.prepare("INSERT INTO service_requests (request_type, customer_name, contact, details) VALUES (?, ?, ?, ?)")
+      .bind(requestType, String(data.name).trim().slice(0,120), String(data.contact).trim().slice(0,160), details.slice(0,5000)).run();
+    const requestCode = "RS-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0,4).toUpperCase();
+    return json({ ok: true, requestCode, id: result.meta.last_row_id }, 201);
+  }
+
   // Public catalogue: only active tours are visible on the website.
   if (path === "tours" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
