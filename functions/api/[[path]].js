@@ -117,7 +117,7 @@ export async function onRequest({ request, env }) {
 
   // Public catalogue: only active tours are visible on the website.
   if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
     return json({ tours: rows.results || [] });
   }
 
@@ -142,15 +142,30 @@ export async function onRequest({ request, env }) {
     return json({ ok: true });
   }
 
-  if (path === "tours" && method === "POST") {
+  if (path.startsWith("media/") && method === "GET") {
+ if (!env.MEDIA) return json({error:"Media storage is not configured."},503);
+ const key=decodeURIComponent(path.slice(6)); if (!key || key.includes("..") || key.startsWith("/")) return json({error:"Invalid media key."},400);
+ const object=await env.MEDIA.get(key); if (!object) return json({error:"Media not found."},404);
+ const headers=new Headers(corsHeaders); headers.set("Content-Type",object.httpMetadata?.contentType||"application/octet-stream"); headers.set("Cache-Control","public, max-age=31536000, immutable");
+ return new Response(object.body,{headers});
+}
+if (path === "media/upload" && method === "POST") {
+ if (!env.MEDIA) return json({error:"Connect the R2 bucket using the MEDIA binding."},503);
+ const form=await request.formData(); const file=form.get("file"); if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose a file."},400);
+ const type=file.type||""; const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type); const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
+ if (!img && !vid) return json({error:"Unsupported file type."},415); if(file.size>(vid?104857600:15728640)) return json({error:"File is too large."},413);
+ const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8); const key="tours/"+crypto.randomUUID()+"."+ext;
+ await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:type}}); return json({ok:true,key,url:"/api/media/"+encodeURIComponent(key)},201);
+}
+if (path === "tours" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
     try {
-      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order) VALUES (?,?,?,?,?,?,?,?)")
+      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order,image_urls,video_url) VALUES (?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0).run();
+          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(Array.isArray(data.image_urls)?data.image_urls.slice(0,12):[]), String(data.video_url||"").slice(0,500)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -159,11 +174,11 @@ export async function onRequest({ request, env }) {
   if (tourMatch && method === "PATCH") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
-    await env.DB.prepare("UPDATE tours SET name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, updated_at=datetime('now') WHERE id=?")
+    await env.DB.prepare("UPDATE tours SET name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
         String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1,
-        Number(data.sort_order) || 0, Number(tourMatch[1])).run();
+        Number(data.sort_order) || 0, JSON.stringify(Array.isArray(data.image_urls)?data.image_urls.slice(0,12):[]), String(data.video_url||"").slice(0,500), Number(tourMatch[1])).run();
     return json({ ok: true });
   }
   if (tourMatch && method === "DELETE") {
