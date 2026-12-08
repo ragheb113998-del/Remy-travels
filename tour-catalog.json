@@ -3,7 +3,7 @@
     "slug": "white",
     "name": "White Canyon, Ain Khudra Oasis, Mushroom Stone & Colored Canyon",
     "description": "A full desert day with canyon walks, oasis lunch, Bedouin tea, water, protected-area permit and local English-speaking guide.",
-    "price": "€49",
+    "price": "€45",
     "duration": "08:00 – 14:30",
     "category": "Desert safari",
     "active": true,
@@ -17,7 +17,7 @@
     "slug": "blue",
     "name": "Blue Hole, Abu Galum & Blue Lagoon",
     "description": "A full day by the Red Sea with lunch, mask, life jacket, guide, transfers and ticket.",
-    "price": "€55",
+    "price": "$35",
     "duration": "08:30 – 17:00",
     "category": "Sea & snorkeling",
     "active": true,
@@ -31,7 +31,7 @@
     "slug": "combo",
     "name": "Canyon & Blue Sea Combo",
     "description": "Combine the canyon adventure with Blue Hole, Abu Galum and Blue Lagoon.",
-    "price": "€89",
+    "price": "$60",
     "duration": "Two experiences",
     "category": "Best of Sinai",
     "active": true,
@@ -45,7 +45,7 @@
     "slug": "weshwash",
     "name": "Wadi Al-Weshwash & Ras Shaitan",
     "description": "A hidden nature escape with lunch, water, guide, mask and life jacket.",
-    "price": "€49",
+    "price": "€45",
     "duration": "Full day",
     "category": "Hidden nature",
     "active": true,
@@ -59,7 +59,7 @@
     "slug": "horse",
     "name": "Sunset Horse Riding",
     "description": "A sunset ride with local trainer, transfers, phone photos and water. Extra hour €20. Professional photos not included.",
-    "price": "€30",
+    "price": "€25",
     "duration": "Laguna Beach",
     "category": "Sunset moments",
     "active": true,
@@ -73,7 +73,7 @@
     "slug": "camel",
     "name": "Camel Riding at Three Pools",
     "description": "Experience a traditional camel ride in the Three Pools area.",
-    "price": "€30",
+    "price": "€25",
     "duration": "Three Pools",
     "category": "Bedouin tradition",
     "active": true,
@@ -87,13 +87,13 @@
     "slug": "sub",
     "name": "Submarine Experience",
     "description": "Two-hour submarine trip, transfer and a drink. Pickup around 12:30; return around 15:30.",
-    "price": "€39",
+    "price": "€25",
     "duration": "13:00 – 15:00",
     "category": "Underwater world",
     "active": true,
     "sort_order": 6,
     "image_urls": [
-      "https://images.pexels.com/photos/37126189/pexels-photo-37126189/free-photo-of-underwater-adventure-in-dahab-egypt.jpeg?auto=compress&cs=tinysrgb&w=1400"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Semi_submarine_Red_Sea.jpg?width=1400"
     ],
     "video_url": ""
   },
@@ -101,7 +101,7 @@
     "slug": "sinai",
     "name": "Mount Sinai & St Catherine",
     "description": "Night mountain trip with English-speaking Bedouin guide, five rest stops and three bathroom stops.",
-    "price": "€55",
+    "price": "€40",
     "duration": "22:00 – 11:30",
     "category": "Mountain adventure",
     "active": true,
@@ -115,7 +115,7 @@
     "slug": "petra",
     "name": "Petra, Jordan",
     "description": "Transfers, local guide, breakfast, lunch, Petra ticket and Aqaba boat ticket. Subject to border, visa, permit and operational confirmation.",
-    "price": "€295",
+    "price": "€250",
     "duration": "Sat · Mon · Wed · Request",
     "category": "Jordan · Request only",
     "active": true,
@@ -129,7 +129,7 @@
     "slug": "cairo",
     "name": "Pyramids, Grand Egyptian Museum & Nile Cruise",
     "description": "Pyramids of Giza, Grand Egyptian Museum and Nile cruise, including lunch, tickets and transfers.",
-    "price": "€185",
+    "price": "€170",
     "duration": "23:00 – next day 23:30",
     "category": "Ancient Egypt",
     "active": true,
@@ -205,7 +205,7 @@
     "active": true,
     "sort_order": 14,
     "image_urls": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Red_sea_dahab.jpg?width=1400"
+      "https://images.pexels.com/photos/35098420/pexels-photo-35098420.jpeg?auto=compress&cs=tinysrgb&w=1400"
     ],
     "video_url": ""
   },
@@ -219,7 +219,7 @@
     "active": true,
     "sort_order": 15,
     "image_urls": [
-      "https://images.pexels.com/photos/37126188/pexels-photo-37126188/free-photo-of-diving-adventure-in-dahab-s-crystal-waters.jpeg?auto=compress&cs=tinysrgb&w=1400"
+      "https://images.pexels.com/photos/32522831/pexels-photo-32522831.jpeg?auto=compress&cs=tinysrgb&w=1400"
     ],
     "video_url": ""
   },
@@ -247,7 +247,7 @@
     "active": true,
     "sort_order": 17,
     "image_urls": [
-      "https://images.pexels.com/photos/37126188/pexels-photo-37126188/free-photo-of-diving-adventure-in-dahab-s-crystal-waters.jpeg?auto=compress&cs=tinysrgb&w=1400"
+      "https://images.pexels.com/photos/37110383/pexels-photo-37110383.jpeg?auto=compress&cs=tinysrgb&w=1400"
     ],
     "video_url": ""
   },
@@ -261,7 +261,7 @@
     "active": true,
     "sort_order": 18,
     "image_urls": [
-      "https://images.pexels.com/photos/40359550/pexels-photo-40359550/free-photo-of-scenic-view-of-dahab-s-rocky-coastline.jpeg?auto=compress&cs=tinysrgb&w=1400"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Three_Pools_in_Dahab.jpg?width=1400"
     ],
     "video_url": ""
   },
@@ -317,7 +317,7 @@
     "active": true,
     "sort_order": 22,
     "image_urls": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Bedouin_camp_Sinai.jpg?width=1400"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Bedouins_making_bread.jpg?width=1400"
     ],
     "video_url": ""
   },
@@ -513,7 +513,7 @@
     "active": true,
     "sort_order": 36,
     "image_urls": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramid_of_Giza.jpg?width=1400"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sphinx_giza.jpg?width=1400"
     ],
     "video_url": ""
   },
@@ -597,7 +597,7 @@
     "active": true,
     "sort_order": 42,
     "image_urls": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Semi_submarine_Red_Sea.jpg?width=1400"
+      "https://images.pexels.com/photos/37126192/pexels-photo-37126192.jpeg?auto=compress&cs=tinysrgb&w=1400"
     ],
     "video_url": ""
   },
@@ -625,7 +625,7 @@
     "active": true,
     "sort_order": 44,
     "image_urls": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Dahab_Laguna_Beach.jpg?width=1400"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Hotel_Pool_Obsession.jpg?width=1400"
     ],
     "video_url": ""
   },
@@ -723,7 +723,7 @@
     "active": true,
     "sort_order": 51,
     "image_urls": [
-      "https://commons.wikimedia.org/wiki/Special:FilePath/Sinai_desert.jpg?width=1400"
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Safari_Trip_in_Sinai_desert.jpg?width=1400"
     ],
     "video_url": ""
   }
