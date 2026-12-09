@@ -60,7 +60,8 @@ async function allowRequest(db, request, scope, limit) {
  if(bucket%10===0) await db.prepare("DELETE FROM request_limits WHERE bucket < ?").bind(bucket-2).run();
  return Number(result?.hits||0)<=limit;
 }
-\nasync function ensureTourMediaColumns(db) {
+
+async function ensureTourMediaColumns(db) {
   const info = await db.prepare("PRAGMA table_info(tours)").all();
   const columns = new Set((info.results || []).map(column => column.name));
   if (!columns.has("image_urls")) {
