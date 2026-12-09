@@ -61,6 +61,28 @@ async function allowRequest(db, request, scope, limit) {
  return Number(result?.hits||0)<=limit;
 }
 
+function cleanMediaLinks(data) {
+  const source = Array.isArray(data?.image_urls) ? data.image_urls : [];
+  if (source.length > 12) return { error: "A maximum of 12 image URLs is allowed." };
+  const images = [];
+  for (const value of source) {
+    if (typeof value !== "string" || value.length > 2048) return { error: "Each image URL must be a valid HTTPS link." };
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return { error: "Image URLs must use public HTTPS links." };
+      if (!images.includes(url.href)) images.push(url.href);
+    } catch { return { error: "Each image URL must be a valid HTTPS link." }; }
+  }
+  const video = String(data?.video_url || "").trim();
+  if (video) {
+    try {
+      const url = new URL(video);
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password || video.length > 500) return { error: "Video URL must be a valid HTTPS link." };
+    } catch { return { error: "Video URL must be a valid HTTPS link." }; }
+  }
+  return { images, video };
+}
+
 async function ensureTourMediaColumns(db) {
   const info = await db.prepare("PRAGMA table_info(tours)").all();
   const columns = new Set((info.results || []).map(column => column.name));
@@ -359,12 +381,13 @@ if (path === "tours/import" && method === "POST") {
   if (path === "tours" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
+    const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
     try {
       const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order,image_urls,video_url) VALUES (?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(Array.isArray(data.image_urls)?data.image_urls.slice(0,12):[]), String(data.video_url||"").slice(0,500)).run();
+          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -373,11 +396,12 @@ if (path === "tours/import" && method === "POST") {
   if (tourMatch && method === "PATCH") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
+    const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
         String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1,
-        Number(data.sort_order) || 0, JSON.stringify(Array.isArray(data.image_urls)?data.image_urls.slice(0,12):[]), String(data.video_url||"").slice(0,500), Number(tourMatch[1])).run();
+        Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, Number(tourMatch[1])).run();
     return json({ ok: true });
   }
   if (tourMatch && method === "DELETE") {
