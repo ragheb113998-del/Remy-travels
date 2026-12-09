@@ -15,5 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check source JavaScript, inline scripts, SEO metadata and sitemap coverage
+      - name: Check backend and shared JavaScript syntax
+        run: |
+          node --check 'functions/api/[[path]].js'
+          node --check assets/remy-live-tour-sync.js
+          node --check assets/remy-i18n.js
+          node --check assets/remy-public-settings.js
+      - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
