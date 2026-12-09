@@ -308,7 +308,7 @@ let lang='en';const all={en:base,ar,ru:extra.ru,fr:extra.fr,de:extra.de};const t
 function safeTourList(items){return (items||[]).map(x=>'<li>'+escAttr(x)+'</li>').join('')}
 function tourDetailsMarkup(t){if(!t[14]||!t[15]||!t[16])return '';const ar=lang==='ar';const rtl=ar?' dir="rtl"':'';const labels=ar?['أبرز التجربة','السعر يشمل','السعر لا يشمل']:['Highlights','Included in the price','Not included'];const sets=ar?[t[14].ar,t[15].ar,t[16].ar]:[t[14].en,t[15].en,t[16].en];return '<div class="tour-info"'+rtl+'><section><h3>'+labels[0]+'</h3><ul>'+safeTourList(sets[0])+'</ul></section><section><h3>'+labels[1]+'</h3><ul>'+safeTourList(sets[1])+'</ul></section><section><h3>'+labels[2]+'</h3><ul>'+safeTourList(sets[2])+'</ul></section></div>'}
 function videoMarkup(url){
- if(!url)return '<div class="tour-video video-pending"><span>'+(lang==='ar'?'فيديو إنستغرام لهذه الرحلة سيضاف قريباً':'Instagram reel for this experience will be added soon')+'</span></div>';
+ if(!url)return '';
  try{
   const u=new URL(String(url),location.origin);const host=u.hostname.toLowerCase().replace(/^www\./,'');
   if(host==='instagram.com'){
@@ -323,6 +323,7 @@ function optimizeTourImage(src,width=900){
   const u=new URL(src,location.origin);
   if(u.hostname.endsWith('pexels.com')){u.searchParams.set('auto','compress');u.searchParams.set('cs','tinysrgb');u.searchParams.set('w',String(width));u.searchParams.set('q',width>1000?'78':'72')}
   else if(u.hostname==='commons.wikimedia.org'&&u.pathname.includes('/Special:FilePath/'))u.searchParams.set('width',String(width));
+  else if(u.hostname==='images.unsplash.com'){u.searchParams.set('auto','format');u.searchParams.set('fit','crop');u.searchParams.set('w',String(width));u.searchParams.set('q','72')}
   return u.href;
  }catch{return src}
 }
