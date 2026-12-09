@@ -1,8 +1,4 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+const corsHeaders = {};
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
@@ -95,6 +91,7 @@ export async function onRequest({ request, env }) {
   if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) });
 
   if (path === "login" && method === "POST") {
+    if (!(await allowRequest(env.DB,request,"login",5))) return json({error:"Too many login attempts. Please wait one minute and try again."},429,{"Retry-After":"60"});
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Admin secrets are not configured." }, 503);
     const data = await body(request);
     if (!data || typeof data.password !== "string" || data.password !== env.ADMIN_PASSWORD) {
@@ -109,6 +106,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "bookings" && method === "POST") {
+    if (!(await allowRequest(env.DB,request,"booking",8))) return json({error:"Too many requests. Please wait one minute and try again."},429,{"Retry-After":"60"});
     const data = await body(request);
     if (!data || !String(data.name || "").trim() || !String(data.contact || "").trim() || !String(data.service || "").trim()) {
       return json({ error: "Name, contact and requested service are required." }, 400);
@@ -128,6 +126,7 @@ export async function onRequest({ request, env }) {
 
   // Public service enquiries are stored separately from tour bookings.
   if (path === "service-requests" && method === "POST") {
+    if (!(await allowRequest(env.DB,request,"service",8))) return json({error:"Too many requests. Please wait one minute and try again."},429,{"Retry-After":"60"});
     const data = await body(request);
     const allowedTypes = ["hotel", "transfer", "airport", "custom_trip"];
     const requestType = String(data?.requestType || "custom_trip");
