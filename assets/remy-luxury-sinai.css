@@ -31,3 +31,9 @@ footer{background:#0d292a;color:#f6f1e6}footer .brand-logo{filter:brightness(0) 
 .hero-banner-actions .actions{display:flex;gap:12px;flex-wrap:wrap}
 .hero-banner-actions .btn{min-height:48px}
 @media(max-width:700px){.hero-banner .hero-visual{aspect-ratio:16/9}.hero-banner-actions{width:calc(100% - 34px);padding:18px 0 22px;align-items:flex-start;flex-direction:column;gap:13px}.hero-banner-actions .hero-overline{font-size:12px}.hero-banner-actions .actions{width:100%;gap:9px}.hero-banner-actions .btn{font-size:11px;padding:12px 16px;min-height:44px}}
+
+
+/* Homepage banner heading: keep the artwork accessible to search and screen readers */
+.hero-banner-title{position:relative;z-index:2;width:min(1120px,calc(100% - 48px));margin:24px auto 0;text-align:center;color:var(--remy-ivory);font:500 clamp(25px,3.2vw,42px)/1.15 var(--serif);letter-spacing:-.035em}
+.hero-banner-title em{color:var(--remy-gold);font-weight:500}
+@media(max-width:700px){.hero-banner-title{width:calc(100% - 34px);margin:20px auto 0;font-size:clamp(23px,6vw,30px);line-height:1.2}}
