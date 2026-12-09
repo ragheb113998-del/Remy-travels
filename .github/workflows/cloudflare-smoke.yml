@@ -53,6 +53,24 @@ jobs:
             await new Promise(resolve => setTimeout(resolve, 5000));
           }
           if (!health) throw new Error("Production did not serve the latest health schema after 3 minutes (" + lastHealthStatus + ").");
+          // The health schema can predate this commit. Also wait for the route fix itself:
+          // the protected ImageKit auth endpoint must reach its admin-session guard (401),
+          // not be intercepted by the generic media handler (503).
+          if (process.env.GITHUB_EVENT_NAME === "push") {
+            let imagekitRouteReady = false;
+            let lastImagekitStatus = "not requested";
+            for (let attempt = 1; attempt <= 36; attempt++) {
+              const response = await fetch(base + "/api/media/imagekit-auth", { redirect: "follow", cache: "no-store" });
+              lastImagekitStatus = "HTTP " + response.status;
+              if (response.status === 401) {
+                imagekitRouteReady = true;
+                break;
+              }
+              console.log("Waiting for the ImageKit route fix to reach production (" + attempt + "/36; " + lastImagekitStatus + ").");
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            if (!imagekitRouteReady) throw new Error("Production ImageKit auth route did not reach its protected 401 response after 3 minutes (" + lastImagekitStatus + ").");
+          }
           if (health.ok !== true) throw new Error("/api/health did not return ok:true");
           for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "imagekitConfigured"]) {
             if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
