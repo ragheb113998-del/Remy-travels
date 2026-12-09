@@ -14,7 +14,7 @@ for(const width of [390,1440]){
    let data={};
    if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}else data={bookings:[]}}
-   else if(url.pathname==='/api/tours')data={tours:[]};
+   else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:'[]',video_url:''}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]'}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
