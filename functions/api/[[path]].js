@@ -146,7 +146,7 @@ export async function onRequest({ request, env }) {
     catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
   }
 
-  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
+  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.IMAGEKIT_PUBLIC_KEY && env.IMAGEKIT_PRIVATE_KEY) || Boolean(env.MEDIA) || Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET), imagekitConfigured: Boolean(env.IMAGEKIT_PUBLIC_KEY && env.IMAGEKIT_PRIVATE_KEY), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
 
   if (path === "login" && method === "POST") {
     if (!(await allowRequest(env.DB,request,"login",5))) return json({error:"Too many login attempts. Please wait one minute and try again."},429,{"Retry-After":"60"});
@@ -237,6 +237,19 @@ export async function onRequest({ request, env }) {
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
   }
+
+  if (path === "media/imagekit-auth" && method === "GET") {
+    const publicKey = String(env.IMAGEKIT_PUBLIC_KEY || "").trim();
+    const privateKey = String(env.IMAGEKIT_PRIVATE_KEY || "").trim();
+    if (!publicKey || !privateKey) return json({ error: "ImageKit is not configured. Add IMAGEKIT_PUBLIC_KEY and IMAGEKIT_PRIVATE_KEY in Cloudflare Pages Production environment variables." }, 503);
+    if (!(await allowRequest(env.DB, request, "imagekit-auth", 20))) return json({ error: "Too many upload authorization requests. Wait one minute and retry." }, 429, { "Retry-After": "60" });
+    const token = crypto.randomUUID();
+    const expire = Math.floor(Date.now() / 1000) + 10 * 60;
+    const key = await crypto.subtle.importKey("raw", encoder.encode(privateKey), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    const signature = Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(token + expire))), b => b.toString(16).padStart(2, "0")).join("");
+    return json({ token, expire, signature, publicKey, folder: "/remy-travels/tours" }, 200, { "Cache-Control": "no-store" });
+  }
+
 
   if (path === "me" && method === "GET") return json({ ok: true });
 
