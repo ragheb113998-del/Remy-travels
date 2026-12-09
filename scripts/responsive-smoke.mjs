@@ -76,7 +76,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
    if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
-   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');\n   if(!state.identityStylesheet)errors.push(path+' '+width+'px: REMY identity stylesheet did not load');
+   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
+   if(!state.identityStylesheet)errors.push(path+' '+width+'px: REMY identity stylesheet did not load');
    results.push({path,viewport:width,...state,overflow});
   }catch(e){errors.push(path+' '+width+'px: '+e.message)}
  }
