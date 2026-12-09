@@ -72,6 +72,9 @@ async function ensureTourMediaColumns(db) {
   }
 }
 
+async function ensureSiteSettings(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
+}
 async function body(request) {
   try { return await request.json(); } catch { return null; }
 }
@@ -82,6 +85,7 @@ export async function onRequest({ request, env }) {
 
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
+  try { await ensureSiteSettings(env.DB); } catch { return json({ error: "Could not prepare website settings storage." }, 503); }
 
   // Upgrade older D1 databases automatically before using the media columns.
   if (path === "tours" || path.startsWith("tours/")) {
@@ -164,6 +168,37 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "me" && method === "GET") return json({ ok: true });
+
+  if (path === "site-settings" && method === "GET") {
+    const rows = await env.DB.prepare("SELECT setting_key, setting_value FROM site_settings").all();
+    const settings = {};
+    for (const row of rows.results || []) { try { settings[row.setting_key] = JSON.parse(row.setting_value); } catch { settings[row.setting_key] = row.setting_value; } }
+    return json({ settings });
+  }
+  if (path === "site-settings" && method === "PUT") {
+    const data = await body(request);
+    if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
+    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
+    for (const key of allowed) {
+      if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
+        const value = String(data.settings[key] ?? "").slice(0,3000);
+        await env.DB.prepare("INSERT INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=datetime('now')").bind(key,JSON.stringify(value)).run();
+      }
+    }
+    return json({ ok: true });
+  }
+  if (path === "tours/manage" && method === "GET") {
+    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url FROM tours ORDER BY sort_order,name").all();
+    return json({ tours: rows.results || [] });
+  }
+  const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
+  if (visibilityMatch && method === "PATCH") {
+    const data = await body(request);
+    if (!data || typeof data.active !== "boolean") return json({ error: "Visibility must be true or false." }, 400);
+    const result = await env.DB.prepare("UPDATE tours SET active=?,updated_at=datetime('now') WHERE id=?").bind(data.active ? 1 : 0, Number(visibilityMatch[1])).run();
+    if (!result.meta.changes) return json({ error: "Tour not found." }, 404);
+    return json({ ok: true, active: data.active });
+  }
 
   if (path === "bookings" && method === "GET") {
     const rows = await env.DB.prepare("SELECT * FROM bookings ORDER BY created_at DESC LIMIT 500").all();
