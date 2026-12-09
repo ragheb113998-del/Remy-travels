@@ -1,8 +1,4 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+const corsHeaders = {};
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
@@ -55,7 +51,16 @@ function sessionCookie(value, maxAge = 28800) {
   return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
-async function ensureTourMediaColumns(db) {
+async function allowRequest(db, request, scope, limit) {
+ const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+ const bucket=Math.floor(Date.now()/60000);
+ const key=scope+":"+ip.slice(0,80)+":"+bucket;
+ await db.prepare("CREATE TABLE IF NOT EXISTS request_limits (key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 0)").run();
+ const result=await db.prepare("INSERT INTO request_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits").bind(key,bucket).first();
+ if(bucket%10===0) await db.prepare("DELETE FROM request_limits WHERE bucket < ?").bind(bucket-2).run();
+ return Number(result?.hits||0)<=limit;
+}
+\nasync function ensureTourMediaColumns(db) {
   const info = await db.prepare("PRAGMA table_info(tours)").all();
   const columns = new Set((info.results || []).map(column => column.name));
   if (!columns.has("image_urls")) {
@@ -71,7 +76,7 @@ async function body(request) {
 }
 
 export async function onRequest({ request, env }) {
-  if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
 
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
@@ -86,6 +91,7 @@ export async function onRequest({ request, env }) {
   if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) });
 
   if (path === "login" && method === "POST") {
+    if (!(await allowRequest(env.DB,request,"login",5))) return json({error:"Too many login attempts. Please wait one minute and try again."},429,{"Retry-After":"60"});
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Admin secrets are not configured." }, 503);
     const data = await body(request);
     if (!data || typeof data.password !== "string" || data.password !== env.ADMIN_PASSWORD) {
@@ -100,6 +106,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "bookings" && method === "POST") {
+    if (!(await allowRequest(env.DB,request,"booking",8))) return json({error:"Too many requests. Please wait one minute and try again."},429,{"Retry-After":"60"});
     const data = await body(request);
     if (!data || !String(data.name || "").trim() || !String(data.contact || "").trim() || !String(data.service || "").trim()) {
       return json({ error: "Name, contact and requested service are required." }, 400);
@@ -119,6 +126,7 @@ export async function onRequest({ request, env }) {
 
   // Public service enquiries are stored separately from tour bookings.
   if (path === "service-requests" && method === "POST") {
+    if (!(await allowRequest(env.DB,request,"service",8))) return json({error:"Too many requests. Please wait one minute and try again."},429,{"Retry-After":"60"});
     const data = await body(request);
     const allowedTypes = ["hotel", "transfer", "airport", "custom_trip"];
     const requestType = String(data?.requestType || "custom_trip");
