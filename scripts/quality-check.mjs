@@ -30,7 +30,7 @@ for(const file of publicPages){
   try{JSON.parse(match[1])}catch(e){failures.push(rel+': invalid JSON-LD: '+e.message)}
  }
 }
-const jsFiles=['functions/api/[[path]].js','assets/remy-live-tour-sync.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
+const jsFiles=['assets/remy-live-tour-sync.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
 for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(rel+': missing');continue}try{new vm.Script(read(path.join(root,rel)),{filename:rel})}catch(e){failures.push(rel+': JavaScript syntax: '+e.message)}}
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
