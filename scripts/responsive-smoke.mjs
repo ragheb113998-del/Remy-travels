@@ -3,14 +3,16 @@ const browser=await chromium.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admin.html'];
 const errors=[],results=[];
 for(const width of [390,1440]){
- const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});\n let capturedBooking=null;
+ const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+ let capturedBooking=null;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)'))errors.push(width+'px console '+page.url()+': '+m.text())});
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.startsWith('/api/')){
    let data={};
-   if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};\n   else if(url.pathname==='/api/bookings'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}};
+   if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
+   else if(url.pathname==='/api/bookings'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}};
    else if(url.pathname==='/api/tours')data={tours:[]};
    else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
    else data={error:'Mocked API response'};
