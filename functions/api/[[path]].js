@@ -356,7 +356,7 @@ if (path === "media/upload" && method === "POST") {
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
  const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
  if (!img && !vid) return json({error:"Unsupported file type."},415);
- if(file.size<16 || file.size>(vid?104857600:15728640)) return json({error:"File is empty or too large."},413);
+ if(file.size<16 || file.size>(vid?104857600:26214400)) return json({error:"File is empty or too large."},413);
  const bytes=new Uint8Array(await file.arrayBuffer());
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
  const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
