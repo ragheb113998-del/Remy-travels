@@ -1,0 +1,19 @@
+name: REMY website quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check source JavaScript, inline scripts, SEO metadata and sitemap coverage
+        run: node scripts/quality-check.mjs
