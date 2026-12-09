@@ -71,6 +71,7 @@
    if(heroImage&&images[0]){heroImage.src=images[0];heroImage.alt=(tour.name||'REMY TRAVELS experience')+' in South Sinai, Egypt';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';}
    const price=document.querySelector('.hero .price');if(price)price.textContent='Price: '+(tour.price||'On request')+' · Duration: '+(tour.duration||'Flexible');
    buildGallery(tour,images);
+   if(window.MutationObserver&&!document.getElementById('remy-gallery-observer')){const marker=document.createElement('i');marker.id='remy-gallery-observer';marker.hidden=true;document.body.append(marker);const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('.media-section,.media-gallery,#remy-live-gallery'))node.remove();else node.querySelectorAll?.('.media-section,.media-gallery,#remy-live-gallery').forEach(el=>el.remove())})));observer.observe(document.body,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),8000);}
    const description=document.querySelector('meta[name="description"]');if(description&&tour.description)description.content=tour.description.slice(0,300);
    const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle&&tour.name)ogTitle.content=tour.name+' | REMY TRAVELS';
    const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription&&tour.description)ogDescription.content=tour.description.slice(0,300);
