@@ -8,6 +8,7 @@ const labels={en:'Language',ar:'اللغة',ru:'Язык'};
 function language(){
  try{return localStorage.getItem('remy-language')||document.documentElement.lang||'en'}catch{return document.documentElement.lang||'en'}
 }
+function hasSavedLanguage(){try{return Boolean(localStorage.getItem('remy-language'))}catch{return false}}
 function switcher(){
  const nav=document.querySelector('.nav .wrap')||document.querySelector('header .wrap');
  if(!nav)return;
@@ -57,6 +58,11 @@ function showNotice(message){
 }
 function hideNotice(){document.querySelector('.remy-language-notice')?.remove()}
 switcher();
-const current=language();
-if(current!=='en')apply(current);
+if(hasSavedLanguage()){const current=language();if(current!=='en')apply(current)}
+else{
+ fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+  const preferred=data?.settings?.defaultLanguage;
+  if(preferred&&supported.includes(preferred)&&preferred!=='en'){try{localStorage.setItem('remy-language',preferred)}catch{};apply(preferred)}
+ }).catch(()=>{});
+}
 })();
