@@ -1,53 +1,56 @@
-/* REMY TRAVELS — unified editorial tour detail layout */
-:root{--rt-forest:#123b3b;--rt-teal:#4f9994;--rt-gold:#d5b778;--rt-ivory:#f5f1e8;--rt-ink:#172d2b;--rt-line:#ded8ca}
-html{scroll-behavior:smooth;scroll-padding-top:100px}body{background:var(--rt-ivory)!important;color:var(--rt-ink)!important;font-family:'DM Sans',Arial,sans-serif!important}
-.nav{position:sticky!important;top:0;z-index:50;background:rgba(245,241,232,.96)!important;backdrop-filter:blur(14px);border-bottom:1px solid #123b3b20!important;padding:13px 0!important;box-shadow:0 6px 24px #123b3b0a}
-.brand-logo{width:205px!important;max-height:58px!important}
-main.wrap{width:min(1240px,calc(100% - 64px))!important}
-.crumb{padding:15px 0 0;color:#748078!important;font-size:11px!important;letter-spacing:.04em}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.92fr);grid-template-rows:auto auto auto;column-gap:42px;align-items:center;padding:56px 0 42px!important;min-height:570px}
-.hero .eyebrow{grid-column:1;grid-row:1;color:#a17a3a!important;letter-spacing:.2em!important;font-size:11px!important}
-.hero h1{grid-column:1;grid-row:2;font:500 clamp(42px,5.2vw,72px)/1.03 'Playfair Display',Georgia,serif!important;letter-spacing:-.05em!important;color:var(--rt-forest)!important;margin:14px 0 16px!important;max-width:700px}
-.hero>p{grid-column:1;grid-row:3;font-size:16px!important;line-height:1.85!important;color:#626f67!important;max-width:600px}
-.hero .photo{grid-column:2;grid-row:1/5;width:100%!important;height:450px!important;max-height:none!important;aspect-ratio:4/5!important;object-fit:cover!important;margin:0!important;border-radius:4px 90px 4px 4px;box-shadow:18px 18px 0 #d5b77844}
-.price{grid-column:1;grid-row:4;display:inline-flex!important;align-items:center;justify-self:start;margin:22px 0 0!important;padding:17px 24px!important;background:linear-gradient(120deg,#f0d69d,#d5b778)!important;border:0!important;border-radius:5px!important;color:#173b37!important;font:600 20px 'Playfair Display',Georgia,serif!important;box-shadow:0 12px 30px #9a793522}
-.booking-options{grid-template-columns:1fr 1fr!important;gap:16px!important;margin:8px 0 40px!important}
-.booking-choice{background:#fffdf8!important;border:1px solid var(--rt-line)!important;border-radius:7px!important;padding:25px!important;box-shadow:0 12px 34px #123b3b0b!important}
-.booking-choice.private-choice{background:var(--rt-forest)!important;color:#fff!important;border-color:var(--rt-forest)!important}
-.booking-choice h2{font:500 27px/1.15 'Playfair Display',Georgia,serif!important;color:inherit!important}
-.booking-choice p{font-size:13px!important;line-height:1.8!important;color:inherit!important;opacity:.78}
-.choice-label{color:#a17a3a!important;letter-spacing:.16em!important}
-.booking-choice.private-choice .choice-label{color:#e6c782!important}
-.btn{display:inline-flex!important;align-items:center;justify-content:center;border-radius:999px!important;background:var(--rt-gold)!important;color:var(--rt-forest)!important;padding:14px 23px!important;font-size:10px!important;font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase!important;transition:.2s ease}
-.btn:hover{background:var(--rt-forest)!important;color:#fff!important;transform:translateY(-2px)}
-.btn.alt,.booking-choice.private-choice .btn{background:#fffdf8!important;color:var(--rt-forest)!important}
-.content{grid-template-columns:1fr 1fr!important;gap:18px!important;padding:12px 0 28px!important}
-.panel{background:#fffdf8!important;border:1px solid var(--rt-line)!important;border-radius:7px!important;padding:30px!important;box-shadow:0 12px 34px #123b3b09!important}
-.panel h2{font:500 31px/1.15 'Playfair Display',Georgia,serif!important;color:var(--rt-forest)!important}
-.panel h3{font:500 21px 'Playfair Display',Georgia,serif!important;color:#427c73!important}
-.panel p,.panel li{font-size:13px!important;line-height:1.9!important;color:#647068!important}
-.panel li::marker{color:#b9955e}
-.editorial-field-notes{margin:18px 0}
-.media-section,.media-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 40px}
-.media-section img,.media-gallery img{width:100%;height:190px;object-fit:cover;border-radius:6px}
-.media-section .tour-reel,.media-gallery .tour-reel{grid-column:span 2;border-radius:6px;overflow:hidden}
-.footer{margin-top:45px!important;background:var(--rt-forest)!important;color:#f5f1e8!important;border:0!important;padding:38px 0 55px!important}
-.footer a{color:var(--rt-gold)!important}
-.tour-mobile-actions{background:rgba(18,59,59,.98)!important;border-color:#d5b778!important}
-.tour-mobile-actions .group-action{background:var(--rt-gold)!important;color:var(--rt-forest)!important}
-.tour-mobile-actions .private-action{border-color:#d5b778!important;color:#fff!important}
+/* REMY TRAVELS — editorial detail pages, scoped away from homepage */
+@supports selector(body:has(main .crumb)){
+body:has(main .crumb){background:#f5f1e8;color:#172d2b;font-family:'DM Sans',Arial,sans-serif;line-height:1.75}
+body:has(main .crumb) .nav{position:sticky;top:0;z-index:50;background:rgba(245,241,232,.96);backdrop-filter:blur(14px);padding:13px 0;border-bottom:1px solid #123b3b20;box-shadow:0 6px 24px #123b3b0a}
+body:has(main .crumb) .brand-logo{width:205px;max-height:58px}
+body:has(main .crumb) main.wrap{width:min(1240px,calc(100% - 64px))}
+body:has(main .crumb) .crumb{padding:15px 0 0;color:#748078;font-size:11px;letter-spacing:.04em}
+body:has(main .crumb) .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.92fr);grid-template-rows:auto auto auto;column-gap:42px;align-items:center;padding:56px 0 42px;min-height:570px}
+body:has(main .crumb) .hero .eyebrow{grid-column:1;grid-row:1;color:#a17a3a;letter-spacing:.2em;font-size:11px}
+body:has(main .crumb) .hero h1{grid-column:1;grid-row:2;font:500 clamp(42px,5.2vw,72px)/1.03 'Playfair Display',Georgia,serif;letter-spacing:-.05em;color:#123b3b;margin:14px 0 16px;max-width:700px}
+body:has(main .crumb) .hero>p{grid-column:1;grid-row:3;font-size:16px;line-height:1.85;color:#626f67;max-width:600px}
+body:has(main .crumb) .hero .photo{grid-column:2;grid-row:1/5;width:100%;height:450px;max-height:none;aspect-ratio:4/5;object-fit:cover;margin:0;border-radius:4px 90px 4px 4px;box-shadow:18px 18px 0 #d5b77844}
+body:has(main .crumb) .price{grid-column:1;grid-row:4;display:inline-flex;align-items:center;justify-self:start;margin:22px 0 0;padding:17px 24px;background:linear-gradient(120deg,#f0d69d,#d5b778);border:0;border-radius:5px;color:#173b37;font:600 20px 'Playfair Display',Georgia,serif;box-shadow:0 12px 30px #9a793522}
+body:has(main .crumb) .booking-options{grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 40px}
+body:has(main .crumb) .booking-choice{background:#fffdf8;border:1px solid #ded8ca;border-radius:7px;padding:25px;box-shadow:0 12px 34px #123b3b0b}
+body:has(main .crumb) .booking-choice.private-choice{background:#123b3b;color:#fff;border-color:#123b3b}
+body:has(main .crumb) .booking-choice h2{font:500 27px/1.15 'Playfair Display',Georgia,serif;color:inherit}
+body:has(main .crumb) .booking-choice p{font-size:13px;line-height:1.8;color:inherit;opacity:.78}
+body:has(main .crumb) .choice-label{color:#a17a3a;letter-spacing:.16em}
+body:has(main .crumb) .booking-choice.private-choice .choice-label{color:#e6c782}
+body:has(main .crumb) .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#d5b778;color:#123b3b;padding:14px 23px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:.2s ease}
+body:has(main .crumb) .btn:hover{background:#123b3b;color:#fff;transform:translateY(-2px)}
+body:has(main .crumb) .btn.alt,body:has(main .crumb) .booking-choice.private-choice .btn{background:#fffdf8;color:#123b3b}
+body:has(main .crumb) .content{grid-template-columns:1fr 1fr;gap:18px;padding:12px 0 28px}
+body:has(main .crumb) .panel{background:#fffdf8;border:1px solid #ded8ca;border-radius:7px;padding:30px;box-shadow:0 12px 34px #123b3b09}
+body:has(main .crumb) .panel h2{font:500 31px/1.15 'Playfair Display',Georgia,serif;color:#123b3b}
+body:has(main .crumb) .panel h3{font:500 21px 'Playfair Display',Georgia,serif;color:#427c73}
+body:has(main .crumb) .panel p,body:has(main .crumb) .panel li{font-size:13px;line-height:1.9;color:#647068}
+body:has(main .crumb) .panel li::marker{color:#b9955e}
+body:has(main .crumb) .editorial-field-notes{margin:18px 0}
+body:has(main .crumb) .media-section,body:has(main .crumb) .media-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 40px}
+body:has(main .crumb) .media-section img,body:has(main .crumb) .media-gallery img{width:100%;height:190px;object-fit:cover;border-radius:6px}
+body:has(main .crumb) .media-section .tour-reel,body:has(main .crumb) .media-gallery .tour-reel{grid-column:span 2;border-radius:6px;overflow:hidden}
+body:has(main .crumb) .footer{margin-top:45px;background:#123b3b;color:#f5f1e8;border:0;padding:38px 0 55px}
+body:has(main .crumb) .footer a{color:#d5b778}
+body:has(main .crumb) .tour-mobile-actions{background:rgba(18,59,59,.98);border-color:#d5b778}
+body:has(main .crumb) .tour-mobile-actions .group-action{background:#d5b778;color:#123b3b}
+body:has(main .crumb) .tour-mobile-actions .private-action{border-color:#d5b778;color:#fff}
 @media(max-width:760px){
- main.wrap{width:calc(100% - 34px)!important}.brand-logo{width:165px!important}
- .hero{display:flex!important;flex-direction:column!important;align-items:stretch!important;min-height:0!important;padding:28px 0 24px!important;gap:12px!important}
- .hero .eyebrow{order:0}.hero h1{order:1;font-size:clamp(38px,10.5vw,56px)!important;margin:8px 0!important}
- .hero>p{order:2;font-size:14px!important;margin:0!important}
- .hero .photo{order:3;width:100%!important;height:auto!important;aspect-ratio:1.25!important;max-height:360px!important;border-radius:5px 55px 5px 5px!important;margin:12px 0 0!important}
- .price{order:4;margin:8px 0 0!important;font-size:18px!important}
- .booking-options{grid-template-columns:1fr!important;margin:14px 0 28px!important}
- .booking-choice{padding:21px!important}.content{grid-template-columns:1fr!important;padding:5px 0 20px!important}
- .panel{padding:22px!important}.panel h2{font-size:27px!important}
- .media-section,.media-gallery{grid-template-columns:1fr 1fr!important;gap:8px}
- .media-section img,.media-gallery img{height:145px}
- .media-section .tour-reel,.media-gallery .tour-reel{grid-column:1/-1}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+body:has(main .crumb) main.wrap{width:calc(100% - 34px)}
+body:has(main .crumb) .brand-logo{width:165px}
+body:has(main .crumb) .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:28px 0 24px;gap:12px}
+body:has(main .crumb) .hero .eyebrow{order:0}
+body:has(main .crumb) .hero h1{order:1;font-size:clamp(38px,10.5vw,56px);margin:8px 0}
+body:has(main .crumb) .hero>p{order:2;font-size:14px;margin:0}
+body:has(main .crumb) .hero .photo{order:3;width:100%;height:auto;aspect-ratio:1.25;max-height:360px;border-radius:5px 55px 5px 5px;margin:12px 0 0}
+body:has(main .crumb) .price{order:4;margin:8px 0 0;font-size:18px}
+body:has(main .crumb) .booking-options{grid-template-columns:1fr;margin:14px 0 28px}
+body:has(main .crumb) .booking-choice{padding:21px}
+body:has(main .crumb) .content{grid-template-columns:1fr;padding:5px 0 20px}
+body:has(main .crumb) .panel{padding:22px}
+body:has(main .crumb) .panel h2{font-size:27px}
+body:has(main .crumb) .media-section,body:has(main .crumb) .media-gallery{grid-template-columns:1fr 1fr;gap:8px}
+body:has(main .crumb) .media-section img,body:has(main .crumb) .media-gallery img{height:145px}
+body:has(main .crumb) .media-section .tour-reel,body:has(main .crumb) .media-gallery .tour-reel{grid-column:1/-1}
+}}
