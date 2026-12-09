@@ -36,7 +36,7 @@ jobs:
           const healthResponse = await get("/api/health");
           const health = await healthResponse.json();
           if (health.ok !== true) throw new Error("/api/health did not return ok:true");
-          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured"]) {
+          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "imagekitConfigured"]) {
             if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
           }
           console.log("Production configuration flags: " + JSON.stringify({
@@ -44,6 +44,7 @@ jobs:
             adminPasswordConfigured: health.adminPasswordConfigured,
             sessionSecretConfigured: health.sessionSecretConfigured,
             mediaStorageConfigured: health.mediaStorageConfigured,
+            imagekitConfigured: health.imagekitConfigured,
             cloudinaryConfigured: typeof health.cloudinaryConfigured === "boolean" ? health.cloudinaryConfigured : undefined
           }));
           if (!health.databaseConfigured) throw new Error("Production D1 binding is not configured.");
@@ -71,6 +72,13 @@ jobs:
             const response = await fetch(base + path);
             if (response.status !== 401) throw new Error(path + " should require authentication; received HTTP " + response.status);
             console.log(path + ": HTTP 401; unauthenticated access blocked.");
+          }
+          if (process.env.GITHUB_EVENT_NAME === "push") {
+            const imagekitAuthWithoutSession = await fetch(base + "/api/media/imagekit-auth");
+            if (imagekitAuthWithoutSession.status !== 401) throw new Error("/api/media/imagekit-auth should require an admin session; received HTTP " + imagekitAuthWithoutSession.status);
+            console.log("/api/media/imagekit-auth: HTTP 401; unauthenticated upload authorization blocked.");
+          } else {
+            console.log("ImageKit route authorization check deferred until the new route is deployed to production.");
           }
           const uploadWithoutSession = await fetch(base + "/api/media/upload", { method: "POST" });
           if (uploadWithoutSession.status !== 401) {
