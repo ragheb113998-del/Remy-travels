@@ -1,0 +1,38 @@
+import { chromium } from 'playwright';
+const browser=await chromium.launch({headless:true});
+const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admin.html'];
+const errors=[],results=[];
+for(const width of [390,1440]){
+ const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+ page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
+ await page.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.pathname.startsWith('/api/')){
+   let data={};
+   if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
+   else if(url.pathname==='/api/tours')data={tours:[]};
+   else if(url.pathname==='/api/pages')data={page:null};
+   else data={error:'Mocked API response'};
+   const status=url.pathname==='/api/me'?401:200;
+   await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
+  }
+  if(url.origin!=='http://127.0.0.1:4173'){await route.abort();return}
+  await route.continue();
+ });
+ for(const path of cases){
+  try{
+   const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
+   await page.waitForTimeout(350);
+   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,languageControl:!!document.querySelector('.remy-language-control select')}));
+   const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
+   if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
+   if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
+   if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
+   results.push({path,viewport:width,...state,overflow});
+  }catch(e){errors.push(path+' '+width+'px: '+e.message)}
+ }
+ await page.close();
+}
+await browser.close();
+console.log(JSON.stringify({tested:results.length,results,errors},null,2));
+if(errors.length)process.exit(1);
