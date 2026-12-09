@@ -11,6 +11,15 @@ const path=location.pathname.endsWith('/')?location.pathname:location.pathname+'
 const tourMatch=path.match(/^\/tours\/([a-z0-9-]+)\/$/);
 const pageKey=map[path]||(tourMatch?'tour-'+tourMatch[1]:null);
 if(!pageKey)return;
+const basePage={
+ title:document.title,
+ description:document.querySelector('meta[name="description"]')?.content||'',
+ ogTitle:document.querySelector('meta[property="og:title"]')?.content||'',
+ ogDescription:document.querySelector('meta[property="og:description"]')?.content||'',
+ h1:document.querySelector('.hero h1')?.textContent||'',
+ lead:document.querySelector('.hero-lead,.dek,.hero p')?.textContent||'',
+ guideContent:pageKey.startsWith('guide-')?document.querySelector('.content')?.cloneNode(true):null
+};
 const supported=['en','ar','ru'];
 const mediaStyle=document.createElement('style');mediaStyle.id='remy-responsive-media';mediaStyle.textContent='img,video,iframe{max-width:100%}img{height:auto}';(document.head||document.documentElement).append(mediaStyle);
 function language(){try{return localStorage.getItem('remy-language')||document.documentElement.lang||'en'}catch{return document.documentElement.lang||'en'}}
@@ -58,7 +67,17 @@ async function apply(lang){
   const response=await fetch('/api/pages?slug='+encodeURIComponent(pageKey)+'&lang='+encodeURIComponent(lang),{cache:'no-store'});
   if(!response.ok)throw new Error('Translation unavailable');
   const data=await response.json(),page=data.page;
-  if(!page){document.documentElement.lang='en';document.documentElement.dir='ltr';document.querySelector('.remy-localized-copy')?.remove();if(lang==='en')hideNotice();else showNotice('This page is currently available in English.');return}
+  if(!page){
+   document.documentElement.lang='en';document.documentElement.dir='ltr';document.title=basePage.title;
+   const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=basePage.description;
+   const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=basePage.ogTitle;
+   const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.content=basePage.ogDescription;
+   const h1=document.querySelector('.hero h1');if(h1)h1.textContent=basePage.h1;
+   const lead=document.querySelector('.hero-lead,.dek,.hero p');if(lead)lead.textContent=basePage.lead;
+   document.querySelector('.remy-localized-copy')?.remove();
+   if(basePage.guideContent){const current=document.querySelector('.content');if(current)current.replaceWith(basePage.guideContent.cloneNode(true))}
+   if(lang==='en')hideNotice();else showNotice('This page is currently available in English.');return
+  }
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   const h1Text=String(page.title||'').replace(/\s*\|\s*REMY TRAVELS.*$/i,'');
   document.title=/REMY TRAVELS/i.test(page.title)?page.title:page.title+' | REMY TRAVELS';
