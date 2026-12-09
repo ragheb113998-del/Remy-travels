@@ -238,6 +238,33 @@ export async function onRequest({ request, env }) {
     return json({ error: "Authentication required." }, 401);
   }
 
+  if (path === "media/imagekit-check" && method === "GET") {
+    if (!(await allowRequest(env.DB, request, "imagekit-check", 3))) return json({ error: "Diagnostic limit reached. Wait one minute and retry." }, 429, { "Retry-After": "60" });
+    const publicKey = String(env.IMAGEKIT_PUBLIC_KEY || "").trim();
+    const privateKey = String(env.IMAGEKIT_PRIVATE_KEY || "").trim();
+    if (!publicKey || !privateKey) return json({ ok: false, configured: false, publicKeyFormatValid: publicKey.startsWith("public_"), privateKeyFormatValid: privateKey.startsWith("private_"), message: "ImageKit keys are missing." }, 503);
+    let upstream;
+    try {
+      upstream = await fetch("https://api.imagekit.io/v1/files?limit=1", {
+        headers: { Authorization: "Basic " + btoa(privateKey + ":") }
+      });
+    } catch {
+      return json({ ok: false, configured: true, publicKeyFormatValid: publicKey.startsWith("public_"), privateKeyFormatValid: privateKey.startsWith("private_"), message: "Could not reach ImageKit API from the server." }, 502);
+    }
+    const requestId = upstream.headers.get("x-ik-requestId") || "";
+    const payload = await upstream.json().catch(() => ({}));
+    return json({
+      ok: upstream.ok,
+      configured: true,
+      publicKeyFormatValid: publicKey.startsWith("public_"),
+      privateKeyFormatValid: privateKey.startsWith("private_"),
+      privateKeyAccepted: upstream.ok,
+      imagekitStatus: upstream.status,
+      requestId,
+      message: upstream.ok ? "ImageKit accepted the private API key." : String(payload.message || "ImageKit rejected the private API key or account.")
+    }, 200, { "Cache-Control": "no-store" });
+  }
+
   if (path === "media/imagekit-auth" && method === "GET") {
     if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({ error: "Authentication required." }, 401);
     const publicKey = String(env.IMAGEKIT_PUBLIC_KEY || "").trim();
