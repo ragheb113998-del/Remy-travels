@@ -427,4 +427,22 @@ document.getElementById('bookingForm').onsubmit=e=>{e.preventDefault();saveEnqui
  }
 })();
 </script>
+<script>
+(function(){
+  fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(result=>{
+    const s=result&&result.settings;if(!s)return;
+    const setText=(selector,value)=>{if(!value)return;const el=document.querySelector(selector);if(el)el.textContent=value};
+    if(s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle}
+    else if(s.siteTitle){document.title=document.title.replace(/^REMY TRAVELS/,s.siteTitle)}
+    if(s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
+    setText('.hero-overline',s.tagline);setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro);
+    if(s.whatsapp){const number=String(s.whatsapp).replace(/[^0-9]/g,'');if(number)document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href='https://wa.me/'+number)}
+    if(s.contactPhone){document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.href='tel:'+s.contactPhone.replace(/[^0-9+]/g,''))}
+    if(s.instagram){document.querySelectorAll('a[href*="instagram.com"]').forEach(a=>a.href=s.instagram)}
+    if(s.googleMaps){document.querySelectorAll('a[href*="maps.google"],a[href*="goo.gl/maps"]').forEach(a=>a.href=s.googleMaps)}
+    if(s.announcement&&!document.querySelector('.remy-site-announcement')){const bar=document.createElement('div');bar.className='remy-site-announcement';bar.textContent=s.announcement;bar.style.cssText='padding:9px 16px;text-align:center;background:#17251e;color:#f5ead7;font:11px/1.4 Arial,sans-serif;letter-spacing:.04em';document.body.prepend(bar)}
+    if(s.footerText){const footer=document.querySelector('footer');if(footer){let note=footer.querySelector('.remy-footer-note');if(!note){note=document.createElement('p');note.className='remy-footer-note';footer.append(note)}note.textContent=s.footerText}}
+  }).catch(()=>{});
+})();
+</script>
 </body></html>
