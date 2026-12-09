@@ -21,11 +21,11 @@ function switcher(){
   return;
  }
  const add=()=>{
-  const host=document.body||document.documentElement;
+  const host=document.body;
   if(!host){document.addEventListener('DOMContentLoaded',add,{once:true});return}
   if(document.querySelector('.remy-language-control'))return;
   const wrap=document.createElement('label');wrap.className='remy-language-control';
-  wrap.style.cssText='position:fixed;top:12px;right:12px;z-index:99999;display:flex;align-items:center;gap:7px;margin:0;padding:4px 6px;border:1px solid #b9955e;border-radius:6px;background:rgba(244,240,231,.96);color:#17231d;font:600 11px Arial,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.12)';
+  wrap.style.cssText='position:fixed;top:12px;left:12px;right:auto;z-index:99999;display:flex;align-items:center;gap:7px;margin:0;padding:4px 6px;border:1px solid #b9955e;border-radius:6px;background:rgba(244,240,231,.96);color:#17231d;font:600 11px Arial,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.12)';
   const select=document.createElement('select');select.setAttribute('aria-label','Choose website language');
   select.style.cssText='border:1px solid #b9955e;border-radius:4px;padding:7px 9px;background:transparent;color:inherit;font:inherit;max-width:130px';
   [['en','English'],['ar','العربية'],['ru','Русский']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)});
