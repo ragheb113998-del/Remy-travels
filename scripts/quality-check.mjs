@@ -24,7 +24,7 @@ for(const file of publicPages){
  for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
   const attrs=match[1],code=match[2];
   if(/application\/ld\+json/i.test(attrs)||!code.trim())continue;
-  try{new vm.Script(code,{filename:rel+' inline script'})}catch(e){failures.push(rel+': inline JavaScript syntax: '+e.message)}
+  try{new vm.Script(code,{filename:rel+' inline script'})}catch(e){failures.push(rel+': inline JavaScript syntax: '+e.stack||e.message)}
  }
  for(const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
   try{JSON.parse(match[1])}catch(e){failures.push(rel+': invalid JSON-LD: '+e.message)}
