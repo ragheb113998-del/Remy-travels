@@ -164,7 +164,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "site-settings/public" && method === "GET") {
-    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
