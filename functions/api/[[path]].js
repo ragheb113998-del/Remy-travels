@@ -55,7 +55,16 @@ function sessionCookie(value, maxAge = 28800) {
   return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
-async function ensureTourMediaColumns(db) {
+async function allowRequest(db, request, scope, limit) {
+ const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+ const bucket=Math.floor(Date.now()/60000);
+ const key=scope+":"+ip.slice(0,80)+":"+bucket;
+ await db.prepare("CREATE TABLE IF NOT EXISTS request_limits (key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 0)").run();
+ const result=await db.prepare("INSERT INTO request_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits").bind(key,bucket).first();
+ if(bucket%10===0) await db.prepare("DELETE FROM request_limits WHERE bucket < ?").bind(bucket-2).run();
+ return Number(result?.hits||0)<=limit;
+}
+\nasync function ensureTourMediaColumns(db) {
   const info = await db.prepare("PRAGMA table_info(tours)").all();
   const columns = new Set((info.results || []).map(column => column.name));
   if (!columns.has("image_urls")) {
@@ -71,7 +80,7 @@ async function body(request) {
 }
 
 export async function onRequest({ request, env }) {
-  if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
 
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
