@@ -49,6 +49,7 @@ function showNotice(message){
 function hideNotice(){document.querySelector('.remy-language-notice')?.remove()}
 async function apply(lang){
  if(!supported.includes(lang))lang='en';
+ switcher();
  const existing=path==='/'?document.getElementById('lang'):null;
  if(existing&&existing.value!==lang){existing.value=lang;existing.dispatchEvent(new Event('change'));return}
  const select=document.querySelector('.remy-language-control select');if(select)select.value=lang;
@@ -91,6 +92,7 @@ async function apply(lang){
  }catch(e){console.warn('REMY translation could not be loaded',e);showNotice('English content is shown while this translation loads.')}
 }
 switcher();
+window.addEventListener('load',switcher,{once:true});
 if(hasSavedLanguage()){const current=language();if(current!=='en')apply(current)}
 else{fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{const preferred=data?.settings?.defaultLanguage;if(preferred&&supported.includes(preferred)&&preferred!=='en'){try{localStorage.setItem('remy-language',preferred)}catch{};apply(preferred)}}).catch(()=>{})}
 })();
