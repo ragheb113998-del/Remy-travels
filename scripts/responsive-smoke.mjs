@@ -12,7 +12,7 @@ for(const width of [390,1440]){
   if(url.pathname.startsWith('/api/')){
    let data={};
    if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
-   else if(url.pathname==='/api/bookings'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}};
+   else if(url.pathname==='/api/bookings'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}
    else if(url.pathname==='/api/tours')data={tours:[]};
    else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
    else data={error:'Mocked API response'};
