@@ -155,10 +155,10 @@ body:has(#loginView),body:has(#dashboard){background:#eef1eb;color:var(--remy-in
 .loginwrap{background:radial-gradient(circle at 80% 12%,rgba(169,199,189,.28),transparent 32%),linear-gradient(135deg,var(--remy-deep),var(--remy-ink))}
 .loginbox{border-radius:8px;background:var(--remy-paper);box-shadow:0 35px 100px rgba(0,0,0,.28)}
 .loginbox .logo{color:var(--remy-ink);font-family:var(--serif);letter-spacing:.12em}
-.loginbox .logo:before{border-color:var(--remy-coral);color:var(--remy-coral);box-shadow:inset 0 0 0 4px var(--remy-paper),inset 0 0 0 5px rgba(200,121,91,.35)}
+.loginbox .logo:before{border-color:var(--remy-coral);color:var(--remy-coral);box-shadow:inset 0 0 0 4px var(--remy-paper),inset 0 0 0 5px rgba(213,183,120,.35)}
 .sidebar{background:var(--remy-deep);border-right:1px solid rgba(255,255,255,.08)}
 .sidebar .logo{font-family:var(--serif);letter-spacing:.17em}
-.sidebar .logo:before{border-color:var(--remy-coral);color:#edc6a4;box-shadow:inset 0 0 0 4px var(--remy-deep),inset 0 0 0 5px rgba(200,121,91,.38)}
+.sidebar .logo:before{border-color:var(--remy-coral);color:#edc6a4;box-shadow:inset 0 0 0 4px var(--remy-deep),inset 0 0 0 5px rgba(213,183,120,.38)}
 .sublogo{color:#c8b99e}
 .nav button.active,.nav button:hover{background:#21434a}
 .nav .ico{color:#e5b896}
