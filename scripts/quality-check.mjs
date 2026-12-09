@@ -32,6 +32,14 @@ for(const file of publicPages){
 }
 const jsFiles=['assets/remy-live-tour-sync.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
 for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(rel+': missing');continue}try{new vm.Script(read(path.join(root,rel)),{filename:rel})}catch(e){failures.push(rel+': JavaScript syntax: '+e.message)}}
+const apiSource=read(path.join(root,'functions/api/[[path]].js'));
+const authGate=apiSource.indexOf('if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET)))');
+const mediaUpload=apiSource.indexOf('if (path === "media/upload" && method === "POST")');
+const bookingPost=apiSource.indexOf('if (path === "bookings" && method === "POST")');
+if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behind admin session authentication');
+if(bookingPost<0||!apiSource.slice(bookingPost,bookingPost+500).includes('allowRequest(env.DB,request,"booking"'))failures.push('public booking endpoint must retain rate limiting');
+if(mediaUpload<0||!apiSource.slice(mediaUpload,mediaUpload+2500).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
+if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
