@@ -204,7 +204,7 @@ export async function onRequest({ request, env }) {
     return json({ tours: rows.results || [] });
   }
 
-  if (path.startsWith("media/") && method === "GET") {
+  if (path.startsWith("media/") && path !== "media/imagekit-auth" && method === "GET") {
     if (!env.MEDIA) return json({error:"Media storage is not configured."},503);
     const key=decodeURIComponent(path.slice(6));
     if (!key || key.includes("..") || key.startsWith("/")) return json({error:"Invalid media key."},400);
