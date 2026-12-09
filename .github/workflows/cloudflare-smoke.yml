@@ -33,8 +33,26 @@ jobs:
             const response = await get(path);
             console.log(path + ": HTTP " + response.status);
           }
-          const healthResponse = await get("/api/health");
-          const health = await healthResponse.json();
+          // Cloudflare Pages deployment and GitHub push workflows start independently.
+          // Wait until the production Worker serves this commit's diagnostic schema
+          // before testing runtime bindings; otherwise this smoke test races the deploy.
+          let health;
+          let lastHealthStatus = "not requested";
+          for (let attempt = 1; attempt <= 36; attempt++) {
+            const response = await fetch(base + "/api/health", { redirect: "follow", cache: "no-store" });
+            lastHealthStatus = "HTTP " + response.status;
+            if (response.ok) {
+              const candidate = await response.json();
+              if (candidate.imagekitPublicKeyConfigured !== undefined &&
+                  candidate.imagekitPrivateKeyConfigured !== undefined) {
+                health = candidate;
+                break;
+              }
+            }
+            console.log("Waiting for the latest Cloudflare Pages deployment (" + attempt + "/36; " + lastHealthStatus + ").");
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+          if (!health) throw new Error("Production did not serve the latest health schema after 3 minutes (" + lastHealthStatus + ").");
           if (health.ok !== true) throw new Error("/api/health did not return ok:true");
           for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "imagekitConfigured"]) {
             if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
@@ -45,6 +63,8 @@ jobs:
             sessionSecretConfigured: health.sessionSecretConfigured,
             mediaStorageConfigured: health.mediaStorageConfigured,
             imagekitConfigured: health.imagekitConfigured,
+            imagekitPublicKeyConfigured: health.imagekitPublicKeyConfigured,
+            imagekitPrivateKeyConfigured: health.imagekitPrivateKeyConfigured,
             cloudinaryConfigured: typeof health.cloudinaryConfigured === "boolean" ? health.cloudinaryConfigured : undefined
           }));
           if (!health.databaseConfigured) throw new Error("Production D1 binding is not configured.");
