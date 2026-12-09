@@ -11,7 +11,7 @@ for(const width of [390,1440]){
    let data={};
    if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/tours')data={tours:[]};
-   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}};}
+   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
    else data={error:'Mocked API response'};
    const status=url.pathname==='/api/me'?401:200;
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
@@ -22,12 +22,19 @@ for(const width of [390,1440]){
  for(const path of cases){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
-   await page.waitForTimeout(350);
+   await page.waitForTimeout(500);
+   if(width===390&&path==='/'){
+    await page.locator('.remy-language-control select').selectOption('ar');
+    await page.waitForTimeout(300);
+    const rtl=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
+    if(rtl.dir!=='rtl'||rtl.lang!=='ar')errors.push('Arabic language switch failed: '+JSON.stringify(rtl));
+   }
    const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,languageControl:!!document.querySelector('.remy-language-control select')}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
-   if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');\n   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
+   if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
+   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
    results.push({path,viewport:width,...state,overflow});
   }catch(e){errors.push(path+' '+width+'px: '+e.message)}
  }
