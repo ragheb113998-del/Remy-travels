@@ -89,5 +89,5 @@ async function apply(lang){
 switcher();
 window.addEventListener('load',switcher,{once:true});
 if(hasSavedLanguage()){const current=language();if(current!=='en')apply(current)}
-else{fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{const preferred=data?.settings?.defaultLanguage;if(preferred&&supported.includes(preferred)&&preferred!=='en'){try{localStorage.setItem('remy-language',preferred)}catch{};apply(preferred)}}).catch(()=>{})}
+else{fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{const preferred=data?.settings?.defaultLanguage;const initial=preferred&&supported.includes(preferred)?preferred:'en';if(initial!=='en'){try{localStorage.setItem('remy-language',initial)}catch{}}apply(initial)}).catch(()=>apply('en'))}
 })();
