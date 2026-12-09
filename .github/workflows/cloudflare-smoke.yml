@@ -44,7 +44,8 @@ jobs:
             if (response.ok) {
               const candidate = await response.json();
               if (candidate.imagekitPublicKeyConfigured !== undefined &&
-                  candidate.imagekitPrivateKeyConfigured !== undefined) {
+                  candidate.imagekitPrivateKeyConfigured !== undefined &&
+                  (process.env.GITHUB_EVENT_NAME !== "push" || candidate.cloudflareR2Configured !== undefined)) {
                 health = candidate;
                 break;
               }
