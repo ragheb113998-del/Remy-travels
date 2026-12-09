@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CF_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
-          [[ "$CF_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CLOUDFLARE_ACCOUNT_ID is missing or not a 32-character account ID"; exit 1; }
+          [[ "$CF_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID is missing or not a 32-character account ID"; exit 1; }
           echo "Required secrets are present and account ID format is valid."
 
       - name: Verify Cloudflare API token
@@ -78,10 +78,21 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          response="$(curl --silent --show-error --fail \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
+          response="$(curl --silent --show-error --write-out $'\n%{http_code}' \
+            -H "Authorization: Bearer ${CF_API_TOKEN}" \
             "https://api.cloudflare.com/client/v4/user/tokens/verify")"
-          echo "$response" | jq -e '.success == true and .result.status == "active"'
+          http_status="${response##*$'\n'}"
+          body="${response%$'\n'*}"
+          if [[ "$http_status" != "200" ]]; then
+            echo "Cloudflare token verification returned HTTP $http_status."
+            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}]}'
+            exit 1
+          fi
+          echo "$body" | jq -e '.success == true and .result.status == "active"' >/dev/null || {
+            echo "Cloudflare API did not report an active token."
+            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}], status: .result.status}'
+            exit 1
+          }
           echo "Cloudflare API token is active."
 
       - name: Verify D1 read access for the configured account
@@ -90,10 +101,21 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          response="$(curl --silent --show-error --fail \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database?per_page=1")"
-          echo "$response" | jq -e '.success == true'
+          response="$(curl --silent --show-error --write-out $'\n%{http_code}' \
+            -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database?per_page=1")"
+          http_status="${response##*$'\n'}"
+          body="${response%$'\n'*}"
+          if [[ "$http_status" != "200" ]]; then
+            echo "Cloudflare D1 permission check returned HTTP $http_status."
+            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}]}'
+            exit 1
+          fi
+          echo "$body" | jq -e '.success == true' >/dev/null || {
+            echo "Cloudflare did not confirm D1 read access."
+            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}]}'
+            exit 1
+          }
           echo "D1 database-list permission is working. No database contents were changed."
 
       - name: Report scope of this smoke test
