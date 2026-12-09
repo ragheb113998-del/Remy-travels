@@ -15,16 +15,26 @@ const supported=['en','ar','ru'];
 function language(){try{return localStorage.getItem('remy-language')||document.documentElement.lang||'en'}catch{return document.documentElement.lang||'en'}}
 function hasSavedLanguage(){try{return Boolean(localStorage.getItem('remy-language'))}catch{return false}}
 function switcher(){
- const nav=document.querySelector('.nav .wrap')||document.querySelector('header .wrap');
- if(!nav)return;
- const wrap=document.createElement('label');wrap.className='remy-language-control';
- wrap.style.cssText='display:flex;align-items:center;gap:7px;margin-inline-start:auto;font:600 11px Arial,sans-serif;color:inherit';
- const select=document.createElement('select');select.setAttribute('aria-label','Choose website language');
- select.style.cssText='border:1px solid #b9955e;border-radius:4px;padding:7px 9px;background:transparent;color:inherit;font:inherit;max-width:130px';
- [['en','English'],['ar','العربية'],['ru','Русский']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)});
- select.value=supported.includes(language())?language():'en';
- select.addEventListener('change',()=>{try{localStorage.setItem('remy-language',select.value)}catch{};apply(select.value)});
- wrap.append(select);nav.append(wrap);
+ const existing=document.getElementById('lang');
+ if(existing){
+  existing.addEventListener('change',()=>{const value=existing.value;if(supported.includes(value)){try{localStorage.setItem('remy-language',value)}catch{};apply(value)}});
+  return;
+ }
+ const add=()=>{
+  const nav=document.querySelector('.nav .wrap')||document.querySelector('header .wrap');
+  if(!nav){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add,{once:true});else window.addEventListener('load',add,{once:true});return}
+  if(document.querySelector('.remy-language-control'))return;
+  nav.style.display='flex';nav.style.alignItems='center';nav.style.justifyContent='space-between';nav.style.flexWrap='wrap';
+  const wrap=document.createElement('label');wrap.className='remy-language-control';
+  wrap.style.cssText='display:flex;align-items:center;gap:7px;margin:0;font:600 11px Arial,sans-serif;color:inherit;flex:0 0 auto';
+  const select=document.createElement('select');select.setAttribute('aria-label','Choose website language');
+  select.style.cssText='border:1px solid #b9955e;border-radius:4px;padding:7px 9px;background:transparent;color:inherit;font:inherit;max-width:130px';
+  [['en','English'],['ar','العربية'],['ru','Русский']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)});
+  select.value=supported.includes(language())?language():'en';
+  select.addEventListener('change',()=>{try{localStorage.setItem('remy-language',select.value)}catch{};apply(select.value)});
+  wrap.append(select);nav.append(wrap);
+ };
+ add();
 }
 function textParagraphs(value){
  const box=document.createElement('div');box.className='remy-localized-copy';
@@ -40,8 +50,14 @@ function showNotice(message){
 function hideNotice(){document.querySelector('.remy-language-notice')?.remove()}
 async function apply(lang){
  if(!supported.includes(lang))lang='en';
+ const existing=document.getElementById('lang');
+ if(existing&&existing.value!==lang){existing.value=lang;existing.dispatchEvent(new Event('change'));return}
  const select=document.querySelector('.remy-language-control select');if(select)select.value=lang;
- if(lang==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';location.reload();return}
+ if(lang==='en'){
+  document.documentElement.lang='en';document.documentElement.dir='ltr';
+  if(existing){hideNotice();return}
+  location.reload();return;
+ }
  try{
   const response=await fetch('/api/pages?slug='+encodeURIComponent(pageKey)+'&lang='+encodeURIComponent(lang),{cache:'no-store'});
   if(!response.ok)throw new Error('Translation unavailable');
