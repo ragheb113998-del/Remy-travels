@@ -53,6 +53,48 @@ jobs:
             await new Promise(resolve => setTimeout(resolve, 5000));
           }
           if (!health) throw new Error("Production did not serve the latest health schema after 3 minutes (" + lastHealthStatus + ").");
+
+          // After the latest production deployment is visible, verify every URL
+          // declared in the live sitemap and the public social/map discovery links.
+          if (process.env.GITHUB_EVENT_NAME === "push") {
+            const [sitemapResponse, homeResponse, robotsResponse] = await Promise.all([
+              fetch(base + "/sitemap.xml", { cache: "no-store" }),
+              fetch(base + "/", { cache: "no-store" }),
+              fetch(base + "/robots.txt", { cache: "no-store" })
+            ]);
+            for (const [path, response] of [["/sitemap.xml", sitemapResponse], ["/", homeResponse], ["/robots.txt", robotsResponse]]) {
+              if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
+            }
+            const sitemapXml = await sitemapResponse.text();
+            const sitemapUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/remy-travels\.pages\.dev\/[^<]+)<\/loc>/g)].map(match => match[1]);
+            if (sitemapUrls.length < 50) throw new Error("Production sitemap unexpectedly contains only " + sitemapUrls.length + " URLs.");
+            if (new Set(sitemapUrls).size !== sitemapUrls.length) throw new Error("Production sitemap contains duplicate URLs.");
+            const foreignUrls = sitemapUrls.filter(url => new URL(url).origin !== base);
+            if (foreignUrls.length) throw new Error("Production sitemap contains URLs outside the canonical site origin.");
+            for (let i = 0; i < sitemapUrls.length; i += 10) {
+              const batch = sitemapUrls.slice(i, i + 10);
+              const results = await Promise.all(batch.map(async url => {
+                const response = await fetch(url, { redirect: "follow", cache: "no-store" });
+                return { url, status: response.status };
+              }));
+              const failed = results.filter(result => result.status !== 200);
+              if (failed.length) throw new Error("Sitemap URLs failed: " + JSON.stringify(failed));
+            }
+            console.log("Production sitemap routes: " + sitemapUrls.length + "/" + sitemapUrls.length + " returned HTTP 200.");
+            const homeHtml = await homeResponse.text();
+            if (!homeHtml.includes("https://www.instagram.com/remytravelsegypt/")) {
+              throw new Error("Production homepage does not expose the current REMY TRAVELS Instagram URL.");
+            }
+            if (!homeHtml.includes("https://maps.app.goo.gl/L4tRGvVE2ii5Yuyg6")) {
+              throw new Error("Production homepage does not expose the REMY TRAVELS Google Maps profile.");
+            }
+            const robotsText = await robotsResponse.text();
+            if (!robotsText.includes("Disallow: /admin.html") || !robotsText.includes("Disallow: /api/")) {
+              throw new Error("Production robots.txt does not disallow the admin and API paths.");
+            }
+            console.log("Production homepage Instagram and Google Maps links: verified.");
+            console.log("Production robots.txt admin/API exclusions: verified.");
+          }
           // The health schema can predate this commit. Also wait for the route fix itself:
           // the protected ImageKit auth endpoint must reach its admin-session guard (401),
           // not be intercepted by the generic media handler (503).
