@@ -11,8 +11,10 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.startsWith('/api/')){
-   let data={};
-   if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
+   let data={},status=200;
+   if(url.pathname==='/api/me'){status=401;data={error:'Authentication required'}}
+   else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
+   else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}else data={bookings:[]}}
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:'[]',video_url:''}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]'}]};
@@ -20,7 +22,6 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
    else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
    else data={error:'Mocked API response'};
-   const status=200;
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
   }
   if(url.origin!=='http://127.0.0.1:4173'){await route.abort();return}
@@ -38,6 +39,12 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(rtl.dir!=='rtl'||rtl.lang!=='ar')errors.push('Arabic language switch failed: '+JSON.stringify(rtl));
    }
    if(width===1440&&path==='/admin.html'){
+    await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
+    await page.locator('#password').fill('wrong-ci-password');
+    await page.locator('#loginForm button[type="submit"]').click();
+    await page.waitForFunction(()=>document.getElementById('loginMsg').textContent==='Incorrect password.');
+    await page.locator('#password').fill('ci-test-password');
+    await page.locator('#loginForm button[type="submit"]').click();
     await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
     await page.locator('[data-page="pages"]').click();
     await page.locator('#cmsLanguage').selectOption('ar');
