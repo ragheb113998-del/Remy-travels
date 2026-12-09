@@ -114,7 +114,7 @@ jobs:
             if (!imagekitRouteReady) throw new Error("Production ImageKit auth route did not reach its protected 401 response after 3 minutes (" + lastImagekitStatus + ").");
           }
           if (health.ok !== true) throw new Error("/api/health did not return ok:true");
-          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "imagekitConfigured"]) {
+          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "cloudflareR2Configured", "imagekitConfigured"]) {
             if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
           }
           console.log("Production configuration flags: " + JSON.stringify({
@@ -122,6 +122,7 @@ jobs:
             adminPasswordConfigured: health.adminPasswordConfigured,
             sessionSecretConfigured: health.sessionSecretConfigured,
             mediaStorageConfigured: health.mediaStorageConfigured,
+            cloudflareR2Configured: health.cloudflareR2Configured,
             imagekitConfigured: health.imagekitConfigured,
             imagekitPublicKeyConfigured: health.imagekitPublicKeyConfigured,
             imagekitPrivateKeyConfigured: health.imagekitPrivateKeyConfigured,
