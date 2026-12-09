@@ -101,11 +101,13 @@ async function uploadToImageKit(file){
  const allowedVideos=['video/mp4','video/webm','video/quicktime'];
  if(!(isVideo?allowedVideos:allowedImages).includes(file.type))throw Error('Unsupported media type: '+file.type);
  if(file.size<16||file.size>(isVideo?100:25)*1024*1024)throw Error(isVideo?'Video must be 100 MB or smaller.':'Each image must be 25 MB or smaller.');
- const auth=await api('media/imagekit-auth');
- const form=new FormData();form.append('file',file);form.append('fileName',file.name);form.append('token',auth.token);form.append('expire',String(auth.expire));form.append('signature',auth.signature);form.append('publicKey',auth.publicKey);form.append('folder',auth.folder);form.append('useUniqueFileName','true');
- const response=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',body:form});
- const result=await response.json().catch(()=>({}));
- if(!response.ok||!result.url){
+ let imageKitFailure='';
+ try{
+  const auth=await api('media/imagekit-auth');
+  const form=new FormData();form.append('file',file);form.append('fileName',file.name);form.append('token',auth.token);form.append('expire',String(auth.expire));form.append('signature',auth.signature);form.append('publicKey',auth.publicKey);form.append('folder',auth.folder);form.append('useUniqueFileName','true');
+  const response=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',body:form});
+  const result=await response.json().catch(()=>({}));
+  if(response.ok&&result.url)return result.url;
   const requestId=response.headers.get('x-ik-requestId')||'not provided';
   let diagnostic='';
   if(response.status===403){
@@ -115,9 +117,18 @@ async function uploadToImageKit(file){
     if(check.requestId)diagnostic+=' Diagnostic request ID: '+check.requestId+'.';
    }catch(error){diagnostic=' Could not complete the server-side key check: '+error.message}
   }
-  throw Error('ImageKit upload failed (HTTP '+response.status+'): '+String(result.message||result.help||'Unknown ImageKit error')+'. Request ID: '+requestId+'.'+diagnostic);
+  imageKitFailure='ImageKit upload failed (HTTP '+response.status+'): '+String(result.message||result.help||'Unknown ImageKit error')+'. Request ID: '+requestId+'.'+diagnostic;
+ }catch(error){imageKitFailure=error.message||'ImageKit upload failed.'}
+ // Fall back to the authenticated first-party media endpoint. It uses Cloudflare
+ // R2 when configured, and Cloudinary only when no R2 binding exists.
+ try{
+  const fallbackForm=new FormData();fallbackForm.append('file',file,file.name);
+  const stored=await api('media/upload',{method:'POST',body:fallbackForm});
+  if(stored.url)return stored.url;
+  throw Error('Storage service returned no media URL.');
+ }catch(fallbackError){
+  throw Error(imageKitFailure+' Secondary storage fallback failed: '+fallbackError.message);
  }
- return result.url;
 }
 $('tourForm').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$('tourSaveMsg').textContent='Saving…';try{if(images.length+pendingImageFiles.length>12)throw Error('A maximum of 12 images is allowed.');while(pendingImageFiles.length){const file=pendingImageFiles[0];const uploaded=await uploadToImageKit(file);images.push(uploaded);pendingImageFiles.shift();renderImagePreview();updateTourPreview();$('tourSaveMsg').textContent='Uploaded '+images.length+' of '+(images.length+pendingImageFiles.length)+' images…'}let video=$('tourVideoUrl').value.trim();const videoFile=$('tourVideoFile').files[0];if(videoFile)video=await uploadToImageKit(videoFile);if(video){const u=new URL(video);if(u.protocol!=='https:')throw Error('Video URL must use HTTPS.')}const id=$('tourId').value;const data={name:$('tourName').value,slug:$('tourSlug').value,price:$('tourPrice').value,duration:$('tourDuration').value,category:$('tourCategory').value,sort_order:Number($('tourOrder').value)||0,description:$('tourDescription').value,active:$('tourActive').value==='true',image_urls:images,video_url:video};await api('tours'+(id?'/'+id:''),{method:id?'PATCH':'POST',body:JSON.stringify(data)});$('tourSaveMsg').textContent='Saved successfully';resetTour();await loadTours();toast('Experience saved.')}catch(err){$('tourSaveMsg').textContent=err.message}finally{btn.disabled=false}};
 $('importCatalog').onclick=async()=>{const b=$('importCatalog');b.disabled=true;$('importMsg').textContent='Importing…';try{const r=await fetch('/tour-catalog.json');if(!r.ok)throw Error('Could not read the website catalogue.');const data=await r.json();const d=await api('tours/import',{method:'POST',body:JSON.stringify({tours:data})});$('importMsg').textContent=d.imported+' new experiences imported; existing records preserved.';await loadTours()}catch(e){$('importMsg').textContent=e.message}finally{b.disabled=false}};
