@@ -8,7 +8,7 @@
   if(document.getElementById('remy-tour-gallery-styles'))return;
   const style=document.createElement('style');style.id='remy-tour-gallery-styles';
   style.textContent=`
-   .remy-gallery{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-auto-rows:clamp(130px,18vw,220px);gap:10px;margin:12px 0 34px}
+   .remy-photo-note{margin:8px 0 14px;color:#777367;font:11px/1.5 Arial,sans-serif;letter-spacing:.02em}.remy-gallery{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-auto-rows:clamp(130px,18vw,220px);gap:10px;margin:12px 0 34px}
    .remy-gallery button{display:block;position:relative;width:100%;height:100%;min-height:0;padding:0;border:0;overflow:hidden;background:#ded6c7;cursor:zoom-in}
    .remy-gallery button:first-child{grid-row:span 2}
    .remy-gallery img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
@@ -81,6 +81,14 @@
    const images=safeImages(tour.image_urls).filter(src=>typeof src==='string'&&/^https?:\/\//i.test(src)).slice(0,12);
    const heroImage=document.querySelector('.hero img.photo');
    if(heroImage&&images[0]){heroImage.src=optimizedImage(images[0],1100);heroImage.alt=(tour.name||'REMY TRAVELS experience')+' in South Sinai, Egypt';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';heroImage.width=1100;heroImage.height=720;}
+   const photoHost=(()=>{try{return new URL(images[0]).hostname}catch{return ''}})();
+   const isReferencePhoto=/pexels\\.com$|wikimedia\\.org$|unsplash\\.com$/i.test(photoHost);
+   const oldNote=document.querySelector('.remy-photo-note');if(oldNote)oldNote.remove();
+   if(isReferencePhoto&&heroImage){
+    const note=document.createElement('p');note.className='remy-photo-note';
+    note.textContent='Reference image · Ask our team for recent guest and route photos.';
+    heroImage.insertAdjacentElement('afterend',note);
+   }
    const price=document.querySelector('.hero .price');if(price)price.textContent='Price: '+(tour.price||'On request')+' · Duration: '+(tour.duration||'Flexible');
    buildGallery(tour,images);
    if(window.MutationObserver&&!document.getElementById('remy-gallery-observer')){const marker=document.createElement('i');marker.id='remy-gallery-observer';marker.hidden=true;document.body.append(marker);const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('.media-section,.media-gallery,#remy-live-gallery'))node.remove();else node.querySelectorAll?.('.media-section,.media-gallery,#remy-live-gallery').forEach(el=>el.remove())})));observer.observe(document.body,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),8000);}
