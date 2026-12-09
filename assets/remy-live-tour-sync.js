@@ -77,7 +77,12 @@
  async function sync(){
   try{
    const response=await fetch('/api/tours',{cache:'no-store'});if(!response.ok)return;
-   const data=await response.json();const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour)return;
+   const data=await response.json();const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour){
+    document.title='Experience currently unavailable | REMY TRAVELS';
+    let robots=document.querySelector('meta[name="robots"]');if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}robots.content='noindex,follow';
+    document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#17231d;color:#f7f3e9;padding:28px;font:16px/1.6 Arial,sans-serif;text-align:center"><div><p style="letter-spacing:.2em;color:#c1a16b;font-size:12px">REMY TRAVELS · DAHAB</p><h1 style="font:500 38px Georgia,serif">This experience is not currently available.</h1><p>Please explore our other South Sinai experiences or contact our team for a private arrangement.</p><a style="display:inline-block;margin-top:16px;padding:12px 20px;background:#c1a16b;color:#17231d;text-decoration:none" href="/">Explore available experiences</a></div></main>';
+    return;
+   }
    const title=document.querySelector('.hero h1');
    if(title&&tour.name){title.textContent=tour.name;document.title=tour.name+' | REMY TRAVELS';}
    const intro=document.querySelector('.hero>p');if(intro&&tour.description)intro.textContent=tour.description;
