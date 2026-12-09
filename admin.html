@@ -108,8 +108,15 @@ $('settingsForm').onsubmit=async e=>{e.preventDefault();const settings={};for(co
 const cmsLabels={home:'Homepage',guides:'Travel guides index','guide-blue-hole-abu-galum':'Blue Hole & Abu Galum guide','guide-mount-sinai-from-dahab':'Mount Sinai guide','guide-sinai-canyon-safari':'Sinai canyon guide'};
 let pageRecords=[];
 async function loadPages(){
- try{const d=await api('pages/manage');pageRecords=d.pages||[];loadPageEditor();renderPageStatus()}
- catch(e){$('cmsTranslationStatus').textContent=e.message}
+ try{
+  const [d,t]=await Promise.all([api('pages/manage'),api('tours/manage')]);
+  pageRecords=d.pages||[];
+  const select=$('cmsPage'),chosen=select.value;
+  select.querySelectorAll('option[data-tour-option]').forEach(o=>o.remove());
+  (t.tours||[]).forEach(tour=>{const o=document.createElement('option');o.value='tour-'+tour.slug;o.textContent='Tour: '+tour.name;o.dataset.tourOption='1';select.append(o)});
+  if([...select.options].some(o=>o.value===chosen))select.value=chosen;
+  loadPageEditor();renderPageStatus()
+ }catch(e){$('cmsTranslationStatus').textContent=e.message}
 }
 function loadPageEditor(){
  const key=$('cmsPage').value,lang=$('cmsLanguage').value;
