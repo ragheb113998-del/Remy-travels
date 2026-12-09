@@ -163,6 +163,15 @@ export async function onRequest({ request, env }) {
     return new Response(object.body,{headers});
   }
 
+  if (path === "site-settings/public" && method === "GET") {
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
+    const placeholders = safeKeys.map(() => "?").join(",");
+    const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
+    const settings = {};
+    for (const row of rows.results || []) { try { settings[row.setting_key] = JSON.parse(row.setting_value); } catch { settings[row.setting_key] = row.setting_value; } }
+    return json({ settings }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  }
+
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
   }
