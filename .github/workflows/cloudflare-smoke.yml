@@ -94,6 +94,12 @@ jobs:
             }
             console.log("Production homepage Instagram and Google Maps links: verified.");
             console.log("Production robots.txt admin/API exclusions: verified.");
+            const indexNowKey = "247e7efc413a4ae199d745213cc382c6";
+            const keyResponse = await fetch(base + "/" + indexNowKey + ".txt", { cache: "no-store" });
+            if (!keyResponse.ok || (await keyResponse.text()).trim() !== indexNowKey) {
+              throw new Error("Production IndexNow verification key file is missing or has unexpected contents.");
+            }
+            console.log("Production IndexNow verification key: verified.");
           }
           // The health schema can predate this commit. Also wait for the route fix itself:
           // the protected ImageKit auth endpoint must reach its admin-session guard (401),
