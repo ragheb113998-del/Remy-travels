@@ -124,7 +124,7 @@ export async function onRequest({ request, env }) {
     catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
   }
 
-  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) });
+  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
 
   if (path === "login" && method === "POST") {
     if (!(await allowRequest(env.DB,request,"login",5))) return json({error:"Too many login attempts. Please wait one minute and try again."},429,{"Retry-After":"60"});
@@ -284,13 +284,23 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
- if (!env.MEDIA) return json({error:"Connect the R2 bucket using the MEDIA binding."},503);
+ const cloudName=String(env.CLOUDINARY_CLOUD_NAME||"").trim();
+ const apiKey=String(env.CLOUDINARY_API_KEY||"").trim();
+ const apiSecret=String(env.CLOUDINARY_API_SECRET||"").trim();
+ if(!cloudName||!apiKey||!apiSecret) return json({error:"Cloudinary storage is not fully configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET as Pages environment variables."},503);
+ if(!/^[a-z0-9-]+$/i.test(cloudName)) return json({error:"Invalid Cloudinary cloud name."},503);
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
- const form=await request.formData(); const file=form.get("file"); if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose a file."},400);
- const type=file.type||""; const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type); const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
+ let form;
+ try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
+ const file=form.get("file");
+ if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose a file."},400);
+ const type=file.type||"";
+ const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
+ const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
  if (!img && !vid) return json({error:"Unsupported file type."},415);
  if(file.size<16 || file.size>(vid?104857600:15728640)) return json({error:"File is empty or too large."},413);
- const bytes=new Uint8Array(await file.arrayBuffer()); const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
  const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
   type==="image/png"?ascii(0,4)==="\x89PNG":
   type==="image/gif"?ascii(0,3)==="GIF":
@@ -299,9 +309,30 @@ if (path === "media/upload" && method === "POST") {
   type==="video/webm"?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:
   (type==="video/mp4"||type==="video/quicktime")?ascii(4,8)==="ftyp":false;
  if(!valid)return json({error:"The file contents do not match the selected media type."},415);
- const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
- const key="tours/"+crypto.randomUUID()+"."+extensions[type];
- await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:type}}); return json({ok:true,key,url:"/api/media/"+encodeURIComponent(key)},201);
+ const timestamp=Math.floor(Date.now()/1000);
+ const folder="remy-travels/tours";
+ const signatureSource="folder="+folder+"&timestamp="+timestamp+apiSecret;
+ const digest=new Uint8Array(await crypto.subtle.digest("SHA-1",encoder.encode(signatureSource)));
+ const signature=Array.from(digest,b=>b.toString(16).padStart(2,"0")).join("");
+ const uploadForm=new FormData();
+ uploadForm.append("file",new Blob([bytes],{type}),file.name||("upload."+ (img?"jpg":"mp4")));
+ uploadForm.append("api_key",apiKey);
+ uploadForm.append("timestamp",String(timestamp));
+ uploadForm.append("folder",folder);
+ uploadForm.append("signature",signature);
+ const resourceType=img?"image":"video";
+ let cloudResponse;
+ try {
+  cloudResponse=await fetch("https://api.cloudinary.com/v1_1/"+encodeURIComponent(cloudName)+"/"+resourceType+"/upload",{method:"POST",body:uploadForm});
+ } catch {
+  return json({error:"Could not reach Cloudinary. Please retry the upload."},502);
+ }
+ let uploaded;
+ try { uploaded=await cloudResponse.json(); } catch { uploaded={}; }
+ if(!cloudResponse.ok || !uploaded.secure_url) {
+  return json({error:"Cloudinary rejected the upload. Check the Cloudinary credentials and account upload limits.",providerStatus:cloudResponse.status},502);
+ }
+ return json({ok:true,key:uploaded.public_id,url:uploaded.secure_url,secure_url:uploaded.secure_url,public_id:uploaded.public_id,resource_type:uploaded.resource_type,format:uploaded.format,bytes:uploaded.bytes,width:uploaded.width,height:uploaded.height,duration:uploaded.duration,provider:"cloudinary"},201);
 }
 if (path === "tours/import" && method === "POST") {
     const data = await body(request);
