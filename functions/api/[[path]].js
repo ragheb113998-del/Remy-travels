@@ -260,8 +260,8 @@ if (path === "tours/import" && method === "POST") {
   if (tourMatch && method === "PATCH") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
-    await env.DB.prepare("UPDATE tours SET name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, updated_at=datetime('now') WHERE id=?")
-      .bind(String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
+    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, updated_at=datetime('now') WHERE id=?")
+      .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
         String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1,
         Number(data.sort_order) || 0, JSON.stringify(Array.isArray(data.image_urls)?data.image_urls.slice(0,12):[]), String(data.video_url||"").slice(0,500), Number(tourMatch[1])).run();
