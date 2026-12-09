@@ -17,25 +17,49 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check live website and public API health
+      - name: Check live website, public APIs and admin access boundaries
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
           const base = "https://remy-travels.pages.dev";
-          const checks = ["/", "/robots.txt", "/sitemap.xml", "/api/health"];
-          for (const path of checks) {
+          const get = async (path) => {
             const response = await fetch(base + path, { redirect: "follow" });
             if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
-            if (path === "/api/health") {
-              const data = await response.json();
-              if (data.ok !== true) throw new Error("/api/health did not return ok:true");
-              for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured"]) {
-                if (typeof data[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
-              }
-              console.log("/api/health: HTTP " + response.status + "; configuration flags are present.");
-            } else {
-              console.log(path + ": HTTP " + response.status);
-            }
+            return response;
+          };
+          for (const path of ["/", "/robots.txt", "/sitemap.xml"]) {
+            const response = await get(path);
+            console.log(path + ": HTTP " + response.status);
+          }
+          const healthResponse = await get("/api/health");
+          const health = await healthResponse.json();
+          if (health.ok !== true) throw new Error("/api/health did not return ok:true");
+          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured"]) {
+            if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
+          }
+          console.log("Production configuration flags: " + JSON.stringify({
+            databaseConfigured: health.databaseConfigured,
+            adminPasswordConfigured: health.adminPasswordConfigured,
+            sessionSecretConfigured: health.sessionSecretConfigured,
+            mediaStorageConfigured: health.mediaStorageConfigured
+          }));
+          if (!health.databaseConfigured) throw new Error("Production D1 binding is not configured.");
+          if (!health.adminPasswordConfigured || !health.sessionSecretConfigured) throw new Error("Production admin authentication secrets are not fully configured.");
+          const publicChecks = [
+            ["/api/tours", "tours"],
+            ["/api/pages?slug=home&lang=en", "page"],
+            ["/api/site-settings/public", "settings"]
+          ];
+          for (const [path, key] of publicChecks) {
+            const response = await get(path);
+            const data = await response.json();
+            if (!(key in data)) throw new Error(path + " did not return expected field: " + key);
+            console.log(path + ": HTTP " + response.status + "; response shape valid.");
+          }
+          for (const path of ["/api/bookings", "/api/tours/manage", "/api/pages/manage", "/api/service-requests"]) {
+            const response = await fetch(base + path);
+            if (response.status !== 401) throw new Error(path + " should require authentication; received HTTP " + response.status);
+            console.log(path + ": HTTP 401; unauthenticated access blocked.");
           }
           NODE
 
