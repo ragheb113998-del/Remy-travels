@@ -75,6 +75,14 @@ async function ensureTourMediaColumns(db) {
 async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
 }
+async function ensurePageContent(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS page_content (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(page_key,language))").run();
+}
+function validPageKey(value) {
+  return ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari"].includes(value);
+}
+function validLanguage(value) { return ["en","ar","ru"].includes(value); }
+
 async function body(request) {
   try { return await request.json(); } catch { return null; }
 }
@@ -85,7 +93,7 @@ export async function onRequest({ request, env }) {
 
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
-  try { await ensureSiteSettings(env.DB); } catch { return json({ error: "Could not prepare website settings storage." }, 503); }
+  try { await ensureSiteSettings(env.DB); await ensurePageContent(env.DB); } catch { return json({ error: "Could not prepare website content storage." }, 503); }
 
   // Upgrade older D1 databases automatically before using the media columns.
   if (path === "tours" || path.startsWith("tours/")) {
@@ -163,6 +171,15 @@ export async function onRequest({ request, env }) {
     return new Response(object.body,{headers});
   }
 
+  if (path === "pages" && method === "GET") {
+    const url = new URL(request.url);
+    const pageKey = String(url.searchParams.get("slug") || "");
+    const language = String(url.searchParams.get("lang") || "en");
+    if (!validPageKey(pageKey) || !validLanguage(language)) return json({ error: "Invalid page or language." }, 400);
+    const row = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content WHERE page_key=? AND language=? AND status='published'").bind(pageKey,language).first();
+    return json({ page: row || null }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  }
+
   if (path === "site-settings/public" && method === "GET") {
     const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
@@ -196,6 +213,25 @@ export async function onRequest({ request, env }) {
     }
     return json({ ok: true });
   }
+  if (path === "pages/manage" && method === "GET") {
+    const rows = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content ORDER BY page_key,language").all();
+    return json({ pages: rows.results || [] });
+  }
+  if (path === "pages/manage" && method === "PUT") {
+    const data = await body(request);
+    const pageKey = String(data?.page_key || "");
+    const language = String(data?.language || "");
+    const status = String(data?.status || "draft");
+    if (!validPageKey(pageKey) || !validLanguage(language) || !["draft","published"].includes(status)) return json({ error: "Invalid page, language or publication status." }, 400);
+    const title = String(data.title || "").trim().slice(0,180);
+    const description = String(data.description || "").trim().slice(0,320);
+    const intro = String(data.intro || "").trim().slice(0,1200);
+    const pageBody = String(data.body || "").trim().slice(0,12000);
+    if (!title || !description || !intro) return json({ error: "Page title, SEO description and introduction are required." }, 400);
+    await env.DB.prepare("INSERT INTO page_content (page_key,language,title,description,intro,body,status,updated_at) VALUES (?,?,?,?,?,?,?,datetime('now')) ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status=excluded.status,updated_at=datetime('now')").bind(pageKey,language,title,description,intro,pageBody,status).run();
+    return json({ ok: true, page_key: pageKey, language, status });
+  }
+
   if (path === "tours/manage" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url FROM tours ORDER BY sort_order,name").all();
     return json({ tours: rows.results || [] });
@@ -226,11 +262,23 @@ export async function onRequest({ request, env }) {
 
 if (path === "media/upload" && method === "POST") {
  if (!env.MEDIA) return json({error:"Connect the R2 bucket using the MEDIA binding."},503);
+ if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
  const form=await request.formData(); const file=form.get("file"); if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose a file."},400);
  const type=file.type||""; const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type); const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
- if (!img && !vid) return json({error:"Unsupported file type."},415); if(file.size>(vid?104857600:15728640)) return json({error:"File is too large."},413);
- const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8); const key="tours/"+crypto.randomUUID()+"."+ext;
- await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:type}}); return json({ok:true,key,url:"/api/media/"+encodeURIComponent(key)},201);
+ if (!img && !vid) return json({error:"Unsupported file type."},415);
+ if(file.size<16 || file.size>(vid?104857600:15728640)) return json({error:"File is empty or too large."},413);
+ const bytes=new Uint8Array(await file.arrayBuffer()); const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
+ const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
+  type==="image/png"?ascii(0,4)==="\x89PNG":
+  type==="image/gif"?ascii(0,3)==="GIF":
+  type==="image/webp"?ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP":
+  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):
+  type==="video/webm"?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:
+  (type==="video/mp4"||type==="video/quicktime")?ascii(4,8)==="ftyp":false;
+ if(!valid)return json({error:"The file contents do not match the selected media type."},415);
+ const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
+ const key="tours/"+crypto.randomUUID()+"."+extensions[type];
+ await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:type}}); return json({ok:true,key,url:"/api/media/"+encodeURIComponent(key)},201);
 }
 if (path === "tours/import" && method === "POST") {
     const data = await body(request);
