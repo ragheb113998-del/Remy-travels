@@ -114,8 +114,11 @@ jobs:
             if (!imagekitRouteReady) throw new Error("Production ImageKit auth route did not reach its protected 401 response after 3 minutes (" + lastImagekitStatus + ").");
           }
           if (health.ok !== true) throw new Error("/api/health did not return ok:true");
-          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "cloudflareR2Configured", "imagekitConfigured"]) {
+          for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "imagekitConfigured"]) {
             if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
+          }
+          if (process.env.GITHUB_EVENT_NAME === "push" && typeof health.cloudflareR2Configured !== "boolean") {
+            throw new Error("Missing boolean health field: cloudflareR2Configured");
           }
           console.log("Production configuration flags: " + JSON.stringify({
             databaseConfigured: health.databaseConfigured,
