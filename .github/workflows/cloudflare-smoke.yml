@@ -1,7 +1,9 @@
-name: REMY Cloudflare production smoke checks
+name: REMY production runtime smoke checks
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -9,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: remy-cloudflare-smoke
+  group: remy-production-runtime-smoke
   cancel-in-progress: false
 
 jobs:
@@ -41,7 +43,8 @@ jobs:
             databaseConfigured: health.databaseConfigured,
             adminPasswordConfigured: health.adminPasswordConfigured,
             sessionSecretConfigured: health.sessionSecretConfigured,
-            mediaStorageConfigured: health.mediaStorageConfigured
+            mediaStorageConfigured: health.mediaStorageConfigured,
+            cloudinaryConfigured: typeof health.cloudinaryConfigured === "boolean" ? health.cloudinaryConfigured : undefined
           }));
           if (!health.databaseConfigured) throw new Error("Production D1 binding is not configured.");
           if (!health.adminPasswordConfigured || !health.sessionSecretConfigured) throw new Error("Production admin authentication secrets are not fully configured.");
@@ -63,62 +66,9 @@ jobs:
           }
           NODE
 
-      - name: Validate required secrets without printing them
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      - name: Report scope and safe limitations
         run: |
-          set -euo pipefail
-          test -n "$CF_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
-          [[ "$CF_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID is missing or not a 32-character account ID"; exit 1; }
-          echo "Required secrets are present and account ID format is valid."
-
-      - name: Verify Cloudflare API token
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          set -euo pipefail
-          response="$(curl --silent --show-error --write-out $'\n%{http_code}' \
-            -H "Authorization: Bearer ${CF_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/user/tokens/verify")"
-          http_status="${response##*$'\n'}"
-          body="${response%$'\n'*}"
-          if [[ "$http_status" != "200" ]]; then
-            echo "Cloudflare token verification returned HTTP $http_status."
-            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}]}'
-            exit 1
-          fi
-          echo "$body" | jq -e '.success == true and .result.status == "active"' >/dev/null || {
-            echo "Cloudflare API did not report an active token."
-            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}], status: .result.status}'
-            exit 1
-          }
-          echo "Cloudflare API token is active."
-
-      - name: Verify D1 read access for the configured account
-        env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          response="$(curl --silent --show-error --write-out $'\n%{http_code}' \
-            -H "Authorization: Bearer ${CF_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database?per_page=1")"
-          http_status="${response##*$'\n'}"
-          body="${response%$'\n'*}"
-          if [[ "$http_status" != "200" ]]; then
-            echo "Cloudflare D1 permission check returned HTTP $http_status."
-            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}]}'
-            exit 1
-          fi
-          echo "$body" | jq -e '.success == true' >/dev/null || {
-            echo "Cloudflare did not confirm D1 read access."
-            echo "$body" | jq -c '{success, errors: [.errors[]? | {code, message}]}'
-            exit 1
-          }
-          echo "D1 database-list permission is working. No database contents were changed."
-
-      - name: Report scope of this smoke test
-        run: |
-          echo "Passed checks cover token validity, D1 list/read permission, and public production endpoints."
-          echo "This workflow is read-only. It does not write bookings, modify D1 rows, upload to R2, or test admin login."
+          echo "Passed checks cover live production availability, runtime D1 binding, public API response shapes, and unauthenticated admin access boundaries."
+          echo "This workflow uses no Cloudflare API token and performs no writes to production."
+          echo "Cloudflare control-plane token validity and direct D1 listing are intentionally not tested here."
+          echo "Admin login, authenticated CRUD, and real media uploads require a separate authorized end-to-end test."
