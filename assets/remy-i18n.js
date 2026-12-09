@@ -49,7 +49,7 @@ function showNotice(message){
 function hideNotice(){document.querySelector('.remy-language-notice')?.remove()}
 async function apply(lang){
  if(!supported.includes(lang))lang='en';
- const existing=document.getElementById('lang');
+ const existing=path==='/'?document.getElementById('lang'):null;
  if(existing&&existing.value!==lang){existing.value=lang;existing.dispatchEvent(new Event('change'));return}
  const select=document.querySelector('.remy-language-control select');if(select)select.value=lang;
  if(lang==='en'){
