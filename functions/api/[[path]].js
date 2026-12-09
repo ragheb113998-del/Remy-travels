@@ -347,11 +347,6 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
- const cloudName=String(env.CLOUDINARY_CLOUD_NAME||"").trim();
- const apiKey=String(env.CLOUDINARY_API_KEY||"").trim();
- const apiSecret=String(env.CLOUDINARY_API_SECRET||"").trim();
- if(!cloudName||!apiKey||!apiSecret) return json({error:"Cloudinary storage is not fully configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET as Pages environment variables."},503);
- if(!/^[a-z0-9-]+$/i.test(cloudName)) return json({error:"Invalid Cloudinary cloud name."},503);
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
  let form;
  try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
@@ -372,6 +367,20 @@ if (path === "media/upload" && method === "POST") {
   type==="video/webm"?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:
   (type==="video/mp4"||type==="video/quicktime")?ascii(4,8)==="ftyp":false;
  if(!valid)return json({error:"The file contents do not match the selected media type."},415);
+ // Prefer Cloudflare R2 when its binding is available. This avoids dependence on
+ // third-party upload accounts and keeps media delivery on the REMY domain.
+ if (env.MEDIA) {
+  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[type] || "bin";
+  const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
+  await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
+  const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:img?"image":"video",provider:"cloudflare-r2"},201);
+ }
+ const cloudName=String(env.CLOUDINARY_CLOUD_NAME||"").trim();
+ const apiKey=String(env.CLOUDINARY_API_KEY||"").trim();
+ const apiSecret=String(env.CLOUDINARY_API_SECRET||"").trim();
+ if(!cloudName||!apiKey||!apiSecret) return json({error:"No working media storage is available. Configure a Cloudflare R2 MEDIA binding or valid Cloudinary credentials."},503);
+ if(!/^[a-z0-9-]+$/i.test(cloudName)) return json({error:"Invalid Cloudinary cloud name."},503);
  const timestamp=Math.floor(Date.now()/1000);
  const folder="remy-travels/tours";
  const signatureSource="folder="+folder+"&timestamp="+timestamp+apiSecret;
