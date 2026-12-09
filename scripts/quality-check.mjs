@@ -53,6 +53,17 @@ for(const file of publicPages){
   if(!target.startsWith(root)||!fs.existsSync(target))failures.push(path.relative(root,file)+': broken internal link '+href);
  }
 }
+const adminSource=read(path.join(root,'admin.html'));
+const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
+if(!adminSource.includes("api('tours/manage')")||!adminSource.includes("o.value='tour-'+tour.slug"))failures.push('REMY Studio CMS must populate every tour from the live catalogue');
+if(!['cmsPage','cmsLanguage','cmsStatus','cmsTitle','cmsDescription','cmsIntro','cmsBody'].every(id=>adminSource.includes('id="'+id+'"')))failures.push('REMY Studio CMS page and translation editor is incomplete');
+if(!adminSource.includes("api('pages/manage',{method:'PUT'"))failures.push('REMY Studio CMS save action missing');
+if(!i18nSource.includes("pageKey='tour-'")||!i18nSource.includes("lang='+encodeURIComponent(lang)")||!i18nSource.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"))failures.push('Public page language rendering must cover tour pages and Arabic RTL');
+if(!i18nSource.includes("apply(initial)"))failures.push('Public site must load the configured default language and published English CMS content');
+const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
+const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
+if(publicPagesRoute<0||!apiSource.slice(publicPagesRoute,publicPagesRoute+1000).includes("status='published'"))failures.push('Public page API must expose published content only');
+if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must remain behind admin authentication');
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
