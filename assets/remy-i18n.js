@@ -53,16 +53,11 @@ async function apply(lang){
  const existing=path==='/'?document.getElementById('lang'):null;
  if(existing&&existing.value!==lang){existing.value=lang;existing.dispatchEvent(new Event('change'));return}
  const select=document.querySelector('.remy-language-control select');if(select)select.value=lang;
- if(lang==='en'){
-  document.documentElement.lang='en';document.documentElement.dir='ltr';
-  if(existing){hideNotice();return}
-  location.reload();return;
- }
  try{
   const response=await fetch('/api/pages?slug='+encodeURIComponent(pageKey)+'&lang='+encodeURIComponent(lang),{cache:'no-store'});
   if(!response.ok)throw new Error('Translation unavailable');
   const data=await response.json(),page=data.page;
-  if(!page){document.documentElement.lang='en';document.documentElement.dir='ltr';showNotice('This page is currently available in English.');return}
+  if(!page){document.documentElement.lang='en';document.documentElement.dir='ltr';document.querySelector('.remy-localized-copy')?.remove();if(lang==='en')hideNotice();else showNotice('This page is currently available in English.');return}
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   const h1Text=String(page.title||'').replace(/\s*\|\s*REMY TRAVELS.*$/i,'');
   document.title=/REMY TRAVELS/i.test(page.title)?page.title:page.title+' | REMY TRAVELS';
@@ -79,15 +74,15 @@ async function apply(lang){
    hideNotice();
   }else if(page.body&&pageKey.startsWith('tour-')){
    const hero=document.querySelector('.hero');if(hero){document.querySelector('.remy-localized-copy')?.remove();hero.insertAdjacentElement('afterend',textParagraphs(page.body))}
-   showNotice('The translated tour text appears above. Confirm live availability and final inclusions with our team.');
-  }else if(page.body&&pageKey==='home'){
+   hideNotice();
+  }else if(pageKey.startsWith('tour-')){document.querySelector('.remy-localized-copy')?.remove();hideNotice();
+  }else if(pageKey==='home'){
    const hero=document.querySelector('.hero');if(hero){document.querySelector('.remy-localized-copy')?.remove();hero.insertAdjacentElement('afterend',textParagraphs(page.body))}
    hideNotice();
   }else if(page.body&&pageKey==='guides'){
    const content=document.querySelector('.content');if(content){document.querySelector('.remy-localized-copy')?.remove();content.insertBefore(textParagraphs(page.body),content.firstChild)}
    showNotice('Guide links and detailed articles may still contain English text.');
   }else if(pageKey.startsWith('guide-'))showNotice('The introduction is translated. Detailed guide content is still being translated.');
-  else if(pageKey.startsWith('tour-'))showNotice('The tour introduction is translated. Detailed itinerary and booking information may still be in English.');
   else hideNotice();
  }catch(e){console.warn('REMY translation could not be loaded',e);showNotice('English content is shown while this translation loads.')}
 }
