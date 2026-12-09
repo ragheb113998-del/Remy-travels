@@ -330,7 +330,9 @@ if (path === "media/upload" && method === "POST") {
  let uploaded;
  try { uploaded=await cloudResponse.json(); } catch { uploaded={}; }
  if(!cloudResponse.ok || !uploaded.secure_url) {
-  return json({error:"Cloudinary rejected the upload. Check the Cloudinary credentials and account upload limits.",providerStatus:cloudResponse.status},502);
+  const providerMessage=String(uploaded?.error?.message||uploaded?.message||"No provider message returned").replace(/[\r\n\t]+/g," ").slice(0,300);
+  const providerCode=Number.isFinite(Number(uploaded?.error?.http_code))?Number(uploaded.error.http_code):null;
+  return json({error:"Cloudinary rejected the upload.",providerStatus:cloudResponse.status,providerCode,providerMessage},502);
  }
  return json({ok:true,key:uploaded.public_id,url:uploaded.secure_url,secure_url:uploaded.secure_url,public_id:uploaded.public_id,resource_type:uploaded.resource_type,format:uploaded.format,bytes:uploaded.bytes,width:uploaded.width,height:uploaded.height,duration:uploaded.duration,provider:"cloudinary"},201);
 }
