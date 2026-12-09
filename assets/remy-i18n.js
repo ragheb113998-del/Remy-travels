@@ -39,6 +39,10 @@ async function apply(lang){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.title=page.title+' | REMY TRAVELS';
   const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=page.description;
+  const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=page.title+' | REMY TRAVELS';
+  const ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.content=page.description;
+  const twitterTitle=document.querySelector('meta[name="twitter:title"]');if(twitterTitle)twitterTitle.content=page.title+' | REMY TRAVELS';
+  const twitterDescription=document.querySelector('meta[name="twitter:description"]');if(twitterDescription)twitterDescription.content=page.description;
   const h1=document.querySelector('.hero h1');if(h1)h1.textContent=page.title;
   const lead=document.querySelector('.hero-lead,.dek,.hero p');if(lead)lead.textContent=page.intro;
   if(page.body&&pageKey.startsWith('guide-')){
