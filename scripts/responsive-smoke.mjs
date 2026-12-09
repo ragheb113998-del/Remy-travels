@@ -4,7 +4,7 @@ const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admi
 const errors=[],results=[];
 for(const width of [390,1440]){
  const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
- let capturedBooking=null;
+ let capturedBooking=null,capturedPage=null;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)'))errors.push(width+'px console '+page.url()+': '+m.text())});
  await page.route('**/*',async route=>{
@@ -12,11 +12,14 @@ for(const width of [390,1440]){
   if(url.pathname.startsWith('/api/')){
    let data={};
    if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
-   else if(url.pathname==='/api/bookings'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}
+   else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}else data={bookings:[]}}
    else if(url.pathname==='/api/tours')data={tours:[]};
+   else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]'}]};
+   else if(url.pathname==='/api/service-requests')data={requests:[]};
+   else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
    else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
    else data={error:'Mocked API response'};
-   const status=url.pathname==='/api/me'?401:200;
+   const status=200;
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
   }
   if(url.origin!=='http://127.0.0.1:4173'){await route.abort();return}
@@ -31,6 +34,20 @@ for(const width of [390,1440]){
     await page.waitForTimeout(300);
     const rtl=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
     if(rtl.dir!=='rtl'||rtl.lang!=='ar')errors.push('Arabic language switch failed: '+JSON.stringify(rtl));
+   }
+   if(width===1440&&path==='/admin.html'){
+    await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
+    await page.locator('[data-page="pages"]').click();
+    await page.locator('#cmsLanguage').selectOption('ar');
+    await page.waitForFunction(()=>document.getElementById('cmsTitle').value==='عنوان الصفحة');
+    await page.locator('#cmsTitle').fill('اختبار حفظ الترجمة');
+    await page.locator('#cmsDescription').fill('وصف تجريبي لحفظ الترجمة');
+    await page.locator('#cmsIntro').fill('مقدمة تجريبية');
+    await page.locator('#pageContentForm button[type="submit"]').click();
+    await page.waitForFunction(()=>document.getElementById('cmsSaveMsg').textContent==='Translation saved.');
+    if(!capturedPage||capturedPage.title!=='اختبار حفظ الترجمة'||capturedPage.language!=='ar')errors.push('CMS translation editor did not submit the expected Arabic page data');
+    const preview=await page.locator('#cmsPreviewTitle').textContent();
+    if(preview!=='اختبار حفظ الترجمة')errors.push('CMS live preview did not update with the edited title');
    }
    if(width===1440&&path==='/'){
     await page.evaluate(()=>{window.open=()=>({opener:null,location:{set href(value){window.__testWhatsAppUrl=value}}});document.getElementById('modal').classList.add('open');document.querySelector('#bookingForm [name="experience"]').value='Blue Hole test booking'});
