@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+const root=process.cwd(),files=[];
+function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){if(item.name.startsWith('.git')||item.name==='node_modules')continue;const full=path.join(dir,item.name);if(item.isDirectory())walk(full);else if(item.isFile()&&item.name.endsWith('.html'))files.push(full)}}
+walk(root);
+const publicPages=files.filter(f=>f===path.join(root,'index.html')||f.includes(path.sep+'tours'+path.sep)||f.includes(path.sep+'guides'+path.sep));
+const failures=[],warnings=[];
+const read=f=>fs.readFileSync(f,'utf8');
+for(const file of publicPages){
+ const html=read(file),rel=path.relative(root,file);
+ const title=(html.match(/<title>([\s\S]*?)<\/title>/i)||[])[1]||'';
+ const desc=(html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)||[])[1]||'';
+ const canonical=(html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']*)["']/i)||[])[1]||'';
+ const h1=(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)||[])[1]||'';
+ if(!title)failures.push(rel+': missing title');
+ if(!desc)failures.push(rel+': missing meta description');
+ if(desc.length>320)warnings.push(rel+': description is '+desc.length+' characters');
+ if(!canonical)failures.push(rel+': missing canonical');
+ if(!h1)failures.push(rel+': missing H1');
+ if(!/application\/ld\+json/i.test(html))failures.push(rel+': missing structured data');
+ const stripped=html.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
+ for(const tag of stripped.matchAll(/<img\b[^>]*>/gi)){if(!/\balt\s*=/i.test(tag[0]))failures.push(rel+': image missing alt text')}
+ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+  const attrs=match[1],code=match[2];
+  if(/application\/ld\+json/i.test(attrs)||!code.trim())continue;
+  try{new vm.Script(code,{filename:rel+' inline script'})}catch(e){failures.push(rel+': inline JavaScript syntax: '+e.message)}
+ }
+ for(const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
+  try{JSON.parse(match[1])}catch(e){failures.push(rel+': invalid JSON-LD: '+e.message)}
+ }
+}
+const jsFiles=['functions/api/[[path]].js','assets/remy-live-tour-sync.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
+for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(rel+': missing');continue}try{new vm.Script(read(path.join(root,rel)),{filename:rel})}catch(e){failures.push(rel+': JavaScript syntax: '+e.message)}}
+const sitemap=read(path.join(root,'sitemap.xml'));
+const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
+const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
+for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
+for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
+if(!urls.includes('https://remy-travels.pages.dev/'))failures.push('sitemap missing homepage');
+if(!sitemap.includes('<urlset')||!sitemap.includes('</urlset>'))failures.push('sitemap XML wrapper invalid');
+console.log(JSON.stringify({publicPages:publicPages.length,tourPages:tours.length,guidePages:guides.length,sitemapUrls:urls.length,failures,warnings},null,2));
+if(failures.length)process.exit(1);
