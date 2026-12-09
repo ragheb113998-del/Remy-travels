@@ -94,6 +94,12 @@ jobs:
             }
             console.log("Production homepage Instagram and Google Maps links: verified.");
             console.log("Production robots.txt admin/API exclusions: verified.");
+            const indexNowKey = "247e7efc413a4ae199d745213cc382c6";
+            const keyResponse = await fetch(base + "/" + indexNowKey + ".txt", { cache: "no-store" });
+            if (!keyResponse.ok || (await keyResponse.text()).trim() !== indexNowKey) {
+              throw new Error("Production IndexNow verification key file is missing or has unexpected contents.");
+            }
+            console.log("Production IndexNow verification key: verified.");
           }
           // The health schema can predate this commit. Also wait for the route fix itself:
           // the protected ImageKit auth endpoint must reach its admin-session guard (401),
@@ -117,11 +123,15 @@ jobs:
           for (const key of ["databaseConfigured", "adminPasswordConfigured", "sessionSecretConfigured", "mediaStorageConfigured", "imagekitConfigured"]) {
             if (typeof health[key] !== "boolean") throw new Error("Missing boolean health field: " + key);
           }
+          if (process.env.GITHUB_EVENT_NAME === "push" && typeof health.cloudflareR2Configured !== "boolean") {
+            throw new Error("Missing boolean health field: cloudflareR2Configured");
+          }
           console.log("Production configuration flags: " + JSON.stringify({
             databaseConfigured: health.databaseConfigured,
             adminPasswordConfigured: health.adminPasswordConfigured,
             sessionSecretConfigured: health.sessionSecretConfigured,
             mediaStorageConfigured: health.mediaStorageConfigured,
+            cloudflareR2Configured: health.cloudflareR2Configured,
             imagekitConfigured: health.imagekitConfigured,
             imagekitPublicKeyConfigured: health.imagekitPublicKeyConfigured,
             imagekitPrivateKeyConfigured: health.imagekitPrivateKeyConfigured,
