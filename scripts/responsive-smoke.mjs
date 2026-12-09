@@ -11,7 +11,7 @@ for(const width of [390,1440]){
    let data={};
    if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/tours')data={tours:[]};
-   else if(url.pathname==='/api/pages')data={page:null};
+   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}};}
    else data={error:'Mocked API response'};
    const status=url.pathname==='/api/me'?401:200;
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
@@ -27,7 +27,7 @@ for(const width of [390,1440]){
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
-   if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
+   if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');\n   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
    results.push({path,viewport:width,...state,overflow});
   }catch(e){errors.push(path+' '+width+'px: '+e.message)}
  }
