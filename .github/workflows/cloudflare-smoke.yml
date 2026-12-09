@@ -59,16 +59,29 @@ jobs:
             if (!(key in data)) throw new Error(path + " did not return expected field: " + key);
             console.log(path + ": HTTP " + response.status + "; response shape valid.");
           }
-          for (const path of ["/api/bookings", "/api/tours/manage", "/api/pages/manage", "/api/service-requests"]) {
+          const protectedGetRoutes = [
+            "/api/me",
+            "/api/site-settings",
+            "/api/pages/manage",
+            "/api/tours/manage",
+            "/api/bookings",
+            "/api/service-requests"
+          ];
+          for (const path of protectedGetRoutes) {
             const response = await fetch(base + path);
             if (response.status !== 401) throw new Error(path + " should require authentication; received HTTP " + response.status);
             console.log(path + ": HTTP 401; unauthenticated access blocked.");
           }
+          const uploadWithoutSession = await fetch(base + "/api/media/upload", { method: "POST" });
+          if (uploadWithoutSession.status !== 401) {
+            throw new Error("/api/media/upload should reject requests without an admin session; received HTTP " + uploadWithoutSession.status);
+          }
+          console.log("/api/media/upload: HTTP 401; unauthenticated media upload blocked.");
           NODE
 
       - name: Report scope and safe limitations
         run: |
-          echo "Passed checks cover live production availability, runtime D1 binding, public API response shapes, and unauthenticated admin access boundaries."
+          echo "Passed checks cover live production availability, runtime D1 binding, public API response shapes, and unauthenticated admin and media-upload access boundaries."
           echo "This workflow uses no Cloudflare API token and performs no writes to production."
           echo "Cloudflare control-plane token validity and direct D1 listing are intentionally not tested here."
           echo "Admin login, authenticated CRUD, and real media uploads require a separate authorized end-to-end test."
