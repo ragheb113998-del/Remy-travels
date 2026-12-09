@@ -74,6 +74,25 @@
   });
   if(hero)hero.insertAdjacentElement('afterend',gallery);else document.querySelector('main')?.append(gallery);
  }
+ function buildVideo(tour,images){
+  const old=document.querySelector('.remy-tour-video');if(old)old.remove();
+  const raw=String(tour.video_url||'').trim();if(!raw)return;
+  let url;try{url=new URL(raw,location.origin)}catch{return}
+  const section=document.createElement('section');section.className='remy-tour-video';section.style.cssText='max-width:1100px;margin:34px auto;padding:0 20px';
+  const title=document.createElement('h2');title.textContent='A closer look';title.style.cssText='font:500 clamp(24px,3vw,36px) Georgia,serif;color:inherit;margin:0 0 14px';
+  const frame=document.createElement('div');frame.style.cssText='position:relative;overflow:hidden;background:#17231d;aspect-ratio:16/9;border-radius:8px';
+  if(/(^|\\.)youtube\\.com$|youtu\\.be$/.test(url.hostname)){
+   let id=url.hostname==='youtu.be'?url.pathname.slice(1):url.searchParams.get('v');if(url.pathname.startsWith('/embed/'))id=url.pathname.split('/')[2];
+   if(!id)return;const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
+  }else if(url.hostname.endsWith('vimeo.com')){
+   const id=url.pathname.split('/').filter(Boolean).pop();if(!/^\\d+$/.test(id||''))return;const iframe=document.createElement('iframe');iframe.src='https://player.vimeo.com/video/'+id;iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='autoplay; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
+  }else if(url.pathname.startsWith('/api/media/')||/\\.(mp4|webm|mov)(\\?|$)/i.test(url.href)){
+   const video=document.createElement('video');video.src=url.href;video.controls=true;video.playsInline=true;video.preload='metadata';video.style.cssText='width:100%;height:100%;object-fit:contain';if(images[0])video.poster=optimizedImage(images[0],1100);frame.append(video);
+  }else{
+   const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Watch the experience video ↗';link.style.cssText='display:grid;place-items:center;width:100%;height:100%;color:#f5ead7;text-decoration:none;font:600 14px Arial,sans-serif';frame.append(link);
+  }
+  section.append(title,frame);const gallery=document.querySelector('.remy-gallery');const hero=document.querySelector('main .hero');if(gallery)gallery.insertAdjacentElement('afterend',section);else if(hero)hero.insertAdjacentElement('afterend',section);else document.querySelector('main')?.append(section);
+ }
  async function sync(){
   try{
    const response=await fetch('/api/tours',{cache:'no-store'});if(!response.ok)return;
@@ -98,7 +117,7 @@
     heroImage.insertAdjacentElement('afterend',note);
    }
    const price=document.querySelector('.hero .price');if(price)price.textContent='Price: '+(tour.price||'On request')+' · Duration: '+(tour.duration||'Flexible');
-   buildGallery(tour,images);
+   buildGallery(tour,images);\n   buildVideo(tour,images);
    if(window.MutationObserver&&!document.getElementById('remy-gallery-observer')){const marker=document.createElement('i');marker.id='remy-gallery-observer';marker.hidden=true;document.body.append(marker);const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('.media-section,.media-gallery,#remy-live-gallery'))node.remove();else node.querySelectorAll?.('.media-section,.media-gallery,#remy-live-gallery').forEach(el=>el.remove())})));observer.observe(document.body,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),8000);}
    const description=document.querySelector('meta[name="description"]');if(description&&tour.description)description.content=tour.description.slice(0,300);
    const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle&&tour.name)ogTitle.content=tour.name+' | REMY TRAVELS';
