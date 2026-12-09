@@ -40,6 +40,19 @@ if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behi
 if(bookingPost<0||!apiSource.slice(bookingPost,bookingPost+500).includes('allowRequest(env.DB,request,"booking"'))failures.push('public booking endpoint must retain rate limiting');
 if(mediaUpload<0||!apiSource.slice(mediaUpload,mediaUpload+2500).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
+for(const file of publicPages){
+ const html=read(file).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
+ for(const match of html.matchAll(/\bhref=["']([^"']+)["']/gi)){
+  const href=match[1];if(!href||href.startsWith('#')||/^(mailto:|tel:|javascript:|data:)/i.test(href))continue;
+  let pathname='';
+  try{const u=new URL(href,'https://remy-travels.pages.dev/');if(u.hostname!=='remy-travels.pages.dev')continue;pathname=decodeURIComponent(u.pathname)}catch{continue}
+  if(pathname.startsWith('/api/'))continue;
+  let target=path.join(root,pathname.replace(/^\/+/,''));
+  if(pathname.endsWith('/'))target=path.join(target,'index.html');
+  else if(!path.extname(target)&&!fs.existsSync(target)){if(fs.existsSync(path.join(target,'index.html')))target=path.join(target,'index.html');else target+='.html'}
+  if(!target.startsWith(root)||!fs.existsSync(target))failures.push(path.relative(root,file)+': broken internal link '+href);
+ }
+}
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
