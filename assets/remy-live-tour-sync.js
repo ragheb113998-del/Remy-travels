@@ -1,6 +1,5 @@
 (function(){
  'use strict';
- const localeScript=document.createElement('script');localeScript.src='/assets/remy-i18n.js';document.head.appendChild(localeScript);
  const slug=location.pathname.split('/').filter(Boolean).pop();
  if(!slug)return;
  const safeImages=value=>{try{return Array.isArray(value)?value:JSON.parse(value||'[]')}catch{return []}};
