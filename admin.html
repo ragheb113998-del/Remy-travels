@@ -56,6 +56,7 @@
 <div class="field wide"><label>Translated main content (optional)</label><textarea id="cmsBody" maxlength="12000" rows="12" placeholder="Write one paragraph per line. No HTML required."></textarea></div>
 <div class="field"><label>Publication</label><select id="cmsStatus"><option value="draft">Draft — private</option><option value="published">Published — public</option></select></div>
 </div><div class="toolbar"><button class="btn" type="submit">Save translation</button><span id="cmsSaveMsg" class="muted"></span></div></form></div>
+<div class="panel"><div class="pagehead"><div><h2>Live content preview</h2><div class="muted">Preview the selected language before publishing.</div></div><span id="cmsPreviewState" class="pill off">Draft preview</span></div><article id="cmsPreview" dir="auto" style="background:#f4f0e7;color:#17231d;border-radius:12px;padding:24px;max-width:820px"><div style="font:600 10px Arial;letter-spacing:.16em;text-transform:uppercase;color:#a17d45">REMY TRAVELS · PAGE PREVIEW</div><h2 id="cmsPreviewTitle" style="font:500 clamp(28px,5vw,44px)/1.15 Georgia,serif;margin:14px 0">Page title preview</h2><p id="cmsPreviewIntro" style="font-size:17px;line-height:1.7">Your introduction will appear here.</p><div id="cmsPreviewBody" style="line-height:1.8"></div><div style="margin-top:18px;border-top:1px solid #d8cfbd;padding-top:12px;font-size:12px;color:#777">SEO description: <span id="cmsPreviewDescription"></span></div></article></div>
 </section>\n<section id="page-settings" class="section"><div class="pagehead"><div><div class="eyebrow">Brand and website configuration</div><h1>Site settings</h1><div class="muted">Centralised business details and core website content.</div></div></div><div class="notice">These settings are securely saved in the website database. Brand, contact, announcement and footer settings are applied on the homepage, tour pages and travel guides. The default-language field is a preference only; page translations are managed separately.</div><div class="panel"><form id="settingsForm"><div class="formgrid"><div class="field"><label>Website / brand name</label><input name="siteTitle" placeholder="REMY TRAVELS"></div><div class="field"><label>Tagline</label><input name="tagline" placeholder="Come as a Guest, Leave as Family"></div><div class="field"><label>Public phone</label><input name="contactPhone" placeholder="+20…"></div><div class="field"><label>WhatsApp number (international format)</label><input name="whatsapp" placeholder="201554185751"></div><div class="field"><label>Instagram URL</label><input name="instagram" type="url"></div><div class="field"><label>Google Maps URL</label><input name="googleMaps" type="url"></div><div class="field"><label>Default language</label><select name="defaultLanguage"><option value="en">English</option><option value="ar">Arabic</option><option value="ru">Russian</option></select></div><div class="field"><label>Announcement bar</label><input name="announcement" placeholder="Optional short announcement"></div><div class="field wide"><label>Homepage headline</label><input name="homeHeadline"></div><div class="field wide"><label>Homepage introduction</label><textarea name="homeIntro"></textarea></div><div class="field wide"><label>Footer text</label><textarea name="footerText"></textarea></div><div class="field wide"><label>Default SEO title</label><input name="seoTitle"></div><div class="field wide"><label>Default SEO description</label><textarea name="seoDescription"></textarea></div></div><div class="toolbar"><button class="btn" type="submit">Save website settings</button><span id="settingsMsg" class="muted"></span></div></form></div></section>
 </div></main></div><div id="toast" class="toast hidden"></div>
 <script>
@@ -123,7 +124,21 @@ function loadPageEditor(){
  const row=pageRecords.find(x=>x.page_key===key&&x.language===lang);
  $('cmsTitle').value=row?.title||'';$('cmsDescription').value=row?.description||'';$('cmsIntro').value=row?.intro||'';$('cmsBody').value=row?.body||'';$('cmsStatus').value=row?.status||'draft';
  $('cmsSaveMsg').textContent=row?'Loaded saved translation.':'No translation saved for this language yet.';
+ updateCmsPreview();
 }
+function updateCmsPreview(){
+ const lang=$('cmsLanguage').value;
+ $('cmsPreview').dir=lang==='ar'?'rtl':'ltr';
+ $('cmsPreviewTitle').textContent=$('cmsTitle').value||'Page title preview';
+ $('cmsPreviewIntro').textContent=$('cmsIntro').value||'Your introduction will appear here.';
+ $('cmsPreviewDescription').textContent=$('cmsDescription').value||'SEO description preview';
+ const body=$('cmsPreviewBody');body.replaceChildren();
+ $('cmsBody').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const p=document.createElement('p');p.textContent=line;body.append(p)});
+ $('cmsPreviewState').textContent=$('cmsStatus').value==='published'?'Published preview':'Draft preview';
+ $('cmsPreviewState').className='pill '+($('cmsStatus').value==='published'?'on':'off');
+}
+['cmsTitle','cmsDescription','cmsIntro','cmsBody','cmsStatus'].forEach(id=>$(id).addEventListener('input',updateCmsPreview));
+$('cmsLanguage').addEventListener('change',updateCmsPreview);
 function renderPageStatus(){
  const key=$('cmsPage').value;
  $('cmsTranslationStatus').innerHTML=['en','ar','ru'].map(lang=>{const row=pageRecords.find(x=>x.page_key===key&&x.language===lang);return '<span class="pill '+(row?.status==='published'?'on':'off')+'">'+lang.toUpperCase()+' · '+(row?.status||'not created')+'</span>'}).join(' ');
