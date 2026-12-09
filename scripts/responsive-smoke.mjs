@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admin.html'];
 const errors=[],results=[],failedRequests=[];
-for(const width of [390,1440]){
+for(const width of [320,360,375,390,414,768,1024,1440]){
  const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
  let capturedBooking=null,capturedPage=null;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
@@ -62,12 +62,21 @@ for(const width of [390,1440]){
     if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.service!=='Blue Hole test booking')errors.push('Booking form did not submit the expected booking payload');
     if(!wa.startsWith('https://wa.me/'))errors.push('Booking success did not prepare the WhatsApp handoff');
    }
-   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
+   if(path==='/'&&width<=900){
+    const menu=page.locator('#menu');await menu.click();
+    const menuVisible=await page.locator('#links').evaluate(e=>getComputedStyle(e).display!=='none');
+    if(!menuVisible)errors.push('Mobile/tablet navigation did not open at '+width+'px');
+    await menu.click();await page.locator('#languageToggle').click();
+    const bounds=await page.locator('#languageMenu').boundingBox();
+    if(!bounds||bounds.x<0||bounds.x+bounds.width>width+1)errors.push('Language menu is clipped off-screen at '+width+'px: '+JSON.stringify(bounds));
+    await page.locator('#languageToggle').click();
+   }
+   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),identityStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-identity.css')),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
    if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
-   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
+   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');\n   if(!state.identityStylesheet)errors.push(path+' '+width+'px: REMY identity stylesheet did not load');
    results.push({path,viewport:width,...state,overflow});
   }catch(e){errors.push(path+' '+width+'px: '+e.message)}
  }
