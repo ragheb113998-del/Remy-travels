@@ -239,6 +239,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "media/imagekit-auth" && method === "GET") {
+    if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({ error: "Authentication required." }, 401);
     const publicKey = String(env.IMAGEKIT_PUBLIC_KEY || "").trim();
     const privateKey = String(env.IMAGEKIT_PRIVATE_KEY || "").trim();
     if (!publicKey || !privateKey) return json({ error: "ImageKit is not configured. Add IMAGEKIT_PUBLIC_KEY and IMAGEKIT_PRIVATE_KEY in Cloudflare Pages Production environment variables." }, 503);
