@@ -431,11 +431,13 @@ document.getElementById('bookingForm').onsubmit=e=>{e.preventDefault();saveEnqui
 (function(){
   fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(result=>{
     const s=result&&result.settings;if(!s)return;
+    const savedLanguage=(()=>{try{return localStorage.getItem('remy-language')}catch{return null}})();
+    const englishContent=(!savedLanguage||savedLanguage==='en')&&(!s.defaultLanguage||s.defaultLanguage==='en');
     const setText=(selector,value)=>{if(!value)return;const el=document.querySelector(selector);if(el)el.textContent=value};
-    if(s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle}
-    else if(s.siteTitle){document.title=document.title.replace(/^REMY TRAVELS/,s.siteTitle)}
-    if(s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
-    setText('.hero-overline',s.tagline);setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro);
+    if(englishContent&&s.seoTitle){document.title=s.seoTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=s.seoTitle}
+    else if(englishContent&&s.siteTitle){document.title=document.title.replace(/^REMY TRAVELS/,s.siteTitle)}
+    if(englishContent&&s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
+    setText('.hero-overline',s.tagline);if(englishContent){setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro)}
     if(s.whatsapp){const number=String(s.whatsapp).replace(/[^0-9]/g,'');if(number)document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href='https://wa.me/'+number)}
     if(s.contactPhone){document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.href='tel:'+s.contactPhone.replace(/[^0-9+]/g,''))}
     if(s.instagram){document.querySelectorAll('a[href*="instagram.com"]').forEach(a=>a.href=s.instagram)}
