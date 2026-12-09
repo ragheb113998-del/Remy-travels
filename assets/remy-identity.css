@@ -287,3 +287,12 @@ body:has(#dashboard) .content{min-width:0}
  body:has(#dashboard) .stats{gap:7px}
  body:has(#dashboard) .stat strong{font-size:21px}
 }
+/* 320px phone safeguard: keep long footer labels inside the two-column grid */
+@media(max-width:380px){
+ footer{overflow:hidden}
+ footer .wrap{width:calc(100% - 28px);max-width:100%;min-width:0}
+ .footgrid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .footgrid>div,.footlinks{min-width:0;max-width:100%}
+ .footlinks a,.footgrid p,.footgrid h3{overflow-wrap:anywhere;word-break:normal}
+ .copyright{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
