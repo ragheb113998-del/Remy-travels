@@ -12,6 +12,7 @@ const tourMatch=path.match(/^\/tours\/([a-z0-9-]+)\/$/);
 const pageKey=map[path]||(tourMatch?'tour-'+tourMatch[1]:null);
 if(!pageKey)return;
 const supported=['en','ar','ru'];
+const mediaStyle=document.createElement('style');mediaStyle.id='remy-responsive-media';mediaStyle.textContent='img,video,iframe{max-width:100%}img{height:auto}';(document.head||document.documentElement).append(mediaStyle);
 function language(){try{return localStorage.getItem('remy-language')||document.documentElement.lang||'en'}catch{return document.documentElement.lang||'en'}}
 function hasSavedLanguage(){try{return Boolean(localStorage.getItem('remy-language'))}catch{return false}}
 function switcher(){
