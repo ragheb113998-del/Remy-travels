@@ -2,9 +2,9 @@
 
 /* REMY TRAVELS — Red Sea / Sinai Atelier identity system · v1 */
 :root{
- --remy-ink:#12323a;--remy-deep:#0b242b;--remy-sea:#397b80;--remy-glass:#a9c7bd;
- --remy-coral:#c8795b;--remy-sand:#d9c6a5;--remy-paper:#f6f2e9;--remy-white:#fffdf8;
- --remy-muted:#687579;--remy-line:#d9ded7;--remy-shadow:0 22px 65px rgba(18,50,58,.10);
+ --remy-ink:#172d2b;--remy-deep:#123b3b;--remy-sea:#4f9994;--remy-glass:#a9c7bd;
+ --remy-coral:#d5b778;--remy-sand:#d5b778;--remy-paper:#f5f1e8;--remy-white:#fffdf8;
+ --remy-muted:#66736d;--remy-line:#ded8ca;--remy-shadow:0 22px 65px rgba(18,59,59,.10);
  --ink:var(--remy-ink);--paper:var(--remy-paper);--white:var(--remy-white);--muted:var(--remy-muted);
  --line:var(--remy-line);--accent:var(--remy-coral);--olive:var(--remy-sea);
  --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;
@@ -15,7 +15,7 @@ body{background:var(--remy-paper);color:var(--remy-ink);font-family:var(--sans);
 a{transition:color .2s ease}
 .top{height:34px;background:var(--remy-deep);color:#e7e0d2}
 .top .wrap{letter-spacing:.16em;font-size:9px}
-.nav{background:rgba(246,242,233,.94);border-bottom:1px solid rgba(18,50,58,.12);box-shadow:0 7px 28px rgba(18,50,58,.035)}
+.nav{background:rgba(246,242,233,.94);border-bottom:1px solid rgba(18,59,59,.12);box-shadow:0 7px 28px rgba(18,50,58,.035)}
 .navin{height:84px;gap:24px}
 .brand-logo{width:190px;max-height:58px}
 .links{gap:clamp(13px,1.8vw,27px)}
@@ -24,10 +24,10 @@ a{transition:color .2s ease}
 .navright{gap:10px}
 .language-current{border:1px solid #c8d2cc;border-radius:999px;background:var(--remy-white);color:var(--remy-ink);min-height:42px;padding:0 13px}
 .language-current:hover{border-color:var(--remy-coral)}
-.language-menu{position:fixed!important;top:76px!important;right:clamp(12px,4vw,54px)!important;left:auto!important;width:min(232px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:min(64vh,470px)!important;overflow:auto;z-index:120;background:var(--remy-white);border:1px solid var(--remy-line);border-radius:16px;box-shadow:0 24px 65px rgba(11,36,43,.2);padding:9px}
+.language-menu{position:fixed!important;top:76px!important;right:clamp(12px,4vw,54px)!important;left:auto!important;width:min(232px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:min(64vh,470px)!important;overflow:auto;z-index:120;background:var(--remy-white);border:1px solid var(--remy-line);border-radius:16px;box-shadow:0 24px 65px rgba(18,59,59,.2);padding:9px}
 .language-option{border-radius:9px;color:var(--remy-ink);min-height:42px}
 .language-option:hover,.language-option[aria-current=true]{background:#edf3ef;color:var(--remy-ink)}
-.btn,.request{border-radius:999px;background:var(--remy-coral);border-color:var(--remy-coral);color:#fff;letter-spacing:.08em;box-shadow:0 7px 18px rgba(200,121,91,.15)}
+.btn,.request{border-radius:999px;background:var(--remy-coral);border-color:var(--remy-coral);color:#fff;letter-spacing:.08em;box-shadow:0 7px 18px rgba(213,183,120,.15)}
 .btn:hover,.request:hover{background:var(--remy-ink);border-color:var(--remy-ink);color:#fff;transform:translateY(-2px)}
 .btn.dark{background:var(--remy-ink);border-color:var(--remy-ink)}
 .btn.dark:hover{background:var(--remy-sea);border-color:var(--remy-sea)}
