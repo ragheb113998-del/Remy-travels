@@ -2,7 +2,7 @@
 'use strict';
 const map={'/':'home','/guides/':'guides','/guides/blue-hole-abu-galum/':'guide-blue-hole-abu-galum','/guides/mount-sinai-from-dahab/':'guide-mount-sinai-from-dahab','/guides/sinai-canyon-safari/':'guide-sinai-canyon-safari'};
 const path=location.pathname.endsWith('/')?location.pathname:location.pathname+'/';
-const pageKey=map[path];if(!pageKey)return;
+const tourMatch=path.match(/^\\/tours\\/([a-z0-9-]+)\\/$/);\nconst pageKey=map[path]||(tourMatch?'tour-'+tourMatch[1]:null);if(!pageKey)return;
 const supported=['en','ar','ru'];
 const labels={en:'Language',ar:'اللغة',ru:'Язык'};
 function language(){
