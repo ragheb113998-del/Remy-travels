@@ -43,6 +43,9 @@
    }else if(url.hostname==='commons.wikimedia.org'&&url.pathname.includes('/Special:FilePath/')){
     url.searchParams.set('width',String(width));
    }
+   else if(url.hostname==='images.unsplash.com'){
+    url.searchParams.set('auto','format');url.searchParams.set('fit','crop');url.searchParams.set('w',String(width));url.searchParams.set('q','72');
+   }
    return url.href;
   }catch{return src}
  }
