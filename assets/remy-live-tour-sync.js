@@ -93,6 +93,23 @@
   }
   section.append(title,frame);const gallery=document.querySelector('.remy-gallery');const hero=document.querySelector('main .hero');if(gallery)gallery.insertAdjacentElement('afterend',section);else if(hero)hero.insertAdjacentElement('afterend',section);else document.querySelector('main')?.append(section);
  }
+ function applyPublicSettings(settings){
+  if(!settings||typeof settings!=='object')return;
+  const phone=String(settings.contactPhone||'').trim();
+  const whatsapp=String(settings.whatsapp||'').replace(/[^0-9]/g,'');
+  const instagram=String(settings.instagram||'').trim();
+  const maps=String(settings.googleMaps||'').trim();
+  document.querySelectorAll('a[href*="wa.me/"],a[href*="api.whatsapp.com/"]').forEach(a=>{if(whatsapp)a.href='https://wa.me/'+whatsapp});
+  document.querySelectorAll('a[href^="tel:"]').forEach(a=>{if(phone)a.href='tel:'+phone.replace(/[^+0-9]/g,'');if(phone&&!a.dataset.remyPhoneApplied){a.textContent=phone;a.dataset.remyPhoneApplied='1'}});
+  document.querySelectorAll('a[href*="instagram.com/"]').forEach(a=>{if(instagram)a.href=instagram});
+  document.querySelectorAll('a[href*="maps.app.goo.gl/"],a[href*="google.com/maps"]').forEach(a=>{if(maps)a.href=maps});
+  if(settings.footerText){document.querySelectorAll('footer .wrap,footer .footer-inner,.footer .wrap').forEach(node=>{let note=node.querySelector('.remy-live-footer-note');if(!note){note=document.createElement('p');note.className='remy-live-footer-note';note.style.cssText='margin:10px 0 0;font-size:12px;opacity:.82';node.append(note)}note.textContent=String(settings.footerText).slice(0,500)})}
+  if(settings.announcement){let bar=document.querySelector('.remy-live-announcement');if(!bar){bar=document.createElement('div');bar.className='remy-live-announcement';bar.style.cssText='padding:9px 16px;text-align:center;background:#17231d;color:#f1ede3;font:600 11px/1.5 Arial,sans-serif;letter-spacing:.04em';document.body.prepend(bar)}bar.textContent=String(settings.announcement).slice(0,240)}
+ }
+ async function loadPublicSettings(){
+  try{const response=await fetch('/api/site-settings/public',{cache:'no-store'});if(!response.ok)return;const data=await response.json();applyPublicSettings(data.settings||{})}catch(error){console.warn('REMY public settings unavailable',error)}
+ }
+ loadPublicSettings();
  async function sync(){
   try{
    const response=await fetch('/api/tours',{cache:'no-store'});if(!response.ok)return;
