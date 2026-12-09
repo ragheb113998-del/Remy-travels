@@ -76,7 +76,7 @@ async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
 }
 async function ensurePageContent(db) {
-  await db.prepare("CREATE TABLE IF NOT EXISTS page_content (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(page_key,language))`).run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS page_content (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(page_key,language))").run();
   const seeded = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded'").first();
   if (!seeded) {
   await db.prepare(`INSERT OR IGNORE INTO page_content (page_key,language,title,description,intro,body,status) VALUES ('home','ar','جولات دهب ومغامرات جنوب سيناء | REMY TRAVELS','احجز جولات دهب ورحلات السفاري في جنوب سيناء مع فريق محلي من دهب. اكتشف الأودية والبحر الأحمر ورحلات مصر.','من أودية الصحراء الخفية إلى مياه البحر الأحمر الصافية ورحلات مصر الكبرى. سافر مع أشخاص يعرفون هذه الأرض ويحبون مشاركتها.','','published'),
