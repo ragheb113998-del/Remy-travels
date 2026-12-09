@@ -71,12 +71,12 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(!bounds||bounds.x<0||bounds.x+bounds.width>width+1)errors.push('Language menu is clipped off-screen at '+width+'px: '+JSON.stringify(bounds));
     await page.locator('#languageToggle').click();
    }
-   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
+   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),identityStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-identity.css')),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
    if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
-   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
+   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');\n   if(!state.identityStylesheet)errors.push(path+' '+width+'px: REMY identity stylesheet did not load');
    results.push({path,viewport:width,...state,overflow});
   }catch(e){errors.push(path+' '+width+'px: '+e.message)}
  }
