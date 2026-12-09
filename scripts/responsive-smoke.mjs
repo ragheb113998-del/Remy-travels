@@ -1,11 +1,12 @@
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admin.html'];
-const errors=[],results=[];
+const errors=[],results=[],failedRequests=[];
 for(const width of [390,1440]){
  const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
  let capturedBooking=null,capturedPage=null;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
+ page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)'))errors.push(width+'px console '+page.url()+': '+m.text())});
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
@@ -29,6 +30,7 @@ for(const width of [390,1440]){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
+   if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
    if(width===390&&path==='/'){
     await page.locator('#lang, .remy-language-control select').first().selectOption('ar');
     await page.waitForTimeout(300);
@@ -60,7 +62,7 @@ for(const width of [390,1440]){
     if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.service!=='Blue Hole test booking')errors.push('Booking form did not submit the expected booking payload');
     if(!wa.startsWith('https://wa.me/'))errors.push('Booking success did not prepare the WhatsApp handoff');
    }
-   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,languageControl:!!document.querySelector('#lang,.remy-language-control select'),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
+   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
@@ -72,5 +74,5 @@ for(const width of [390,1440]){
  await page.close();
 }
 await browser.close();
-console.log(JSON.stringify({tested:results.length,results,errors},null,2));
+console.log(JSON.stringify({tested:results.length,results,errors,failedRequests},null,2));
 if(errors.length)process.exit(1);
