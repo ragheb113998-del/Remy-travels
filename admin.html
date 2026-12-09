@@ -32,6 +32,25 @@
 .table-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 @media(max-width:1000px){.editor-layout{grid-template-columns:1fr}.preview-card{position:static}.preview-image{height:170px}}
 @media(max-width:700px){.editor-layout{gap:10px}.preview-image{height:150px}.media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.field input,.field textarea,.field select{font-size:16px}}
+
+/* Mobile administration: compact header, touch targets and overflow guards */
+@media(max-width:700px){
+ .sidebar{padding:10px 12px}.logo{min-height:36px}.nav{padding-bottom:3px;scrollbar-width:thin;overscroll-behavior-x:contain}
+ .nav button{min-height:42px;white-space:nowrap}.main{margin-top:112px;min-width:0;width:100%}
+ .topbar{gap:8px;min-width:0;padding:0 10px}.crumb{min-width:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+ .topright{min-width:0;gap:7px}.topright>span{display:none}.avatar{width:30px;height:30px;flex:0 0 30px}
+ #logout{padding:8px 10px;font-size:10px;white-space:nowrap}.content{min-width:0;width:100%;padding:17px 10px 36px}
+ .pagehead{gap:12px}.pagehead h1{font-size:27px;overflow-wrap:anywhere}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{min-width:0;padding:12px}.stat strong{font-size:23px}.panel{min-width:0;padding:14px 11px}
+ .toolbar{align-items:stretch}.toolbar>*{min-width:0;max-width:100%}.toolbar .btn{white-space:normal}
+ .tablewrap{max-width:100%;overscroll-behavior-x:contain}.editor-layout,.formgrid{min-width:0}.field{min-width:0}
+ .field input,.field textarea,.field select,.search{max-width:100%;min-width:0;font-size:16px}.table-actions{width:100%}
+ .toast{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:none}
+}
+@media(max-width:360px){
+ .main{margin-top:108px}.sidebar{padding-left:9px;padding-right:9px}.content{padding-left:8px;padding-right:8px}
+ .topbar{padding:0 8px}.stats{gap:7px}.stat .label{font-size:9px}.stat strong{font-size:21px}.btn{padding:9px 11px}
+}
 </style></head><body>
 <section id="loginView" class="loginwrap"><div class="loginbox"><div class="logo">REMY TRAVELS</div><div class="eyebrow" style="margin-top:8px">Private website control</div><h1>Welcome back.</h1><p class="muted">Sign in to manage your travel business website.</p><form id="loginForm"><div class="field"><label>Administrator password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Enter control room</button></form><p id="loginMsg" class="muted"></p></div></section>
 <div id="dashboard" class="shell hidden"><aside class="sidebar"><div class="logo">REMY TRAVELS</div><div class="sublogo">DAHAB · SOUTH SINAI · EGYPT</div><div class="navlabel">WORKSPACE</div><nav class="nav"><button class="active" data-page="overview"><span class="ico">◈</span><span>Overview</span></button><button data-page="tours"><span class="ico">⌁</span><span>Experiences</span></button><button data-page="bookings"><span class="ico">▤</span><span>Bookings</span></button><button data-page="services"><span class="ico">◇</span><span>Requests</span></button><div class="navlabel">WEBSITE</div><button data-page="settings"><span class="ico">⚙</span><span>Site settings</span></button><button data-page="pages"><span class="ico">文</span><span>Pages & languages</span></button></nav><div class="sidefoot">REMY STUDIO · DAHAB, EGYPT<br><span style="color:#c4a36d">SECURE ADMINISTRATION</span></div></aside>
