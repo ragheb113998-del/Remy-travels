@@ -21,8 +21,8 @@ function switcher(){
   return;
  }
  const add=()=>{
-  const nav=document.querySelector('.nav .wrap')||document.querySelector('header .wrap');
-  if(!nav){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add,{once:true});else window.addEventListener('load',add,{once:true});return}
+  const nav=document.querySelector('.nav .wrap')||document.querySelector('header .wrap')||document.querySelector('header')||document.body;
+  if(!nav){window.addEventListener('load',add,{once:true});return}
   if(document.querySelector('.remy-language-control'))return;
   nav.style.display='flex';nav.style.alignItems='center';nav.style.justifyContent='space-between';nav.style.flexWrap='wrap';
   const wrap=document.createElement('label');wrap.className='remy-language-control';
