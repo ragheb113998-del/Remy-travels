@@ -1,6 +1,8 @@
 name: REMY Cloudflare production smoke checks
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
