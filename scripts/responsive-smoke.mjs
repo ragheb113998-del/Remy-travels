@@ -4,7 +4,8 @@ const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admi
 const errors=[],results=[];
 for(const width of [390,1440]){
  const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
- page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));\n page.on('console',m=>{if(m.type()==='error')errors.push(width+'px console '+page.url()+': '+m.text())});
+ page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
+ page.on('console',m=>{if(m.type()==='error')errors.push(width+'px console '+page.url()+': '+m.text())});
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.startsWith('/api/')){
@@ -22,7 +23,7 @@ for(const width of [390,1440]){
  for(const path of cases){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
-   await page.waitForTimeout(500);
+   await page.waitForTimeout(700);
    if(width===390&&path==='/'){
     await page.locator('.remy-language-control select').selectOption('ar');
     await page.waitForTimeout(300);
