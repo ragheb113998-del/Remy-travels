@@ -16,7 +16,7 @@ function language(){try{return localStorage.getItem('remy-language')||document.d
 function hasSavedLanguage(){try{return Boolean(localStorage.getItem('remy-language'))}catch{return false}}
 function switcher(){
  const existing=document.getElementById('lang');
- if(existing){
+ if(path==='/'&&existing){
   existing.addEventListener('change',()=>{const value=existing.value;if(supported.includes(value)){try{localStorage.setItem('remy-language',value)}catch{};apply(value)}});
   return;
  }
