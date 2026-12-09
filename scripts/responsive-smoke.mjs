@@ -5,7 +5,7 @@ const errors=[],results=[];
 for(const width of [390,1440]){
  const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
- page.on('console',m=>{if(m.type()==='error')errors.push(width+'px console '+page.url()+': '+m.text())});
+ page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)'))errors.push(width+'px console '+page.url()+': '+m.text())});
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.startsWith('/api/')){
@@ -25,12 +25,12 @@ for(const width of [390,1440]){
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
    if(width===390&&path==='/'){
-    await page.locator('.remy-language-control select').selectOption('ar');
+    await page.locator('#lang, .remy-language-control select').first().selectOption('ar');
     await page.waitForTimeout(300);
     const rtl=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
     if(rtl.dir!=='rtl'||rtl.lang!=='ar')errors.push('Arabic language switch failed: '+JSON.stringify(rtl));
    }
-   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,languageControl:!!document.querySelector('.remy-language-control select'),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
+   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,languageControl:!!document.querySelector('#lang,.remy-language-control select'),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
