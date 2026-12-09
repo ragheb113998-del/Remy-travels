@@ -120,7 +120,7 @@ footer{background:var(--remy-deep);color:#f4f0e7}
 .wa{background:#218c70;box-shadow:0 12px 35px rgba(18,50,58,.25)}
 /* Detail pages and editorial guides share the same brand language */
 body:has(.booking-options),body:has(.editorial-field-notes),body:has(.related){background:var(--remy-paper)}
-body:has(.booking-options) .nav,body:has(.content) .nav{padding:15px 0;background:rgba(246,242,233,.96);border-color:var(--remy-line)}
+body:has(.booking-options) .nav,body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .nav{padding:15px 0;background:rgba(246,242,233,.96);border-color:var(--remy-line)}
 body:has(.booking-options) .wrap{width:min(1120px,calc(100% - 48px))}
 body:has(.booking-options) .hero{padding:48px 0 38px}
 body:has(.booking-options) .hero h1{font:500 clamp(42px,6.4vw,78px)/1.02 var(--serif);color:var(--remy-ink);letter-spacing:-.06em;max-width:980px}
@@ -143,12 +143,12 @@ body:has(.booking-options) .crumb{color:#6c7c7e;font-size:11px}
 body:has(.booking-options) .crumb a{color:var(--remy-sea);text-decoration-color:var(--remy-coral)}
 body:has(.booking-options) .footer{border-color:var(--remy-line);color:#667579}
 body:has(.booking-options) .media-gallery img{border-radius:4px;box-shadow:0 8px 24px rgba(18,50,58,.08)}
-body:has(.content) .hero h1{font-family:var(--serif);color:var(--remy-ink)}
-body:has(.content) .content h2{font-family:var(--serif);color:var(--remy-ink)}
-body:has(.content) .content p,body:has(.content) .content li{color:#5f7074}
-body:has(.content) .callout{background:#e7ece5;border-left-color:var(--remy-coral);border-radius:3px}
-body:has(.content) .cta{background:var(--remy-ink);border-radius:4px}
-body:has(.content) .cta a{background:var(--remy-coral);color:#fff;border-radius:999px}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .hero h1{font-family:var(--serif);color:var(--remy-ink)}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .content h2{font-family:var(--serif);color:var(--remy-ink)}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .content p,body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .content li{color:#5f7074}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .callout{background:#e7ece5;border-left-color:var(--remy-coral);border-radius:3px}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .cta{background:var(--remy-ink);border-radius:4px}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .cta a{background:var(--remy-coral);color:#fff;border-radius:999px}
 /* Administration studio */
 body:has(#loginView),body:has(#dashboard){background:#eef1eb;color:var(--remy-ink)}
 .loginwrap{background:radial-gradient(circle at 80% 12%,rgba(169,199,189,.28),transparent 32%),linear-gradient(135deg,var(--remy-deep),var(--remy-ink))}
@@ -235,8 +235,8 @@ tbody tr:hover{background:#f1f5ef}
  body:has(.booking-options) .booking-choice{padding:21px}
  body:has(.booking-options) .content{grid-template-columns:1fr;padding:18px 0}
  body:has(.booking-options) .panel{padding:22px 18px}
- body:has(.content) .wrap{width:calc(100% - 34px)}
- body:has(.content) .hero h1{font-size:clamp(38px,10vw,58px)}
+ body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .wrap{width:calc(100% - 34px)}
+ body:not(:has(#dashboard)):not(:has(#loginView)):has(.content) .hero h1{font-size:clamp(38px,10vw,58px)}
 }
 @media(max-width:380px){
  .brand-logo{width:108px}
