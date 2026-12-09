@@ -86,7 +86,7 @@
    const title=document.querySelector('.hero h1');
    if(title&&tour.name){title.textContent=tour.name;document.title=tour.name+' | REMY TRAVELS';}
    const intro=document.querySelector('.hero>p');if(intro&&tour.description)intro.textContent=tour.description;
-   const images=safeImages(tour.image_urls).filter(src=>typeof src==='string'&&/^https?:\/\//i.test(src)).slice(0,12);
+   const images=safeImages(tour.image_urls).filter(src=>typeof src==='string'&&(/^https?:\/\//i.test(src)||src.startsWith('/api/media/'))).slice(0,12);
    const heroImage=document.querySelector('.hero img.photo');
    if(heroImage&&images[0]){heroImage.src=optimizedImage(images[0],1100);heroImage.alt=(tour.name||'REMY TRAVELS experience')+' in South Sinai, Egypt';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';heroImage.width=1100;heroImage.height=720;}
    const photoHost=(()=>{try{return new URL(images[0]).hostname}catch{return ''}})();
