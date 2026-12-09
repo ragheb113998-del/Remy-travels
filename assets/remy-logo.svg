@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" role="img" aria-labelledby="t d"><title id="t">REMY TRAVELS</title><desc id="d">REMY TRAVELS — Discover more. Travel different.</desc><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f0d58c"/><stop offset="1" stop-color="#b88737"/></linearGradient></defs><g transform="translate(5 8)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 95 58 43 80 68 111 22 154 83 184 53 218 95" stroke="url(#g)" stroke-width="5"/><path d="m43 95 39-39 17 20 27-38 39 57" stroke="#123b3b" stroke-width="4"/><path d="M10 112 Q105 125 224 108" stroke="url(#g)" stroke-width="3"/><path d="M142 23 Q180 5 218 17" stroke="url(#g)" stroke-width="2"/></g><g fill="#123b3b"><text x="252" y="82" font-family="Georgia,serif" font-size="64" letter-spacing="7">REMY</text><text x="257" y="119" font-family="Arial,sans-serif" font-size="22" letter-spacing="11" fill="#b88737">TRAVELS</text></g><path d="M252 132h310" stroke="#d5b778" stroke-width="1.5"/><text x="252" y="146" font-family="Arial,sans-serif" font-size="8" letter-spacing="2.2" fill="#4f9994">DISCOVER MORE · TRAVEL DIFFERENT</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
+<title id="title">REMY TRAVELS</title>
+<desc id="desc">REMY TRAVELS — Discover more. Travel different. A gold travel arc, mountain peaks and airplane around the letter R.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d98e"/><stop offset=".52" stop-color="#d5b778"/><stop offset="1" stop-color="#a8792e"/></linearGradient>
+ <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#174b49"/><stop offset="1" stop-color="#0d292b"/></linearGradient>
+</defs>
+<g transform="translate(5 4)">
+ <path d="M42 143 104 73 132 104 175 42 224 111 253 82 305 143" fill="none" stroke="url(#teal)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="m81 143 48-53 24 27 30-43 42 69" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M39 151 Q170 178 303 143" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+ <path d="M67 39 C125 -12 242 -7 296 57" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+ <path d="M260 42 318 14 297 48 282 49 272 63Z" fill="#123b3b"/>
+ <path d="M296 14 321 7 311 29 301 27Z" fill="url(#gold)"/>
+</g>
+<g transform="translate(330 0)">
+ <text x="0" y="112" fill="url(#teal)" font-family="Georgia,'Times New Roman',serif" font-size="105" letter-spacing="3">REMY</text>
+ <path d="M5 132 H390" stroke="url(#gold)" stroke-width="2.5"/>
+ <text x="8" y="169" fill="#b88737" font-family="Arial,sans-serif" font-size="34" letter-spacing="14">TRAVELS</text>
+ <text x="9" y="187" fill="#4f9994" font-family="Arial,sans-serif" font-size="10" letter-spacing="3.1">DISCOVER MORE · TRAVEL DIFFERENT</text>
+</g>
+</svg>
