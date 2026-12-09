@@ -34,6 +34,18 @@
    data.url=location.href.split('#')[0];node.textContent=JSON.stringify(data);
   }catch(error){console.warn('REMY structured data update skipped',error)}
  }
+ function optimizedImage(src,width){
+  try{
+   const url=new URL(src,location.origin);
+   if(url.hostname.endsWith('pexels.com')){
+    url.searchParams.set('auto','compress');url.searchParams.set('cs','tinysrgb');
+    url.searchParams.set('w',String(width));url.searchParams.set('q',width>1200?'78':'72');
+   }else if(url.hostname==='commons.wikimedia.org'&&url.pathname.includes('/Special:FilePath/')){
+    url.searchParams.set('width',String(width));
+   }
+   return url.href;
+  }catch{return src}
+ }
  function buildGallery(tour,images){
   const existing=document.querySelector('.media-section,.media-gallery,#remy-live-gallery');
   if(existing)existing.remove();
@@ -51,10 +63,10 @@
   dialog.append(top,full,caption);document.body.append(dialog);
   images.slice(1,12).forEach((src,index)=>{
    const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Open photo '+(index+2)+' of '+images.length);
-   const img=document.createElement('img');img.src=src;img.alt=(tour.name||'REMY TRAVELS tour')+' — photo '+(index+2);img.loading='lazy';img.decoding='async';
+   const img=document.createElement('img');img.src=optimizedImage(src,640);img.alt=(tour.name||'REMY TRAVELS tour')+' — gallery photo '+(index+2);img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.width=640;img.height=420;
    button.append(img);
    if(index===3){const count=document.createElement('span');count.className='remy-gallery-count';count.textContent='VIEW ALL '+images.length+' PHOTOS';button.append(count)}
-   button.addEventListener('click',()=>{full.src=src;full.alt=img.alt;caption.textContent='Photo '+(index+2)+' of '+images.length;if(typeof dialog.showModal==='function')dialog.showModal();else window.open(src,'_blank','noopener')});
+   button.addEventListener('click',()=>{full.src=optimizedImage(src,1600);full.alt=img.alt;full.loading='eager';full.decoding='async';caption.textContent='Photo '+(index+2)+' of '+images.length;if(typeof dialog.showModal==='function')dialog.showModal();else window.open(src,'_blank','noopener')});
    gallery.append(button);
   });
   if(hero)hero.insertAdjacentElement('afterend',gallery);else document.querySelector('main')?.append(gallery);
@@ -68,7 +80,7 @@
    const intro=document.querySelector('.hero>p');if(intro&&tour.description)intro.textContent=tour.description;
    const images=safeImages(tour.image_urls).filter(src=>typeof src==='string'&&/^https?:\/\//i.test(src)).slice(0,12);
    const heroImage=document.querySelector('.hero img.photo');
-   if(heroImage&&images[0]){heroImage.src=images[0];heroImage.alt=(tour.name||'REMY TRAVELS experience')+' in South Sinai, Egypt';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';}
+   if(heroImage&&images[0]){heroImage.src=optimizedImage(images[0],1100);heroImage.alt=(tour.name||'REMY TRAVELS experience')+' in South Sinai, Egypt';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';heroImage.width=1100;heroImage.height=720;}
    const price=document.querySelector('.hero .price');if(price)price.textContent='Price: '+(tour.price||'On request')+' · Duration: '+(tour.duration||'Flexible');
    buildGallery(tour,images);
    if(window.MutationObserver&&!document.getElementById('remy-gallery-observer')){const marker=document.createElement('i');marker.id='remy-gallery-observer';marker.hidden=true;document.body.append(marker);const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('.media-section,.media-gallery,#remy-live-gallery'))node.remove();else node.querySelectorAll?.('.media-section,.media-gallery,#remy-live-gallery').forEach(el=>el.remove())})));observer.observe(document.body,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),8000);}
