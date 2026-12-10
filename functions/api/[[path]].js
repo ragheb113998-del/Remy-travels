@@ -645,7 +645,7 @@ export async function onRequest({ request, env }) {
 
   if (path === "tours/manage" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url,private_pricing FROM tours ORDER BY sort_order,name").all();
-    return json({ tours: rows.results || [] });
+    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
   if (visibilityMatch && method === "PATCH") {
@@ -742,6 +742,7 @@ if (path === "tours/import" && method === "POST") {
   if (path === "tours" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
+    if (String(data.price || "").trim() && (/[\$]|\\b(?:USD|EGP)\\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
@@ -758,6 +759,7 @@ if (path === "tours/import" && method === "POST") {
   if (tourMatch && method === "PATCH") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
+    if (String(data.price || "").trim() && (/[\$]|\\b(?:USD|EGP)\\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, private_pricing=?, updated_at=datetime('now') WHERE id=?")
