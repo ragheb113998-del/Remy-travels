@@ -75,6 +75,13 @@ if(!adminSource.includes('tourPrivatePricing')||!adminSource.includes('parsePriv
 if(!homepage.includes('name="nationality"')||!homepage.includes('bookingConfirmationCode')||homepage.includes('window.location.href=waUrl'))failures.push('Tour bookings must collect nationality and finish with an on-site reference confirmation, without a WhatsApp redirect');
 if(!apiSource.includes('ensureBookingNationalityColumn')||!apiSource.includes('ALTER TABLE bookings ADD COLUMN nationality'))failures.push('Existing D1 bookings must be upgraded safely to store guest nationality');
 if(!adminSource.includes('esc(b.nationality||'))failures.push('Booking management must display guest nationality');
+const trackingPage=read(path.join(root,'booking-tracking.html'));
+if(!apiSource.includes('path === "booking-track" && method === "GET"')||!apiSource.includes('SELECT booking_code, service_name, travel_date, guests, status, created_at, updated_at FROM bookings'))failures.push('Public booking tracking API must return only reference, trip details and status');
+if(!apiSource.includes('allowRequest(env.DB, request, "booking-track", 5)')||!apiSource.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'))failures.push('Booking tracking must be rate-limited and new references must use high-entropy random IDs');
+if(!trackingPage.includes('/api/booking-track?reference=')||!trackingPage.includes('id="statusPill"')||!trackingPage.includes('id="updatedAt"'))failures.push('Customer tracking page must look up a reference and show status and last update');
+if(!homepage.includes('booking-tracking.html?reference=')||!homepage.includes('Track your booking'))failures.push('Booking confirmation and website navigation must link to customer tracking');
+try{new vm.Script((trackingPage.match(/<script>([\\s\\S]*?)<\\/script>/i)||[])[1]||'throw new Error("missing tracking script")',{filename:'booking-tracking.html inline script'})}catch(e){failures.push('Booking tracking page JavaScript: '+e.message)}
+
 
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
 const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
