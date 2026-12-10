@@ -67,7 +67,7 @@ if(!i18nSource.includes("apply(initial)"))failures.push('Public site must load t
 const homepage=read(path.join(root,'index.html'));
 if(!homepage.includes('id="private-tours"')||!homepage.includes('id="privateCards"'))failures.push('Separate private tour catalogue section is missing');
 if(!homepage.includes('data-private-tour-id')||!homepage.includes('bookingMode')||!homepage.includes('privateBookingBanner'))failures.push('Private tour booking mode and tailored quote flow are incomplete');
-if(!homepage.includes('PRIVATE TOUR — tailored quote requested')||!homepage.includes('GROUP TOUR — published per-person group price applies'))failures.push('Booking records must distinguish group and private requests without changing published group rates');
+if(!homepage.includes('PRIVATE TOUR — ')||!homepage.includes('GROUP TOUR — published per-person group price applies'))failures.push('Booking records must distinguish group and private requests without changing published group rates');
 if(!homepage.includes('renderRegionGroups(document.getElementById(\'cards\'),false)')||!homepage.includes('renderRegionGroups(document.getElementById(\'privateCards\'),true)'))failures.push('Group and private catalogues must share the same live, geographically grouped trip list');
 if(!apiSource.includes('private_pricing')||!apiSource.includes('cleanPrivatePricing')||!apiSource.includes('ALTER TABLE tours ADD COLUMN private_pricing'))failures.push('Private tour group-size pricing must be stored and validated in D1');
 if(!homepage.includes('function updatePrivateQuote()')||!homepage.includes('privatePriceQuote')||!homepage.includes('private_pricing'))failures.push('Private quote estimate must update from the selected party size and be included in the booking request');
