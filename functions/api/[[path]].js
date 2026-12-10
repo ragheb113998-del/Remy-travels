@@ -182,6 +182,26 @@ export async function onRequest({ request, env }) {
     catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
   }
 
+  // Public, rate-limited booking lookup. Exposes status and trip details only, never guest contact or nationality.
+  if (path === "booking-track" && method === "GET") {
+    if (!(await allowRequest(env.DB, request, "booking-track", 5))) {
+      return json({ error: "Too many lookup attempts. Please wait one minute and try again." }, 429, { "Retry-After": "60", "Cache-Control": "no-store" });
+    }
+    const reference = String(new URL(request.url).searchParams.get("reference") || "").trim().toUpperCase();
+    if (!/^RT-[A-Z0-9-]{8,48}$/.test(reference)) return json({ error: "Booking not found. Check your reference and try again." }, 404, { "Cache-Control": "no-store" });
+    const booking = await env.DB.prepare("SELECT booking_code, service_name, travel_date, guests, status, created_at, updated_at FROM bookings WHERE booking_code = ? LIMIT 1").bind(reference).first();
+    if (!booking) return json({ error: "Booking not found. Check your reference and try again." }, 404, { "Cache-Control": "no-store" });
+    return json({ ok: true, booking: {
+      reference: booking.booking_code,
+      experience: booking.service_name,
+      travelDate: booking.travel_date || "",
+      travellers: booking.guests,
+      status: booking.status,
+      submittedAt: booking.created_at,
+      updatedAt: booking.updated_at
+    } }, 200, { "Cache-Control": "no-store, max-age=0" });
+  }
+
   if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.DB), d1MediaConfigured: Boolean(env.DB), cloudflareR2Configured: Boolean(env.MEDIA), imagekitConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim() && String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), imagekitPublicKeyConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim()), imagekitPrivateKeyConfigured: Boolean(String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
 
   if (path === "login" && method === "POST") {
@@ -208,7 +228,7 @@ export async function onRequest({ request, env }) {
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
     const nationality = String(data.nationality).trim().slice(0,80);
-    const code = "RT-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0, 4).toUpperCase();
+    const code = "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
     const result = await env.DB.prepare(`INSERT INTO bookings
       (booking_code, customer_name, contact, nationality, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
