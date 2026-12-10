@@ -54,6 +54,10 @@ for(const file of publicPages){
  }
 }
 const adminSource=read(path.join(root,'admin.html'));
+if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.includes('path.startsWith("media/d1/")')||!apiSource.includes('provider:"cloudflare-d1"'))failures.push('First-party D1 photo storage and public media delivery must be available');
+if(!adminSource.includes('async function optimizeTourImage')||!adminSource.includes('async function uploadTourImage'))failures.push('Admin photo uploads must optimize images and use the first-party media API');
+if(adminSource.includes('upload.imagekit.io')||adminSource.includes('uploadToImageKit'))failures.push('Admin photo uploads must not depend on the rejected ImageKit provider');
+if(!adminSource.includes('Paste a public HTTPS video URL'))failures.push('Admin video management must provide the supported public URL workflow');
 const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
 if(!adminSource.includes("api('tours/manage')")||!adminSource.includes("o.value='tour-'+tour.slug"))failures.push('REMY Studio CMS must populate every tour from the live catalogue');
 if(!['cmsPage','cmsLanguage','cmsStatus','cmsTitle','cmsDescription','cmsIntro','cmsBody'].every(id=>adminSource.includes('id="'+id+'"')))failures.push('REMY Studio CMS page and translation editor is incomplete');
