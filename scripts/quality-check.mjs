@@ -80,7 +80,9 @@ if(!apiSource.includes('path === "booking-track" && method === "GET"')||!apiSour
 if(!apiSource.includes('allowRequest(env.DB, request, "booking-track", 5)')||!apiSource.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'))failures.push('Booking tracking must be rate-limited and new references must use high-entropy random IDs');
 if(!trackingPage.includes('/api/booking-track?reference=')||!trackingPage.includes('id="statusPill"')||!trackingPage.includes('id="updatedAt"'))failures.push('Customer tracking page must look up a reference and show status and last update');
 if(!homepage.includes('booking-tracking.html?reference=')||!homepage.includes('Track your booking'))failures.push('Booking confirmation and website navigation must link to customer tracking');
-try{new vm.Script((trackingPage.match(/<script>([\\s\\S]*?)<\\/script>/i)||[])[1]||'throw new Error("missing tracking script")',{filename:'booking-tracking.html inline script'})}catch(e){failures.push('Booking tracking page JavaScript: '+e.message)}
+const trackingScriptStart=trackingPage.indexOf('<script>')+8;
+const trackingScriptEnd=trackingPage.indexOf('</script>',trackingScriptStart);
+try{if(trackingScriptStart<8||trackingScriptEnd<trackingScriptStart)throw new Error('missing tracking script');new vm.Script(trackingPage.slice(trackingScriptStart,trackingScriptEnd),{filename:'booking-tracking.html inline script'})}catch(e){failures.push('Booking tracking page JavaScript: '+e.message)}
 
 
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
