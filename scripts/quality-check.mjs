@@ -89,6 +89,40 @@ const tourCatalog=JSON.parse(read(path.join(root,'tour-catalog.json')));
 for(const tour of tourCatalog){if(!tour.price||!/€/.test(tour.price)||/[$]|\b(?:USD|EGP)\b/i.test(tour.price))failures.push('Tour catalogue price must be EUR-only: '+tour.slug+' ('+tour.price+')')}
 for(const file of publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep))){const html=read(file);if(/[$][0-9]|%24[0-9]|\bUSD\b/i.test(html))failures.push(path.relative(root,file)+': legacy USD price or booking text remains')}
 
+
+/* Editorial completeness audit for every individual tour page.
+   This reports missing source content; it never invents or publishes tour facts. */
+const editorialCoverage = [];
+for (const file of tours) {
+ const html=read(file), rel=path.relative(root,file);
+ const textOnly=html.replace(/<script\\b[\\s\\S]*?<\\/script>/gi,' ').replace(/<style\\b[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&(?:amp|nbsp|quot|#39);/g,' ').replace(/\\s+/g,' ').toLowerCase();
+ const has=(...terms)=>terms.some(term=>textOnly.includes(term));
+ const sections={
+  highlights:has('highlights'),
+  included:has('what is included','what’s included','what is included in'),
+  excluded:has('not included','what is not included','excluded'),
+  faq:has('frequently asked questions','faq'),
+  preparation:has('what to bring','what should i bring','before you go'),
+  itinerary:has('itinerary','programme','program','how the day unfolds','planning your'),
+  timing:/\\b(?:0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]\\b/.test(textOnly)||/\\b(?:half day|full day|2–3 hours|2-3 hours)\\b/.test(textOnly)
+ };
+ const missing=Object.entries(sections).filter(([,ok])=>!ok).map(([key])=>key);
+ editorialCoverage.push({page:rel,missing});
+ if(missing.some(x=>['highlights','included','excluded'].includes(x)))warnings.push(rel+': tour editorial content missing '+missing.filter(x=>['highlights','included','excluded'].includes(x)).join(', '));
+}
+const editorialSummary={
+ tourPagesAudited:editorialCoverage.length,
+ pagesWithHighlights:editorialCoverage.filter(x=>!x.missing.includes('highlights')).length,
+ pagesWithInclusions:editorialCoverage.filter(x=>!x.missing.includes('included')).length,
+ pagesWithExclusions:editorialCoverage.filter(x=>!x.missing.includes('excluded')).length,
+ pagesWithFAQs:editorialCoverage.filter(x=>!x.missing.includes('faq')).length,
+ pagesWithPreparationNotes:editorialCoverage.filter(x=>!x.missing.includes('preparation')).length,
+ pagesWithItineraryOrPlanning:editorialCoverage.filter(x=>!x.missing.includes('itinerary')).length,
+ pagesWithTiming:editorialCoverage.filter(x=>!x.missing.includes('timing')).length,
+ incompletePages:editorialCoverage.filter(x=>x.missing.length).map(x=>({page:x.page,missing:x.missing}))
+};
+console.log('Tour editorial coverage: '+JSON.stringify(editorialSummary));
+
 const homepage=read(path.join(root,'index.html'));
 if(!homepage.includes('id="private-tours"')||!homepage.includes('id="privateCards"'))failures.push('Separate private tour catalogue section is missing');
 if(!homepage.includes('data-private-tour-id')||!homepage.includes('bookingMode')||!homepage.includes('privateBookingBanner'))failures.push('Private tour booking mode and tailored quote flow are incomplete');
