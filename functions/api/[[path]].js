@@ -176,12 +176,12 @@ async function ensurePageContent(db) {
 
   // Reviewed first content batch: complete Arabic and Russian guide articles.
   // Versioned independently so existing production databases receive this additive migration once.
-  stage = "check-v3-seed-marker";
+  stage = "read-v3-seed-marker";
   const seededV3 = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded_v3'").first();
   // Reconcile published guide rows whose one-time seed marker exists but whose body is still empty.
   // This makes the migration self-healing while preserving any already non-empty published edits.
-  stage = "check-guide-body-completeness";
-  const incompleteGuideBodies = await db.prepare(`
+  stage = "prepare-guide-body-completeness-query";
+  const guideCompletenessQuery = db.prepare(`
     SELECT COUNT(*) AS count FROM (
       SELECT 'guide-blue-hole-abu-galum' AS page_key, 'ar' AS language UNION ALL
       SELECT 'guide-blue-hole-abu-galum', 'ru' UNION ALL
@@ -193,7 +193,9 @@ async function ensurePageContent(db) {
     LEFT JOIN page_content actual
       ON actual.page_key=expected.page_key AND actual.language=expected.language
     WHERE actual.page_key IS NULL OR actual.status!='published' OR trim(actual.body)=''
-  `).first();
+  `);
+  stage = "execute-guide-body-completeness-query";
+  const incompleteGuideBodies = await guideCompletenessQuery.first();
   if (!seededV3 || Number(incompleteGuideBodies?.count || 0) > 0) {
     stage = "seed-reviewed-guide-translations";
     const guideTranslations = [
