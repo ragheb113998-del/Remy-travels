@@ -412,6 +412,12 @@ export async function onRequest({ request, env }) {
     }
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
+    if (data.whatsappOptIn === true) {
+      let whatsappNumber = String(data.contact || "").trim();
+      if (whatsappNumber.startsWith("00")) whatsappNumber = "+" + whatsappNumber.slice(2);
+      const digits = whatsappNumber.startsWith("+") ? whatsappNumber.slice(1).replace(/[^0-9]/g, "") : "";
+      if (!/^\d{8,15}$/.test(digits)) return json({ error: "To receive WhatsApp updates, enter a valid international phone number beginning with +, or leave the optional consent box unticked." }, 400);
+    }
     const nationality = String(data.nationality).trim().slice(0,80);
     const supportedLanguages = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
     const language = supportedLanguages.has(String(data.language || "")) ? String(data.language) : "en";
