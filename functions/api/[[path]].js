@@ -218,18 +218,27 @@ async function ensurePageContent(db) {
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now'))").bind("page_content_seeded_v3", JSON.stringify("1")).run();
   }
   } catch (error) {
-    error.cmsStage = stage;
-    throw error;
+    const wrapped = new Error(error?.message || String(error));
+    wrapped.name = error?.name || "Error";
+    wrapped.cmsStage = stage;
+    throw wrapped;
   }
 }
 async function prepareCmsStorage(db, includePages = false) {
+  let stage = "ensure-site-settings";
   try {
     await ensureSiteSettings(db);
-    if (includePages) await ensurePageContent(db);
+    if (includePages) {
+      stage = "ensure-page-content";
+      await ensurePageContent(db);
+    }
     return null;
   } catch (error) {
-    console.error("REMY CMS storage initialization failed at", error?.cmsStage || "unknown-stage", error?.name || "Error", error?.message || "unknown initialization error");
-    return json({ error: "Could not prepare website content storage.", diagnosticStage: error?.cmsStage || "unknown-stage" }, 503, { "Cache-Control": "no-store" });
+    const diagnosticStage = error?.cmsStage || stage;
+    const errorName = String(error?.name || "Error").slice(0, 80);
+    const errorMessage = String(error?.message || "unknown initialization error").slice(0, 240);
+    console.error("REMY CMS storage initialization failed", JSON.stringify({ stage: diagnosticStage, name: errorName, message: errorMessage }));
+    return json({ error: "Could not prepare website content storage.", diagnosticStage }, 503, { "Cache-Control": "no-store" });
   }
 }
 
