@@ -33,6 +33,13 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    await page.waitForTimeout(700);
    if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
    if(width===390&&path==='/'){
+    const regions=await page.locator('#cards .tour-region-group').evaluateAll(els=>els.map(el=>({region:el.dataset.region,cards:[...el.querySelectorAll('[data-tour-slug]')].map(card=>card.dataset.tourSlug)})));
+    const allGrouped=regions.flatMap(group=>group.cards);
+    if(!regions.some(group=>group.region==='dahab'&&group.cards.includes('blue')))errors.push('Dahab sea trip was not placed in the Dahab geographic collection: '+JSON.stringify(regions));
+    if(new Set(allGrouped).size!==allGrouped.length)errors.push('A tour appears in more than one geographic collection');
+    if(allGrouped.length!==await page.locator('#cards [data-tour-slug]').count())errors.push('Some rendered tours are not assigned to a geographic collection');
+    if(!regions.some(group=>group.region==='egypt'))errors.push('Egypt destinations collection is missing');
+   
     await page.locator('#lang, .remy-language-control select').first().selectOption('ar');
     await page.waitForTimeout(300);
     const rtl=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
@@ -88,7 +95,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      if(!artwork.loaded)errors.push('Mobile hero artwork did not load at '+width+'px');
      if(artworkBottom>titleTop)errors.push('Mobile hero title overlaps the artwork at '+width+'px');
      const cssLink=await page.locator('link[href*="remy-luxury-sinai.css"]').getAttribute('href');
-     if(!cssLink||!cssLink.includes('?v=2'))errors.push('Mobile stylesheet cache version is stale at '+width+'px: '+cssLink);
+     if(!cssLink||!cssLink.includes('?v=3'))errors.push('Mobile stylesheet cache version is stale at '+width+'px: '+cssLink);
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
      if(ctas.some(r=>r.left< -1||r.right>width+1||r.width<110||r.height<44))errors.push('Mobile hero CTA is clipped or too small at '+width+'px: '+JSON.stringify(ctas));
      if(ctas.length===2&&Math.max(ctas[0].top,ctas[1].top)<Math.min(ctas[0].bottom,ctas[1].bottom)&&Math.min(ctas[0].right,ctas[1].right)-Math.max(ctas[0].left,ctas[1].left)>2)errors.push('Mobile hero CTAs overlap at '+width+'px: '+JSON.stringify(ctas));
