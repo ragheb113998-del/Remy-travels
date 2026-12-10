@@ -349,18 +349,51 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN repository secret" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID repository secret" && exit 1)
           test -n "$REMY_STAGING_ADMIN_PASSWORD" || (echo "Missing REMY_STAGING_ADMIN_PASSWORD repository secret" && exit 1)
-      - name: Normalize Cloudflare token and verify API authentication
+      - name: Normalize Cloudflare credentials safely
         shell: bash
         run: |
           set -euo pipefail
-          # GitHub secret values can accidentally include copied line breaks or spaces.
-          # Remove whitespace only; never print or expose the credential.
+          # Normalize copied whitespace without ever printing credentials.
           CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          CLEAN_ACCOUNT_ID="$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
           if [ -z "$CLEAN_TOKEN" ]; then
             echo "CLOUDFLARE_API_TOKEN is empty after whitespace normalization."
             exit 1
           fi
-          printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN" >> "$GITHUB_ENV"
+          if ! [[ "$CLEAN_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "CLOUDFLARE_ACCOUNT_ID must be exactly 32 hexadecimal characters after whitespace normalization."
+            exit 1
+          fi
+          {
+            printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN"
+            printf 'CLOUDFLARE_ACCOUNT_ID=%s\n' "$CLEAN_ACCOUNT_ID"
+          } >> "$GITHUB_ENV"
+          echo "Cloudflare account identifier format: valid (32 hexadecimal characters)."
+      - name: Verify direct Cloudflare Pages API access
+        shell: bash
+        run: |
+          set -euo pipefail
+          response_file="$(mktemp)"
+          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects?per_page=1")"
+          echo "Cloudflare Pages list API HTTP status: $status"
+          node --input-type=module - "$response_file" "$status" <<'NODE'
+          import fs from "node:fs";
+          const [file, status] = process.argv.slice(2);
+          let payload;
+          try { payload = JSON.parse(fs.readFileSync(file, "utf8")); }
+          catch { throw new Error("Cloudflare Pages API returned a non-JSON response."); }
+          if (status !== "200" || payload.success !== true) {
+            const errors = Array.isArray(payload.errors)
+              ? payload.errors.map(({ code, message }) => ({ code, message }))
+              : [];
+            console.error("Cloudflare Pages API diagnostic:", JSON.stringify({ status, errors }));
+            process.exit(1);
+          }
+          console.log("Direct Pages API access verified; project-list response is valid.");
+          NODE
+          rm -f "$response_file"
       - name: Run backend, booking and translation safety tests
         run: |
           node --check 'functions/api/[[path]].js'
