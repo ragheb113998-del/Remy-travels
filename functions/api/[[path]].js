@@ -237,8 +237,15 @@ async function prepareCmsStorage(db, includePages = false) {
     const diagnosticStage = error?.cmsStage || stage;
     const errorName = String(error?.name || "Error").slice(0, 80);
     const errorMessage = String(error?.message || "unknown initialization error").slice(0, 240);
-    console.error("REMY CMS storage initialization failed", JSON.stringify({ stage: diagnosticStage, name: errorName, message: errorMessage }));
-    return json({ error: "Could not prepare website content storage.", diagnosticStage }, 503, { "Cache-Control": "no-store" });
+    const diagnosticCode = /no such table/i.test(errorMessage) ? "SQLITE_NO_SUCH_TABLE"
+      : /no such column/i.test(errorMessage) ? "SQLITE_NO_SUCH_COLUMN"
+      : /syntax error|incomplete input/i.test(errorMessage) ? "SQLITE_SYNTAX"
+      : /constraint failed|constraint/i.test(errorMessage) ? "SQLITE_CONSTRAINT"
+      : /database is locked|busy/i.test(errorMessage) ? "SQLITE_BUSY"
+      : "CMS_STORAGE_ERROR";
+    console.error("REMY CMS storage initialization failed", JSON.stringify({ stage: diagnosticStage, code: diagnosticCode, name: errorName, message: errorMessage }));
+    // Expose only a fixed diagnostic category; never return raw database errors to visitors.
+    return json({ error: "Could not prepare website content storage.", diagnosticStage, diagnosticCode }, 503, { "Cache-Control": "no-store" });
   }
 }
 
