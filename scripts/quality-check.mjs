@@ -105,6 +105,12 @@ const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method 
 if(publicPagesRoute<0||!apiSource.slice(publicPagesRoute,publicPagesRoute+1000).includes("status='published'"))failures.push('Public page API must expose published content only');
 if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must remain behind admin authentication');
 
+
+
+const sitemap=read(path.join(root,'sitemap.xml'));
+const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
+const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
 const localeList=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
 if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
 if(guides.length!==4)failures.push('Expected the guide hub plus three guide articles; found '+guides.length);
@@ -112,11 +118,6 @@ if(!apiSource.includes('if (status === "published" && !pageBody)'))failures.push
 if(!apiSource.includes('path === "pages/coverage" && method === "GET"'))failures.push('Public translation coverage endpoint is missing');
 if(!apiSource.includes('body_complete: Boolean(String(row.body || "").trim())'))failures.push('Translation coverage must report full-body completeness without exposing page text');
 if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all 14 supported languages');
-
-const sitemap=read(path.join(root,'sitemap.xml'));
-const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
-const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
 if(!urls.includes('https://remy-travels.pages.dev/'))failures.push('sitemap missing homepage');
