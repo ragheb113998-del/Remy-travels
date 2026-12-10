@@ -2,7 +2,9 @@ name: REMY production runtime smoke checks
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feat/remy-studio-redesign-booking-alerts
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -20,12 +22,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: remy-production-runtime-smoke
+  group: remy-cloudflare-checks-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   smoke:
-    if: github.event_name != 'workflow_dispatch' || inputs.target == 'production-smoke'
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'production-smoke')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -322,7 +327,9 @@ jobs:
           NODE
 
   deploy-staging:
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/feat/remy-studio-redesign-booking-alerts')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
