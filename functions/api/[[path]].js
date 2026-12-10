@@ -93,7 +93,7 @@ function cleanPrivatePricing(data){
  const cleaned=[];
  for(const tier of tiers){
   const min=Number(tier?.min),max=Number(tier?.max),amount=Number(tier?.amount),currency=String(tier?.currency||"EUR").toUpperCase();
-  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100||!Number.isFinite(amount)||amount<=0||amount>10000000||!/^[A-Z]{3}$/.test(currency))return {error:"Each private tier needs valid min/max guests, a positive amount and a 3-letter currency code."};
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100||!Number.isFinite(amount)||amount<=0||amount>10000000||currency!=="EUR")return {error:"Private tour prices must be valid positive amounts in EUR only."};
   if(cleaned.some(x=>min<=x.max&&max>=x.min))return {error:"Private pricing tiers cannot overlap."};
   cleaned.push({min,max,amount,currency});
  }
