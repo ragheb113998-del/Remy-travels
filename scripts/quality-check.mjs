@@ -128,11 +128,10 @@ if(!apiSource.includes('page_content_seeded_v3'))failures.push('Versioned guide 
 if(!apiSource.includes('Reviewed first content batch: complete Arabic and Russian guide articles'))failures.push('Reviewed Arabic/Russian guide translation batch missing');
 for(const key of guideBatchKeys){
  for(const locale of ['ar','ru']){
-  const row=apiSource.match(new RegExp('\\["'+key+'","'+locale+'",([\\s\\S]*?)\\]\\s*,?'));
-  if(!row)failures.push('Guide translation missing: '+key+' / '+locale);
+  if(!apiSource.includes('["'+key+'","'+locale+'",'))failures.push('Guide translation missing: '+key+' / '+locale);
  }
 }
-if((apiSource.match(/\\["guide-(?:blue-hole-abu-galum|mount-sinai-from-dahab|sinai-canyon-safari)","(?:ar|ru)",/g)||[]).length!==6)failures.push('Guide translation migration must contain exactly six reviewed page/language entries');
+if((apiSource.match(/\["guide-(?:blue-hole-abu-galum|mount-sinai-from-dahab|sinai-canyon-safari)","(?:ar|ru)",/g)||[]).length!==6)failures.push('Guide translation migration must contain exactly six reviewed page/language entries');
 if(!apiSource.includes('ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status=\'published\''))failures.push('Guide translation migration must safely upsert complete published CMS records');
 if(!urls.includes('https://remy-travels.pages.dev/'))failures.push('sitemap missing homepage');
 if(!sitemap.includes('<urlset')||!sitemap.includes('</urlset>'))failures.push('sitemap XML wrapper invalid');
