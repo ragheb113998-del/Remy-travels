@@ -34,6 +34,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
    if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
+   if(path==='/tours/blue/'){await page.waitForFunction(()=>!!document.querySelector('.price .remy-egp-equivalent'),{timeout:5000}).catch(()=>errors.push(width+'px tour detail page did not display EGP beside its EUR price'));}
    if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');await page.locator('#langToggle').selectOption('ar');if(await page.locator('html').getAttribute('dir')!=='rtl')errors.push(width+'px tracking page Arabic direction toggle failed');}
    if(width===390&&path==='/'){
     
