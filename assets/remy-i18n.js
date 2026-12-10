@@ -62,7 +62,12 @@ async function apply(lang){
  if(!supported.includes(lang))lang='en';
  switcher();
  const existing=path==='/'?document.getElementById('lang'):null;
- if(existing&&existing.value!==lang){existing.value=lang;existing.dispatchEvent(new Event('change'));return}
+ // The homepage has its own reviewed language dictionaries plus Google Translate fallback.
+ // Delegate every homepage locale to that single controller to avoid competing DOM rewrites.
+ if(existing){
+  if(existing.value!==lang){existing.value=lang;existing.dispatchEvent(new Event('change',{bubbles:true}))}
+  return;
+ }
  const select=document.querySelector('.remy-language-control select');if(select)select.value=lang;
  try{
   const response=await fetch('/api/pages?slug='+encodeURIComponent(pageKey)+'&lang='+encodeURIComponent(lang),{cache:'no-store'});
