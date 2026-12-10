@@ -37,6 +37,8 @@ const authGate=apiSource.indexOf('if (!env.SESSION_SECRET || !(await validSessio
 const mediaUpload=apiSource.indexOf('if (path === "media/upload" && method === "POST")');
 const bookingPost=apiSource.indexOf('if (path === "bookings" && method === "POST")');
 if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behind admin session authentication');
+if(!apiSource.includes('Cross-origin request rejected.')||!apiSource.includes('new URL(origin).origin !== new URL(request.url).origin'))failures.push('state-changing API requests must reject cross-origin browser origins');
+if(!apiSource.includes('try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }'))failures.push('malformed session cookies must fail closed without crashing API requests');
 if(bookingPost<0||!apiSource.slice(bookingPost,bookingPost+500).includes('allowRequest(env.DB,request,"booking"'))failures.push('public booking endpoint must retain rate limiting');
 if(mediaUpload<0||!apiSource.slice(mediaUpload,mediaUpload+2500).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
