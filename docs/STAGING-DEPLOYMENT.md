@@ -3,6 +3,7 @@
 ## Isolation guarantees
 
 - Staging Pages project: `remy-travels-staging`.
+- Staging preview URL: `https://staging.remy-travels-staging.pages.dev` (the `staging` branch is a preview branch; the project's production branch is `main`).
 - Staging D1 database: `remy-travels-staging`.
 - D1 binding name: `DB`.
 - Database ID: `9abef412-0a80-4e32-9138-714330e3b214`.
