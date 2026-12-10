@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   smoke:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'production-smoke'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -345,10 +346,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # GitHub Secrets can retain pasted CR/LF characters. Remove whitespace
-          # before Wrangler reads the token; never print or expose the secret.
-          CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
-          test -n "$CLEAN_TOKEN" || (echo "CLOUDFLARE_API_TOKEN is empty after whitespace normalization" && exit 1)
+          # Trim accidental leading/trailing whitespace, but never rewrite token contents.
+          # Reject internal whitespace rather than silently corrupting a valid credential.
+          CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          if [ -z "$CLEAN_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is empty after trimming outer whitespace."
+            exit 1
+          fi
+          if [[ "$CLEAN_TOKEN" =~ [[:space:]] ]]; then
+            echo "CLOUDFLARE_API_TOKEN contains internal whitespace; update the GitHub secret without spaces or line breaks."
+            exit 1
+          fi
           printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN" >> "$GITHUB_ENV"
       - name: Run backend, booking and translation safety tests
         run: |
@@ -392,7 +400,7 @@ jobs:
 
       - name: Report scope and safe limitations
         run: |
-          echo "Passed checks cover live production availability, runtime D1 binding, public API response shapes, and unauthenticated admin and media-upload access boundaries."
-          echo "This workflow uses no Cloudflare API token and performs no writes to production."
-          echo "Cloudflare control-plane token validity and direct D1 listing are intentionally not tested here."
-          echo "Admin login, authenticated CRUD, and real media uploads require a separate authorized end-to-end test."
+          echo "Staging deployment checks cover the isolated Pages project, staging D1 reachability, and unauthenticated admin access boundaries."
+          echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
+          echo "Production runtime smoke checks run separately when target=production-smoke."
+          echo "Admin login, authenticated CRUD, real media uploads, Workers AI inference, and Meta WhatsApp delivery require separate authorized end-to-end tests."
