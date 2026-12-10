@@ -109,7 +109,8 @@ function renderImagePreview(){
  pendingImageFiles.forEach((file,index)=>{const tile=document.createElement('div');tile.className='media-tile';const img=document.createElement('img');img.alt='New photo '+(index+1);img.src=URL.createObjectURL(file);const label=document.createElement('small');label.textContent='Ready to upload';const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove selected image');remove.onclick=()=>{pendingImageFiles.splice(index,1);renderImagePreview();updateTourPreview()};tile.append(img,label,remove);wrap.append(tile)});
  $('mediaCount').textContent=(images.length+pendingImageFiles.length)+' / 12 images added';
 }
-function formatTourPriceAmount(value){return Number(value).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')}\nfunction parseTourPriceAmount(value){const match=String(value??'').replace(/,/g,'').match(/\d+(?:\.\d{1,2})?/);return match?match[0]:''}
+function formatTourPriceAmount(value){return Number(value).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')}
+function parseTourPriceAmount(value){const match=String(value??'').replace(/,/g,'').match(/\d+(?:\.\d{1,2})?/);return match?match[0]:''}
 function updateTourPreview(){
  const title=$('tourName').value.trim()||'Your experience title';const amount=Number($('tourPrice').value);const price=$('tourPrice').value.trim()&&Number.isFinite(amount)&&amount>0?'€'+formatTourPriceAmount(amount)+' / person':'Price on request';const desc=$('tourDescription').value.trim()||'Your experience description will appear here.';
  $('previewTitle').textContent=title;$('previewPrice').textContent=price;$('previewDesc').textContent=desc;
