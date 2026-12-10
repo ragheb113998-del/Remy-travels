@@ -12,7 +12,8 @@ const encoder = new TextEncoder();
 function cookieValue(request, name) {
   const header = request.headers.get("Cookie") || "";
   const part = header.split(";").map(x => x.trim()).find(x => x.startsWith(name + "="));
-  if (!part) return "";\n  try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }
+  if (!part) return "";
+  try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }
 }
 
 function toBase64Url(bytes) {
