@@ -79,3 +79,29 @@ test("records no WhatsApp consent without creating consent evidence", () => {
     consent_version: null
   });
 });
+
+test("extracts only valid WhatsApp delivery status events", async () => {
+  const { extractWhatsAppStatuses } = await import("../functions/lib/whatsapp-webhook.js");
+  const events = extractWhatsAppStatuses({ entry: [{ changes: [{ value: { statuses: [
+    { id: "wamid.1", status: "delivered", timestamp: "1796904000" },
+    { id: "wamid.2", status: "read", timestamp: "1796904060" },
+    { id: "wamid.3", status: "unknown", timestamp: "1796904060" },
+    { status: "sent", timestamp: "1796904060" }
+  ] } }] }] });
+  assert.deepEqual(events, [
+    { messageId: "wamid.1", status: "delivered", statusAt: new Date(1796904000 * 1000).toISOString() },
+    { messageId: "wamid.2", status: "read", statusAt: new Date(1796904060 * 1000).toISOString() }
+  ]);
+});
+
+test("verifies Meta webhook HMAC signatures and rejects invalid signatures", async () => {
+  const { verifyWhatsAppSignature } = await import("../functions/lib/whatsapp-webhook.js");
+  const raw = JSON.stringify({ object: "whatsapp_business_account" });
+  const secret = "test-meta-app-secret";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
+  const hex = Array.from(signature, byte => byte.toString(16).padStart(2, "0")).join("");
+  assert.equal(await verifyWhatsAppSignature(raw, "sha256=" + hex, secret), true);
+  assert.equal(await verifyWhatsAppSignature(raw, "sha256=" + "0".repeat(64), secret), false);
+  assert.equal(await verifyWhatsAppSignature(raw, "sha256=" + hex, ""), false);
+});
