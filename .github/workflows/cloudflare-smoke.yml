@@ -33,6 +33,13 @@ jobs:
             const response = await get(path);
             console.log(path + ": HTTP " + response.status);
           }
+
+          // Pull-request checks validate the static deployment separately; production
+          // runtime checks run only after a merge to main. Never gate a PR on stale main APIs.
+          if (process.env.GITHUB_EVENT_NAME === "pull_request") {
+            console.log("PR static smoke passed. Production API and D1 checks are deferred to the post-merge push smoke.");
+            process.exit(0);
+          }
           // Cloudflare Pages deployment and GitHub push workflows start independently.
           // Wait until the production Worker serves this commit's diagnostic schema
           // before testing runtime bindings; otherwise this smoke test races the deploy.
