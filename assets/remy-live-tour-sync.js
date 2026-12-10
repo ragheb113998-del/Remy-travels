@@ -1,6 +1,6 @@
 (function(){
  'use strict';
- (function loadRemyCurrencyDisplay(){if(document.querySelector('script[src="/assets/remy-currency.js"]'))return;const script=document.createElement('script');script.src='/assets/remy-currency.js';script.defer=true;document.head.append(script)})();
+ (function loadRemyCurrencyDisplay(){if(document.querySelector('script[src*="/assets/remy-currency.js"]'))return;const script=document.createElement('script');script.src='/assets/remy-currency.js?v=2';script.defer=true;document.head.append(script)})();
 
  const slug=location.pathname.split('/').filter(Boolean).pop();
  if(!slug)return;
