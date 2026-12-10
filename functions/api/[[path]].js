@@ -321,19 +321,54 @@ export async function onRequest({ request, env }) {
   }
 
 
-  // Public translation coverage metadata: exposes only page/language/status/completeness flags, never CMS copy.
+  // Public coverage matrix: every canonical public page × supported locale.
+  // Only non-sensitive metadata is exposed; CMS text is never returned.
   if (path === "pages/coverage" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content ORDER BY page_key,language").all();
-    const coverage = (rows.results || []).map(row => ({
-      page_key: row.page_key,
-      language: row.language,
-      status: row.status,
-      title_complete: Boolean(String(row.title || "").trim()),
-      description_complete: Boolean(String(row.description || "").trim()),
-      intro_complete: Boolean(String(row.intro || "").trim()),
-      body_complete: Boolean(String(row.body || "").trim())
-    }));
-    return json({ languages: ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"], pages: coverage }, 200, { "Cache-Control": "no-store" });
+    const languages = ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+    const pageKeys = ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari","tour-airport","tour-alex","tour-aswan","tour-bedouinnight","tour-blue","tour-bluecanyon","tour-buggy","tour-cairo","tour-cairotrip","tour-camel","tour-combo","tour-dahabcity","tour-diving","tour-farsha","tour-fayoum","tour-freedive","tour-horse","tour-hotel","tour-hurghada","tour-lagunabbq","tour-luxor","tour-marsa","tour-morningyacht","tour-mountcatherine","tour-nabaq","tour-nilecruise","tour-nuweiba","tour-parasailing","tour-petra","tour-private","tour-quad","tour-rasmohammed","tour-rasnasrani","tour-rasroad","tour-semisub","tour-serabit","tour-sharmcity","tour-sinai","tour-siwa","tour-snorkel","tour-stcatherine","tour-sub","tour-sunsetboat","tour-taba","tour-tawilat","tour-threepools","tour-tiran","tour-wadinakb","tour-weshwash","tour-white","tour-whitedesert","tour-whiteisland"];
+    const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content").all();
+    const byKey = new Map((rows.results || []).map(row => [row.page_key + "::" + row.language, row]));
+    const pages = [];
+    for (const page_key of pageKeys) {
+      for (const language of languages) {
+        const row = byKey.get(page_key + "::" + language);
+        const fields = {
+          title_complete: Boolean(String(row?.title || "").trim()),
+          description_complete: Boolean(String(row?.description || "").trim()),
+          intro_complete: Boolean(String(row?.intro || "").trim()),
+          body_complete: Boolean(String(row?.body || "").trim())
+        };
+        const allComplete = Object.values(fields).every(Boolean);
+        let coverage_status = "missing";
+        let translation_mode = "cms";
+        if (language === "en") {
+          coverage_status = "source";
+          translation_mode = "source";
+          Object.keys(fields).forEach(key => fields[key] = true);
+        } else if (page_key === "home" && ["ar","ru","fr","de"].includes(language)) {
+          coverage_status = "native_dictionary";
+          translation_mode = "native_dictionary";
+        } else if (row && row.status === "published" && allComplete) {
+          coverage_status = "complete";
+        } else if (row && (fields.title_complete || fields.description_complete || fields.intro_complete || fields.body_complete)) {
+          coverage_status = "partial";
+        } else if (row) {
+          coverage_status = "empty";
+        }
+        pages.push({
+          page_key, language, coverage_status, translation_mode,
+          cms_status: row?.status || null, ...fields
+        });
+      }
+    }
+    const summary = pages.reduce((acc, item) => {
+      acc[item.coverage_status] = (acc[item.coverage_status] || 0) + 1;
+      return acc;
+    }, {});
+    return json({
+      languages, expected_page_count: pageKeys.length, expected_cell_count: pages.length,
+      cms_record_count: (rows.results || []).length, summary, pages
+    }, 200, { "Cache-Control": "no-store" });
   }
 
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
