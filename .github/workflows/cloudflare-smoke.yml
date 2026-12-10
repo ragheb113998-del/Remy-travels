@@ -410,8 +410,15 @@ jobs:
           printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
           STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
           printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging --env preview
+      - name: Prepare the isolated staging Pages configuration
+        run: |
+          set -euo pipefail
+          # Pages deploy only accepts the default root Wrangler config path.
+          # Copy the staging-only bindings into that conventional path for this job.
+          cp ./wrangler.staging.toml ./wrangler.toml
+          test -s ./wrangler.toml
       - name: Deploy the review branch to isolated staging
-        run: npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging --config=./wrangler.staging.toml
+        run: npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging
       - name: Verify staging health and admin access boundaries
         run: |
           node --input-type=module <<'NODE'
