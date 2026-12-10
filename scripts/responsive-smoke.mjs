@@ -16,8 +16,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}else data={bookings:[]}}
-   else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:''}]};
-   else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]'}]};
+   else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
+   else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
    else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
@@ -99,12 +99,14 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(await page.locator('#privateBookingBanner').isHidden())errors.push('Private booking did not display its tailored quote explanation');
     const privateGuests=page.locator('#bookingForm [name="travellers"]');
     await privateGuests.selectOption('4');
+    const quoteText=await page.locator('#privateQuoteMessage').textContent();
+    if(!quoteText||!quoteText.includes('160')||!quoteText.includes('EUR'))errors.push('Private group price estimate did not update for the selected party size: '+quoteText);
     await page.locator('#bookingForm [name="name"]').fill('CI Private Guest');
     await page.locator('#bookingForm [name="contact"]').fill('private-ci@example.com');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
     await page.locator('#bookingForm button[type="submit"]').click();
     await page.waitForFunction(()=>document.querySelector('#bookingForm button[type="submit"]').textContent.includes('Request saved'));
-    if(!capturedBooking||capturedBooking.service!=='Private tour — Blue Hole & Abu Galum'||capturedBooking.guests!==4||!capturedBooking.notes.includes('PRIVATE TOUR'))errors.push('Private quote request did not preserve tour mode and selected party size');
+    if(!capturedBooking||capturedBooking.service!=='Private tour — Blue Hole & Abu Galum'||capturedBooking.guests!==4||!capturedBooking.notes.includes('PRIVATE TOUR')||!capturedBooking.notes.includes('160 EUR total for 4 guests'))errors.push('Private quote request did not preserve tour mode, selected party size and calculated quote');
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700)await menu.tap();else await menu.click();
