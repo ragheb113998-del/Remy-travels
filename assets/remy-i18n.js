@@ -101,10 +101,12 @@ async function apply(lang){
   }else if(page.body&&pageKey.startsWith('tour-')){
    const hero=document.querySelector('.hero');if(hero){document.querySelector('.remy-localized-copy')?.remove();hero.insertAdjacentElement('afterend',textParagraphs(page.body))}
    hideNotice();
-  }else if(pageKey.startsWith('tour-')){document.querySelector('.remy-localized-copy')?.remove();hideNotice();
+  }else if(pageKey.startsWith('tour-')){
+   document.querySelector('.remy-localized-copy')?.remove();
+   showNotice('The page title and introduction are translated, but the full tour description is not yet available in this language. Some details remain in English.');
   }else if(pageKey==='home'){
-   const hero=document.querySelector('.hero');if(hero){document.querySelector('.remy-localized-copy')?.remove();hero.insertAdjacentElement('afterend',textParagraphs(page.body))}
-   hideNotice();
+   const hero=document.querySelector('.hero');if(hero&&page.body){document.querySelector('.remy-localized-copy')?.remove();hero.insertAdjacentElement('afterend',textParagraphs(page.body));hideNotice()}
+   else showNotice('The homepage translation is incomplete. Some content remains in English.');
   }else if(page.body&&pageKey==='guides'){
    const content=document.querySelector('.content');if(content){document.querySelector('.remy-localized-copy')?.remove();content.insertBefore(textParagraphs(page.body),content.firstChild)}
    showNotice('Guide links and detailed articles may still contain English text.');
