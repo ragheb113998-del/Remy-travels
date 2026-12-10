@@ -249,13 +249,13 @@ async function translateTourToDrafts(db, ai, tour) {
   const sourceHash = await sha256Hex(JSON.stringify(source));
   const [rows, meta] = await Promise.all([
     db.prepare("SELECT language FROM page_content WHERE page_key=?").bind(pageKey).all(),
-    db.prepare("SELECT language FROM tour_translation_meta WHERE page_key=?").bind(pageKey).all()
+    db.prepare("SELECT language,source_hash FROM tour_translation_meta WHERE page_key=?").bind(pageKey).all()
   ]);
   const existing = new Set((rows.results || []).map(x => x.language));
-  const tracked = new Set((meta.results || []).map(x => x.language));
-  const languages = TOUR_TRANSLATION_LANGUAGES.filter(lang => !existing.has(lang) || tracked.has(lang));
-  const preserved = TOUR_TRANSLATION_LANGUAGES.length - languages.length;
-  if (!languages.length) return { page_key: pageKey, generated: 0, preserved_manual: preserved, status: "no_auto_translations_to_update" };
+  const tracked = new Map((meta.results || []).map(x => [x.language, x.source_hash]));
+  const languages = TOUR_TRANSLATION_LANGUAGES.filter(lang => !existing.has(lang) || (tracked.has(lang) && tracked.get(lang) !== sourceHash));
+  const preserved = TOUR_TRANSLATION_LANGUAGES.filter(lang => existing.has(lang) && !tracked.has(lang)).length;
+  if (!languages.length) return { page_key: pageKey, generated: 0, preserved_manual: preserved, status: "already_up_to_date" };
   const prompt = {
     source_language: "English", target_languages: languages, required_fields: ["title","description","intro","body"],
     source_content: source,
