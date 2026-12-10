@@ -123,7 +123,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     const quoteText=await page.locator('#privateQuoteMessage').textContent();
     if(!quoteText||!quoteText.includes('160')||!quoteText.includes('EUR'))errors.push('Private group price estimate did not update for the selected party size: '+quoteText);
     await page.locator('#bookingForm [name="name"]').fill('CI Private Guest');
-    await page.locator('#bookingForm [name="contact"]').fill('private-ci@example.com');
+    await page.locator('#bookingForm [name="contact"]').fill('+201554185751');
     await page.locator('#bookingForm [name="nationality"]').selectOption('German');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
     await page.locator('#bookingForm [name="whatsappOptIn"]').check();
