@@ -354,8 +354,8 @@ jobs:
         run: npx --yes wrangler@4 d1 execute remy-travels-staging --remote --file=./schema.sql --config=./wrangler.staging.toml
       - name: Set staging-only admin credentials
         run: |
-          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging
-          printf '%s' "$REMY_STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging
+          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
+          printf '%s' "$REMY_STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging --env preview
       - name: Deploy the review branch to isolated staging
         run: npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging --config=./wrangler.staging.toml
       - name: Verify staging health and admin access boundaries
