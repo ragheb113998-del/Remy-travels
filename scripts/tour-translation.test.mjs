@@ -31,8 +31,8 @@ function fakeDb(seedRows = [], seedMeta = []) {
         args: [],
         bind(...args) { this.args = args; return this; },
         async all() {
-          if (sql.includes("FROM page_content")) return { results: [...rows.values()].map(structuredClone) };
-          if (sql.includes("FROM tour_translation_meta")) return { results: [...meta.values()].map(structuredClone) };
+          if (sql.includes("FROM page_content")) return { results: [...rows.values()].map(row => structuredClone(row)) };
+          if (sql.includes("FROM tour_translation_meta")) return { results: [...meta.values()].map(row => structuredClone(row)) };
           throw new Error("Unexpected SELECT: " + sql);
         }
       };
