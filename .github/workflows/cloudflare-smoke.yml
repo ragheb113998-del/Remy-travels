@@ -210,6 +210,16 @@ jobs:
               });
               if (currencyIssues.length) throw new Error("Production catalogue still exposes non-EUR tour prices: " + JSON.stringify(currencyIssues.map(tour => ({ slug: tour.slug, price: tour.price }))));
               console.log("Production tour currency audit: " + data.tours.length + " active tours; every numeric price is EUR-only.");
+              const privateCurrencyIssues = data.tours.flatMap(tour => {
+                let tiers = [];
+                try { tiers = Array.isArray(tour.private_pricing) ? tour.private_pricing : JSON.parse(tour.private_pricing || "[]"); } catch { return [{ slug: tour.slug, currency: "invalid" }]; }
+                return tiers.filter(tier => String(tier.currency || "").toUpperCase() !== "EUR").map(tier => ({ slug: tour.slug, currency: String(tier.currency || "missing") }));
+              });
+              if (privateCurrencyIssues.length) {
+                console.warn("Non-EUR private price tiers are suppressed from public numeric display and need EUR review: " + JSON.stringify(privateCurrencyIssues));
+              } else {
+                console.log("Production private tour price audit: all configured private tiers are EUR-only.");
+              }
             }
             console.log(path + ": HTTP " + response.status + "; response shape valid.");
           }
