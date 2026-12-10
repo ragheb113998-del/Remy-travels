@@ -129,11 +129,15 @@ async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
 }
 async function ensurePageContent(db) {
+  let stage = "create-page-content";
+  try {
   await db.prepare("CREATE TABLE IF NOT EXISTS page_content (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(page_key,language))").run();
   // Older production databases were created by migration 0003, which restricted
   // language to EN/AR/RU. Rebuild that table once so all 14 supported locales can
   // be saved. D1 batch is transactional; all existing translation rows are copied.
+  stage = "inspect-page-content-schema";
   const pageContentSchema = await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='page_content'").first();
+  stage = "rebuild-page-content-schema";
   if (/CHECK\s*\(\s*language\s+IN\s*\(/i.test(String(pageContentSchema?.sql || ""))) {
     await db.batch([
       db.prepare("DROP TABLE IF EXISTS page_content_rebuild"),
@@ -144,6 +148,7 @@ async function ensurePageContent(db) {
       db.prepare("CREATE INDEX IF NOT EXISTS idx_page_content_status ON page_content(status, page_key, language)")
     ]);
   }
+  stage = "check-v2-seed-marker";
   const seeded = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded_v2'").first();
   if (!seeded) {
   await db.prepare(`INSERT OR IGNORE INTO page_content (page_key,language,title,description,intro,body,status) VALUES ('home','ar','جولات دهب ومغامرات جنوب سيناء | REMY TRAVELS','احجز جولات دهب ورحلات السفاري في جنوب سيناء مع فريق محلي من دهب. اكتشف الأودية والبحر الأحمر ورحلات مصر.','من أودية الصحراء الخفية إلى مياه البحر الأحمر الصافية ورحلات مصر الكبرى. سافر مع أشخاص يعرفون هذه الأرض ويحبون مشاركتها.','','published'),
@@ -171,9 +176,11 @@ async function ensurePageContent(db) {
 
   // Reviewed first content batch: complete Arabic and Russian guide articles.
   // Versioned independently so existing production databases receive this additive migration once.
+  stage = "check-v3-seed-marker";
   const seededV3 = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded_v3'").first();
   // Reconcile published guide rows whose one-time seed marker exists but whose body is still empty.
   // This makes the migration self-healing while preserving any already non-empty published edits.
+  stage = "check-guide-body-completeness";
   const incompleteGuideBodies = await db.prepare(`
     SELECT COUNT(*) AS count FROM (
       SELECT 'guide-blue-hole-abu-galum' AS page_key, 'ar' AS language UNION ALL
@@ -187,6 +194,7 @@ async function ensurePageContent(db) {
       ON actual.page_key=expected.page_key AND actual.language=expected.language
     WHERE actual.page_key IS NULL OR actual.status!='published' OR trim(actual.body)=''
   `).first();
+  stage = "seed-reviewed-guide-translations";
   if (!seededV3 || Number(incompleteGuideBodies?.count || 0) > 0) {
     const guideTranslations = [
       ["guide-blue-hole-abu-galum","ar","رحلة البلو هول وأبو جالوم والبلو لاجون: دليل عملي من دهب","يوم على الساحل الشمالي لدهب يجمع بين البلو هول ومحمية أبو جالوم والبلو لاجون. تعرّف على طبيعة كل محطة، وإرشادات السنوركلينج، وما ينبغي تأكيده قبل الحجز.","يمتد الساحل شمال دهب من الجبال الوعرة إلى الشواطئ المحاطة بالشعاب المرجانية والإطلالات المفتوحة على خليج العقبة. تجمع الرحلة التي تشمل البلو هول ورأس أبو جالوم والبلو لاجون بين بيئات ساحلية مختلفة في يوم واحد. من المهم معرفة طبيعة كل محطة وترك مساحة للتغيير وفق حالة البحر وتعليمات المحميات.",
@@ -202,11 +210,16 @@ async function ensurePageContent(db) {
       ["guide-sinai-canyon-safari","ru","Каньонные сафари Синая из Дахаба: как выбрать маршрут","Сравните поездки по каньонам Южного Синая из Дахаба. Узнайте о прогулках по Белому и Цветному каньонам и остановке в оазисе Айн-Худра перед бронированием.","Горы в глубине Синая отличаются друг от друга: здесь есть узкие проходы в песчанике, широкие долины, каменистые дороги и небольшие оазисы. Впечатления зависят от выбранного маршрута. Сравнивая сафари, смотрите не только на название: уточните, какой именно каньон посещается, сколько длится пешая часть, где проходит обед и сколько занимает весь день.",
       "<h2>Белый и Цветной каньоны — разные маршруты</h2><p>Белый каньон известен светлыми проходами в песчанике и узкими участками, где скалы находятся совсем рядом. Маршруты Цветного каньона отличаются слоями песчаника, оттенками и извилистыми скальными формами. Точный пешеходный маршрут и место входа зависят от подтверждённой программы: одно лишь название экскурсии не гарантирует посещение конкретного каньона.</p><h2>Зачем включать оазис Айн-Худра?</h2><p>Остановка в оазисе позволяет отдохнуть, поесть и выпить бедуинский чай после дороги и прогулок. В основном маршруте REMY TRAVELS Айн-Худра служит местом обеда между посещениями каньонов. Скала-гриб предусмотрена как короткая фотостановка, а не длительный поход.</p><h2>Основной маршрут REMY TRAVELS</h2><p>Текущая групповая цена — 45 евро с человека, примерное время поездки — с 08:00 до 14:30. Планируемая последовательность: Белый каньон, оазис Айн-Худра, Скала-гриб и Цветной каньон. В стоимость входят трансфер из Дахаба и обратно, разрешение на посещение охраняемой территории, англоговорящий местный гид, обед в Айн-Худре, бедуинский чай и бутылка воды.</p><ul><li><strong>Белый каньон:</strong> около 1,5 часа пешком.</li><li><strong>Айн-Худра:</strong> обед и отдых среди пальм.</li><li><strong>Скала-гриб:</strong> около 15 минут на фотографии.</li><li><strong>Цветной каньон:</strong> около 45 минут пешком.</li></ul><h2>Насколько сложен поход по каньонам?</h2><p>Будьте готовы к неровной пустынной поверхности, рыхлым камням, открытому солнцу и узким проходам на отдельных участках. Закрытая обувь с хорошим сцеплением предпочтительнее открытых сандалий. Маршрут может не подойти тем, кому трудно ходить по каменистой местности или проходить через узкие места. Если у вас есть ограничения подвижности, заранее запросите оценку именно этого маршрута.</p><h2>Что взять с собой?</h2><ul><li>Закрытую обувь для ходьбы с нескользящей подошвой.</li><li>Головной убор, солнцезащитные очки и защиту от солнца.</li><li>Небольшую сумку для личных вещей и лекарств.</li><li>Камеру или телефон с защитой от пыли.</li><li>Лёгкую одежду с учётом сезона и времени отправления.</li></ul><h2>Ответственное путешествие по пустыне</h2><p>Не отходите от гида, не забирайтесь на хрупкие скальные образования ради фотографий, не собирайте камни и растения и забирайте весь мусор с собой. Неосторожное движение людей и автомобилей оставляет заметные следы в пустынном ландшафте. Ответственный оператор должен объяснить маршрут и правила доступа до отправления.</p><h2>Сравните маршрут до оплаты</h2><p>Попросите подтвердить названия каньонов, которые вы действительно посетите, предполагаемое время пешей части, место обеда, сборы за охраняемую территорию, транспорт и место встречи. Также уточните, будет ли поездка групповой или на частном автомобиле. Эти детали могут отличаться даже у предложений с похожими названиями.</p><div class=\"callout\"><strong>Групповая или индивидуальная поездка?</strong> Опубликованная цена 45 евро относится к описанной групповой программе. Стоимость индивидуального выезда рассчитывается отдельно с учётом даты, места встречи и количества участников.</div><p>Лучшая поездка по каньонам — та, которая соответствует вашему времени, физическим возможностям и ожиданиям, а маршрут и услуги подтверждены письменно до дня выезда.</p><p class=\"source-note\">Официальную информацию о природных заповедниках Египта и Южного Синая можно найти в <a href=\"https://www.eeaa.gov.eg/Topics/85/36/65/Details\" target=\"_blank\" rel=\"noopener noreferrer\">справочнике природных заповедников Египетского агентства по охране окружающей среды</a>.</p><section class=\"cta\"><h2>Хотите отправиться в поездку с местной командой?</h2><p>Сообщите нам дату, количество участников и место проживания. Перед подтверждением мы проверим маршрут, трансфер и включённые услуги.</p><a href=\"https://wa.me/201554185751?text=Hello%20REMY%20TRAVELS%2C%20I%20read%20your%20Sinai%20Canyon%20Safaris%20guide%20and%20would%20like%20to%20ask%20about%20a%20trip.\">Задать вопрос о поездке</a></section>"]
     ];
+    stage = "write-reviewed-guide-translations";
     for (const [pageKey, language, title, description, intro, pageBody] of guideTranslations) {
       await db.prepare("INSERT INTO page_content (page_key,language,title,description,intro,body,status) VALUES (?,?,?,?,?,?,'published') ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status='published',updated_at=datetime('now') WHERE page_content.status!='published' OR trim(page_content.body)=''")
         .bind(pageKey, language, title, description, intro, pageBody).run();
     }
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now'))").bind("page_content_seeded_v3", JSON.stringify("1")).run();
+  }
+  } catch (error) {
+    error.cmsStage = stage;
+    throw error;
   }
 }
 async function prepareCmsStorage(db, includePages = false) {
@@ -215,8 +228,8 @@ async function prepareCmsStorage(db, includePages = false) {
     if (includePages) await ensurePageContent(db);
     return null;
   } catch (error) {
-    console.error("REMY CMS storage initialization failed:", error?.name || "Error", error?.message || "unknown initialization error");
-    return json({ error: "Could not prepare website content storage." }, 503, { "Cache-Control": "no-store" });
+    console.error("REMY CMS storage initialization failed at", error?.cmsStage || "unknown-stage", error?.name || "Error", error?.message || "unknown initialization error");
+    return json({ error: "Could not prepare website content storage.", diagnosticStage: error?.cmsStage || "unknown-stage" }, 503, { "Cache-Control": "no-store" });
   }
 }
 
