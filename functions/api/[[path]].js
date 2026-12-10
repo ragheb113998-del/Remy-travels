@@ -1,5 +1,3 @@
-import { buildWhatsAppConsentRecord, sendWhatsAppBookingTemplate } from "../lib/booking-notifications.js";
-import { extractWhatsAppStatuses, verifyWhatsAppSignature } from "../lib/whatsapp-webhook.js";
 import { createTourTranslationDrafts } from "../_shared/tour-translations.js";
 
 const corsHeaders = {};
@@ -108,11 +106,7 @@ function cleanPrivatePricing(data){
 async function ensureBookingNationalityColumn(db) {
   const requiredColumns = [
     ["nationality", "ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''"],
-    ["language", "ALTER TABLE bookings ADD COLUMN language TEXT NOT NULL DEFAULT 'en'"],
-    ["whatsapp_opt_in", "ALTER TABLE bookings ADD COLUMN whatsapp_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (whatsapp_opt_in IN (0, 1))"],
-    ["whatsapp_consent_at", "ALTER TABLE bookings ADD COLUMN whatsapp_consent_at TEXT"],
-    ["whatsapp_consent_source", "ALTER TABLE bookings ADD COLUMN whatsapp_consent_source TEXT"],
-    ["whatsapp_consent_version", "ALTER TABLE bookings ADD COLUMN whatsapp_consent_version TEXT"]
+    ["language", "ALTER TABLE bookings ADD COLUMN language TEXT NOT NULL DEFAULT 'en'"]
   ];
   let info = await db.prepare("PRAGMA table_info(bookings)").all();
   let columns = new Set((info.results || []).map(column => column.name));
@@ -129,7 +123,6 @@ async function ensureBookingNationalityColumn(db) {
       if (!columns.has(name)) throw error;
     }
   }
-  await ensureWhatsAppMessageStatusTable(db);
 }
 
 async function ensureTourTranslationMeta(db) {
@@ -144,18 +137,6 @@ async function ensureTourTranslationMeta(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_tour_translation_meta_page ON tour_translation_meta(page_key, language)").run();
 }
 
-async function ensureWhatsAppMessageStatusTable(db) {
-  await db.prepare(`CREATE TABLE IF NOT EXISTS whatsapp_message_statuses (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    booking_id INTEGER NOT NULL,
-    audience TEXT NOT NULL CHECK (audience IN ('customer','owner')),
-    message_id TEXT UNIQUE,
-    status TEXT NOT NULL CHECK (status IN ('not_requested','not_configured','failed','accepted_by_meta','sent','delivered','read')),
-    status_timestamp TEXT,
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-  )`).run();
-  await db.prepare("CREATE INDEX IF NOT EXISTS idx_whatsapp_status_booking ON whatsapp_message_statuses(booking_id, audience)").run();
-}
 
 async function ensureTourMediaColumns(db) {
   const requiredColumns = [
@@ -382,42 +363,6 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  if (path === "whatsapp-webhook" && method === "GET") {
-    const params = new URL(request.url).searchParams;
-    const mode = params.get("hub.mode") || "";
-    const token = params.get("hub.verify_token") || "";
-    const challenge = params.get("hub.challenge") || "";
-    if (mode === "subscribe" && env.WHATSAPP_WEBHOOK_VERIFY_TOKEN && token === String(env.WHATSAPP_WEBHOOK_VERIFY_TOKEN) && challenge) {
-      return new Response(challenge, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-    }
-    return new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-  }
-
-  if (path === "whatsapp-webhook" && method === "POST") {
-    if (!env.DB) return json({ error: "Database is not connected." }, 503);
-    const rawBody = await request.text();
-    const signature = request.headers.get("X-Hub-Signature-256") || "";
-    if (!(await verifyWhatsAppSignature(rawBody, signature, env.WHATSAPP_APP_SECRET))) {
-      return json({ error: "Invalid webhook signature." }, 401, { "Cache-Control": "no-store" });
-    }
-    let payload;
-    try { payload = JSON.parse(rawBody); } catch { return json({ error: "Invalid webhook payload." }, 400); }
-    try {
-      await ensureWhatsAppMessageStatusTable(env.DB);
-      const events = extractWhatsAppStatuses(payload);
-      for (const event of events) {
-        await env.DB.prepare(`UPDATE whatsapp_message_statuses
-          SET status = ?, status_timestamp = ?, updated_at = datetime('now')
-          WHERE message_id = ? AND (status_timestamp IS NULL OR status_timestamp <= ?)`)
-          .bind(event.status, event.statusAt, event.messageId, event.statusAt).run();
-      }
-      return json({ ok: true, processed: events.length }, 200, { "Cache-Control": "no-store" });
-    } catch (error) {
-      console.error("REMY WhatsApp webhook processing failed:", error?.message || "database error");
-      return json({ error: "Could not process WhatsApp status update." }, 503, { "Cache-Control": "no-store" });
-    }
-  }
-
   if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
 
   // Health is deliberately independent from content migrations so an initialization
@@ -513,12 +458,6 @@ export async function onRequest({ request, env }) {
     }
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
-    if (data.whatsappOptIn === true) {
-      let whatsappNumber = String(data.contact || "").trim();
-      if (whatsappNumber.startsWith("00")) whatsappNumber = "+" + whatsappNumber.slice(2);
-      const digits = whatsappNumber.startsWith("+") ? whatsappNumber.slice(1).replace(/[^0-9]/g, "") : "";
-      if (!/^\d{8,15}$/.test(digits)) return json({ error: "To receive WhatsApp updates, enter a valid international phone number beginning with +, or leave the optional consent box unticked." }, 400);
-    }
     const nationality = String(data.nationality).trim().slice(0,80);
     const supportedLanguages = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
     const language = supportedLanguages.has(String(data.language || "")) ? String(data.language) : "en";
@@ -531,10 +470,9 @@ export async function onRequest({ request, env }) {
       reference: "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase(),
       language
     };
-    const consent = buildWhatsAppConsentRecord(data.whatsappOptIn === true);
     const result = await env.DB.prepare(`INSERT INTO bookings
-      (booking_code, customer_name, contact, nationality, language, whatsapp_opt_in, whatsapp_consent_at, whatsapp_consent_source, whatsapp_consent_version, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      (booking_code, customer_name, contact, nationality, language, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(booking.reference, booking.name, booking.contact, nationality, language,
         consent.whatsappOpt_in, consent.consent_at, consent.consent_source, consent.consent_version,
         String(data.serviceType || "tour").slice(0,40), booking.service,
@@ -542,31 +480,7 @@ export async function onRequest({ request, env }) {
         String(data.pickup || "").slice(0,160), String(data.duration || "").slice(0,80),
         String(data.budget || "").slice(0,80), String(data.notes || "").slice(0,2000))
       .run();
-    const trackingUrl = new URL("/booking-tracking.html?reference=" + encodeURIComponent(booking.reference), request.url).toString();
-    const whatsapp = await sendWhatsAppBookingTemplate({
-      env,
-      to: data.whatsappOptIn === true ? booking.contact : "",
-      language,
-      variables: [booking.name, booking.service, booking.date || "To be arranged", String(guests), booking.reference, trackingUrl]
-    });
-    const ownerAlert = await sendWhatsAppBookingTemplate({
-      env,
-      to: env.WHATSAPP_ADMIN_ALERT_TO,
-      language: "en",
-      templateName: env.WHATSAPP_ADMIN_ALERT_TEMPLATE || null,
-      variables: [booking.name, booking.service, booking.date || "To be arranged", String(guests), booking.reference, booking.contact]
-    });
-    const customerStatus = data.whatsappOptIn === true ? whatsapp.status : "not_requested";
-    try {
-      await env.DB.prepare("INSERT INTO whatsapp_message_statuses (booking_id,audience,message_id,status) VALUES (?,?,?,?)")
-        .bind(result.meta.last_row_id, "customer", whatsapp.messageId || null, customerStatus).run();
-      await env.DB.prepare("INSERT INTO whatsapp_message_statuses (booking_id,audience,message_id,status) VALUES (?,?,?,?)")
-        .bind(result.meta.last_row_id, "owner", ownerAlert.messageId || null, ownerAlert.status).run();
-    } catch (error) {
-      // Notification tracking must never turn a saved booking into a failed request.
-      console.error("REMY WhatsApp status record failed:", error?.message || "database error");
-    }
-    return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id, whatsappNotification: customerStatus, ownerWhatsAppAlert: ownerAlert.status }, 201);
+    return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id }, 201);
   }
 
   // Public service enquiries are stored separately from tour bookings.
