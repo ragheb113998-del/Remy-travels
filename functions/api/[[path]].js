@@ -180,23 +180,25 @@ async function ensurePageContent(db) {
   const seededV3 = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded_v3'").first();
   // Reconcile published guide rows whose one-time seed marker exists but whose body is still empty.
   // This makes the migration self-healing while preserving any already non-empty published edits.
-  stage = "prepare-guide-body-completeness-query";
-  const guideCompletenessQuery = db.prepare(`
-    SELECT COUNT(*) AS count FROM (
-      SELECT 'guide-blue-hole-abu-galum' AS page_key, 'ar' AS language UNION ALL
-      SELECT 'guide-blue-hole-abu-galum', 'ru' UNION ALL
-      SELECT 'guide-mount-sinai-from-dahab', 'ar' UNION ALL
-      SELECT 'guide-mount-sinai-from-dahab', 'ru' UNION ALL
-      SELECT 'guide-sinai-canyon-safari', 'ar' UNION ALL
-      SELECT 'guide-sinai-canyon-safari', 'ru'
-    ) expected
-    LEFT JOIN page_content actual
-      ON actual.page_key=expected.page_key AND actual.language=expected.language
-    WHERE actual.page_key IS NULL OR actual.status!='published' OR trim(actual.body)=''
-  `);
-  stage = "execute-guide-body-completeness-query";
-  const incompleteGuideBodies = await guideCompletenessQuery.first();
-  if (!seededV3 || Number(incompleteGuideBodies?.count || 0) > 0) {
+  const expectedGuideRows = [
+    ["guide-blue-hole-abu-galum", "ar"],
+    ["guide-blue-hole-abu-galum", "ru"],
+    ["guide-mount-sinai-from-dahab", "ar"],
+    ["guide-mount-sinai-from-dahab", "ru"],
+    ["guide-sinai-canyon-safari", "ar"],
+    ["guide-sinai-canyon-safari", "ru"]
+  ];
+  let incompleteGuideBodies = 0;
+  for (const [pageKey, language] of expectedGuideRows) {
+    stage = "check-guide-body-" + language;
+    const guideRow = await db.prepare(
+      "SELECT status, body FROM page_content WHERE page_key = ? AND language = ? LIMIT 1"
+    ).bind(pageKey, language).first();
+    if (!guideRow || guideRow.status !== "published" || !String(guideRow.body || "").trim()) {
+      incompleteGuideBodies += 1;
+    }
+  }
+  if (!seededV3 || incompleteGuideBodies > 0) {
     stage = "seed-reviewed-guide-translations";
     const guideTranslations = [
       ["guide-blue-hole-abu-galum","ar","رحلة البلو هول وأبو جالوم والبلو لاجون: دليل عملي من دهب","يوم على الساحل الشمالي لدهب يجمع بين البلو هول ومحمية أبو جالوم والبلو لاجون. تعرّف على طبيعة كل محطة، وإرشادات السنوركلينج، وما ينبغي تأكيده قبل الحجز.","يمتد الساحل شمال دهب من الجبال الوعرة إلى الشواطئ المحاطة بالشعاب المرجانية والإطلالات المفتوحة على خليج العقبة. تجمع الرحلة التي تشمل البلو هول ورأس أبو جالوم والبلو لاجون بين بيئات ساحلية مختلفة في يوم واحد. من المهم معرفة طبيعة كل محطة وترك مساحة للتغيير وفق حالة البحر وتعليمات المحميات.",
