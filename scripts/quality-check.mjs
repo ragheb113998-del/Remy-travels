@@ -82,7 +82,7 @@ const currencySource=read(path.join(root,'assets/remy-currency.js'));
 if(!apiSource.includes('path === "exchange-rate"')||!apiSource.includes('loadEurEgpRate'))failures.push('Public EUR/EGP exchange-rate endpoint is missing');
 if(!currencySource.includes("fetch('/api/exchange-rate'")||!currencySource.includes('remy-egp-equivalent'))failures.push('Public EUR prices must display their EGP equivalent from the exchange-rate endpoint');
 if(!adminSource.includes('Group price / per person (EUR)')||!apiSource.includes('currency!=="EUR"'))failures.push('Tour and private prices must be restricted to EUR');
-if(!homepage.includes('remy-currency.js'))failures.push('Homepage is missing the currency display script');
+if(!read(path.join(root,'index.html')).includes('remy-currency.js'))failures.push('Homepage is missing the currency display script');
 
 const homepage=read(path.join(root,'index.html'));
 if(!homepage.includes('id="private-tours"')||!homepage.includes('id="privateCards"'))failures.push('Separate private tour catalogue section is missing');
