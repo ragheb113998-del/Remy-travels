@@ -100,6 +100,12 @@ function cleanPrivatePricing(data){
  return {tiers:cleaned};
 }
 
+async function ensureBookingNationalityColumn(db) {
+  const info = await db.prepare("PRAGMA table_info(bookings)").all();
+  const columns = new Set((info.results || []).map(column => column.name));
+  if (!columns.has("nationality")) await db.prepare("ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''").run();
+}
+
 async function ensureTourMediaColumns(db) {
   const info = await db.prepare("PRAGMA table_info(tours)").all();
   const columns = new Set((info.results || []).map(column => column.name));
@@ -164,6 +170,12 @@ export async function onRequest({ request, env }) {
   const method = request.method;
   try { await ensureSiteSettings(env.DB); await ensurePageContent(env.DB); } catch { return json({ error: "Could not prepare website content storage." }, 503); }
 
+  // Additive migration for existing booking records.
+  if (path === "bookings" || path.startsWith("bookings/")) {
+    try { await ensureBookingNationalityColumn(env.DB); }
+    catch { return json({ error: "Booking database upgrade failed. Please check the D1 bookings table." }, 503); }
+  }
+
   // Upgrade older D1 databases automatically before using the media columns.
   if (path === "tours" || path.startsWith("tours/")) {
     try { await ensureTourMediaColumns(env.DB); }
@@ -190,16 +202,19 @@ export async function onRequest({ request, env }) {
   if (path === "bookings" && method === "POST") {
     if (!(await allowRequest(env.DB,request,"booking",8))) return json({error:"Too many requests. Please wait one minute and try again."},429,{"Retry-After":"60"});
     const data = await body(request);
-    if (!data || !String(data.name || "").trim() || !String(data.contact || "").trim() || !String(data.service || "").trim()) {
-      return json({ error: "Name, contact and requested service are required." }, 400);
+    if (!data || !String(data.name || "").trim() || !String(data.contact || "").trim() || !String(data.service || "").trim() || !String(data.nationality || "").trim() || !String(data.date || "").trim()) {
+      return json({ error: "Name, contact, nationality, travel date and requested service are required." }, 400);
     }
+    const guests = Number(data.guests);
+    if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
+    const nationality = String(data.nationality).trim().slice(0,80);
     const code = "RT-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0, 4).toUpperCase();
     const result = await env.DB.prepare(`INSERT INTO bookings
-      (booking_code, customer_name, contact, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(code, String(data.name).trim().slice(0,120), String(data.contact).trim().slice(0,160),
+      (booking_code, customer_name, contact, nationality, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(code, String(data.name).trim().slice(0,120), String(data.contact).trim().slice(0,160), nationality,
         String(data.serviceType || "tour").slice(0,40), String(data.service).trim().slice(0,180),
-        String(data.date || "").slice(0,20), Math.max(1, Math.min(50, Number(data.guests) || 1)),
+        String(data.date || "").slice(0,20), guests,
         String(data.pickup || "").slice(0,160), String(data.duration || "").slice(0,80),
         String(data.budget || "").slice(0,80), String(data.notes || "").slice(0,2000))
       .run();
