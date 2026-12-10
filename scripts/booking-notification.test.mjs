@@ -8,7 +8,7 @@ const admin = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const docs = await readFile(new URL("../docs/WHATSAPP-BOOKING-NOTIFICATIONS.md", import.meta.url), "utf8");
 
 test("booking API stores requests without Meta WhatsApp delivery dependencies", () => {
-  assert.doesNotMatch(api, /sendWhatsAppBookingTemplate|WHATSAPP_ACCESS_TOKEN|WHATSAPP_PHONE_NUMBER_ID|whatsapp-webhook|verifyWhatsAppSignature|buildWhatsAppConsentRecord/);
+  assert.doesNotMatch(api, /sendWhatsAppBookingTemplate|WHATSAPP_ACCESS_TOKEN|WHATSAPP_PHONE_NUMBER_ID|whatsapp-webhook|verifyWhatsAppSignature|buildWhatsAppConsentRecord|consent\.whatsapp/);
   assert.match(api, /return json\(\{ ok: true, bookingCode: booking\.reference, id: result\.meta\.last_row_id \}, 201\)/);
 });
 
