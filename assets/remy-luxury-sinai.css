@@ -53,3 +53,25 @@ footer{background:#0d292a;color:#f6f1e6}footer .brand-logo{filter:brightness(0) 
 @media(max-width:360px){
   .hero.hero-banner .hero-banner-title{font-size:23px!important}
 }
+
+
+/* Geographic tour collections */
+#cards.cards{display:block}
+.tour-region-group{margin:0 0 64px;scroll-margin-top:110px}
+.tour-region-group:last-child{margin-bottom:0}
+.tour-region-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:24px 0 22px;margin-bottom:22px;border-top:1px solid var(--line)}
+.tour-region-eyebrow{display:block;color:var(--olive);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+.tour-region-heading h3{font:500 clamp(30px,3.8vw,46px)/1.08 var(--serif);letter-spacing:-.04em;margin:0;color:var(--ink)}
+.tour-region-heading p{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0 0;max-width:560px}
+.tour-region-count{flex:0 0 auto;padding:9px 12px;border:1px solid var(--line);color:var(--olive);font-size:9px;font-weight:700;letter-spacing:.12em;white-space:nowrap}
+.tour-region-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+html[dir=rtl] .tour-region-heading{direction:rtl}
+html[dir=rtl] .tour-region-eyebrow{text-align:right}
+@media(max-width:700px){
+ .tour-region-group{margin-bottom:42px}
+ .tour-region-heading{align-items:flex-start;gap:12px;padding:20px 0 16px;margin-bottom:17px}
+ .tour-region-heading h3{font-size:30px}
+ .tour-region-heading p{font-size:11px;margin-top:7px}
+ .tour-region-count{font-size:8px;padding:7px 8px}
+ .tour-region-cards{grid-template-columns:1fr;gap:17px}
+}
