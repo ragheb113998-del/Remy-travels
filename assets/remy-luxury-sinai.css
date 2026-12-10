@@ -127,3 +127,19 @@ body.gallery-lock{overflow:hidden}
  .remy-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:30vh}
 }
 @media(prefers-reduced-motion:reduce){.tour-thumb img,.photo-open-hint{transition:none}}
+
+
+/* Final gallery polish: predictable thumb scrolling, safe-area spacing and RTL controls */
+.tour-gallery{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tour-gallery .tour-thumb,.tour-gallery .tour-gallery-all{scroll-snap-align:start}
+.remy-gallery-modal{padding: max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.remy-gallery-shell{height:min(94vh,900px);height:min(94dvh,900px)}
+html[dir=rtl] .remy-gallery-arrow.prev{left:auto;right:8px}
+html[dir=rtl] .remy-gallery-arrow.next{right:auto;left:8px}
+@media(max-width:700px){
+ .tour-gallery{scrollbar-width:none}
+ .tour-gallery::-webkit-scrollbar{display:none}
+ .remy-gallery-shell{height:calc(100vh - 18px);height:calc(100dvh - 18px)}
+ html[dir=rtl] .remy-gallery-arrow.prev{right:2px;left:auto}
+ html[dir=rtl] .remy-gallery-arrow.next{left:2px;right:auto}
+}
