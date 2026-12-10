@@ -17,7 +17,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/exchange-rate'){
     exchangeRateAttempts++;
-    if(width===390&&path==='/'&&exchangeRateAttempts===1){status=503;data={error:'Temporary test outage'};}
+    if(width===390&&exchangeRateAttempts===1){status=503;data={error:'Temporary test outage'};}
     else data={base:'EUR',quote:'EGP',rate:58.9,updatedAt:'2026-12-10',source:'CI exchange-rate mock',sourceUrl:'https://frankfurter.dev/'};
    }
    else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST-1234'}}else data={bookings:[]}}
