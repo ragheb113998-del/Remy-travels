@@ -93,7 +93,7 @@ for(const file of publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep))){
 /* Editorial completeness audit for every individual tour page.
    This reports missing source content; it never invents or publishes tour facts. */
 const editorialCoverage = [];
-for (const file of tours) {
+for (const file of publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep))) {
  const html=read(file), rel=path.relative(root,file);
  const textOnly=html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').toLowerCase();
  const has=(...terms)=>terms.some(term=>textOnly.includes(term));
