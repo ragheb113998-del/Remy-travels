@@ -262,6 +262,43 @@ async function body(request) {
   try { return await request.json(); } catch { return null; }
 }
 
+
+async function loadEurEgpRate(env) {
+  if (env.CURRENCY_API_KEY) {
+    try {
+      const response = await fetch("https://api.currencyapi.com/v3/latest?base_currency=EUR&currencies=EGP", {
+        headers: { apikey: String(env.CURRENCY_API_KEY) },
+        cf: { cacheTtl: 300, cacheEverything: true }
+      });
+      if (response.ok) {
+        const payload = await response.json();
+        const rate = Number(payload?.data?.EGP?.value);
+        const updatedAt = payload?.meta?.last_updated_at;
+        if (Number.isFinite(rate) && rate > 0 && updatedAt) {
+          return { rate, updatedAt, source: "CurrencyAPI", sourceUrl: "https://currencyapi.com/", updateMode: "Provider subscription interval" };
+        }
+      }
+    } catch (error) {
+      console.warn("REMY live FX provider unavailable; using daily reference data", error?.message || "fetch failed");
+    }
+  }
+  const response = await fetch("https://api.frankfurter.dev/v2/rate/eur/egp", {
+    cf: { cacheTtl: 3600, cacheEverything: true }
+  });
+  if (!response.ok) throw new Error("Exchange-rate reference is temporarily unavailable.");
+  const payload = await response.json();
+  const rate = Number(payload?.rate);
+  if (!Number.isFinite(rate) || rate <= 0 || !payload?.date) throw new Error("Exchange-rate response was invalid.");
+  return { rate, updatedAt: payload.date, source: "Frankfurter (daily reference)", sourceUrl: "https://frankfurter.dev/", updateMode: "Daily reference rate" };
+}
+
+function normalizePublicTourPrice(tour) {
+  const price = String(tour?.price || "").trim();
+  if (!price || /€/.test(price)) return price || "Price on request";
+  const legacy = { blue: { "$35": "€32" }, combo: { "$60": "€55" } };
+  return legacy[String(tour?.slug || "").toLowerCase()]?.[price] || "Price on request";
+}
+
 export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
@@ -276,6 +313,15 @@ export async function onRequest({ request, env }) {
       catch { return json({ error: "Invalid request origin." }, 403, { "Cache-Control": "no-store" }); }
     }
   }
+  if (path === "exchange-rate" && method === "GET") {
+    try {
+      const fx = await loadEurEgpRate(env);
+      return json({ base: "EUR", quote: "EGP", rate: fx.rate, updatedAt: fx.updatedAt, source: fx.source, sourceUrl: fx.sourceUrl, updateMode: fx.updateMode }, 200, { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" });
+    } catch {
+      return json({ error: "Exchange-rate data is temporarily unavailable." }, 503, { "Cache-Control": "no-store" });
+    }
+  }
+
   // Health is deliberately independent from content migrations so an initialization
   // failure can be diagnosed without masking the D1 connection status.
   if (path === "health" && method === "GET") {
@@ -396,7 +442,7 @@ export async function onRequest({ request, env }) {
   // Public catalogue: only active tours are visible on the website.
   if (path === "tours" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, private_pricing FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
-    return json({ tours: rows.results || [] });
+    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
 
   // First-party D1 media fallback: tour photos work without an external upload provider or R2.
