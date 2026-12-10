@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   booking_code TEXT NOT NULL UNIQUE,
   customer_name TEXT NOT NULL,
   contact TEXT NOT NULL,
+  nationality TEXT NOT NULL DEFAULT '',
   service_type TEXT NOT NULL DEFAULT 'tour',
   service_name TEXT NOT NULL,
   travel_date TEXT,
