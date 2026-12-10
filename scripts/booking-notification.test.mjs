@@ -44,3 +44,14 @@ test("skips WhatsApp when the customer has not explicitly opted in", async () =>
   const result = await sendWhatsAppBookingTemplate({ env: { WHATSAPP_ACCESS_TOKEN: "token", WHATSAPP_PHONE_NUMBER_ID: "123", WHATSAPP_BOOKING_TEMPLATE: "remy_booking_received" }, to: "", fetchImpl: async () => { throw new Error("must not send"); } });
   assert.equal(result.status, "skipped_no_whatsapp_number");
 });
+test("does not fall back to the customer template for an unconfigured owner alert", async () => {
+  let called = false;
+  const result = await sendWhatsAppBookingTemplate({
+    env: { WHATSAPP_ACCESS_TOKEN: "token", WHATSAPP_PHONE_NUMBER_ID: "123", WHATSAPP_BOOKING_TEMPLATE: "customer_template" },
+    to: "+201554185751",
+    templateName: null,
+    fetchImpl: async () => { called = true; throw new Error("must not send"); }
+  });
+  assert.equal(result.status, "not_configured");
+  assert.equal(called, false);
+});
