@@ -7,7 +7,7 @@ This runbook prepares a **separate test environment** for the automatic tour-tra
 - Keep the existing Production `DB` binding unchanged.
 - Create a new D1 database named `remy-travels-staging`.
 - Configure the D1 binding named exactly `DB` for the **Preview** environment only, pointing to `remy-travels-staging`.
-- Configure the Workers AI binding named exactly `AI` for the **Preview` environment only.
+- Configure the Workers AI binding named exactly `AI` for the **Preview** environment only.
 - Do not copy production booking/customer data into staging. Use synthetic test tours and synthetic translation rows only.
 - Do not add API tokens, database IDs, secrets, or credentials to Git.
 - Do not run migrations against Production as part of this test.
