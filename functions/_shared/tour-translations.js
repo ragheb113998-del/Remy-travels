@@ -89,10 +89,17 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
       body:item.body.trim().slice(0,12000)
     };
     const generatedHash = await hash(JSON.stringify(row));
-    statements.push(db.prepare("INSERT INTO page_content (page_key,language,title,description,intro,body,status,updated_at) VALUES (?,?,?,?,?,?,'draft',datetime('now')) ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status='draft',updated_at=datetime('now') WHERE page_content.status='draft'")
-      .bind(pageKey,language,row.title,row.description,row.intro,row.body));
-    statements.push(db.prepare("INSERT INTO tour_translation_meta (page_key,language,source_hash,generated_hash,updated_at) VALUES (?,?,?,?,datetime('now')) ON CONFLICT(page_key,language) DO UPDATE SET source_hash=excluded.source_hash,generated_hash=excluded.generated_hash,updated_at=datetime('now')")
-      .bind(pageKey,language,sourceHash,generatedHash));
+    const previous = existing.get(language);
+    // Compare-and-swap: if a human edits the draft after our initial read, the
+    // stored fields no longer match this snapshot and the update becomes a no-op.
+    // For a newly absent row, NULL snapshot values also prevent overwriting a
+    // row inserted by a human between the read and this batch.
+    statements.push(db.prepare("INSERT INTO page_content (page_key,language,title,description,intro,body,status,updated_at) VALUES (?,?,?,?,?,?,'draft',datetime('now')) ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status='draft',updated_at=datetime('now') WHERE page_content.status='draft' AND page_content.title IS ? AND page_content.description IS ? AND page_content.intro IS ? AND page_content.body IS ?")
+      .bind(pageKey,language,row.title,row.description,row.intro,row.body,previous?.title ?? null,previous?.description ?? null,previous?.intro ?? null,previous?.body ?? null));
+    // Update provenance only when the page row still exactly contains the
+    // generated draft. A concurrent manual edit therefore cannot be relabelled.
+    statements.push(db.prepare("INSERT INTO tour_translation_meta (page_key,language,source_hash,generated_hash,updated_at) SELECT ?,?,?,?,datetime('now') WHERE EXISTS (SELECT 1 FROM page_content WHERE page_key=? AND language=? AND status='draft' AND title=? AND description=? AND intro=? AND body=?) ON CONFLICT(page_key,language) DO UPDATE SET source_hash=excluded.source_hash,generated_hash=excluded.generated_hash,updated_at=datetime('now')")
+      .bind(pageKey,language,sourceHash,generatedHash,pageKey,language,row.title,row.description,row.intro,row.body));
   }
   await db.batch(statements);
   return {page_key:pageKey,generated:targets.length,preserved_manual:preserved,status:"drafts_created",languages:targets};
