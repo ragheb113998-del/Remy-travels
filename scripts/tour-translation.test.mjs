@@ -1,0 +1,157 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createTourTranslationDrafts } from "../functions/_shared/tour-translations.js";
+
+const languages = ["ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+const source = {
+  name: "Blue Hole Test Expedition",
+  slug: "blue-hole-test-expedition",
+  description: "08:30 departure. Return at 17:00. Includes lunch, hotel transfers, mask and life jacket. Price €35 per person.",
+  price: "€35",
+  duration: "08:30–17:00 (8.5 hours)",
+  category: "sea"
+};
+const pageKey = "tour-blue-hole-test-expedition";
+const validPageKey = value => /^tour-[a-z0-9-]+$/.test(value);
+const digest = async value => {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+};
+const rowHash = row => digest(JSON.stringify({
+  title: row.title, description: row.description, intro: row.intro, body: row.body
+}));
+
+function fakeDb(seedRows = [], seedMeta = []) {
+  const rows = new Map(seedRows.map(row => [row.language, structuredClone(row)]));
+  const meta = new Map(seedMeta.map(row => [row.language, structuredClone(row)]));
+  const db = {
+    prepare(sql) {
+      return {
+        sql,
+        args: [],
+        bind(...args) { this.args = args; return this; },
+        async all() {
+          if (sql.includes("FROM page_content")) return { results: [...rows.values()].map(structuredClone) };
+          if (sql.includes("FROM tour_translation_meta")) return { results: [...meta.values()].map(structuredClone) };
+          throw new Error("Unexpected SELECT: " + sql);
+        }
+      };
+    },
+    async batch(statements) {
+      for (const statement of statements) {
+        const [key, language, ...values] = statement.args;
+        if (statement.sql.includes("INSERT INTO page_content")) {
+          const previous = rows.get(language);
+          if (!previous) rows.set(language, {
+            page_key: key, language, title: values[0], description: values[1],
+            intro: values[2], body: values[3], status: "draft"
+          });
+          else if (previous.status === "draft") Object.assign(previous, {
+            title: values[0], description: values[1], intro: values[2], body: values[3]
+          });
+        } else if (statement.sql.includes("INSERT INTO tour_translation_meta")) {
+          meta.set(language, {
+            page_key: key, language, source_hash: values[0], generated_hash: values[1]
+          });
+        } else throw new Error("Unexpected batch statement: " + statement.sql);
+      }
+      return statements.map(() => ({ success: true }));
+    }
+  };
+  return { db, rows, meta };
+}
+function fakeAi({ omit = null, badPrice = false } = {}) {
+  const calls = [];
+  return {
+    calls,
+    async run(model, options) {
+      assert.equal(model, "@cf/google/gemma-4-26b-a4b-it");
+      const prompt = JSON.parse(options.messages[1].content);
+      calls.push(prompt.target_languages);
+      return {
+        response: JSON.stringify(Object.fromEntries(prompt.target_languages
+          .filter(language => language !== omit)
+          .map(language => [language, {
+            title: language + " Blue Hole",
+            description: language + " includes lunch and transfers",
+            intro: language + " introduction",
+            body: language + " €" + (badPrice ? "99" : "35") + " · " + source.duration +
+              " · 08:30 · 17:00 · lunch · hotel transfers · mask · life jacket"
+          }])
+        ))
+      };
+    }
+  };
+}
+
+test("creates all 13 non-English languages as drafts only", async () => {
+  const { db, rows, meta } = fakeDb();
+  const ai = fakeAi();
+  const result = await createTourTranslationDrafts(db, ai, source, validPageKey);
+  assert.equal(result.generated, 13);
+  assert.deepEqual(new Set(result.languages), new Set(languages));
+  assert.equal(rows.size, 13);
+  assert.ok([...rows.values()].every(row => row.status === "draft"));
+  assert.equal(meta.size, 13);
+  assert.ok(ai.calls.length >= 1);
+});
+
+test("preserves published, legacy and manually edited translations", async () => {
+  const published = { language: "ar", status: "published", title: "Human Arabic", description: "Human description", intro: "Human intro", body: "Human body" };
+  const legacy = { language: "ru", status: "draft", title: "Legacy Russian", description: "Legacy description", intro: "Legacy intro", body: "Legacy body" };
+  const manual = { language: "fr", status: "draft", title: "Edited French", description: "Edited description", intro: "Edited intro", body: "Edited by a human" };
+  const autoOriginal = { title: "Old Italian", description: "Old description", intro: "Old intro", body: "Old body" };
+  const auto = { language: "it", status: "draft", ...autoOriginal };
+  const { db, rows } = fakeDb([published, legacy, manual, auto], [
+    { language: "fr", source_hash: "old", generated_hash: "not-the-manual-content" },
+    { language: "it", source_hash: "old", generated_hash: await rowHash(autoOriginal) }
+  ]);
+  const ai = fakeAi();
+  const result = await createTourTranslationDrafts(db, ai, source, validPageKey);
+  assert.equal(rows.get("ar").title, "Human Arabic");
+  assert.equal(rows.get("ru").title, "Legacy Russian");
+  assert.equal(rows.get("fr").body, "Edited by a human");
+  assert.equal(rows.get("it").status, "draft");
+  assert.notEqual(rows.get("it").title, "Old Italian");
+  assert.equal(result.preserved_manual, 3);
+});
+
+test("retranslates only tracked generated drafts after source changes", async () => {
+  const previous = { title: "Old German", description: "Old", intro: "Old", body: "Old €35 08:30–17:00 (8.5 hours)" };
+  const generated = { language: "de", status: "draft", ...previous };
+  const { db, rows } = fakeDb([generated], [{
+    language: "de", source_hash: "old-source", generated_hash: await rowHash(previous)
+  }]);
+  const changedSource = { ...source, description: source.description + " Free drinking water included." };
+  const result = await createTourTranslationDrafts(db, fakeAi(), changedSource, validPageKey);
+  assert.equal(result.generated, 13);
+  assert.notEqual(rows.get("de").title, "Old German");
+  assert.equal(rows.get("de").status, "draft");
+});
+
+test("saves nothing when any language field is missing", async () => {
+  const { db, rows, meta } = fakeDb();
+  await assert.rejects(
+    createTourTranslationDrafts(db, fakeAi({ omit: "ja" }), source, validPageKey),
+    /Incomplete AI response for ja/
+  );
+  assert.equal(rows.size, 0);
+  assert.equal(meta.size, 0);
+});
+
+test("rejects changed prices before writing any draft", async () => {
+  const { db, rows, meta } = fakeDb();
+  await assert.rejects(
+    createTourTranslationDrafts(db, fakeAi({ badPrice: true }), source, validPageKey),
+    /Price or duration changed/
+  );
+  assert.equal(rows.size, 0);
+  assert.equal(meta.size, 0);
+});
+
+test("does not create translations without an AI binding or a valid slug", async () => {
+  const { db, rows } = fakeDb();
+  await assert.rejects(createTourTranslationDrafts(db, null, source, validPageKey), /binding is not configured/);
+  await assert.rejects(createTourTranslationDrafts(db, fakeAi(), { ...source, slug: "رحلة" }, validPageKey), /Valid English tour slug/);
+  assert.equal(rows.size, 0);
+});
