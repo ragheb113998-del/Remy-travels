@@ -444,7 +444,7 @@ export async function onRequest({ request, env }) {
       env,
       to: env.WHATSAPP_ADMIN_ALERT_TO,
       language: "en",
-      templateName: env.WHATSAPP_ADMIN_ALERT_TEMPLATE,
+      templateName: env.WHATSAPP_ADMIN_ALERT_TEMPLATE || null,
       variables: [booking.name, booking.service, booking.date || "To be arranged", String(guests), booking.reference, booking.contact]
     });
     return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id, whatsappNotification: whatsapp.status, ownerWhatsAppAlert: ownerAlert.status }, 201);
