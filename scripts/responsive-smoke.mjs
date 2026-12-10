@@ -33,7 +33,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
    if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
-   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');await page.locator('#langToggle').click();if(await page.locator('html').getAttribute('dir')!=='rtl')errors.push(width+'px tracking page Arabic direction toggle failed');}
+   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');await page.locator('#langToggle').selectOption('ar');if(await page.locator('html').getAttribute('dir')!=='rtl')errors.push(width+'px tracking page Arabic direction toggle failed');}
    if(width===390&&path==='/'){
     const regions=await page.locator('#cards .tour-region-group').evaluateAll(els=>els.map(el=>({region:el.dataset.region,cards:[...el.querySelectorAll('[data-tour-slug]')].map(card=>card.dataset.tourSlug)})));
     const allGrouped=regions.flatMap(group=>group.cards);
@@ -98,6 +98,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     const wa=await page.evaluate(()=>window.__testWhatsAppUrl||'');
     if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.nationality!=='British'||capturedBooking.service!=='Group tour — Blue Hole test booking'||capturedBooking.guests!==2||capturedBooking.notes.indexOf('GROUP TOUR')<0)errors.push('Group booking did not submit the expected group-mode payload with nationality');
     if(wa)errors.push('Website booking unexpectedly redirected to WhatsApp');
+    await page.evaluate(()=>document.getElementById('modal').classList.remove('open'));
     if(await page.locator('#bookingConfirmation').isHidden()||!await page.locator('#bookingConfirmationCode').textContent())errors.push('On-site booking confirmation and reference were not displayed');
     await page.locator('#privateCards [data-private-tour-id="blue"]').click();
     if(await page.locator('#privateBookingBanner').isHidden())errors.push('Private booking did not display its tailored quote explanation');
