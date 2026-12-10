@@ -137,6 +137,7 @@ async function ensurePageContent(db) {
   // be saved. D1 batch is transactional; all existing translation rows are copied.
   stage = "inspect-page-content-schema";
   const pageContentSchema = await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='page_content'").first();
+  stage = "rebuild-page-content-schema";
   if (/CHECK\s*\(\s*language\s+IN\s*\(/i.test(String(pageContentSchema?.sql || ""))) {
     await db.batch([
       db.prepare("DROP TABLE IF EXISTS page_content_rebuild"),
@@ -215,6 +216,10 @@ async function ensurePageContent(db) {
         .bind(pageKey, language, title, description, intro, pageBody).run();
     }
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now'))").bind("page_content_seeded_v3", JSON.stringify("1")).run();
+  }
+  } catch (error) {
+    error.cmsStage = stage;
+    throw error;
   }
 }
 async function prepareCmsStorage(db, includePages = false) {
