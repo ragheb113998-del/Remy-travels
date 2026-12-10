@@ -13,7 +13,8 @@ test("booking API stores requests without Meta WhatsApp delivery dependencies", 
 });
 
 test("booking form saves first and provides a customer-initiated WhatsApp link", () => {
-  assert.match(homepage, /const endpoint=isCustom\?'\/api\/service-requests':'\/api\/bookings'/);\n  assert.match(homepage, /await fetch\(endpoint/);
+  assert.match(homepage, /const endpoint=isCustom\?'\/api\/service-requests':'\/api\/bookings'/);
+  assert.match(homepage, /await fetch\(endpoint/);
   assert.match(homepage, /bookingWhatsAppLink/);
   assert.match(homepage, /https:\/\/wa\.me\/201554185751\?text=/);
   assert.match(homepage, /يرجى تأكيد التوافر/);
