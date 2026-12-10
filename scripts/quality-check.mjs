@@ -30,7 +30,7 @@ for(const file of publicPages){
   try{JSON.parse(match[1])}catch(e){failures.push(rel+': invalid JSON-LD: '+e.message)}
  }
 }
-const jsFiles=['assets/remy-live-tour-sync.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
+const jsFiles=['assets/remy-live-tour-sync.js','assets/remy-currency.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
 for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(rel+': missing');continue}try{new vm.Script(read(path.join(root,rel)),{filename:rel})}catch(e){failures.push(rel+': JavaScript syntax: '+e.message)}}
 const apiSource=read(path.join(root,'functions/api/[[path]].js'));
 const authGate=apiSource.indexOf('if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET)))');
@@ -76,6 +76,18 @@ for(const locale of requiredLocales){
 }
 if(!localeHomepage.includes("lt:['🇱🇹','LT']")||!localeHomepage.includes("mt:['🇲🇹','MT']"))failures.push('Lithuanian and Maltese language flags must be mapped');
 if(!adminSource.includes("['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'].map(lang=>"))failures.push('Admin translation status must cover all requested languages');
+
+
+const currencySource=read(path.join(root,'assets/remy-currency.js'));
+if(!apiSource.includes('path === "exchange-rate"')||!apiSource.includes('loadEurEgpRate'))failures.push('Public EUR/EGP exchange-rate endpoint is missing');
+if(!currencySource.includes("fetch('/api/exchange-rate'")||!currencySource.includes('remy-egp-equivalent'))failures.push('Public EUR prices must display their EGP equivalent from the exchange-rate endpoint');
+if(!adminSource.includes('Group price / per person (EUR)')||!apiSource.includes('currency!=="EUR"'))failures.push('Tour and private prices must be restricted to EUR');
+if(!read(path.join(root,'index.html')).includes('remy-currency.js'))failures.push('Homepage is missing the currency display script');
+
+
+const tourCatalog=JSON.parse(read(path.join(root,'tour-catalog.json')));
+for(const tour of tourCatalog){if(!tour.price||!/€/.test(tour.price)||/[$]|\b(?:USD|EGP)\b/i.test(tour.price))failures.push('Tour catalogue price must be EUR-only: '+tour.slug+' ('+tour.price+')')}
+for(const file of publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep))){const html=read(file);if(/[$][0-9]|%24[0-9]|\bUSD\b/i.test(html))failures.push(path.relative(root,file)+': legacy USD price or booking text remains')}
 
 const homepage=read(path.join(root,'index.html'));
 if(!homepage.includes('id="private-tours"')||!homepage.includes('id="privateCards"'))failures.push('Separate private tour catalogue section is missing');

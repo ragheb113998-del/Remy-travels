@@ -93,7 +93,7 @@ function cleanPrivatePricing(data){
  const cleaned=[];
  for(const tier of tiers){
   const min=Number(tier?.min),max=Number(tier?.max),amount=Number(tier?.amount),currency=String(tier?.currency||"EUR").toUpperCase();
-  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100||!Number.isFinite(amount)||amount<=0||amount>10000000||!/^[A-Z]{3}$/.test(currency))return {error:"Each private tier needs valid min/max guests, a positive amount and a 3-letter currency code."};
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100||!Number.isFinite(amount)||amount<=0||amount>10000000||currency!=="EUR")return {error:"Private tour prices must be valid positive amounts in EUR only."};
   if(cleaned.some(x=>min<=x.max&&max>=x.min))return {error:"Private pricing tiers cannot overlap."};
   cleaned.push({min,max,amount,currency});
  }
@@ -262,10 +262,45 @@ async function body(request) {
   try { return await request.json(); } catch { return null; }
 }
 
+
+async function loadEurEgpRate(env) {
+  if (env.CURRENCY_API_KEY) {
+    try {
+      const response = await fetch("https://api.currencyapi.com/v3/latest?base_currency=EUR&currencies=EGP", {
+        headers: { apikey: String(env.CURRENCY_API_KEY) },
+        cf: { cacheTtl: 300, cacheEverything: true }
+      });
+      if (response.ok) {
+        const payload = await response.json();
+        const rate = Number(payload?.data?.EGP?.value);
+        const updatedAt = payload?.meta?.last_updated_at;
+        if (Number.isFinite(rate) && rate > 0 && updatedAt) {
+          return { rate, updatedAt, source: "CurrencyAPI", sourceUrl: "https://currencyapi.com/", updateMode: "Provider subscription interval" };
+        }
+      }
+    } catch (error) {
+      console.warn("REMY live FX provider unavailable; using daily reference data", error?.message || "fetch failed");
+    }
+  }
+  const response = await fetch("https://api.frankfurter.dev/v2/rate/eur/egp", {
+    cf: { cacheTtl: 3600, cacheEverything: true }
+  });
+  if (!response.ok) throw new Error("Exchange-rate reference is temporarily unavailable.");
+  const payload = await response.json();
+  const rate = Number(payload?.rate);
+  if (!Number.isFinite(rate) || rate <= 0 || !payload?.date) throw new Error("Exchange-rate response was invalid.");
+  return { rate, updatedAt: payload.date, source: "Frankfurter (daily reference)", sourceUrl: "https://frankfurter.dev/", updateMode: "Daily reference rate" };
+}
+
+function normalizePublicTourPrice(tour) {
+  const price = String(tour?.price || "").trim();
+  if (!price || /€/.test(price)) return price || "Price on request";
+  const legacy = { blue: { "$35": "€32" }, combo: { "$60": "€55" } };
+  return legacy[String(tour?.slug || "").toLowerCase()]?.[price] || "Price on request";
+}
+
 export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
-  if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
-
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
   // Reject cross-origin browser state changes while allowing same-origin requests and server-to-server calls without Origin.
@@ -276,6 +311,17 @@ export async function onRequest({ request, env }) {
       catch { return json({ error: "Invalid request origin." }, 403, { "Cache-Control": "no-store" }); }
     }
   }
+  if (path === "exchange-rate" && method === "GET") {
+    try {
+      const fx = await loadEurEgpRate(env);
+      return json({ base: "EUR", quote: "EGP", rate: fx.rate, updatedAt: fx.updatedAt, source: fx.source, sourceUrl: fx.sourceUrl, updateMode: fx.updateMode }, 200, { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" });
+    } catch {
+      return json({ error: "Exchange-rate data is temporarily unavailable." }, 503, { "Cache-Control": "no-store" });
+    }
+  }
+
+  if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
+
   // Health is deliberately independent from content migrations so an initialization
   // failure can be diagnosed without masking the D1 connection status.
   if (path === "health" && method === "GET") {
@@ -396,7 +442,7 @@ export async function onRequest({ request, env }) {
   // Public catalogue: only active tours are visible on the website.
   if (path === "tours" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, private_pricing FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
-    return json({ tours: rows.results || [] });
+    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
 
   // First-party D1 media fallback: tour photos work without an external upload provider or R2.
@@ -599,7 +645,7 @@ export async function onRequest({ request, env }) {
 
   if (path === "tours/manage" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url,private_pricing FROM tours ORDER BY sort_order,name").all();
-    return json({ tours: rows.results || [] });
+    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
   if (visibilityMatch && method === "PATCH") {
@@ -696,6 +742,7 @@ if (path === "tours/import" && method === "POST") {
   if (path === "tours" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
+    if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
@@ -712,6 +759,7 @@ if (path === "tours/import" && method === "POST") {
   if (tourMatch && method === "PATCH") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
+    if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, private_pricing=?, updated_at=datetime('now') WHERE id=?")

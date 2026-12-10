@@ -22,6 +22,8 @@ jobs:
           node --check assets/remy-i18n.js
           node --check assets/remy-public-settings.js
           node --check scripts/responsive-smoke.mjs
+      - name: Test EUR to EGP exchange-rate provider and fallback logic
+        run: node --test scripts/exchange-rate.test.mjs
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
       - name: Install Chromium for responsive smoke tests
