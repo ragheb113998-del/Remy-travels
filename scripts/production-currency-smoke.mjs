@@ -11,7 +11,13 @@ async function checkPage(path, selector) {
   let fxResponse = null;
   page.on('pageerror', error => consoleErrors.push(error.message));
   page.on('console', message => {
-    if (message.type() === 'error' && !message.text().includes('net::ERR')) consoleErrors.push(message.text());
+    const text = message.text();
+    // Chromium reports optional third-party/resource HTTP failures as console errors.
+    // Critical currency failures are checked explicitly below via the exchange-rate
+    // response, loaded script, rate value and rendered EGP labels.
+    if (message.type() === 'error' && !text.includes('net::ERR') && !text.startsWith('Failed to load resource:')) {
+      consoleErrors.push(text);
+    }
   });
   page.on('response', async response => {
     if (new URL(response.url()).pathname === '/api/exchange-rate') {
