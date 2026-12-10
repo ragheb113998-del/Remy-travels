@@ -122,6 +122,18 @@ if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures
 if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all 14 supported languages');
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
+
+const guideBatchKeys=['guide-blue-hole-abu-galum','guide-mount-sinai-from-dahab','guide-sinai-canyon-safari'];
+if(!apiSource.includes('page_content_seeded_v3'))failures.push('Versioned guide translation migration marker missing');
+if(!apiSource.includes('Reviewed first content batch: complete Arabic and Russian guide articles'))failures.push('Reviewed Arabic/Russian guide translation batch missing');
+for(const key of guideBatchKeys){
+ for(const locale of ['ar','ru']){
+  const row=apiSource.match(new RegExp('\\["'+key+'","'+locale+'",([\\s\\S]*?)\\]\\s*,?'));
+  if(!row)failures.push('Guide translation missing: '+key+' / '+locale);
+ }
+}
+if((apiSource.match(/\\["guide-(?:blue-hole-abu-galum|mount-sinai-from-dahab|sinai-canyon-safari)","(?:ar|ru)",/g)||[]).length!==6)failures.push('Guide translation migration must contain exactly six reviewed page/language entries');
+if(!apiSource.includes('ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status=\'published\''))failures.push('Guide translation migration must safely upsert complete published CMS records');
 if(!urls.includes('https://remy-travels.pages.dev/'))failures.push('sitemap missing homepage');
 if(!sitemap.includes('<urlset')||!sitemap.includes('</urlset>'))failures.push('sitemap XML wrapper invalid');
 console.log(JSON.stringify({publicPages:publicPages.length,tourPages:tours.length,guidePages:guides.length,sitemapUrls:urls.length,failures,warnings},null,2));
