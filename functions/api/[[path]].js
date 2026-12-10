@@ -129,12 +129,12 @@ async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
 }
 async function ensurePageContent(db) {
-
+  await db.prepare("CREATE TABLE IF NOT EXISTS page_content (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(page_key,language))").run();
   // Older production databases were created by migration 0003, which restricted
   // language to EN/AR/RU. Rebuild that table once so all 14 supported locales can
   // be saved. D1 batch is transactional; all existing translation rows are copied.
   const pageContentSchema = await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='page_content'").first();
-  if (/CHECK\\s*\\(\\s*language\\s+IN\\s*\\(/i.test(String(pageContentSchema?.sql || ""))) {
+  if (/CHECK\s*\(\s*language\s+IN\s*\(/i.test(String(pageContentSchema?.sql || ""))) {
     await db.batch([
       db.prepare("DROP TABLE IF EXISTS page_content_rebuild"),
       db.prepare("CREATE TABLE page_content_rebuild (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (page_key,language))"),
@@ -143,7 +143,7 @@ async function ensurePageContent(db) {
       db.prepare("ALTER TABLE page_content_rebuild RENAME TO page_content"),
       db.prepare("CREATE INDEX IF NOT EXISTS idx_page_content_status ON page_content(status, page_key, language)")
     ]);
-  }  await db.prepare("CREATE TABLE IF NOT EXISTS page_content (page_key TEXT NOT NULL, language TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(page_key,language))").run();
+  }
   const seeded = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded_v2'").first();
   if (!seeded) {
   await db.prepare(`INSERT OR IGNORE INTO page_content (page_key,language,title,description,intro,body,status) VALUES ('home','ar','جولات دهب ومغامرات جنوب سيناء | REMY TRAVELS','احجز جولات دهب ورحلات السفاري في جنوب سيناء مع فريق محلي من دهب. اكتشف الأودية والبحر الأحمر ورحلات مصر.','من أودية الصحراء الخفية إلى مياه البحر الأحمر الصافية ورحلات مصر الكبرى. سافر مع أشخاص يعرفون هذه الأرض ويحبون مشاركتها.','','published'),
