@@ -42,7 +42,7 @@ footer{background:#0d292a;color:#f6f1e6}footer .brand-logo{filter:brightness(0) 
    previously overrode the compact, editorial banner heading on phones. */
 .hero.hero-banner .hero-banner-title{
   width:min(1120px,calc(100% - 48px));
-  margin:24px auto 0;
+  margin:24px auto 0!important;
   font:500 clamp(25px,3.2vw,42px)/1.15 var(--serif)!important;
   letter-spacing:-.035em!important;
   text-align:center;
