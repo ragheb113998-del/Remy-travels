@@ -59,12 +59,14 @@ try {
     throw new Error("/api/exchange-rate returned unexpected HTTP " + fxResponse.status());
   }
 
-  async function submitBooking(language, marker) {
+  async function submitBooking(language, marker, mode = "group") {
     await page.goto(base + "/", { waitUntil: "domcontentloaded" });
     await page.locator("#lang").evaluate((element, code) => { element.value = code; element.dispatchEvent(new Event("change", { bubbles: true })); }, language);
     await page.waitForFunction(code => document.documentElement.lang === code, language);
-    await page.waitForSelector("#cards [data-tour-id]", { timeout: 15000 });
-    await page.locator("#cards [data-tour-id]").first().click();
+    const bookingButton = mode === "private" ? "#privateCards [data-private-tour-id]" : "#cards [data-tour-id]";
+    await page.waitForSelector(bookingButton, { timeout: 15000 });
+    await page.locator(bookingButton).first().click();
+    if (mode === "private") await page.locator("#bookingForm [name=\"travellers\"]").selectOption("4");
 
     const form = page.locator("#bookingForm");
     await form.locator('[name="name"]').fill(marker);
@@ -107,6 +109,10 @@ try {
     if (language === "en" && !message.includes("Hello REMY TRAVELS Team")) {
       throw new Error("English booking did not produce an English WhatsApp message.");
     }
+    const expectedType = language === "ar"
+      ? (mode === "private" ? "نوع الحجز: رحلة خاصة" : "نوع الحجز: رحلة جماعية")
+      : "Booking type: " + (mode === "private" ? "Private" : "Group");
+    if (!message.includes(expectedType)) throw new Error(language + " WhatsApp message is missing the correct booking type.");
 
     const order = await confirmation.evaluate(root => {
       const ids = ["bookingConfirmationCode", "bookingWhatsAppLink", "bookingTrackLink"];
@@ -129,7 +135,7 @@ try {
   }
 
   await submitBooking("en", "REMY STAGING E2E EN");
-  await submitBooking("ar", "REMY STAGING E2E AR");
+  await submitBooking("ar", "REMY STAGING E2E AR", "private");
 
   const invalidReference = await page.request.get(base + "/api/booking-track?reference=RT-INVALID-REFERENCE-12345");
   if (invalidReference.status() !== 404) throw new Error("Unknown booking reference should return HTTP 404.");
