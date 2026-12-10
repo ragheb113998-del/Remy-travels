@@ -23,7 +23,7 @@ Do not paste any of these values into chat, source code, issue comments, or work
 
 ## Run the staging deployment
 
-After adding the secrets, open the repository's Actions tab and select **REMY production runtime smoke checks**. Choose the review branch `feat/remy-studio-redesign-booking-alerts`, select **Run workflow**, and set `target` to **staging-deploy**. The workflow file is an existing default-branch workflow with an added dispatch option, so this avoids relying on a brand-new workflow that GitHub would not yet expose for manual dispatch. The workflow creates the separate Pages project if needed, applies the baseline `schema.sql` only to the staging D1 database, sets staging-only admin credentials, deploys the selected review branch, then checks D1 reachability and the unauthenticated admin boundary.
+After adding the secrets, open the repository's Actions tab and select **REMY production runtime smoke checks**. Choose the review branch `feat/remy-studio-redesign-booking-alerts`, select **Run workflow**, and set `target` to **staging-deploy**. The workflow file is an existing default-branch workflow with an added dispatch option, so this avoids relying on a brand-new workflow that GitHub would not yet expose for manual dispatch. The workflow creates the separate Pages project if needed, applies the baseline `schema.sql` only to the staging D1 database, sets staging-only admin credentials in the **Preview** environment (not Production), deploys the selected review branch, then checks D1 reachability and the unauthenticated admin boundary.
 
 The application performs additive compatibility checks for older booking columns when the API is first used. Existing staging bookings are retained; new consent fields default to no consent.
 
