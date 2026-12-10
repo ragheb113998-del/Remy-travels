@@ -176,4 +176,5 @@ test("compare-and-swap preserves a human edit made while AI generation is runnin
   assert.equal(rows.get("de").title, "Human changed title during generation");
   assert.equal(rows.get("de").body, "Human revised body; preserve this");
   assert.equal(meta.get("de").generated_hash, await rowHash(originalContent));
+  assert.equal(meta.get("de").source_hash, "old-source");
 });
