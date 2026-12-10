@@ -474,7 +474,6 @@ export async function onRequest({ request, env }) {
       (booking_code, customer_name, contact, nationality, language, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(booking.reference, booking.name, booking.contact, nationality, language,
-        consent.whatsappOpt_in, consent.consent_at, consent.consent_source, consent.consent_version,
         String(data.serviceType || "tour").slice(0,40), booking.service,
         booking.date, guests,
         String(data.pickup || "").slice(0,160), String(data.duration || "").slice(0,80),
