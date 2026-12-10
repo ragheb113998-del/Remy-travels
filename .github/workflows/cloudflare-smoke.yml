@@ -349,22 +349,20 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN repository secret" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID repository secret" && exit 1)
           test -n "$REMY_STAGING_ADMIN_PASSWORD" || (echo "Missing REMY_STAGING_ADMIN_PASSWORD repository secret" && exit 1)
-      - name: Normalize Cloudflare token whitespace safely
+      - name: Normalize Cloudflare token and verify API authentication
         shell: bash
         run: |
           set -euo pipefail
-          # Trim accidental leading/trailing whitespace, but never rewrite token contents.
-          # Reject internal whitespace rather than silently corrupting a valid credential.
-          CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          # GitHub secret values can accidentally include copied line breaks or spaces.
+          # Remove whitespace only; never print or expose the credential.
+          CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
           if [ -z "$CLEAN_TOKEN" ]; then
-            echo "CLOUDFLARE_API_TOKEN is empty after trimming outer whitespace."
-            exit 1
-          fi
-          if [[ "$CLEAN_TOKEN" =~ [[:space:]] ]]; then
-            echo "CLOUDFLARE_API_TOKEN contains internal whitespace; update the GitHub secret without spaces or line breaks."
+            echo "CLOUDFLARE_API_TOKEN is empty after whitespace normalization."
             exit 1
           fi
           printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN" >> "$GITHUB_ENV"
+      - name: Verify Cloudflare API token
+        run: npx --yes wrangler@4 whoami
       - name: Run backend, booking and translation safety tests
         run: |
           node --check 'functions/api/[[path]].js'
