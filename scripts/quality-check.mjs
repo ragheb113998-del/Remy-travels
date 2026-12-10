@@ -64,6 +64,11 @@ if(!['cmsPage','cmsLanguage','cmsStatus','cmsTitle','cmsDescription','cmsIntro',
 if(!adminSource.includes("api('pages/manage',{method:'PUT'"))failures.push('REMY Studio CMS save action missing');
 if(!i18nSource.includes("tourMatch?'tour-'")||!i18nSource.includes("lang='+encodeURIComponent(lang)")||!i18nSource.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"))failures.push('Public page language rendering must cover tour pages and Arabic RTL');
 if(!i18nSource.includes("apply(initial)"))failures.push('Public site must load the configured default language and published English CMS content');
+const homepage=read(path.join(root,'index.html'));
+if(!homepage.includes('id="private-tours"')||!homepage.includes('id="privateCards"'))failures.push('Separate private tour catalogue section is missing');
+if(!homepage.includes('data-private-tour-id')||!homepage.includes('bookingMode')||!homepage.includes('privateBookingBanner'))failures.push('Private tour booking mode and tailored quote flow are incomplete');
+if(!homepage.includes('PRIVATE TOUR — tailored quote requested')||!homepage.includes('GROUP TOUR — published per-person group price applies'))failures.push('Booking records must distinguish group and private requests without changing published group rates');
+if(!homepage.includes('renderRegionGroups(document.getElementById(\'cards\'),false)')||!homepage.includes('renderRegionGroups(document.getElementById(\'privateCards\'),true)'))failures.push('Group and private catalogues must share the same live, geographically grouped trip list');
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
 const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
 if(publicPagesRoute<0||!apiSource.slice(publicPagesRoute,publicPagesRoute+1000).includes("status='published'"))failures.push('Public page API must expose published content only');
