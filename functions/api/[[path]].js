@@ -1,3 +1,4 @@
+import { createTourTranslationDrafts } from "../_shared/tour-translations.js";
 const corsHeaders = {};
 
 const json = (data, status = 200, extra = {}) =>
@@ -506,6 +507,16 @@ export async function onRequest({ request, env }) {
 
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
+  }
+  if (path === "translations/tour" && method === "POST") {
+    if (!(await allowRequest(env.DB, request, "tour-translation", 5))) return json({error:"Translation limit reached."},429,{"Retry-After":"60"});
+    const data = await body(request);
+    try {
+      const translation = await createTourTranslationDrafts(env.DB, env.AI, data || {}, validPageKey);
+      return json({ok:true,translation},200,{"Cache-Control":"no-store"});
+    } catch (error) {
+      return json({ok:false,error:String(error && error.message || "Automatic translation failed.")},502,{"Cache-Control":"no-store"});
+    }
   }
 
   if (path === "media/imagekit-check" && method === "GET") {
