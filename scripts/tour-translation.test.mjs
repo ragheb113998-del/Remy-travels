@@ -21,7 +21,7 @@ const rowHash = row => digest(JSON.stringify({
   title: row.title, description: row.description, intro: row.intro, body: row.body
 }));
 
-function fakeDb(seedRows = [], seedMeta = []) {
+function fakeDb(seedRows = [], seedMeta = [], beforeBatch = null) {
   const rows = new Map(seedRows.map(row => [row.language, structuredClone(row)]));
   const meta = new Map(seedMeta.map(row => [row.language, structuredClone(row)]));
   const db = {
@@ -38,21 +38,26 @@ function fakeDb(seedRows = [], seedMeta = []) {
       };
     },
     async batch(statements) {
+      if (beforeBatch) await beforeBatch(rows, meta);
       for (const statement of statements) {
-        const [key, language, ...values] = statement.args;
         if (statement.sql.includes("INSERT INTO page_content")) {
+          const [key, language, title, description, intro, body, oldTitle, oldDescription, oldIntro, oldBody] = statement.args;
           const previous = rows.get(language);
-          if (!previous) rows.set(language, {
-            page_key: key, language, title: values[0], description: values[1],
-            intro: values[2], body: values[3], status: "draft"
-          });
-          else if (previous.status === "draft") Object.assign(previous, {
-            title: values[0], description: values[1], intro: values[2], body: values[3]
+          const snapshotMatches = previous
+            ? previous.title === oldTitle && previous.description === oldDescription &&
+              previous.intro === oldIntro && previous.body === oldBody
+            : oldTitle === null && oldDescription === null && oldIntro === null && oldBody === null;
+          if (snapshotMatches && (!previous || previous.status === "draft")) rows.set(language, {
+            page_key: key, language, title, description, intro, body, status: "draft"
           });
         } else if (statement.sql.includes("INSERT INTO tour_translation_meta")) {
-          meta.set(language, {
-            page_key: key, language, source_hash: values[0], generated_hash: values[1]
-          });
+          const [key, language, sourceHash, generatedHash, checkKey, checkLanguage, title, description, intro, body] = statement.args;
+          const current = rows.get(language);
+          if (current && current.page_key === checkKey && current.language === checkLanguage &&
+              current.status === "draft" && current.title === title && current.description === description &&
+              current.intro === intro && current.body === body) {
+            meta.set(language, { page_key:key, language, source_hash:sourceHash, generated_hash:generatedHash });
+          }
         } else throw new Error("Unexpected batch statement: " + statement.sql);
       }
       return statements.map(() => ({ success: true }));
@@ -154,4 +159,21 @@ test("does not create translations without an AI binding or a valid slug", async
   await assert.rejects(createTourTranslationDrafts(db, null, source, validPageKey), /binding is not configured/);
   await assert.rejects(createTourTranslationDrafts(db, fakeAi(), { ...source, slug: "رحلة" }, validPageKey), /Valid English tour slug/);
   assert.equal(rows.size, 0);
+});
+
+
+test("compare-and-swap preserves a human edit made while AI generation is running", async () => {
+  const original = { language:"de", status:"draft", title:"AI old title", description:"AI old description", intro:"AI old intro", body:"AI old body" };
+  const originalContent = { title:original.title, description:original.description, intro:original.intro, body:original.body };
+  const { db, rows, meta } = fakeDb([original], [{
+    language:"de", source_hash:"old-source", generated_hash:await rowHash(originalContent)
+  }], async currentRows => {
+    const current = currentRows.get("de");
+    current.title = "Human changed title during generation";
+    current.body = "Human revised body; preserve this";
+  });
+  await createTourTranslationDrafts(db, fakeAi(), source, validPageKey);
+  assert.equal(rows.get("de").title, "Human changed title during generation");
+  assert.equal(rows.get("de").body, "Human revised body; preserve this");
+  assert.equal(meta.get("de").generated_hash, await rowHash(originalContent));
 });
