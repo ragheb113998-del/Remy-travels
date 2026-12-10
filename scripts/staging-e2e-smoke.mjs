@@ -61,7 +61,7 @@ try {
 
   async function submitBooking(language, marker) {
     await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-    await page.locator("#lang").selectOption(language);
+    await page.locator("#lang").evaluate((element, code) => { element.value = code; element.dispatchEvent(new Event("change", { bubbles: true })); }, language);
     await page.waitForFunction(code => document.documentElement.lang === code, language);
     await page.waitForSelector("#cards [data-tour-id]", { timeout: 15000 });
     await page.locator("#cards [data-tour-id]").first().click();
@@ -141,7 +141,7 @@ try {
   await desktop.goto(base + "/admin.html", { waitUntil: "domcontentloaded" });
   await desktop.locator("#password").fill(adminPassword);
   await desktop.locator('#loginForm button[type="submit"]').click();
-  await desktop.waitForFunction(() => !document.getElementById("dashboard")?.classList.contains("hidden"), { timeout: 15000 });
+  await desktop.waitForFunction(() => !document.getElementById("dashboard")?.classList.contains("hidden"), null, { timeout: 15000 });
 
   const adminBookings = await desktop.evaluate(async () => {
     const response = await fetch("/api/bookings", { cache: "no-store" });
