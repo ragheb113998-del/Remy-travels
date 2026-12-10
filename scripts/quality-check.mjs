@@ -72,6 +72,9 @@ if(!homepage.includes('renderRegionGroups(document.getElementById(\'cards\'),fal
 if(!apiSource.includes('private_pricing')||!apiSource.includes('cleanPrivatePricing')||!apiSource.includes('ALTER TABLE tours ADD COLUMN private_pricing'))failures.push('Private tour group-size pricing must be stored and validated in D1');
 if(!homepage.includes('function updatePrivateQuote()')||!homepage.includes('privatePriceQuote')||!homepage.includes('private_pricing'))failures.push('Private quote estimate must update from the selected party size and be included in the booking request');
 if(!adminSource.includes('tourPrivatePricing')||!adminSource.includes('parsePrivatePricingInput')||!adminSource.includes('private_pricing:privatePricing'))failures.push('Admin must support editing private group-size pricing tiers');
+if(!homepage.includes('name="nationality"')||!homepage.includes('bookingConfirmationCode')||homepage.includes('window.location.href=waUrl'))failures.push('Tour bookings must collect nationality and finish with an on-site reference confirmation, without a WhatsApp redirect');
+if(!apiSource.includes('ensureBookingNationalityColumn')||!apiSource.includes('ALTER TABLE bookings ADD COLUMN nationality'))failures.push('Existing D1 bookings must be upgraded safely to store guest nationality');
+if(!adminSource.includes('esc(b.nationality||'))failures.push('Booking management must display guest nationality');
 
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
 const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
