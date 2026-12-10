@@ -158,16 +158,28 @@ async function ensureWhatsAppMessageStatusTable(db) {
 }
 
 async function ensureTourMediaColumns(db) {
-  const info = await db.prepare("PRAGMA table_info(tours)").all();
-  const columns = new Set((info.results || []).map(column => column.name));
-  if (!columns.has("image_urls")) {
-    await db.prepare("ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'").run();
-  }
-  if (!columns.has("video_url")) {
-    await db.prepare("ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''").run();
-  }
-  if (!columns.has("private_pricing")) {
-    await db.prepare("ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'").run();
+  const requiredColumns = [
+    ["image_urls", "ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'"],
+    ["video_url", "ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"],
+    ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"]
+  ];
+  let info = await db.prepare("PRAGMA table_info(tours)").all();
+  let columns = new Set((info.results || []).map(column => column.name));
+  for (const [name, statement] of requiredColumns) {
+    if (columns.has(name)) continue;
+    try {
+      await db.prepare(statement).run();
+      columns.add(name);
+    } catch (error) {
+      // Multiple first requests may attempt the same additive migration at once.
+      // Accept a concurrent winner only when a fresh schema read confirms the column.
+      info = await db.prepare("PRAGMA table_info(tours)").all();
+      columns = new Set((info.results || []).map(column => column.name));
+      if (!columns.has(name)) {
+        error.tourMediaMigrationStage = "add-" + name;
+        throw error;
+      }
+    }
   }
 }
 
@@ -447,7 +459,13 @@ export async function onRequest({ request, env }) {
   // Upgrade older D1 databases automatically before using the media columns.
   if (path === "tours" || path.startsWith("tours/")) {
     try { await ensureTourMediaColumns(env.DB); }
-    catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
+    catch (error) {
+      console.error("Tour media D1 schema upgrade failed", {
+        stage: error?.tourMediaMigrationStage || "inspect-tours-schema",
+        message: String(error?.message || error).slice(0, 500)
+      });
+      return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503);
+    }
   }
 
   // Public, rate-limited booking lookup. Exposes status and trip details only, never guest contact or nationality.
