@@ -98,13 +98,21 @@ const trackingScriptEnd=trackingPage.indexOf('</script>',trackingScriptStart);
 try{if(trackingScriptStart<8||trackingScriptEnd<trackingScriptStart)throw new Error('missing tracking script');new vm.Script(trackingPage.slice(trackingScriptStart,trackingScriptEnd),{filename:'booking-tracking.html inline script'})}catch(e){failures.push('Booking tracking page JavaScript: '+e.message)}
 
 
-const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
 if(!i18nSource.includes('full tour description is not yet available'))failures.push('Tour translation must clearly disclose when the full body is missing');
 if(!i18nSource.includes('homepage translation is incomplete'))failures.push('Homepage translation must disclose when its localized body is missing');
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
 const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
 if(publicPagesRoute<0||!apiSource.slice(publicPagesRoute,publicPagesRoute+1000).includes("status='published'"))failures.push('Public page API must expose published content only');
 if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must remain behind admin authentication');
+
+const localeList=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
+if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
+if(guides.length!==4)failures.push('Expected the guide hub plus three guide articles; found '+guides.length);
+if(!apiSource.includes('if (status === "published" && !pageBody)'))failures.push('CMS must reject publishing a translation without its full body');
+if(!apiSource.includes('path === "pages/coverage" && method === "GET"'))failures.push('Public translation coverage endpoint is missing');
+if(!apiSource.includes('body_complete: Boolean(String(row.body || "").trim())'))failures.push('Translation coverage must report full-body completeness without exposing page text');
+if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all 14 supported languages');
+
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
