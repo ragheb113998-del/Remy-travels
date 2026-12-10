@@ -19,7 +19,8 @@ try {
   page.on("console", message => {
     if (message.type() === "error" &&
         !message.text().includes("401 (Unauthorized)") &&
-        !message.text().includes("503 (Service Unavailable)") &&\n        !message.text().includes("net::ERR_FAILED")) {
+        !message.text().includes("503 (Service Unavailable)") &&
+        !message.text().includes("net::ERR_FAILED")) {
       failures.push("Browser console error: " + message.text());
     }
   });
