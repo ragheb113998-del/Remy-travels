@@ -361,12 +361,12 @@ jobs:
             exit 1
           fi
           printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN" >> "$GITHUB_ENV"
-      - name: Verify Cloudflare API token
-        run: npx --yes wrangler@4 whoami
       - name: Run backend, booking and translation safety tests
         run: |
           node --check 'functions/api/[[path]].js'
           node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
+      - name: Verify Cloudflare API token
+        run: npx --yes wrangler@4 whoami
       - name: Create the isolated Pages project if needed
         run: |
           npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main || (npx --yes wrangler@4 pages project list | grep -F 'remy-travels-staging')
