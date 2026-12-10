@@ -555,17 +555,34 @@ function openBooking(id,mode='group'){const t=tours.find(x=>x[0]===id);if(!t)ret
       document.getElementById('bookingConfirmationTitle').textContent=lang==='ar'?'تم استلام طلب حجزك':'Your booking request is saved.';
       document.getElementById('bookingConfirmationText').textContent=lang==='ar'?'رقم مرجع الحجز الخاص بك. سيقوم فريقنا بمراجعة التوافر وتحديث حالة الحجز.':'Your booking reference is below. Our team will review availability and update your booking status.';
       document.getElementById('bookingConfirmationCode').textContent=result.bookingCode||'';document.getElementById('bookingTrackLink').href='/booking-tracking.html?reference='+encodeURIComponent(result.bookingCode||'');
-      const bookingMessage=[
-        'Hello REMY TRAVELS Team!','',
-        'I have submitted a booking request through your website. Please review the details below:','',
+      const bookingMessage=lang==='ar'?[
+        'مرحباً فريق REMY TRAVELS،','',
+        'أرسلت طلب حجز من خلال موقعكم، وأرجو مراجعة التفاصيل التالية:',
+        'رقم الطلب: '+(result.bookingCode||'قيد الإنشاء'),
+        'الاسم: '+(data.name||'غير محدد'),
+        'الرحلة: '+(data.experience||'غير محددة'),
+        'نوع الحجز: '+(data.bookingMode==='private'?'رحلة خاصة':'رحلة جماعية'),
+        'تاريخ الرحلة: '+(data.date||'لم يحدد بعد'),
+        'عدد المسافرين: '+(data.travellers||'غير محدد'),
+        'الجنسية: '+(data.nationality||'غير محددة'),
+        'رقم التواصل: '+(data.contact||'غير محدد'),
+        'مكان الإقامة / الاستلام وملاحظات: '+(data.notes||'لا توجد ملاحظات'),
+        data.privatePriceQuote?'السعر المبدئي للرحلة الخاصة: '+data.privatePriceQuote:'',
+        '','يرجى تأكيد التوافر وإفادتي بالخطوات التالية.','شكراً لكم.'
+      ].filter(Boolean).join('\\n'):[
+        'Hello REMY TRAVELS Team,','',
+        'I submitted a booking request through your website. Please review my details:',
         'Booking reference: '+(result.bookingCode||'Pending'),
-        'Name: '+(data.name||''),'Experience: '+(data.experience||''),
+        'Name: '+(data.name||'Not provided'),
+        'Experience: '+(data.experience||'Not specified'),
         'Booking type: '+(data.bookingMode==='private'?'Private':'Group'),
-        'Travel date: '+(data.date||'Not specified'),'Guests: '+(data.travellers||''),
-        'Nationality: '+(data.nationality||''),'Contact: '+(data.contact||''),
-        'Pickup / hotel / notes: '+(data.notes||'Not specified'),
+        'Travel date: '+(data.date||'Not specified'),
+        'Guests: '+(data.travellers||'Not specified'),
+        'Nationality: '+(data.nationality||'Not specified'),
+        'Contact: '+(data.contact||'Not specified'),
+        'Pickup / hotel / notes: '+(data.notes||'None provided'),
         data.privatePriceQuote?'Private quote: '+data.privatePriceQuote:'',
-        '','Could you please confirm availability and advise the next steps?','','Thank you!'
+        '','Please confirm availability and advise me of the next steps.','Thank you!'
       ].filter(Boolean).join('\\n');
       const waLink=document.getElementById('bookingWhatsAppLink');
       waLink.href='https://wa.me/201554185751?text='+encodeURIComponent(bookingMessage);
