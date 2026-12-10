@@ -20,7 +20,8 @@ const basePage={
  lead:document.querySelector('.hero-lead,.dek,.hero p')?.textContent||'',
  guideContent:pageKey.startsWith('guide-')?document.querySelector('.content')?.cloneNode(true):null
 };
-const supported=['en','ar','ru'];
+const supported=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
+const languageOptions=[['en','🇬🇧','English'],['ar','🇪🇬','العربية'],['ru','🇷🇺','Русский'],['pl','🇵🇱','Polski'],['fr','🇫🇷','Français'],['it','🇮🇹','Italiano'],['de','🇩🇪','Deutsch'],['es','🇪🇸','Español'],['lt','🇱🇹','Lietuvių'],['zh-CN','🇨🇳','中文'],['ko','🇰🇷','한국어'],['ja','🇯🇵','日本語'],['nl','🇳🇱','Nederlands'],['mt','🇲🇹','Malti']];
 const mediaStyle=document.createElement('style');mediaStyle.id='remy-responsive-media';mediaStyle.textContent='img,video,iframe{max-width:100%}img{height:auto}';(document.head||document.documentElement).append(mediaStyle);
 function language(){try{return localStorage.getItem('remy-language')||document.documentElement.lang||'en'}catch{return document.documentElement.lang||'en'}}
 function hasSavedLanguage(){try{return Boolean(localStorage.getItem('remy-language'))}catch{return false}}
@@ -38,7 +39,7 @@ function switcher(){
   wrap.style.cssText='position:fixed;top:12px;left:12px;right:auto;z-index:99999;display:flex;align-items:center;gap:7px;margin:0;padding:4px 6px;border:1px solid #b9955e;border-radius:6px;background:rgba(244,240,231,.96);color:#17231d;font:600 11px Arial,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.12)';
   const select=document.createElement('select');select.setAttribute('aria-label','Choose website language');
   select.style.cssText='border:1px solid #b9955e;border-radius:4px;padding:7px 9px;background:transparent;color:inherit;font:inherit;max-width:130px';
-  [['en','English'],['ar','العربية'],['ru','Русский']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)});
+  languageOptions.forEach(([v,flag,name])=>{const o=document.createElement('option');o.value=v;o.textContent=flag+' '+name;select.append(o)});
   select.value=supported.includes(language())?language():'en';
   select.addEventListener('change',()=>{try{localStorage.setItem('remy-language',select.value)}catch{};apply(select.value)});
   wrap.append(select);host.append(wrap);
