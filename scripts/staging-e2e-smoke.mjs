@@ -67,14 +67,13 @@ try {
     const bookingButton = mode === "private" ? "#privateCards [data-private-tour-id]" : "#cards [data-tour-id]";
     await page.waitForSelector(bookingButton, { timeout: 15000 });
     await page.locator(bookingButton).first().click();
-    if (mode === "private") await page.locator("#bookingForm [name=\"travellers\"]").selectOption("4");
 
     const form = page.locator("#bookingForm");
     await form.locator('[name="name"]').fill(marker);
     await form.locator('[name="contact"]').fill("staging-smoke@example.invalid");
     await form.locator('[name="nationality"]').selectOption("British");
     await form.locator('[name="date"]').fill("2030-01-15");
-    await form.locator('[name="travellers"]').selectOption("2");
+    await form.locator('[name="travellers"]').selectOption(mode === "private" ? "4" : "2");
     await form.locator('[name="notes"]').fill("Automated isolated staging verification. No customer action required.");
 
     const responsePromise = page.waitForResponse(response =>
@@ -125,7 +124,10 @@ try {
     const waWidth = await wa.evaluate(element => element.getBoundingClientRect().width);
     if (waWidth < 250) throw new Error("Mobile WhatsApp action is unexpectedly narrow.");
 
-    const trackingHref = await page.locator("#bookingTrackLink").getAttribute("href");\n    if (!trackingHref || !trackingHref.includes(encodeURIComponent(reference))) throw new Error(language + " tracking link is missing its booking reference.");\n\n    const tracking = await page.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(reference));
+    const trackingHref = await page.locator("#bookingTrackLink").getAttribute("href");
+    if (!trackingHref || !trackingHref.includes(encodeURIComponent(reference))) throw new Error(language + " tracking link is missing its booking reference.");
+
+    const tracking = await page.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(reference));
     if (!tracking.ok()) throw new Error("Booking tracking lookup returned HTTP " + tracking.status());
     const trackingData = await tracking.json();
     if (trackingData.booking?.reference !== reference) throw new Error("Tracking lookup returned a different reference.");
