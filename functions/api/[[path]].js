@@ -12,7 +12,7 @@ const encoder = new TextEncoder();
 function cookieValue(request, name) {
   const header = request.headers.get("Cookie") || "";
   const part = header.split(";").map(x => x.trim()).find(x => x.startsWith(name + "="));
-  return part ? decodeURIComponent(part.slice(name.length + 1)) : "";
+  if (!part) return "";\n  try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }
 }
 
 function toBase64Url(bytes) {
@@ -168,6 +168,14 @@ export async function onRequest({ request, env }) {
 
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
+  // Reject cross-origin browser state changes while allowing same-origin requests and server-to-server calls without Origin.
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const origin = request.headers.get("Origin");
+    if (origin) {
+      try { if (new URL(origin).origin !== new URL(request.url).origin) return json({ error: "Cross-origin request rejected." }, 403, { "Cache-Control": "no-store" }); }
+      catch { return json({ error: "Invalid request origin." }, 403, { "Cache-Control": "no-store" }); }
+    }
+  }
   try { await ensureSiteSettings(env.DB); await ensurePageContent(env.DB); } catch { return json({ error: "Could not prepare website content storage." }, 503); }
 
   // Additive migration for existing booking records.
