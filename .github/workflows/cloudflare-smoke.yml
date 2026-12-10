@@ -454,7 +454,7 @@ jobs:
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging deployment checks cover the isolated Pages project, staging D1 reachability, and unauthenticated admin access boundaries."
+          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, and authenticated admin booking visibility."
           echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
           echo "Production runtime smoke checks run separately when target=production-smoke."
-          echo "Admin login, authenticated CRUD, real media uploads, and Workers AI inference require separate authorized end-to-end tests. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
+          echo "Authenticated CRUD beyond booking visibility, real media uploads, and Workers AI inference still require separate authorized end-to-end tests. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
