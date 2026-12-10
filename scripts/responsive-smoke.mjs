@@ -90,6 +90,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#password').fill('ci-test-password');
     await page.locator('#loginForm button[type="submit"]').click();
     await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
+    if(!await page.locator('.booking-alert-panel').count()||!await page.locator('#enableBookingAlerts').isVisible())errors.push('Admin live booking alert controls are missing');
     await page.locator('[data-page="pages"]').click();
     await page.locator('#cmsLanguage').selectOption('ar');
     await page.waitForFunction(()=>document.getElementById('cmsTitle').value==='عنوان الصفحة');
@@ -111,7 +112,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm button[type="submit"]').click();
     await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
     const wa=await page.evaluate(()=>window.__testWhatsAppUrl||'');
-    if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.nationality!=='British'||!String(capturedBooking.service||'').startsWith('Group tour — Blue Hole test booking')||Number(capturedBooking.guests)!==2||!String(capturedBooking.notes||'').includes('GROUP TOUR'))errors.push('Group booking payload mismatch: '+JSON.stringify(capturedBooking));
+    if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.nationality!=='British'||capturedBooking.whatsappOptIn!==false||!String(capturedBooking.service||'').startsWith('Group tour — Blue Hole test booking')||Number(capturedBooking.guests)!==2||!String(capturedBooking.notes||'').includes('GROUP TOUR'))errors.push('Group booking payload mismatch: '+JSON.stringify(capturedBooking));
     if(wa)errors.push('Website booking unexpectedly redirected to WhatsApp');
     if(await page.locator('#bookingConfirmation').isHidden()||!await page.locator('#bookingConfirmationCode').textContent())errors.push('On-site booking confirmation and reference were not displayed');
     await page.evaluate(()=>document.getElementById('modal').classList.remove('open'));
@@ -125,9 +126,10 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm [name="contact"]').fill('private-ci@example.com');
     await page.locator('#bookingForm [name="nationality"]').selectOption('German');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
+    await page.locator('#bookingForm [name="whatsappOptIn"]').check();
     await page.locator('#bookingForm button[type="submit"]').click();
     await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
-    if(!capturedBooking||capturedBooking.nationality!=='German'||!String(capturedBooking.service||'').startsWith('Private tour — ')||Number(capturedBooking.guests)!==4||!String(capturedBooking.notes||'').includes('PRIVATE TOUR')||!String(capturedBooking.notes||'').includes('160 EUR total for 4 guests'))errors.push('Private booking payload mismatch: '+JSON.stringify(capturedBooking)+'; quote='+quoteText);
+    if(!capturedBooking||capturedBooking.whatsappOptIn!==true||capturedBooking.nationality!=='German'||!String(capturedBooking.service||'').startsWith('Private tour — ')||Number(capturedBooking.guests)!==4||!String(capturedBooking.notes||'').includes('PRIVATE TOUR')||!String(capturedBooking.notes||'').includes('160 EUR total for 4 guests'))errors.push('Private booking payload mismatch: '+JSON.stringify(capturedBooking)+'; quote='+quoteText);
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700)await menu.tap();else await menu.click();

@@ -1,3 +1,5 @@
+import { sendWhatsAppBookingTemplate } from "../lib/booking-notifications.js";
+
 const corsHeaders = {};
 
 const json = (data, status = 200, extra = {}) =>
@@ -105,6 +107,7 @@ async function ensureBookingNationalityColumn(db) {
   const info = await db.prepare("PRAGMA table_info(bookings)").all();
   const columns = new Set((info.results || []).map(column => column.name));
   if (!columns.has("nationality")) await db.prepare("ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''").run();
+  if (!columns.has("language")) await db.prepare("ALTER TABLE bookings ADD COLUMN language TEXT NOT NULL DEFAULT 'en'").run();
 }
 
 async function ensureTourMediaColumns(db) {
@@ -410,17 +413,41 @@ export async function onRequest({ request, env }) {
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
     const nationality = String(data.nationality).trim().slice(0,80);
-    const code = "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+    const supportedLanguages = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
+    const language = supportedLanguages.has(String(data.language || "")) ? String(data.language) : "en";
+    const booking = {
+      name: String(data.name).trim().slice(0,120),
+      contact: String(data.contact).trim().slice(0,160),
+      service: String(data.service).trim().slice(0,180),
+      date: String(data.date || "").slice(0,20),
+      guests,
+      reference: "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase(),
+      language
+    };
     const result = await env.DB.prepare(`INSERT INTO bookings
-      (booking_code, customer_name, contact, nationality, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(code, String(data.name).trim().slice(0,120), String(data.contact).trim().slice(0,160), nationality,
-        String(data.serviceType || "tour").slice(0,40), String(data.service).trim().slice(0,180),
-        String(data.date || "").slice(0,20), guests,
+      (booking_code, customer_name, contact, nationality, language, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(booking.reference, booking.name, booking.contact, nationality, language,
+        String(data.serviceType || "tour").slice(0,40), booking.service,
+        booking.date, guests,
         String(data.pickup || "").slice(0,160), String(data.duration || "").slice(0,80),
         String(data.budget || "").slice(0,80), String(data.notes || "").slice(0,2000))
       .run();
-    return json({ ok: true, bookingCode: code, id: result.meta.last_row_id }, 201);
+    const trackingUrl = new URL("/booking-tracking.html?reference=" + encodeURIComponent(booking.reference), request.url).toString();
+    const whatsapp = await sendWhatsAppBookingTemplate({
+      env,
+      to: data.whatsappOptIn === true ? booking.contact : "",
+      language,
+      variables: [booking.name, booking.service, booking.date || "To be arranged", String(guests), booking.reference, trackingUrl]
+    });
+    const ownerAlert = await sendWhatsAppBookingTemplate({
+      env,
+      to: env.WHATSAPP_ADMIN_ALERT_TO,
+      language: "en",
+      templateName: env.WHATSAPP_ADMIN_ALERT_TEMPLATE,
+      variables: [booking.name, booking.service, booking.date || "To be arranged", String(guests), booking.reference, booking.contact]
+    });
+    return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id, whatsappNotification: whatsapp.status, ownerWhatsAppAlert: ownerAlert.status }, 201);
   }
 
   // Public service enquiries are stored separately from tour bookings.
