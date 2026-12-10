@@ -6,7 +6,7 @@ Once a booking request has been safely saved in D1, the site can send:
 - A customer booking-received WhatsApp template in the language selected on the website.
 - A separate owner alert to the REMY WhatsApp number, using an English template.
 
-A booking request is **not** a confirmed reservation. The customer template must clearly say the team will check availability and confirm separately. WhatsApp delivery failure never deletes or rejects the saved booking.
+The API response status `accepted_by_meta` means Meta accepted the message request and returned a message ID; it does **not** prove delivery or read status. Delivery/read confirmation requires a configured Meta webhook and a later status event. A booking request is **not** a confirmed reservation. The customer template must clearly say the team will check availability and confirm separately. WhatsApp delivery failure never deletes or rejects the saved booking.
 
 ## Cloudflare Pages configuration
 
