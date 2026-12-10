@@ -569,7 +569,7 @@ function openBooking(id,mode='group'){const t=tours.find(x=>x[0]===id);if(!t)ret
         'مكان الإقامة / الاستلام وملاحظات: '+(data.notes||'لا توجد ملاحظات'),
         data.privatePriceQuote?'السعر المبدئي للرحلة الخاصة: '+data.privatePriceQuote:'',
         '','يرجى تأكيد التوافر وإفادتي بالخطوات التالية.','شكراً لكم.'
-      ].filter(Boolean).join('\\n'):[
+      ].filter(Boolean).join('\n'):[
         'Hello REMY TRAVELS Team,','',
         'I submitted a booking request through your website. Please review my details:',
         'Booking reference: '+(result.bookingCode||'Pending'),
@@ -583,7 +583,7 @@ function openBooking(id,mode='group'){const t=tours.find(x=>x[0]===id);if(!t)ret
         'Pickup / hotel / notes: '+(data.notes||'None provided'),
         data.privatePriceQuote?'Private quote: '+data.privatePriceQuote:'',
         '','Please confirm availability and advise me of the next steps.','Thank you!'
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       const waLink=document.getElementById('bookingWhatsAppLink');
       waLink.href='https://wa.me/201554185751?text='+encodeURIComponent(bookingMessage);
       waLink.textContent=lang==='ar'?'إرسال تفاصيل الحجز عبر واتساب':'Send booking details via WhatsApp';
