@@ -28,6 +28,12 @@
   }catch(error){console.warn('REMY EGP price display is temporarily unavailable',error?.message||'')}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
- const observer=new MutationObserver(records=>{if(!fx)return;records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)paint(node)}))});
- observer.observe(document.documentElement,{childList:true,subtree:true});
+ const observer=new MutationObserver(records=>{if(!fx)return;records.forEach(record=>{
+  if(record.type==='characterData'&&record.target.parentElement){const price=record.target.parentElement.closest('.price');if(price)paint(price)}
+  record.addedNodes.forEach(node=>{
+   if(node.nodeType===1)paint(node);
+   else if(node.nodeType===3&&record.target.nodeType===1&&record.target.matches('.price')&&!record.target.querySelector('.remy-egp-equivalent'))paint(record.target);
+  });
+ })});
+ observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
