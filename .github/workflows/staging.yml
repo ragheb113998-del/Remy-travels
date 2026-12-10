@@ -1,0 +1,43 @@
+name: REMY isolated staging deployment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: remy-travels-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/remy-studio-redesign-booking-alerts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Cloudflare credentials are configured
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing repository secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+
+      - name: Create isolated Pages project if it does not exist
+        run: |
+          npx --yes wrangler@4 pages project create remy-travels-staging --production-branch staging || echo "Project may already exist; the deployment step will verify access."
+
+      - name: Initialize only the staging D1 database
+        run: |
+          npx --yes wrangler@4 d1 execute remy-travels-staging --remote --file=./schema.sql --config=./wrangler.staging.toml
+
+      - name: Deploy isolated staging site
+        run: |
+          npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging --config=./wrangler.staging.toml
