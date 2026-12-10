@@ -151,6 +151,21 @@ jobs:
             if (!(key in data)) throw new Error(path + " did not return expected field: " + key);
             console.log(path + ": HTTP " + response.status + "; response shape valid.");
           }
+          const trackingPage = await get("/booking-tracking.html");
+          const trackingHtml = await trackingPage.text();
+          if (!trackingHtml.includes('id="trackForm"') || !trackingHtml.includes('/api/booking-track?reference=')) {
+            throw new Error("Production booking tracking page is missing its reference lookup form.");
+          }
+          const unknownReference = await fetch(base + "/api/booking-track?reference=RT-INVALID-REFERENCE-12345", { cache: "no-store" });
+          if (unknownReference.status !== 404) {
+            throw new Error("Unknown booking references should return a safe 404; received HTTP " + unknownReference.status);
+          }
+          const homepageForTracking = await fetch(base + "/", { cache: "no-store" });
+          const homepageHtmlForTracking = await homepageForTracking.text();
+          if (!homepageHtmlForTracking.includes("/booking-tracking.html")) {
+            throw new Error("Production homepage is missing the booking tracking link.");
+          }
+          console.log("Production booking tracking page, navigation link and safe unknown-reference response: verified.");
           const protectedGetRoutes = [
             "/api/me",
             "/api/site-settings",
