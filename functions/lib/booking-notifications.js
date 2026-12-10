@@ -68,7 +68,7 @@ export async function sendWhatsAppBookingTemplate({ env, to, language = "en", va
       return { status: "failed" };
     }
     const result = await response.json().catch(() => ({}));
-    return { status: "sent", messageId: result?.messages?.[0]?.id || null };
+    return { status: "accepted_by_meta", messageId: result?.messages?.[0]?.id || null };
   } catch (error) {
     console.error("REMY WhatsApp booking template request failed:", error?.message || "network error");
     return { status: "failed" };
