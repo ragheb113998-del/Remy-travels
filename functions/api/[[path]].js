@@ -232,7 +232,41 @@ export async function onRequest({ request, env }) {
       catch { return json({ error: "Invalid request origin." }, 403, { "Cache-Control": "no-store" }); }
     }
   }
-  try { await ensureSiteSettings(env.DB); await ensurePageContent(env.DB); } catch { return json({ error: "Could not prepare website content storage." }, 503); }
+  // Health is deliberately independent from content migrations so an initialization
+  // failure can be diagnosed without masking the D1 connection status.
+  if (path === "health" && method === "GET") {
+    let databaseReachable = false;
+    try {
+      const ping = await env.DB.prepare("SELECT 1 AS ok").first();
+      databaseReachable = Number(ping?.ok) === 1;
+    } catch (error) {
+      console.error("REMY health D1 ping failed:", error?.name || "Error", error?.message || "unknown database error");
+    }
+    return json({
+      ok: databaseReachable,
+      service: "REMY TRAVELS booking API",
+      databaseConfigured: Boolean(env.DB),
+      databaseReachable,
+      adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD),
+      sessionSecretConfigured: Boolean(env.SESSION_SECRET),
+      mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.DB),
+      d1MediaConfigured: Boolean(env.DB),
+      cloudflareR2Configured: Boolean(env.MEDIA),
+      imagekitConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim() && String(env.IMAGEKIT_PRIVATE_KEY || "").trim()),
+      imagekitPublicKeyConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim()),
+      imagekitPrivateKeyConfigured: Boolean(String(env.IMAGEKIT_PRIVATE_KEY || "").trim()),
+      cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
+      workersAiConfigured: Boolean(env.AI)
+    }, databaseReachable ? 200 : 503, { "Cache-Control": "no-store" });
+  }
+
+  try {
+    await ensureSiteSettings(env.DB);
+    await ensurePageContent(env.DB);
+  } catch (error) {
+    console.error("REMY content storage initialization failed:", error?.name || "Error", error?.message || "unknown initialization error");
+    return json({ error: "Could not prepare website content storage." }, 503, { "Cache-Control": "no-store" });
+  }
 
   // Additive migration for existing booking records.
   if (path === "bookings" || path.startsWith("bookings/")) {
@@ -266,7 +300,7 @@ export async function onRequest({ request, env }) {
     } }, 200, { "Cache-Control": "no-store, max-age=0" });
   }
 
-  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.DB), d1MediaConfigured: Boolean(env.DB), cloudflareR2Configured: Boolean(env.MEDIA), imagekitConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim() && String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), imagekitPublicKeyConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim()), imagekitPrivateKeyConfigured: Boolean(String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
+
 
   if (path === "login" && method === "POST") {
     if (!(await allowRequest(env.DB,request,"login",5))) return json({error:"Too many login attempts. Please wait one minute and try again."},429,{"Retry-After":"60"});
