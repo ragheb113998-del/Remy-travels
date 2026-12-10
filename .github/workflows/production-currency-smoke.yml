@@ -1,0 +1,25 @@
+name: REMY live EUR to EGP browser verification
+on:
+  push:
+    branches: [test/live-egp-browser-verification]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-currency:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify actual production EGP display in a mobile browser
+        env:
+          REMY_PRODUCTION_URL: https://remy-travels.pages.dev
+        run: node scripts/production-currency-smoke.mjs
