@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeWhatsAppPhone, whatsappTemplateLocale, sendWhatsAppBookingTemplate } from "../functions/lib/booking-notifications.js";
+import { buildWhatsAppConsentRecord, normalizeWhatsAppPhone, whatsappTemplateLocale, sendWhatsAppBookingTemplate } from "../functions/lib/booking-notifications.js";
 
 test("normalizes international WhatsApp numbers without guessing a country code", () => {
   assert.equal(normalizeWhatsAppPhone("+20 155 418 5751"), "201554185751");
@@ -54,4 +54,28 @@ test("does not fall back to the customer template for an unconfigured owner aler
   });
   assert.equal(result.status, "not_configured");
   assert.equal(called, false);
+});
+
+test("records affirmative WhatsApp consent with server-owned evidence", () => {
+  assert.deepEqual(buildWhatsAppConsentRecord(true, "2026-12-10T12:00:00.000Z"), {
+    whatsapp_opt_in: 1,
+    consent_at: "2026-12-10T12:00:00.000Z",
+    consent_source: "website_booking_form",
+    consent_version: "whatsapp-booking-updates-v1"
+  });
+});
+
+test("records no WhatsApp consent without creating consent evidence", () => {
+  assert.deepEqual(buildWhatsAppConsentRecord(false, "2026-12-10T12:00:00.000Z"), {
+    whatsapp_opt_in: 0,
+    consent_at: null,
+    consent_source: null,
+    consent_version: null
+  });
+  assert.deepEqual(buildWhatsAppConsentRecord(undefined), {
+    whatsapp_opt_in: 0,
+    consent_at: null,
+    consent_source: null,
+    consent_version: null
+  });
 });
