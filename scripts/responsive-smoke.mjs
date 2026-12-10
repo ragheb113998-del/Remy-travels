@@ -4,7 +4,7 @@ const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/book
 const errors=[],results=[],failedRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,isMobile,hasTouch:isMobile});
- let capturedBooking=null,capturedPage=null;
+ let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)'))errors.push(width+'px console '+page.url()+': '+m.text())});
@@ -15,7 +15,11 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(url.pathname==='/api/me'){status=401;data={error:'Authentication required'}}
    else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
-   else if(url.pathname==='/api/exchange-rate')data={base:'EUR',quote:'EGP',rate:58.9,updatedAt:'2026-12-10',source:'CI exchange-rate mock',sourceUrl:'https://frankfurter.dev/'};
+   else if(url.pathname==='/api/exchange-rate'){
+    exchangeRateAttempts++;
+    if(width===390&&path==='/'&&exchangeRateAttempts===1){status=503;data={error:'Temporary test outage'};}
+    else data={base:'EUR',quote:'EGP',rate:58.9,updatedAt:'2026-12-10',source:'CI exchange-rate mock',sourceUrl:'https://frankfurter.dev/'};
+   }
    else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST-1234'}}else data={bookings:[]}}
    else if(url.pathname==='/api/booking-track')data={ok:true,booking:{reference:'RT-CI-TEST-1234',experience:'Blue Hole & Abu Galum',travelDate:'2027-01-10',travellers:2,status:'confirmed',submittedAt:'2026-12-10 10:00:00',updatedAt:'2026-12-10 10:30:00'}}
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'€32',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
@@ -45,6 +49,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.waitForFunction(()=>!!document.querySelector('.card[data-tour-slug="blue"] .remy-egp-equivalent'),{timeout:5000}).catch(()=>errors.push('Homepage did not display the EGP equivalent beside a EUR tour price'));
     const egpLabel=await page.locator('.card[data-tour-slug="blue"] .remy-egp-equivalent').first().textContent().catch(()=>'' );
     if(!egpLabel.includes('EGP 1,885'))errors.push('EUR-to-EGP conversion did not use the mocked rate: '+egpLabel);
+    if(exchangeRateAttempts<2)errors.push('Currency loader did not retry after a temporary exchange-rate API failure');
     const regions=await page.locator('#cards .tour-region-group').evaluateAll(els=>els.map(el=>({region:el.dataset.region,cards:[...el.querySelectorAll('[data-tour-slug]')].map(card=>card.dataset.tourSlug)})));
     const allGrouped=regions.flatMap(group=>group.cards);
     if(!regions.some(group=>group.region==='dahab'&&group.cards.includes('blue')))errors.push('Dahab sea trip was not placed in the Dahab geographic collection: '+JSON.stringify(regions));
