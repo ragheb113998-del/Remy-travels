@@ -116,7 +116,9 @@ if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; foun
 if(guides.length!==4)failures.push('Expected the guide hub plus three guide articles; found '+guides.length);
 if(!apiSource.includes('if (status === "published" && !pageBody)'))failures.push('CMS must reject publishing a translation without its full body');
 if(!apiSource.includes('path === "pages/coverage" && method === "GET"'))failures.push('Public translation coverage endpoint is missing');
-if(!apiSource.includes('body_complete: Boolean(String(row.body || "").trim())'))failures.push('Translation coverage must report full-body completeness without exposing page text');
+if(!apiSource.includes('expected_cell_count: pages.length')||!apiSource.includes('coverage_status')||!apiSource.includes('translation_mode'))failures.push('Translation coverage must return the complete page × locale matrix with explicit source and translation states');
+if(!apiSource.includes('expected_page_count: pageKeys.length')||!apiSource.includes('"tour-white"'))failures.push('Translation coverage must include all 52 tour pages, four guides and homepage');
+if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures.push('Translation coverage must report the number of stored CMS records');
 if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all 14 supported languages');
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
