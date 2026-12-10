@@ -189,7 +189,8 @@ jobs:
           const publicChecks = [
             ["/api/tours", "tours"],
             ["/api/pages?slug=home&lang=en", "page"],
-            ["/api/site-settings/public", "settings"]
+            ["/api/site-settings/public", "settings"],
+            ["/api/exchange-rate", "rate"]
           ];
           for (const [path, key] of publicChecks) {
             const response = await get(path);
@@ -198,7 +199,14 @@ jobs:
             console.log(path + ": HTTP " + response.status + "; response shape valid.");
           }
 
-          // Verify real published translation content after the production deployment is live.
+          // Verify the exchange-rate payload independently of the tour catalogue.\n
+          const fxResponse = await get("/api/exchange-rate");
+          const fx = await fxResponse.json();
+          if (fx.base !== "EUR" || fx.quote !== "EGP" || !Number.isFinite(Number(fx.rate)) || Number(fx.rate) <= 0 || !fx.updatedAt || !fx.source || !fx.sourceUrl || !fx.updateMode) {
+            throw new Error("Production EUR/EGP endpoint returned an incomplete or invalid rate payload: " + JSON.stringify(fx));
+          }
+          console.log("Production exchange rate: 1 EUR = " + fx.rate + " EGP; source=" + fx.source + "; updated=" + fx.updatedAt + "; refresh=" + fx.updateMode + ".");
+\n          // Verify real published translation content after the production deployment is live.
           // This is read-only: it does not mutate D1 or create bookings.
           if (process.env.GITHUB_EVENT_NAME === "push") {
             const translationChecks = [
