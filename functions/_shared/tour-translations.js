@@ -102,5 +102,28 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
       .bind(pageKey,language,sourceHash,generatedHash,pageKey,language,row.title,row.description,row.intro,row.body));
   }
   await db.batch(statements);
-  return {page_key:pageKey,generated:targets.length,preserved_manual:preserved,status:"drafts_created",languages:targets};
+  // Report only drafts that were actually committed and still match their
+  // provenance record. A concurrent human edit makes the CAS write a no-op.
+  const [savedRows,savedMeta] = await Promise.all([
+    db.prepare("SELECT language,title,description,intro,body,status FROM page_content WHERE page_key=?").bind(pageKey).all(),
+    db.prepare("SELECT language,source_hash,generated_hash FROM tour_translation_meta WHERE page_key=?").bind(pageKey).all()
+  ]);
+  const saved = new Map((savedRows.results || []).map(row => [row.language,row]));
+  const provenance = new Map((savedMeta.results || []).map(row => [row.language,row]));
+  const generatedLanguages = [];
+  for (const language of targets) {
+    const row = saved.get(language), record = provenance.get(language);
+    if (!row || !record || row.status !== "draft" || record.source_hash !== sourceHash) continue;
+    const currentHash = await rowHash(row);
+    if (currentHash === record.generated_hash) generatedLanguages.push(language);
+  }
+  const skippedConcurrent = targets.length - generatedLanguages.length;
+  return {
+    page_key:pageKey,
+    generated:generatedLanguages.length,
+    preserved_manual:preserved,
+    skipped_concurrent:skippedConcurrent,
+    status:generatedLanguages.length ? "drafts_created" : "no_drafts_written",
+    languages:generatedLanguages
+  };
 }
