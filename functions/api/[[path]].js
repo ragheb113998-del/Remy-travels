@@ -94,6 +94,10 @@ async function ensureTourMediaColumns(db) {
   }
 }
 
+async function ensureMediaAssets(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS media_assets (id TEXT PRIMARY KEY, content_type TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+}
+
 async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
 }
@@ -146,7 +150,7 @@ export async function onRequest({ request, env }) {
     catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
   }
 
-  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.IMAGEKIT_PUBLIC_KEY && env.IMAGEKIT_PRIVATE_KEY) || Boolean(env.MEDIA) || Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET), cloudflareR2Configured: Boolean(env.MEDIA), imagekitConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim() && String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), imagekitPublicKeyConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim()), imagekitPrivateKeyConfigured: Boolean(String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
+  if (path === "health" && method === "GET") return json({ ok: true, service: "REMY TRAVELS booking API", databaseConfigured: Boolean(env.DB), adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD), sessionSecretConfigured: Boolean(env.SESSION_SECRET), mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.DB), d1MediaConfigured: Boolean(env.DB), cloudflareR2Configured: Boolean(env.MEDIA), imagekitConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim() && String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), imagekitPublicKeyConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim()), imagekitPrivateKeyConfigured: Boolean(String(env.IMAGEKIT_PRIVATE_KEY || "").trim()), cloudinaryConfigured: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) });
 
   if (path === "login" && method === "POST") {
     if (!(await allowRequest(env.DB,request,"login",5))) return json({error:"Too many login attempts. Please wait one minute and try again."},429,{"Retry-After":"60"});
@@ -202,6 +206,24 @@ export async function onRequest({ request, env }) {
   if (path === "tours" && method === "GET") {
     const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
     return json({ tours: rows.results || [] });
+  }
+
+  // First-party D1 media fallback: tour photos work without an external upload provider or R2.
+  if (path.startsWith("media/d1/") && method === "GET") {
+    const id = path.slice("media/d1/".length);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Invalid media ID." }, 400);
+    let asset;
+    try { asset = await env.DB.prepare("SELECT content_type, data, size FROM media_assets WHERE id=?").bind(id).first(); }
+    catch { return json({ error: "Media is not available." }, 404); }
+    if (!asset) return json({ error: "Media not found." }, 404);
+    const bytes = new Uint8Array(asset.data);
+    const headers = new Headers(corsHeaders);
+    headers.set("Content-Type", asset.content_type);
+    headers.set("Content-Length", String(asset.size));
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+    return new Response(bytes, { headers });
   }
 
   if (path.startsWith("media/") && path !== "media/imagekit-auth" && method === "GET") {
@@ -351,11 +373,11 @@ if (path === "media/upload" && method === "POST") {
  let form;
  try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
  const file=form.get("file");
- if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose a file."},400);
+ if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose an image file."},400);
  const type=file.type||"";
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
  const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
- if (!img && !vid) return json({error:"Unsupported file type."},415);
+ if (!img && !vid) return json({error:"Unsupported media type."},415);
  if(file.size<16 || file.size>(vid?104857600:26214400)) return json({error:"File is empty or too large."},413);
  const bytes=new Uint8Array(await file.arrayBuffer());
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
@@ -367,8 +389,8 @@ if (path === "media/upload" && method === "POST") {
   type==="video/webm"?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:
   (type==="video/mp4"||type==="video/quicktime")?ascii(4,8)==="ftyp":false;
  if(!valid)return json({error:"The file contents do not match the selected media type."},415);
- // Prefer Cloudflare R2 when its binding is available. This avoids dependence on
- // third-party upload accounts and keeps media delivery on the REMY domain.
+
+ // Prefer R2 if already connected; otherwise save optimized photos in the existing D1 database.
  if (env.MEDIA) {
   const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[type] || "bin";
   const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
@@ -376,37 +398,23 @@ if (path === "media/upload" && method === "POST") {
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
   return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:img?"image":"video",provider:"cloudflare-r2"},201);
  }
- const cloudName=String(env.CLOUDINARY_CLOUD_NAME||"").trim();
- const apiKey=String(env.CLOUDINARY_API_KEY||"").trim();
- const apiSecret=String(env.CLOUDINARY_API_SECRET||"").trim();
- if(!cloudName||!apiKey||!apiSecret) return json({error:"No working media storage is available. Configure a Cloudflare R2 MEDIA binding or valid Cloudinary credentials."},503);
- if(!/^[a-z0-9-]+$/i.test(cloudName)) return json({error:"Invalid Cloudinary cloud name."},503);
- const timestamp=Math.floor(Date.now()/1000);
- const folder="remy-travels/tours";
- const signatureSource="folder="+folder+"&timestamp="+timestamp+apiSecret;
- const digest=new Uint8Array(await crypto.subtle.digest("SHA-1",encoder.encode(signatureSource)));
- const signature=Array.from(digest,b=>b.toString(16).padStart(2,"0")).join("");
- const uploadForm=new FormData();
- uploadForm.append("file",new Blob([bytes],{type}),file.name||("upload."+ (img?"jpg":"mp4")));
- uploadForm.append("api_key",apiKey);
- uploadForm.append("timestamp",String(timestamp));
- uploadForm.append("folder",folder);
- uploadForm.append("signature",signature);
- const resourceType=img?"image":"video";
- let cloudResponse;
- try {
-  cloudResponse=await fetch("https://api.cloudinary.com/v1_1/"+encodeURIComponent(cloudName)+"/"+resourceType+"/upload",{method:"POST",body:uploadForm});
- } catch {
-  return json({error:"Could not reach Cloudinary. Please retry the upload."},502);
+
+ if (img) {
+  // D1 limits each row/value to 2 MB. Keep a safety margin and cap total media at 120 MB.
+  if (file.size > 1400000) return json({error:"Photo is too large for database storage. Please choose a smaller image or compress it before upload."},413);
+  await ensureMediaAssets(env.DB);
+  const usage = await env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM media_assets").first();
+  if (Number(usage?.total || 0) + file.size > 120 * 1024 * 1024) {
+    return json({error:"Built-in photo storage reached its 120 MB limit. Use public HTTPS image links or connect object storage."},507);
+  }
+  const id = crypto.randomUUID();
+  const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  await env.DB.prepare("INSERT INTO media_assets (id,content_type,data,size) VALUES (?,?,?,?)").bind(id,type,data,file.size).run();
+  const publicUrl = new URL(request.url).origin + "/api/media/d1/" + id;
+  return json({ok:true,key:id,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-d1"},201);
  }
- let uploaded;
- try { uploaded=await cloudResponse.json(); } catch { uploaded={}; }
- if(!cloudResponse.ok || !uploaded.secure_url) {
-  const providerMessage=String(uploaded?.error?.message||uploaded?.message||"No provider message returned").replace(/[\r\n\t]+/g," ").slice(0,300);
-  const providerCode=Number.isFinite(Number(uploaded?.error?.http_code))?Number(uploaded.error.http_code):null;
-  return json({error:"Cloudinary rejected the upload.",providerStatus:cloudResponse.status,providerCode,providerMessage},502);
- }
- return json({ok:true,key:uploaded.public_id,url:uploaded.secure_url,secure_url:uploaded.secure_url,public_id:uploaded.public_id,resource_type:uploaded.resource_type,format:uploaded.format,bytes:uploaded.bytes,width:uploaded.width,height:uploaded.height,duration:uploaded.duration,provider:"cloudinary"},201);
+
+ return json({error:"Video file uploads need object storage. Paste a public HTTPS video URL in the Video URL field; photo uploads work without an external storage account."},503);
 }
 if (path === "tours/import" && method === "POST") {
     const data = await body(request);

@@ -37,3 +37,32 @@ footer{background:#0d292a;color:#f6f1e6}footer .brand-logo{filter:brightness(0) 
 .hero-banner-title{position:relative;z-index:2;width:min(1120px,calc(100% - 48px));margin:24px auto 0;text-align:center;color:var(--remy-ivory);font:500 clamp(25px,3.2vw,42px)/1.15 var(--serif);letter-spacing:-.035em}
 .hero-banner-title em{color:var(--remy-gold);font-weight:500}
 @media(max-width:700px){.hero-banner-title{width:calc(100% - 34px);margin:20px auto 0;font-size:clamp(23px,6vw,30px);line-height:1.2}}
+
+/* Mobile hero heading override: the generic hero h1 rule uses !important and
+   previously overrode the compact, editorial banner heading on phones. */
+.hero.hero-banner .hero-banner-title{
+  width:min(1120px,calc(100% - 48px));
+  margin:24px auto 0!important;
+  font:500 clamp(25px,3.2vw,42px)/1.15 var(--serif)!important;
+  letter-spacing:-.035em!important;
+  text-align:center;
+  color:var(--remy-ivory)!important;
+  max-width:1120px;
+}
+.hero.hero-banner .hero-banner-title em{
+  color:var(--remy-gold)!important;
+  -webkit-text-fill-color:var(--remy-gold)!important;
+}
+@media(max-width:700px){
+  .hero.hero-banner .hero-banner-title{
+    width:calc(100% - 34px);
+    margin:20px auto 0!important;
+    font:500 clamp(23px,6vw,30px)/1.2 var(--serif)!important;
+    letter-spacing:-.025em!important;
+  }
+  .hero-banner-actions .actions{align-items:stretch}
+  .hero-banner-actions .btn{min-height:46px}
+}
+@media(max-width:360px){
+  .hero.hero-banner .hero-banner-title{font-size:23px!important}
+}
