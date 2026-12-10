@@ -33,6 +33,13 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    await page.waitForTimeout(700);
    if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
    if(width===390&&path==='/'){
+    const regions=await page.locator('#cards .tour-region-group').evaluateAll(els=>els.map(el=>({region:el.dataset.region,cards:[...el.querySelectorAll('[data-tour-slug]')].map(card=>card.dataset.tourSlug)})));
+    const allGrouped=regions.flatMap(group=>group.cards);
+    if(!regions.some(group=>group.region==='dahab'&&group.cards.includes('blue')))errors.push('Dahab sea trip was not placed in the Dahab geographic collection: '+JSON.stringify(regions));
+    if(new Set(allGrouped).size!==allGrouped.length)errors.push('A tour appears in more than one geographic collection');
+    if(allGrouped.length!==document.querySelectorAll('#cards [data-tour-slug]').length)errors.push('Some rendered tours are not assigned to a geographic collection');
+    if(!regions.some(group=>group.region==='egypt'))errors.push('Egypt destinations collection is missing');
+   
     await page.locator('#lang, .remy-language-control select').first().selectOption('ar');
     await page.waitForTimeout(300);
     const rtl=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
