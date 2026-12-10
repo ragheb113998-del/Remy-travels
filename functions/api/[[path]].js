@@ -301,8 +301,6 @@ function normalizePublicTourPrice(tour) {
 
 export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
-  if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
-
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
   // Reject cross-origin browser state changes while allowing same-origin requests and server-to-server calls without Origin.
@@ -321,6 +319,8 @@ export async function onRequest({ request, env }) {
       return json({ error: "Exchange-rate data is temporarily unavailable." }, 503, { "Cache-Control": "no-store" });
     }
   }
+
+  if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
 
   // Health is deliberately independent from content migrations so an initialization
   // failure can be diagnosed without masking the D1 connection status.
