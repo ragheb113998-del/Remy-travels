@@ -153,6 +153,8 @@ async function ensurePageContent(db) {
 ('tour-sinai','ar','رحلة جبل موسى ودير سانت كاترين من دهب | REMY TRAVELS','انطلق من دهب في رحلة ليلية لصعود جبل موسى وزيارة منطقة سانت كاترين، مع مرشد بدوي وفترات راحة مخططة.','رحلة ليلية من دهب إلى جبل موسى وسانت كاترين، مع صعود سيراً على الأقدام ومرشد محلي وتوقفات للراحة وفقاً للبرنامج وإمكانية الدخول.','','published'),
 ('tour-sinai','ru','Гора Синай и монастырь Святой Екатерины из Дахаба | REMY TRAVELS','Отправьтесь из Дахаба в ночной поход на гору Синай с посещением района Святой Екатерины, бедуинским гидом и запланированными остановками для отдыха.','Ночная поездка из Дахаба к горе Синай и в район Святой Екатерины: пешее восхождение, местный гид и перерывы по программе и условиям доступа.','','published')`).run();    await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now'))").bind("page_content_seeded_v2", JSON.stringify("1")).run();
 
+  }
+
   // Reviewed first content batch: complete Arabic and Russian guide articles.
   // Versioned independently so existing production databases receive this additive migration once.
   const seededV3 = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='page_content_seeded_v3'").first();
@@ -176,7 +178,6 @@ async function ensurePageContent(db) {
         .bind(pageKey, language, title, description, intro, pageBody).run();
     }
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now'))").bind("page_content_seeded_v3", JSON.stringify("1")).run();
-  }
   }
 }
 function validPageKey(value) {
