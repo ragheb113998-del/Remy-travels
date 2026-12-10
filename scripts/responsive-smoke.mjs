@@ -39,6 +39,11 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(new Set(allGrouped).size!==allGrouped.length)errors.push('A tour appears in more than one geographic collection');
     if(allGrouped.length!==await page.locator('#cards [data-tour-slug]').count())errors.push('Some rendered tours are not assigned to a geographic collection');
     if(!regions.some(group=>group.region==='egypt'))errors.push('Egypt destinations collection is missing');
+    const groupSlugs=await page.locator('#cards [data-tour-slug]').evaluateAll(els=>els.map(el=>el.dataset.tourSlug).sort());
+    const privateSlugs=await page.locator('#privateCards [data-tour-slug]').evaluateAll(els=>els.map(el=>el.dataset.tourSlug).sort());
+    if(JSON.stringify(groupSlugs)!==JSON.stringify(privateSlugs))errors.push('Group and private sections do not contain the same published trips');
+    if(!await page.locator('#private-tours').isVisible())errors.push('Separate private tours section is not visible');
+    if(await page.locator('#privateCards [data-private-tour-id]').count()!==privateSlugs.length)errors.push('Private tour quote buttons are missing');
     const blueCard=page.locator('.card[data-tour-slug="blue"]');
     await blueCard.locator('[data-gallery-open]').click();
     const gallery=page.locator('#remyGalleryModal');
@@ -88,8 +93,18 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm button[type="submit"]').click();
     await page.waitForFunction(()=>document.querySelector('#bookingForm button[type="submit"]').textContent.includes('Request saved'));
     const wa=await page.evaluate(()=>window.__testWhatsAppUrl||'');
-    if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.service!=='Blue Hole test booking')errors.push('Booking form did not submit the expected booking payload');
+    if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.service!=='Group tour — Blue Hole test booking'||capturedBooking.guests!==2||capturedBooking.notes.indexOf('GROUP TOUR')<0)errors.push('Group booking did not submit the expected group-mode payload');
     if(!wa.startsWith('https://wa.me/'))errors.push('Booking success did not prepare the WhatsApp handoff');
+    await page.locator('#privateCards [data-private-tour-id="blue"]').click();
+    if(await page.locator('#privateBookingBanner').isHidden())errors.push('Private booking did not display its tailored quote explanation');
+    const privateGuests=page.locator('#bookingForm [name="travellers"]');
+    await privateGuests.selectOption('4');
+    await page.locator('#bookingForm [name="name"]').fill('CI Private Guest');
+    await page.locator('#bookingForm [name="contact"]').fill('private-ci@example.com');
+    await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
+    await page.locator('#bookingForm button[type="submit"]').click();
+    await page.waitForFunction(()=>document.querySelector('#bookingForm button[type="submit"]').textContent.includes('Request saved'));
+    if(!capturedBooking||capturedBooking.service!=='Private tour — Blue Hole & Abu Galum'||capturedBooking.guests!==4||!capturedBooking.notes.includes('PRIVATE TOUR'))errors.push('Private quote request did not preserve tour mode and selected party size');
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700)await menu.tap();else await menu.click();
