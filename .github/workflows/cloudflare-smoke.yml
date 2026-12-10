@@ -94,6 +94,7 @@ jobs:
             }
             console.log("Production sitemap routes: " + sitemapUrls.length + "/" + sitemapUrls.length + " returned HTTP 200.");
             const homeHtml = await homeResponse.text();
+            if (!homeHtml.includes("/assets/remy-currency.js")) throw new Error("Production homepage is missing the EUR/EGP display script.");
             if (!homeHtml.includes("https://www.instagram.com/remytravelsegypt/")) {
               throw new Error("Production homepage does not expose the current REMY TRAVELS Instagram URL.");
             }
@@ -105,6 +106,11 @@ jobs:
               throw new Error("Production robots.txt does not disallow the admin and API paths.");
             }
             console.log("Production homepage Instagram and Google Maps links: verified.");
+            const [blueTourPage, comboTourPage] = await Promise.all([get("/tours/blue/"), get("/tours/combo/")]);
+            const blueTourHtml = await blueTourPage.text(), comboTourHtml = await comboTourPage.text();
+            if (!blueTourHtml.includes("remy-live-tour-sync.js") || !blueTourHtml.includes("€32")) throw new Error("Blue Hole detail page is missing its EUR price or live price sync.");
+            if (!comboTourHtml.includes("remy-live-tour-sync.js") || !comboTourHtml.includes("€55")) throw new Error("Canyon & Blue Sea Combo detail page is missing its EUR price or live price sync.");
+            console.log("Production tour detail pages: EUR price and dynamic EGP conversion loader verified.");
             console.log("Production robots.txt admin/API exclusions: verified.");
             const indexNowKey = "247e7efc413a4ae199d745213cc382c6";
             const keyResponse = await fetch(base + "/" + indexNowKey + ".txt", { cache: "no-store" });
@@ -196,6 +202,15 @@ jobs:
             const response = await get(path);
             const data = await response.json();
             if (!(key in data)) throw new Error(path + " did not return expected field: " + key);
+            if (path === "/api/tours") {
+              if (!Array.isArray(data.tours) || data.tours.length < 1) throw new Error("Production tour catalogue is empty or malformed.");
+              const currencyIssues = data.tours.filter(tour => {
+                const price = String(tour.price || "").trim();
+                return /[$]|\b(?:USD|EGP)\b/i.test(price) || (/\d/.test(price) && !/€/.test(price) && !/price on request/i.test(price));
+              });
+              if (currencyIssues.length) throw new Error("Production catalogue still exposes non-EUR tour prices: " + JSON.stringify(currencyIssues.map(tour => ({ slug: tour.slug, price: tour.price }))));
+              console.log("Production tour currency audit: " + data.tours.length + " active tours; every numeric price is EUR-only.");
+            }
             console.log(path + ": HTTP " + response.status + "; response shape valid.");
           }
 
