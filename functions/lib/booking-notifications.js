@@ -22,7 +22,7 @@ export async function sendWhatsAppBookingTemplate({ env, to, language = "en", va
   if (!recipient) return { status: "skipped_no_whatsapp_number" };
   const token = String(env?.WHATSAPP_ACCESS_TOKEN || "").trim();
   const phoneId = String(env?.WHATSAPP_PHONE_NUMBER_ID || "").trim();
-  const template = String(templateName || env?.WHATSAPP_BOOKING_TEMPLATE || "").trim();
+  const template = templateName === null ? "" : String(templateName || env?.WHATSAPP_BOOKING_TEMPLATE || "").trim();
   if (!token || !phoneId || !template) return { status: "not_configured" };
   const version = String(env?.WHATSAPP_GRAPH_VERSION || "v27.0").replace(/[^v0-9.]/g, "");
   const body = {
