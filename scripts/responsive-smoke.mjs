@@ -3,7 +3,7 @@ const browser=await chromium.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admin.html'];
 const errors=[],results=[],failedRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
- const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+ const isMobile=width<=700;const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,isMobile,hasTouch:isMobile});
  let capturedBooking=null,capturedPage=null;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
@@ -70,13 +70,24 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(!wa.startsWith('https://wa.me/'))errors.push('Booking success did not prepare the WhatsApp handoff');
    }
    if(path==='/'&&width<=900){
-    const menu=page.locator('#menu');await menu.click();
+    const menu=page.locator('#menu');if(width<=700)await menu.tap();else await menu.click();
     const menuVisible=await page.locator('#links').evaluate(e=>getComputedStyle(e).display!=='none');
     if(!menuVisible)errors.push('Mobile/tablet navigation did not open at '+width+'px');
-    await menu.click();await page.locator('#languageToggle').click();
+    if(await menu.getAttribute('aria-expanded')!=='true')errors.push('Mobile navigation did not expose expanded state at '+width+'px');
+    if(width<=700){
+     const heading=await page.locator('.hero-banner-title').evaluate(el=>{const r=el.getBoundingClientRect();return {fontSize:parseFloat(getComputedStyle(el).fontSize),left:r.left,right:r.right,height:r.height}});
+     if(heading.fontSize>36)errors.push('Mobile hero heading is oversized at '+width+'px: '+JSON.stringify(heading));
+     if(heading.left< -1||heading.right>width+1)errors.push('Mobile hero heading is clipped at '+width+'px: '+JSON.stringify(heading));
+     const dock=page.locator('.mobile-booking');if(!await dock.isVisible())errors.push('Mobile booking dock is missing at '+width+'px');
+     const dockHeight=await dock.locator('a').first().evaluate(el=>el.getBoundingClientRect().height);
+     if(dockHeight<44)errors.push('Mobile booking dock touch target is too small at '+width+'px: '+dockHeight);
+     await menu.tap();
+    }else await menu.click();
+    if(await menu.getAttribute('aria-expanded')!=='false')errors.push('Mobile navigation did not close at '+width+'px');
+    if(width<=700)await page.locator('#languageToggle').tap();else await page.locator('#languageToggle').click();
     const bounds=await page.locator('#languageMenu').boundingBox();
     if(!bounds||bounds.x<0||bounds.x+bounds.width>width+1)errors.push('Language menu is clipped off-screen at '+width+'px: '+JSON.stringify(bounds));
-    await page.locator('#languageToggle').click();
+    if(width<=700)await page.locator('#languageToggle').tap();else await page.locator('#languageToggle').click();
    }
    const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),identityStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-identity.css')),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
