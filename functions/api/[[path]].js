@@ -1,4 +1,4 @@
-import { sendWhatsAppBookingTemplate } from "../lib/booking-notifications.js";
+import { buildWhatsAppConsentRecord, sendWhatsAppBookingTemplate } from "../lib/booking-notifications.js";
 
 const corsHeaders = {};
 
@@ -104,10 +104,29 @@ function cleanPrivatePricing(data){
 }
 
 async function ensureBookingNationalityColumn(db) {
-  const info = await db.prepare("PRAGMA table_info(bookings)").all();
-  const columns = new Set((info.results || []).map(column => column.name));
-  if (!columns.has("nationality")) await db.prepare("ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''").run();
-  if (!columns.has("language")) await db.prepare("ALTER TABLE bookings ADD COLUMN language TEXT NOT NULL DEFAULT 'en'").run();
+  const requiredColumns = [
+    ["nationality", "ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''"],
+    ["language", "ALTER TABLE bookings ADD COLUMN language TEXT NOT NULL DEFAULT 'en'"],
+    ["whatsapp_opt_in", "ALTER TABLE bookings ADD COLUMN whatsapp_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (whatsapp_opt_in IN (0, 1))"],
+    ["whatsapp_consent_at", "ALTER TABLE bookings ADD COLUMN whatsapp_consent_at TEXT"],
+    ["whatsapp_consent_source", "ALTER TABLE bookings ADD COLUMN whatsapp_consent_source TEXT"],
+    ["whatsapp_consent_version", "ALTER TABLE bookings ADD COLUMN whatsapp_consent_version TEXT"]
+  ];
+  let info = await db.prepare("PRAGMA table_info(bookings)").all();
+  let columns = new Set((info.results || []).map(column => column.name));
+  for (const [name, statement] of requiredColumns) {
+    if (columns.has(name)) continue;
+    try {
+      await db.prepare(statement).run();
+      columns.add(name);
+    } catch (error) {
+      // Concurrent first requests can race on additive D1 migrations. Treat a
+      // duplicate-column error as success only after re-reading the real schema.
+      info = await db.prepare("PRAGMA table_info(bookings)").all();
+      columns = new Set((info.results || []).map(column => column.name));
+      if (!columns.has(name)) throw error;
+    }
+  }
 }
 
 async function ensureTourMediaColumns(db) {
@@ -430,10 +449,12 @@ export async function onRequest({ request, env }) {
       reference: "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase(),
       language
     };
+    const consent = buildWhatsAppConsentRecord(data.whatsappOptIn === true);
     const result = await env.DB.prepare(`INSERT INTO bookings
-      (booking_code, customer_name, contact, nationality, language, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      (booking_code, customer_name, contact, nationality, language, whatsapp_opt_in, whatsapp_consent_at, whatsapp_consent_source, whatsapp_consent_version, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(booking.reference, booking.name, booking.contact, nationality, language,
+        consent.whatsappOpt_in, consent.consent_at, consent.consent_source, consent.consent_version,
         String(data.serviceType || "tour").slice(0,40), booking.service,
         booking.date, guests,
         String(data.pickup || "").slice(0,160), String(data.duration || "").slice(0,80),
