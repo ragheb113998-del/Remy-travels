@@ -341,6 +341,15 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN repository secret" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID repository secret" && exit 1)
           test -n "$REMY_STAGING_ADMIN_PASSWORD" || (echo "Missing REMY_STAGING_ADMIN_PASSWORD repository secret" && exit 1)
+      - name: Normalize Cloudflare token whitespace safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          # GitHub Secrets can retain pasted CR/LF characters. Remove whitespace
+          # before Wrangler reads the token; never print or expose the secret.
+          CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          test -n "$CLEAN_TOKEN" || (echo "CLOUDFLARE_API_TOKEN is empty after whitespace normalization" && exit 1)
+          printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN" >> "$GITHUB_ENV"
       - name: Run backend, booking and translation safety tests
         run: |
           node --check 'functions/api/[[path]].js'
