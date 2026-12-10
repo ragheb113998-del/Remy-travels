@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true});
-const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/admin.html'];
+const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-CI-TEST-1234','/admin.html'];
 const errors=[],results=[],failedRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,isMobile,hasTouch:isMobile});
@@ -15,7 +15,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(url.pathname==='/api/me'){status=401;data={error:'Authentication required'}}
    else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
-   else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}else data={bookings:[]}}
+   else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST-1234'}}else data={bookings:[]}}
+   else if(url.pathname==='/api/booking-track')data={ok:true,booking:{reference:'RT-CI-TEST-1234',experience:'Blue Hole & Abu Galum',travelDate:'2027-01-10',travellers:2,status:'confirmed',submittedAt:'2026-12-10 10:00:00',updatedAt:'2026-12-10 10:30:00'}}
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
@@ -32,6 +33,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
    if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
+   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');await page.locator('#langToggle').click();if(await page.locator('html').getAttribute('dir')!=='rtl')errors.push(width+'px tracking page Arabic direction toggle failed');}
    if(width===390&&path==='/'){
     const regions=await page.locator('#cards .tour-region-group').evaluateAll(els=>els.map(el=>({region:el.dataset.region,cards:[...el.querySelectorAll('[data-tour-slug]')].map(card=>card.dataset.tourSlug)})));
     const allGrouped=regions.flatMap(group=>group.cards);
