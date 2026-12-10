@@ -209,6 +209,17 @@ async function ensurePageContent(db) {
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now'))").bind("page_content_seeded_v3", JSON.stringify("1")).run();
   }
 }
+async function prepareCmsStorage(db, includePages = false) {
+  try {
+    await ensureSiteSettings(db);
+    if (includePages) await ensurePageContent(db);
+    return null;
+  } catch (error) {
+    console.error("REMY CMS storage initialization failed:", error?.name || "Error", error?.message || "unknown initialization error");
+    return json({ error: "Could not prepare website content storage." }, 503, { "Cache-Control": "no-store" });
+  }
+}
+
 function validPageKey(value) {
   return ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari"].includes(value) || /^tour-[a-z0-9-]{1,80}$/.test(value);
 }
@@ -260,13 +271,7 @@ export async function onRequest({ request, env }) {
     }, databaseReachable ? 200 : 503, { "Cache-Control": "no-store" });
   }
 
-  try {
-    await ensureSiteSettings(env.DB);
-    await ensurePageContent(env.DB);
-  } catch (error) {
-    console.error("REMY content storage initialization failed:", error?.name || "Error", error?.message || "unknown initialization error");
-    return json({ error: "Could not prepare website content storage." }, 503, { "Cache-Control": "no-store" });
-  }
+
 
   // Additive migration for existing booking records.
   if (path === "bookings" || path.startsWith("bookings/")) {
@@ -392,6 +397,8 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "pages" && method === "GET") {
+    const cmsInitError = await prepareCmsStorage(env.DB, true);
+    if (cmsInitError) return cmsInitError;
     const url = new URL(request.url);
     const pageKey = String(url.searchParams.get("slug") || "");
     const language = String(url.searchParams.get("lang") || "en");
@@ -401,6 +408,8 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "site-settings/public" && method === "GET") {
+    const cmsInitError = await prepareCmsStorage(env.DB, false);
+    if (cmsInitError) return cmsInitError;
     const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
@@ -413,6 +422,8 @@ export async function onRequest({ request, env }) {
   // Public coverage matrix: every canonical public page × supported locale.
   // Only non-sensitive metadata is exposed; CMS text is never returned.
   if (path === "pages/coverage" && method === "GET") {
+    const cmsInitError = await prepareCmsStorage(env.DB, true);
+    if (cmsInitError) return cmsInitError;
     const languages = ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
     const pageKeys = ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari","tour-airport","tour-alex","tour-aswan","tour-bedouinnight","tour-blue","tour-bluecanyon","tour-buggy","tour-cairo","tour-cairotrip","tour-camel","tour-combo","tour-dahabcity","tour-diving","tour-farsha","tour-fayoum","tour-freedive","tour-horse","tour-hotel","tour-hurghada","tour-lagunabbq","tour-luxor","tour-marsa","tour-morningyacht","tour-mountcatherine","tour-nabaq","tour-nilecruise","tour-nuweiba","tour-parasailing","tour-petra","tour-private","tour-quad","tour-rasmohammed","tour-rasnasrani","tour-rasroad","tour-semisub","tour-serabit","tour-sharmcity","tour-sinai","tour-siwa","tour-snorkel","tour-stcatherine","tour-sub","tour-sunsetboat","tour-taba","tour-tawilat","tour-threepools","tour-tiran","tour-wadinakb","tour-weshwash","tour-white","tour-whitedesert","tour-whiteisland"];
     const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content").all();
@@ -508,12 +519,16 @@ export async function onRequest({ request, env }) {
   if (path === "me" && method === "GET") return json({ ok: true });
 
   if (path === "site-settings" && method === "GET") {
+    const cmsInitError = await prepareCmsStorage(env.DB, false);
+    if (cmsInitError) return cmsInitError;
     const rows = await env.DB.prepare("SELECT setting_key, setting_value FROM site_settings").all();
     const settings = {};
     for (const row of rows.results || []) { try { settings[row.setting_key] = JSON.parse(row.setting_value); } catch { settings[row.setting_key] = row.setting_value; } }
     return json({ settings });
   }
   if (path === "site-settings" && method === "PUT") {
+    const cmsInitError = await prepareCmsStorage(env.DB, false);
+    if (cmsInitError) return cmsInitError;
     const data = await body(request);
     if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
     const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
@@ -526,10 +541,14 @@ export async function onRequest({ request, env }) {
     return json({ ok: true });
   }
   if (path === "pages/manage" && method === "GET") {
+    const cmsInitError = await prepareCmsStorage(env.DB, true);
+    if (cmsInitError) return cmsInitError;
     const rows = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content ORDER BY page_key,language").all();
     return json({ pages: rows.results || [] });
   }
   if (path === "pages/manage" && method === "PUT") {
+    const cmsInitError = await prepareCmsStorage(env.DB, true);
+    if (cmsInitError) return cmsInitError;
     const data = await body(request);
     const pageKey = String(data?.page_key || "");
     const language = String(data?.language || "");
