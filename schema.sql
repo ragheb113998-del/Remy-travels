@@ -35,6 +35,14 @@ CREATE TABLE IF NOT EXISTS tours (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS media_assets (
+  id TEXT PRIMARY KEY,
+  content_type TEXT NOT NULL,
+  data BLOB NOT NULL,
+  size INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS service_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   request_type TEXT NOT NULL CHECK (request_type IN ('hotel','transfer','airport','custom_trip')),
