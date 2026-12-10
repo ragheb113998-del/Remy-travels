@@ -34,7 +34,7 @@ test("sends a parameterized approved template using the guest locale", async () 
       return { ok: true, json: async () => ({ messages: [{ id: "wamid.test" }] }) };
     }
   });
-  assert.equal(result.status, "sent");
+  assert.equal(result.status, "accepted_by_meta");
   assert.match(request.url, /\/123\/messages$/);
   assert.equal(JSON.parse(request.options.body).template.language.code, "ar");
   assert.equal(JSON.parse(request.options.body).template.components[0].parameters.length, 6);
