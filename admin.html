@@ -159,6 +159,11 @@ function loadPageEditor(){
  const key=$('cmsPage').value,lang=$('cmsLanguage').value;
  const row=pageRecords.find(x=>x.page_key===key&&x.language===lang);
  $('cmsTitle').value=row?.title||'';$('cmsDescription').value=row?.description||'';$('cmsIntro').value=row?.intro||'';$('cmsBody').value=row?.body||'';$('cmsStatus').value=row?.status||'draft';
+ const originLabels={ai_generated_draft:'AI-generated draft · review before publishing',human_modified:'Human-edited after AI generation · protected from regeneration',legacy_or_manual:'Existing/manual content · origin not verified',published:'Published · existing content protected'};
+ let origin=$('cmsTranslationOrigin');
+ if(!origin){origin=document.createElement('div');origin.id='cmsTranslationOrigin';origin.className='toolbar muted';$('cmsTranslationStatus').insertAdjacentElement('afterend',origin)}
+ origin.textContent=row?(originLabels[row.translation_origin]||'Origin unknown'):'No translation exists for this language.';
+ origin.dataset.origin=row?.translation_origin||'not_created';
  $('cmsSaveMsg').textContent=row?'Loaded saved translation.':'No translation saved for this language yet.';
  updateCmsPreview();
 }
@@ -177,7 +182,8 @@ function updateCmsPreview(){
 $('cmsLanguage').addEventListener('change',updateCmsPreview);
 function renderPageStatus(){
  const key=$('cmsPage').value;
- $('cmsTranslationStatus').innerHTML=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'].map(lang=>{const row=pageRecords.find(x=>x.page_key===key&&x.language===lang);return '<span class="pill '+(row?.status==='published'?'on':'off')+'">'+lang.toUpperCase()+' · '+(row?.status||'not created')+'</span>'}).join(' ');
+ const originShort={ai_generated_draft:'AI draft',human_modified:'human-edited',legacy_or_manual:'manual/legacy',published:'published'};
+ $('cmsTranslationStatus').innerHTML=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'].map(lang=>{const row=pageRecords.find(x=>x.page_key===key&&x.language===lang);const state=row?.status||'not created';const origin=row?.translation_origin;return '<span class="pill '+(state==='published'?'on':'off')+'">'+lang.toUpperCase()+' · '+state+(origin?' · '+(originShort[origin]||'origin unknown'):'')+'</span>'}).join(' ');
 }
 $('cmsPage').addEventListener('change',()=>{loadPageEditor();renderPageStatus()});
 $('cmsLanguage').addEventListener('change',loadPageEditor);
