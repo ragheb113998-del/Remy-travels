@@ -448,4 +448,4 @@ jobs:
           echo "Staging deployment checks cover the isolated Pages project, staging D1 reachability, and unauthenticated admin access boundaries."
           echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
           echo "Production runtime smoke checks run separately when target=production-smoke."
-          echo "Admin login, authenticated CRUD, real media uploads, Workers AI inference, and Meta WhatsApp delivery require separate authorized end-to-end tests."
+          echo "Admin login, authenticated CRUD, real media uploads, and Workers AI inference require separate authorized end-to-end tests. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
