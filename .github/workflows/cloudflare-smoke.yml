@@ -349,7 +349,7 @@ jobs:
           node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Create the isolated Pages project if needed
         run: |
-          npx --yes wrangler@4 pages project create remy-travels-staging --production-branch staging || (npx --yes wrangler@4 pages project list | grep -F 'remy-travels-staging')
+          npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main || (npx --yes wrangler@4 pages project list | grep -F 'remy-travels-staging')
       - name: Initialize only the staging D1 database
         run: npx --yes wrangler@4 d1 execute remy-travels-staging --remote --file=./schema.sql --config=./wrangler.staging.toml
       - name: Set staging-only admin credentials
