@@ -361,7 +361,7 @@ jobs:
       - name: Verify staging health and admin access boundaries
         run: |
           node --input-type=module <<'NODE'
-          const base = "https://staging-remy-travels-staging.pages.dev";
+          const base = "https://staging.remy-travels-staging.pages.dev";
           let health;
           for (let attempt = 1; attempt <= 24; attempt++) {
             try {
