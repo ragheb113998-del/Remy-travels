@@ -1,5 +1,22 @@
 const SUPPORTED_LOCALES = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
 
+
+/**
+ * Persist minimal, auditable evidence for the optional booking-update consent.
+ * The server owns the source and wording version; callers cannot supply either.
+ */
+export function buildWhatsAppConsentRecord(optedIn, timestamp = new Date().toISOString()) {
+  if (optedIn !== true) {
+    return { whatsapp_opt_in: 0, consent_at: null, consent_source: null, consent_version: null };
+  }
+  return {
+    whatsapp_opt_in: 1,
+    consent_at: String(timestamp),
+    consent_source: "website_booking_form",
+    consent_version: "whatsapp-booking-updates-v1"
+  };
+}
+
 export function normalizeWhatsAppPhone(value) {
   let phone = String(value || "").trim();
   if (phone.startsWith("00")) phone = "+" + phone.slice(2);
