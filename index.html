@@ -538,9 +538,19 @@ function openBooking(id,mode='group'){const t=tours.find(x=>x[0]===id);if(!t)ret
   const requestType=isCustom
     ? (/hotel|apartment|chalet|accommodation/i.test(interest)?'hotel':(/airport/i.test(interest)?'airport':(/transfer/i.test(interest)?'transfer':'custom_trip')))
     : null;
+  const wantsWhatsApp=!isCustom&&data.whatsappOptIn==='yes';
+  if(wantsWhatsApp){
+    let phone=String(data.contact||'').trim();
+    if(phone.startsWith('00'))phone='+'+phone.slice(2);
+    const digits=phone.startsWith('+')?phone.slice(1).replace(/[^0-9]/g,''):'';
+    if(!/^\d{8,15}$/.test(digits)){
+      alert(lang==='ar'?'لاستلام تحديثات واتساب، أدخل رقم هاتف دولياً يبدأ بعلامة +، أو أزل علامة الموافقة الاختيارية.':'To receive WhatsApp updates, enter an international phone number beginning with +, or untick the optional consent box.');
+      return;
+    }
+  }
   const payload=isCustom
     ? {requestType,name:data.name,contact:data.contact,details:data}
-    : {name:data.name,contact:data.contact,nationality:data.nationality,language:lang,whatsappOptIn:data.whatsappOptIn==='yes',serviceType:'tour',service:(data.bookingMode==='private'?'Private tour — ':'Group tour — ')+(data.experience||'Tour enquiry'),date:data.date||'',guests:Number(data.travellers||1),notes:[data.bookingMode==='private'?'PRIVATE TOUR — '+(data.privatePriceQuote||'tailored quote requested; no matching tier configured')+'. Final confirmation follows availability review.':'GROUP TOUR — published per-person group price applies.',data.notes||''].filter(Boolean).join(' | ')};
+    : {name:data.name,contact:data.contact,nationality:data.nationality,language:lang,whatsappOptIn:wantsWhatsApp,serviceType:'tour',service:(data.bookingMode==='private'?'Private tour — ':'Group tour — ')+(data.experience||'Tour enquiry'),date:data.date||'',guests:Number(data.travellers||1),notes:[data.bookingMode==='private'?'PRIVATE TOUR — '+(data.privatePriceQuote||'tailored quote requested; no matching tier configured')+'. Final confirmation follows availability review.':'GROUP TOUR — published per-person group price applies.',data.notes||''].filter(Boolean).join(' | ')};
   const button=form.querySelector('button[type="submit"]');
   const original=button.textContent;
   button.disabled=true;button.textContent=lang==='ar'?'جارٍ حفظ الحجز...':'Saving booking...';
