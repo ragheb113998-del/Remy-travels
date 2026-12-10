@@ -66,14 +66,15 @@ if(!['cmsPage','cmsLanguage','cmsStatus','cmsTitle','cmsDescription','cmsIntro',
 if(!adminSource.includes("api('pages/manage',{method:'PUT'"))failures.push('REMY Studio CMS save action missing');
 if(!i18nSource.includes("tourMatch?'tour-'")||!i18nSource.includes("lang='+encodeURIComponent(lang)")||!i18nSource.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"))failures.push('Public page language rendering must cover tour pages and Arabic RTL');
 if(!i18nSource.includes("apply(initial)"))failures.push('Public site must load the configured default language and published English CMS content');
+const localeHomepage=read(path.join(root,'index.html'));
 const requiredLocales=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
 for(const locale of requiredLocales){
  if(!apiSource.includes('"'+locale+'"'))failures.push('API language allowlist missing '+locale);
  if(!i18nSource.includes("'"+locale+"'"))failures.push('Public language switcher missing '+locale);
- if(!homepage.includes('data-language="'+locale+'"'))failures.push('Homepage language menu missing '+locale);
+ if(!localeHomepage.includes('data-language="'+locale+'"'))failures.push('Homepage language menu missing '+locale);
  if(!adminSource.includes('value="'+locale+'"'))failures.push('Admin translation editor missing '+locale);
 }
-if(!idx.includes("lt:['🇱🇹','LT']")||!idx.includes("mt:['🇲🇹','MT']"))failures.push('Lithuanian and Maltese language flags must be mapped');
+if(!localeHomepage.includes("lt:['🇱🇹','LT']")||!localeHomepage.includes("mt:['🇲🇹','MT']"))failures.push('Lithuanian and Maltese language flags must be mapped');
 if(!adminSource.includes("['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'].map(lang=>"))failures.push('Admin translation status must cover all requested languages');
 
 const homepage=read(path.join(root,'index.html'));
