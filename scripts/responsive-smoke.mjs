@@ -16,7 +16,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en'}};
    else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST'}}else data={bookings:[]}}
-   else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:'[]',video_url:''}]};
+   else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'$35',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:''}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]'}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
@@ -39,6 +39,21 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(new Set(allGrouped).size!==allGrouped.length)errors.push('A tour appears in more than one geographic collection');
     if(allGrouped.length!==await page.locator('#cards [data-tour-slug]').count())errors.push('Some rendered tours are not assigned to a geographic collection');
     if(!regions.some(group=>group.region==='egypt'))errors.push('Egypt destinations collection is missing');
+    const blueCard=page.locator('.card[data-tour-slug="blue"]');
+    await blueCard.locator('[data-gallery-open]').click();
+    const gallery=page.locator('#remyGalleryModal');
+    await gallery.waitFor({state:'visible',timeout:3000});
+    const initialCounter=await gallery.locator('.remy-gallery-counter').textContent();
+    if(!initialCounter||!initialCounter.includes('/ 2'))errors.push('Photo gallery did not load all mocked tour images: '+initialCounter);
+    await gallery.locator('.remy-gallery-arrow.next').click();
+    const nextCounter=await gallery.locator('.remy-gallery-counter').textContent();
+    if(!nextCounter||!nextCounter.startsWith('2 /'))errors.push('Photo gallery next control did not advance to image 2: '+nextCounter);
+    await gallery.locator('[data-gallery-grid-toggle]').click();
+    if(await gallery.locator('.remy-gallery-grid').isHidden())errors.push('Photo gallery all-images grid did not open');
+    await gallery.locator('.remy-gallery-grid [data-gallery-pick="0"]').click();
+    if(await gallery.locator('.remy-gallery-grid').isVisible())errors.push('Selecting a thumbnail did not return to the main image view');
+    await page.keyboard.press('Escape');
+    if(await gallery.isVisible())errors.push('Photo gallery did not close with Escape');
    
     await page.locator('#lang, .remy-language-control select').first().selectOption('ar');
     await page.waitForTimeout(300);
@@ -95,7 +110,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      if(!artwork.loaded)errors.push('Mobile hero artwork did not load at '+width+'px');
      if(artworkBottom>titleTop)errors.push('Mobile hero title overlaps the artwork at '+width+'px');
      const cssLink=await page.locator('link[href*="remy-luxury-sinai.css"]').getAttribute('href');
-     if(!cssLink||!cssLink.includes('?v=3'))errors.push('Mobile stylesheet cache version is stale at '+width+'px: '+cssLink);
+     if(!cssLink||!cssLink.includes('?v=4'))errors.push('Mobile stylesheet cache version is stale at '+width+'px: '+cssLink);
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
      if(ctas.some(r=>r.left< -1||r.right>width+1||r.width<110||r.height<44))errors.push('Mobile hero CTA is clipped or too small at '+width+'px: '+JSON.stringify(ctas));
      if(ctas.length===2&&Math.max(ctas[0].top,ctas[1].top)<Math.min(ctas[0].bottom,ctas[1].bottom)&&Math.min(ctas[0].right,ctas[1].right)-Math.max(ctas[0].left,ctas[1].left)>2)errors.push('Mobile hero CTAs overlap at '+width+'px: '+JSON.stringify(ctas));
