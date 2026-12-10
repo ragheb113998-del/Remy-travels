@@ -22,7 +22,7 @@ const rowHash = row => digest(JSON.stringify({
 }));
 
 function fakeDb(seedRows = [], seedMeta = [], beforeBatch = null) {
-  const rows = new Map(seedRows.map(row => [row.language, structuredClone(row)]));
+  const rows = new Map(seedRows.map(row => [row.language, { page_key: pageKey, ...structuredClone(row) }]));
   const meta = new Map(seedMeta.map(row => [row.language, structuredClone(row)]));
   const db = {
     prepare(sql) {
