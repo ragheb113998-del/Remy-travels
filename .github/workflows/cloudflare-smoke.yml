@@ -191,6 +191,11 @@ jobs:
             throw new Error("/api/media/upload should reject requests without an admin session; received HTTP " + uploadWithoutSession.status);
           }
           console.log("/api/media/upload: HTTP 401; unauthenticated media upload blocked.");
+          const crossOriginLogin = await fetch(base + "/api/login", { method: "POST", headers: { "Content-Type": "application/json", "Origin": "https://untrusted.example" }, body: "{}" });
+          if (crossOriginLogin.status !== 403) throw new Error("Cross-origin login mutation should be rejected with HTTP 403; received " + crossOriginLogin.status);
+          const malformedSession = await fetch(base + "/api/me", { headers: { "Cookie": "remy_admin_session=%E0%A4%A" } });
+          if (malformedSession.status !== 401) throw new Error("Malformed session cookies should fail closed with HTTP 401; received " + malformedSession.status);
+          console.log("API cross-origin mutation rejection and malformed-cookie fail-closed behavior: verified.");
           NODE
 
       - name: Report scope and safe limitations
