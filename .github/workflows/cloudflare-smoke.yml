@@ -397,6 +397,7 @@ jobs:
       - name: Run backend, booking and translation safety tests
         run: |
           node --check 'functions/api/[[path]].js'
+          node --check scripts/staging-e2e-smoke.mjs
           node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
