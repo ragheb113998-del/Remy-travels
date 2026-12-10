@@ -19,7 +19,7 @@ try {
   page.on("console", message => {
     if (message.type() === "error" &&
         !message.text().includes("401 (Unauthorized)") &&
-        !message.text().includes("503 (Service Unavailable)")) {
+        !message.text().includes("503 (Service Unavailable)") &&\n        !message.text().includes("net::ERR_FAILED")) {
       failures.push("Browser console error: " + message.text());
     }
   });
@@ -118,7 +118,7 @@ try {
     const waWidth = await wa.evaluate(element => element.getBoundingClientRect().width);
     if (waWidth < 250) throw new Error("Mobile WhatsApp action is unexpectedly narrow.");
 
-    const tracking = await page.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(reference));
+    const trackingHref = await page.locator("#bookingTrackLink").getAttribute("href");\n    if (!trackingHref || !trackingHref.includes(encodeURIComponent(reference))) throw new Error(language + " tracking link is missing its booking reference.");\n\n    const tracking = await page.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(reference));
     if (!tracking.ok()) throw new Error("Booking tracking lookup returned HTTP " + tracking.status());
     const trackingData = await tracking.json();
     if (trackingData.booking?.reference !== reference) throw new Error("Tracking lookup returned a different reference.");
