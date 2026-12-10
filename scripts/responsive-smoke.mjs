@@ -92,7 +92,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm [name="nationality"]').selectOption('British');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-10');
     await page.locator('#bookingForm button[type="submit"]').click();
-    await page.waitForFunction(()=>document.querySelector('#bookingForm button[type="submit"]').textContent.includes('Request saved'));
+    await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
     const wa=await page.evaluate(()=>window.__testWhatsAppUrl||'');
     if(!capturedBooking||capturedBooking.name!=='CI Test Guest'||capturedBooking.contact!=='ci-test@example.com'||capturedBooking.nationality!=='British'||capturedBooking.service!=='Group tour — Blue Hole test booking'||capturedBooking.guests!==2||capturedBooking.notes.indexOf('GROUP TOUR')<0)errors.push('Group booking did not submit the expected group-mode payload with nationality');
     if(wa)errors.push('Website booking unexpectedly redirected to WhatsApp');
@@ -108,7 +108,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm [name="nationality"]').selectOption('German');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
     await page.locator('#bookingForm button[type="submit"]').click();
-    await page.waitForFunction(()=>document.querySelector('#bookingForm button[type="submit"]').textContent.includes('Request saved'));
+    await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
     if(!capturedBooking||capturedBooking.nationality!=='German'||capturedBooking.service!=='Private tour — Blue Hole & Abu Galum'||capturedBooking.guests!==4||!capturedBooking.notes.includes('PRIVATE TOUR')||!capturedBooking.notes.includes('160 EUR total for 4 guests'))errors.push('Private quote request did not preserve nationality, tour mode, party size and calculated quote');
    }
    if(path==='/'&&width<=900){
