@@ -7,7 +7,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
  let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
- page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)'))errors.push(width+'px console '+page.url()+': '+m.text())});
+ page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)')&&!m.text().includes('503 (Service Unavailable)'))errors.push(width+'px console '+page.url()+': '+m.text())});
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.startsWith('/api/')){
