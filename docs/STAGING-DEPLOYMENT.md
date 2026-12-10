@@ -15,12 +15,14 @@ Add these repository Actions secrets in GitHub:
 
 1. `CLOUDFLARE_API_TOKEN`: a scoped Cloudflare API token permitted to manage the Pages project, deploy Pages Functions, and execute D1 commands for this account.
 2. `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+3. `REMY_STAGING_ADMIN_PASSWORD`: a new staging-only admin password (do not reuse the production password).
+4. `REMY_STAGING_SESSION_SECRET`: a new random staging-only session signing secret (at least 32 random bytes).
 
-Do not paste either value into chat, source code, issue comments, or workflow logs.
+Do not paste any of these values into chat, source code, issue comments, or workflow logs.
 
 ## Run the staging deployment
 
-After adding the secrets, open the repository's Actions tab, select **REMY isolated staging deployment**, and choose **Run workflow**. The workflow creates the separate Pages project if needed, applies the idempotent baseline `schema.sql` to the staging D1 database, and deploys the review branch.
+After adding the secrets, open the repository's Actions tab and select **REMY production runtime smoke checks**. Choose the review branch `feat/remy-studio-redesign-booking-alerts`, select **Run workflow**, and set `target` to **staging-deploy**. The workflow file is an existing default-branch workflow with an added dispatch option, so this avoids relying on a brand-new workflow that GitHub would not yet expose for manual dispatch. The workflow creates the separate Pages project if needed, applies the baseline `schema.sql` only to the staging D1 database, sets staging-only admin credentials, deploys the selected review branch, then checks D1 reachability and the unauthenticated admin boundary.
 
 The application performs additive compatibility checks for older booking columns when the API is first used. Existing staging bookings are retained; new consent fields default to no consent.
 
