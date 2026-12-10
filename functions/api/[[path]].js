@@ -83,6 +83,23 @@ function cleanMediaLinks(data) {
   return { images, video };
 }
 
+function cleanPrivatePricing(data){
+ let raw=data?.private_pricing;
+ if(raw==null||raw==="")return {tiers:[]};
+ let tiers;
+ try{tiers=Array.isArray(raw)?raw:JSON.parse(String(raw))}catch{return {error:"Private pricing must be valid JSON tiers."}}
+ if(!Array.isArray(tiers)||tiers.length>20)return {error:"Private pricing must contain up to 20 group-size tiers."};
+ const cleaned=[];
+ for(const tier of tiers){
+  const min=Number(tier?.min),max=Number(tier?.max),amount=Number(tier?.amount),currency=String(tier?.currency||"EUR").toUpperCase();
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>100||!Number.isFinite(amount)||amount<=0||amount>10000000||!/^[A-Z]{3}$/.test(currency))return {error:"Each private tier needs valid min/max guests, a positive amount and a 3-letter currency code."};
+  if(cleaned.some(x=>min<=x.max&&max>=x.min))return {error:"Private pricing tiers cannot overlap."};
+  cleaned.push({min,max,amount,currency});
+ }
+ cleaned.sort((a,b)=>a.min-b.min);
+ return {tiers:cleaned};
+}
+
 async function ensureTourMediaColumns(db) {
   const info = await db.prepare("PRAGMA table_info(tours)").all();
   const columns = new Set((info.results || []).map(column => column.name));
@@ -91,6 +108,9 @@ async function ensureTourMediaColumns(db) {
   }
   if (!columns.has("video_url")) {
     await db.prepare("ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''").run();
+  }
+  if (!columns.has("private_pricing")) {
+    await db.prepare("ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'").run();
   }
 }
 
@@ -204,7 +224,7 @@ export async function onRequest({ request, env }) {
 
   // Public catalogue: only active tours are visible on the website.
   if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, private_pricing FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
     return json({ tours: rows.results || [] });
   }
 
@@ -341,7 +361,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "tours/manage" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url FROM tours ORDER BY sort_order,name").all();
+    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url,private_pricing FROM tours ORDER BY sort_order,name").all();
     return json({ tours: rows.results || [] });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
@@ -440,12 +460,13 @@ if (path === "tours/import" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
+    const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
     try {
-      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order,image_urls,video_url) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order,image_urls,video_url,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video).run();
+          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -455,11 +476,12 @@ if (path === "tours/import" && method === "POST") {
     const data = await body(request);
     if (!data || !String(data.name || "").trim()) return json({ error: "Tour name is required." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
-    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, updated_at=datetime('now') WHERE id=?")
+    const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
+    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
         String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1,
-        Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, Number(tourMatch[1])).run();
+        Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
     return json({ ok: true });
   }
   if (tourMatch && method === "DELETE") {
