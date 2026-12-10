@@ -4,6 +4,11 @@ CREATE TABLE IF NOT EXISTS bookings (
   customer_name TEXT NOT NULL,
   contact TEXT NOT NULL,
   nationality TEXT NOT NULL DEFAULT '',
+  language TEXT NOT NULL DEFAULT 'en',
+  whatsapp_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (whatsapp_opt_in IN (0, 1)),
+  whatsapp_consent_at TEXT,
+  whatsapp_consent_source TEXT,
+  whatsapp_consent_version TEXT,
   service_type TEXT NOT NULL DEFAULT 'tour',
   service_name TEXT NOT NULL,
   travel_date TEXT,
@@ -56,3 +61,24 @@ CREATE TABLE IF NOT EXISTS service_requests (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_service_requests_status ON service_requests(status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS tour_translation_meta (
+  page_key TEXT NOT NULL,
+  language TEXT NOT NULL CHECK (language IN ('ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt')),
+  source_hash TEXT NOT NULL,
+  generated_hash TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (page_key, language)
+);
+CREATE INDEX IF NOT EXISTS idx_tour_translation_meta_page ON tour_translation_meta(page_key, language);
+
+CREATE TABLE IF NOT EXISTS whatsapp_message_statuses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_id INTEGER NOT NULL,
+  audience TEXT NOT NULL CHECK (audience IN ('customer','owner')),
+  message_id TEXT UNIQUE,
+  status TEXT NOT NULL CHECK (status IN ('not_requested','not_configured','failed','accepted_by_meta','sent','delivered','read')),
+  status_timestamp TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_whatsapp_status_booking ON whatsapp_message_statuses(booking_id, audience);

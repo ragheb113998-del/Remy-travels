@@ -1,0 +1,12 @@
+name = "remy-travels-staging"
+compatibility_date = "2026-12-10"
+pages_build_output_dir = "."
+
+# Isolated staging database only. Do not copy this binding into production config.
+[[d1_databases]]
+binding = "DB"
+database_name = "remy-travels-staging"
+database_id = "9abef412-0a80-4e32-9138-714330e3b214"
+
+[ai]
+binding = "AI"

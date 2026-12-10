@@ -1,3 +1,5 @@
+import { createTourTranslationDrafts } from "../_shared/tour-translations.js";
+
 const corsHeaders = {};
 
 const json = (data, status = 200, extra = {}) =>
@@ -102,22 +104,63 @@ function cleanPrivatePricing(data){
 }
 
 async function ensureBookingNationalityColumn(db) {
-  const info = await db.prepare("PRAGMA table_info(bookings)").all();
-  const columns = new Set((info.results || []).map(column => column.name));
-  if (!columns.has("nationality")) await db.prepare("ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''").run();
+  const requiredColumns = [
+    ["nationality", "ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''"],
+    ["language", "ALTER TABLE bookings ADD COLUMN language TEXT NOT NULL DEFAULT 'en'"]
+  ];
+  let info = await db.prepare("PRAGMA table_info(bookings)").all();
+  let columns = new Set((info.results || []).map(column => column.name));
+  for (const [name, statement] of requiredColumns) {
+    if (columns.has(name)) continue;
+    try {
+      await db.prepare(statement).run();
+      columns.add(name);
+    } catch (error) {
+      // Concurrent first requests can race on additive D1 migrations. Treat a
+      // duplicate-column error as success only after re-reading the real schema.
+      info = await db.prepare("PRAGMA table_info(bookings)").all();
+      columns = new Set((info.results || []).map(column => column.name));
+      if (!columns.has(name)) throw error;
+    }
+  }
 }
 
+async function ensureTourTranslationMeta(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS tour_translation_meta (
+    page_key TEXT NOT NULL,
+    language TEXT NOT NULL CHECK (language IN ('ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt')),
+    source_hash TEXT NOT NULL,
+    generated_hash TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (page_key, language)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_tour_translation_meta_page ON tour_translation_meta(page_key, language)").run();
+}
+
+
 async function ensureTourMediaColumns(db) {
-  const info = await db.prepare("PRAGMA table_info(tours)").all();
-  const columns = new Set((info.results || []).map(column => column.name));
-  if (!columns.has("image_urls")) {
-    await db.prepare("ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'").run();
-  }
-  if (!columns.has("video_url")) {
-    await db.prepare("ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''").run();
-  }
-  if (!columns.has("private_pricing")) {
-    await db.prepare("ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'").run();
+  const requiredColumns = [
+    ["image_urls", "ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'"],
+    ["video_url", "ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"],
+    ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"]
+  ];
+  let info = await db.prepare("PRAGMA table_info(tours)").all();
+  let columns = new Set((info.results || []).map(column => column.name));
+  for (const [name, statement] of requiredColumns) {
+    if (columns.has(name)) continue;
+    try {
+      await db.prepare(statement).run();
+      columns.add(name);
+    } catch (error) {
+      // Multiple first requests may attempt the same additive migration at once.
+      // Accept a concurrent winner only when a fresh schema read confirms the column.
+      info = await db.prepare("PRAGMA table_info(tours)").all();
+      columns = new Set((info.results || []).map(column => column.name));
+      if (!columns.has(name)) {
+        error.tourMediaMigrationStage = "add-" + name;
+        throw error;
+      }
+    }
   }
 }
 
@@ -361,7 +404,13 @@ export async function onRequest({ request, env }) {
   // Upgrade older D1 databases automatically before using the media columns.
   if (path === "tours" || path.startsWith("tours/")) {
     try { await ensureTourMediaColumns(env.DB); }
-    catch { return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503); }
+    catch (error) {
+      console.error("Tour media D1 schema upgrade failed", {
+        stage: error?.tourMediaMigrationStage || "inspect-tours-schema",
+        message: String(error?.message || error).slice(0, 500)
+      });
+      return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503);
+    }
   }
 
   // Public, rate-limited booking lookup. Exposes status and trip details only, never guest contact or nationality.
@@ -410,17 +459,27 @@ export async function onRequest({ request, env }) {
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
     const nationality = String(data.nationality).trim().slice(0,80);
-    const code = "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+    const supportedLanguages = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
+    const language = supportedLanguages.has(String(data.language || "")) ? String(data.language) : "en";
+    const booking = {
+      name: String(data.name).trim().slice(0,120),
+      contact: String(data.contact).trim().slice(0,160),
+      service: String(data.service).trim().slice(0,180),
+      date: String(data.date || "").slice(0,20),
+      guests,
+      reference: "RT-" + crypto.randomUUID().replace(/-/g, "").toUpperCase(),
+      language
+    };
     const result = await env.DB.prepare(`INSERT INTO bookings
-      (booking_code, customer_name, contact, nationality, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(code, String(data.name).trim().slice(0,120), String(data.contact).trim().slice(0,160), nationality,
-        String(data.serviceType || "tour").slice(0,40), String(data.service).trim().slice(0,180),
-        String(data.date || "").slice(0,20), guests,
+      (booking_code, customer_name, contact, nationality, language, service_type, service_name, travel_date, guests, pickup_location, duration, budget, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(booking.reference, booking.name, booking.contact, nationality, language,
+        String(data.serviceType || "tour").slice(0,40), booking.service,
+        booking.date, guests,
         String(data.pickup || "").slice(0,160), String(data.duration || "").slice(0,80),
         String(data.budget || "").slice(0,80), String(data.notes || "").slice(0,2000))
       .run();
-    return json({ ok: true, bookingCode: code, id: result.meta.last_row_id }, 201);
+    return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id }, 201);
   }
 
   // Public service enquiries are stored separately from tour bookings.
@@ -554,6 +613,20 @@ export async function onRequest({ request, env }) {
     return json({ error: "Authentication required." }, 401);
   }
 
+  if (path === "translations/tour" && method === "POST") {
+    if (!(await allowRequest(env.DB, request, "tour-translation", 5))) {
+      return json({ error: "Translation limit reached." }, 429, { "Retry-After": "60" });
+    }
+    const data = await body(request);
+    try {
+      await ensureTourTranslationMeta(env.DB);
+      const translation = await createTourTranslationDrafts(env.DB, env.AI, data || {}, validPageKey);
+      return json({ ok: true, translation }, 200, { "Cache-Control": "no-store" });
+    } catch (error) {
+      return json({ ok: false, error: String(error && error.message || "Automatic translation failed.") }, 502, { "Cache-Control": "no-store" });
+    }
+  }
+
   if (path === "media/imagekit-check" && method === "GET") {
     if (!(await allowRequest(env.DB, request, "imagekit-check", 3))) return json({ error: "Diagnostic limit reached. Wait one minute and retry." }, 429, { "Retry-After": "60" });
     const publicKey = String(env.IMAGEKIT_PUBLIC_KEY || "").trim();
@@ -622,8 +695,27 @@ export async function onRequest({ request, env }) {
   if (path === "pages/manage" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, true);
     if (cmsInitError) return cmsInitError;
+    try { await ensureTourTranslationMeta(env.DB); } catch { /* Origin labels are optional; keep the CMS readable. */ }
     const rows = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content ORDER BY page_key,language").all();
-    return json({ pages: rows.results || [] });
+    let metadata = new Map();
+    try {
+      const tracked = await env.DB.prepare("SELECT page_key,language,generated_hash FROM tour_translation_meta").all();
+      metadata = new Map((tracked.results || []).map(item => [item.page_key + ":" + item.language, item.generated_hash]));
+    } catch {
+      // Older databases may not have the optional metadata table yet.
+    }
+    const pages = await Promise.all((rows.results || []).map(async row => {
+      let translation_origin = row.status === "published" ? "published" : "legacy_or_manual";
+      const generatedHash = metadata.get(row.page_key + ":" + row.language);
+      if (row.page_key.startsWith("tour-") && generatedHash) {
+        const canonical = JSON.stringify({ title: row.title, description: row.description, intro: row.intro, body: row.body });
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical));
+        const currentHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        translation_origin = currentHash === generatedHash ? "ai_generated_draft" : "human_modified";
+      }
+      return { ...row, translation_origin };
+    }));
+    return json({ pages });
   }
   if (path === "pages/manage" && method === "PUT") {
     const cmsInitError = await prepareCmsStorage(env.DB, true);
@@ -657,7 +749,10 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "bookings" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT * FROM bookings ORDER BY created_at DESC LIMIT 500").all();
+    const rows = await env.DB.prepare(`SELECT b.*,
+      (SELECT status FROM whatsapp_message_statuses WHERE booking_id=b.id AND audience='customer' ORDER BY id DESC LIMIT 1) AS whatsapp_customer_status,
+      (SELECT status FROM whatsapp_message_statuses WHERE booking_id=b.id AND audience='owner' ORDER BY id DESC LIMIT 1) AS whatsapp_owner_status
+      FROM bookings b ORDER BY b.created_at DESC LIMIT 500`).all();
     return json({ bookings: rows.results || [] });
   }
 

@@ -2,20 +2,35 @@ name: REMY production runtime smoke checks
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feat/remy-studio-redesign-booking-alerts
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Run a read-only production smoke check or deploy the isolated staging environment"
+        required: true
+        type: choice
+        default: production-smoke
+        options:
+          - production-smoke
+          - staging-deploy
 
 permissions:
   contents: read
 
 concurrency:
-  group: remy-production-runtime-smoke
+  group: remy-cloudflare-checks-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   smoke:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'production-smoke')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -311,9 +326,136 @@ jobs:
           console.log("API cross-origin mutation rejection and malformed-cookie fail-closed behavior: verified.");
           NODE
 
+  deploy-staging:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/feat/remy-studio-redesign-booking-alerts')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify isolated staging credentials
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN repository secret" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID repository secret" && exit 1)
+          test -n "$REMY_STAGING_ADMIN_PASSWORD" || (echo "Missing REMY_STAGING_ADMIN_PASSWORD repository secret" && exit 1)
+      - name: Normalize Cloudflare credentials safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Normalize copied whitespace without ever printing credentials.
+          CLEAN_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          CLEAN_ACCOUNT_ID="$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
+          if [ -z "$CLEAN_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is empty after whitespace normalization."
+            exit 1
+          fi
+          if ! [[ "$CLEAN_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "CLOUDFLARE_ACCOUNT_ID must be exactly 32 hexadecimal characters after whitespace normalization."
+            exit 1
+          fi
+          {
+            printf 'CLOUDFLARE_API_TOKEN=%s\n' "$CLEAN_TOKEN"
+            printf 'CLOUDFLARE_ACCOUNT_ID=%s\n' "$CLEAN_ACCOUNT_ID"
+          } >> "$GITHUB_ENV"
+          echo "Cloudflare account identifier format: valid (32 hexadecimal characters)."
+      - name: Verify direct Cloudflare Pages API access
+        shell: bash
+        run: |
+          set -euo pipefail
+          response_file="$(mktemp)"
+          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects?per_page=1")"
+          echo "Cloudflare Pages list API HTTP status: $status"
+          node --input-type=module - "$response_file" "$status" <<'NODE'
+          import fs from "node:fs";
+          const [file, status] = process.argv.slice(2);
+          let payload;
+          try { payload = JSON.parse(fs.readFileSync(file, "utf8")); }
+          catch { throw new Error("Cloudflare Pages API returned a non-JSON response."); }
+          if (status !== "200" || payload.success !== true) {
+            const errors = Array.isArray(payload.errors)
+              ? payload.errors.map(({ code, message }) => ({ code, message }))
+              : [];
+            console.error("Cloudflare Pages API diagnostic:", JSON.stringify({ status, errors }));
+            process.exit(1);
+          }
+          console.log("Direct Pages API access verified; project-list response is valid.");
+          NODE
+          rm -f "$response_file"
+      - name: Run backend, booking and translation safety tests
+        run: |
+          node --check 'functions/api/[[path]].js'
+          node --check scripts/staging-e2e-smoke.mjs
+          node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
+      - name: Verify Cloudflare API token
+        run: npx --yes wrangler@4 whoami
+      - name: Create the isolated Pages project if needed
+        run: |
+          npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main || (npx --yes wrangler@4 pages project list | grep -F 'remy-travels-staging')
+      - name: Initialize only the staging D1 database
+        run: npx --yes wrangler@4 d1 execute remy-travels-staging --remote --file=./schema.sql --config=./wrangler.staging.toml
+      - name: Set staging-only admin credentials
+        run: |
+          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
+          STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
+          printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging --env preview
+      - name: Prepare the isolated staging Pages configuration
+        run: |
+          set -euo pipefail
+          # Pages deploy only accepts the default root Wrangler config path.
+          # Copy the staging-only bindings into that conventional path for this job.
+          cp ./wrangler.staging.toml ./wrangler.toml
+          test -s ./wrangler.toml
+      - name: Deploy the review branch to isolated staging
+        run: npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging
+      - name: Verify staging health and admin access boundaries
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://staging.remy-travels-staging.pages.dev";
+          let health;
+          for (let attempt = 1; attempt <= 24; attempt++) {
+            try {
+              const response = await fetch(base + "/api/health", { cache: "no-store" });
+              if (response.ok) {
+                const candidate = await response.json();
+                if (candidate.databaseConfigured === true && candidate.databaseReachable === true) {
+                  health = candidate;
+                  break;
+                }
+              }
+            } catch {}
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+          if (!health) throw new Error("Staging did not report a reachable isolated D1 database.");
+          const protectedResponse = await fetch(base + "/api/bookings", { cache: "no-store" });
+          if (protectedResponse.status !== 401) throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + protectedResponse.status);
+          console.log("Staging D1 reachable; unauthenticated admin access blocked.");
+          NODE
+      - name: Install Playwright for real staging browser checks
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test real staging booking, WhatsApp handoff, tracking and admin flow
+        env:
+          REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
+          REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
+        run: node scripts/staging-e2e-smoke.mjs
+
       - name: Report scope and safe limitations
         run: |
-          echo "Passed checks cover live production availability, runtime D1 binding, public API response shapes, and unauthenticated admin and media-upload access boundaries."
-          echo "This workflow uses no Cloudflare API token and performs no writes to production."
-          echo "Cloudflare control-plane token validity and direct D1 listing are intentionally not tested here."
-          echo "Admin login, authenticated CRUD, and real media uploads require a separate authorized end-to-end test."
+          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, and authenticated admin booking visibility and status updates reflected in customer tracking."
+          echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
+          echo "Production runtime smoke checks run separately when target=production-smoke."
+          echo "Tour/CMS CRUD, real media uploads, and Workers AI inference still require separate authorized end-to-end tests. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
