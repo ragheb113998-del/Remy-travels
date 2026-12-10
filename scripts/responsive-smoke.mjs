@@ -25,6 +25,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'€32',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
+   else if(url.pathname==='/api/pages/coverage')data={languages:['en','ar','ru'],expected_page_count:57,expected_cell_count:798,cms_record_count:2,summary:{source:57,partial:1,missing:740},pages:[{page_key:'home',language:'ar',coverage_status:'partial',title_complete:true,description_complete:true,intro_complete:true,body_complete:false,cms_status:'draft'},{page_key:'tour-white',language:'ar',coverage_status:'missing',title_complete:false,description_complete:false,intro_complete:false,body_complete:false,cms_status:null},{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
    else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
    else data={error:'Mocked API response'};
@@ -39,6 +40,18 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    await page.waitForTimeout(700);
    if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
    if(path==='/tours/blue/'){await page.waitForFunction(()=>!!document.querySelector('.price .remy-egp-equivalent'),{timeout:5000}).catch(()=>errors.push(width+'px tour detail page did not display EGP beside its EUR price'));}
+   if(path==='/tours/blue/'){
+    const groupCta=page.locator('a[href*="book=blue"][href*="mode=group"]').first();
+    const privateCta=page.locator('a[href*="book=blue"][href*="mode=private"]').first();
+    if((await groupCta.textContent()).trim()!=='Check availability')errors.push(width+'px English group CTA label is misleading or untranslated');
+    if((await privateCta.textContent()).trim()!=='Request private price')errors.push(width+'px English private CTA label is incorrect');
+    const languageSelect=page.locator('.remy-language-control select');
+    await languageSelect.selectOption('ar');
+    await page.waitForFunction(()=>document.documentElement.lang==='ar');
+    if((await groupCta.textContent()).trim()!=='تحقق من التوافر')errors.push(width+'px Arabic group CTA label was not localized');
+    if((await privateCta.textContent()).trim()!=='اطلب سعر رحلة خاصة')errors.push(width+'px Arabic private CTA label was not localized');
+    await languageSelect.selectOption('en');
+   }
    if(width===390&&path==='/tours/blue/'){
     await page.locator('.price').first().evaluate(el=>{el.textContent='Price: €33 · Duration: mutation test'});
     await page.waitForFunction(()=>document.querySelector('.price .remy-egp-equivalent')?.textContent.includes('EGP 1,944'),{timeout:3000}).catch(()=>errors.push('Tour detail EGP equivalent was not restored after the live price text changed'));
@@ -102,6 +115,12 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(!capturedPage||capturedPage.title!=='اختبار حفظ الترجمة'||capturedPage.language!=='ar')errors.push('CMS translation editor did not submit the expected Arabic page data');
     const preview=await page.locator('#cmsPreviewTitle').textContent();
     if(preview!=='اختبار حفظ الترجمة')errors.push('CMS live preview did not update with the edited title');
+    await page.locator('#runCoverageAudit').click();
+    await page.waitForFunction(()=>document.getElementById('coverageRunStatus').textContent.includes('Audited 2 pages for ar'));
+    if(await page.locator('#coverageTable tbody tr').count()!==2)errors.push('Translation coverage audit did not render all Arabic page rows');
+    if(!(await page.locator('#coverageTable').textContent()).includes('full content'))errors.push('Translation coverage audit did not identify missing translated fields');
+    await page.locator('#coverageLanguage').selectOption('en');
+    if(await page.locator('#coverageTable tbody tr').count()!==1)errors.push('Translation coverage language filter did not update the page list');
    }
    if(width===1440&&path==='/'){
     await page.evaluate(()=>{window.open=()=>({opener:null,location:{set href(value){window.__testWhatsAppUrl=value}}});document.getElementById('modal').classList.add('open');document.querySelector('#bookingForm [name="experience"]').value='Blue Hole test booking'});
