@@ -104,3 +104,15 @@ The redesigned admin dashboard checks for new bookings every 30 seconds and can 
 - Confirm customer and owner messages are delivered to the intended numbers.
 - Confirm an email address or local number without a country code is not sent to WhatsApp.
 - Never mark a booking confirmed automatically.
+
+
+## Optional WhatsApp consent evidence
+
+The booking form's WhatsApp updates checkbox is optional. A booking is accepted whether the visitor opts in or not. When the visitor explicitly checks the box, the server stores the following fields on the booking row:
+
+- `whatsapp_opt_in`: `1` only for an explicit affirmative choice; otherwise `0`.
+- `whatsapp_consent_at`: server-generated UTC ISO-8601 timestamp, or `NULL` when not opted in.
+- `whatsapp_consent_source`: fixed server value `website_booking_form`, or `NULL`.
+- `whatsapp_consent_version`: `whatsapp-booking-updates-v1`, identifying the consent wording version, or `NULL`.
+
+Consent wording version `whatsapp-booking-updates-v1` refers to the optional form text: “I agree to receive booking updates on WhatsApp at this number.” The browser cannot choose or forge the evidence fields. Existing bookings are migrated with `whatsapp_opt_in = 0` and NULL evidence; no historical consent is inferred.
