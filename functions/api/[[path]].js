@@ -157,7 +157,7 @@ async function ensurePageContent(db) {
 function validPageKey(value) {
   return ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari"].includes(value) || /^tour-[a-z0-9-]{1,80}$/.test(value);
 }
-function validLanguage(value) { return ["en","ar","ru"].includes(value); }
+function validLanguage(value) { return ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"].includes(value); }
 
 async function body(request) {
   try { return await request.json(); } catch { return null; }
