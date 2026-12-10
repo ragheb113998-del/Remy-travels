@@ -101,7 +101,6 @@ try{if(trackingScriptStart<8||trackingScriptEnd<trackingScriptStart)throw new Er
 const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
 if(!i18nSource.includes('full tour description is not yet available'))failures.push('Tour translation must clearly disclose when the full body is missing');
 if(!i18nSource.includes('homepage translation is incomplete'))failures.push('Homepage translation must disclose when its localized body is missing');
-if(!htmlPlaceholder){}
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
 const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
 if(publicPagesRoute<0||!apiSource.slice(publicPagesRoute,publicPagesRoute+1000).includes("status='published'"))failures.push('Public page API must expose published content only');
