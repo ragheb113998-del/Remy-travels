@@ -86,8 +86,8 @@ if(!read(path.join(root,'index.html')).includes('remy-currency.js'))failures.pus
 
 
 const tourCatalog=JSON.parse(read(path.join(root,'tour-catalog.json')));
-for(const tour of tourCatalog){if(!tour.price||!/€/.test(tour.price)||/[$]|\\b(?:USD|EGP)\\b/i.test(tour.price))failures.push('Tour catalogue price must be EUR-only: '+tour.slug+' ('+tour.price+')')}
-for(const file of publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep))){const html=read(file);if(/\\$[0-9]|%24[0-9]|\\bUSD\\b/i.test(html))failures.push(path.relative(root,file)+': legacy USD price or booking text remains')}
+for(const tour of tourCatalog){if(!tour.price||!/€/.test(tour.price)||/[$]|\b(?:USD|EGP)\b/i.test(tour.price))failures.push('Tour catalogue price must be EUR-only: '+tour.slug+' ('+tour.price+')')}
+for(const file of publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep))){const html=read(file);if(/[$][0-9]|%24[0-9]|\bUSD\b/i.test(html))failures.push(path.relative(root,file)+': legacy USD price or booking text remains')}
 
 const homepage=read(path.join(root,'index.html'));
 if(!homepage.includes('id="private-tours"')||!homepage.includes('id="privateCards"'))failures.push('Separate private tour catalogue section is missing');
