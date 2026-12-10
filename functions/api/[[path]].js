@@ -320,6 +320,22 @@ export async function onRequest({ request, env }) {
     return json({ settings }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
 
+
+  // Public translation coverage metadata: exposes only page/language/status/completeness flags, never CMS copy.
+  if (path === "pages/coverage" && method === "GET") {
+    const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content ORDER BY page_key,language").all();
+    const coverage = (rows.results || []).map(row => ({
+      page_key: row.page_key,
+      language: row.language,
+      status: row.status,
+      title_complete: Boolean(String(row.title || "").trim()),
+      description_complete: Boolean(String(row.description || "").trim()),
+      intro_complete: Boolean(String(row.intro || "").trim()),
+      body_complete: Boolean(String(row.body || "").trim())
+    }));
+    return json({ languages: ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"], pages: coverage }, 200, { "Cache-Control": "no-store" });
+  }
+
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
   }
@@ -400,6 +416,7 @@ export async function onRequest({ request, env }) {
     const intro = String(data.intro || "").trim().slice(0,1200);
     const pageBody = String(data.body || "").trim().slice(0,12000);
     if (!title || !description || !intro) return json({ error: "Page title, SEO description and introduction are required." }, 400);
+    if (status === "published" && !pageBody) return json({ error: "A complete page body is required before this translation can be published." }, 400);
     await env.DB.prepare("INSERT INTO page_content (page_key,language,title,description,intro,body,status,updated_at) VALUES (?,?,?,?,?,?,?,datetime('now')) ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status=excluded.status,updated_at=datetime('now')").bind(pageKey,language,title,description,intro,pageBody,status).run();
     return json({ ok: true, page_key: pageKey, language, status });
   }
