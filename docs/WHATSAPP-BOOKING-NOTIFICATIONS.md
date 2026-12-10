@@ -116,3 +116,15 @@ The booking form's WhatsApp updates checkbox is optional. A booking is accepted 
 - `whatsapp_consent_version`: `whatsapp-booking-updates-v1`, identifying the consent wording version, or `NULL`.
 
 Consent wording version `whatsapp-booking-updates-v1` refers to the optional form text: “I agree to receive booking updates on WhatsApp at this number.” The browser cannot choose or forge the evidence fields. Existing bookings are migrated with `whatsapp_opt_in = 0` and NULL evidence; no historical consent is inferred.
+
+
+## Delivery status webhooks
+
+To record actual WhatsApp delivery progress, configure these additional Cloudflare Pages secrets:
+
+- `WHATSAPP_APP_SECRET`: Meta app secret, used only to verify the HMAC signature on incoming webhooks.
+- `WHATSAPP_WEBHOOK_VERIFY_TOKEN`: a private random verification string chosen by the account owner.
+
+Set the Meta callback URL to `https://remy-travels.pages.dev/api/whatsapp-webhook`, use the same verification token, and subscribe to the WhatsApp message status notifications. The endpoint verifies `X-Hub-Signature-256` using the app secret before processing a webhook body. It accepts only known status values and updates the matching message record only when the incoming event timestamp is not older than the saved status.
+
+The admin booking table displays separate guest and owner statuses. `accepted_by_meta` means Meta accepted the send request; only a later `sent`, `delivered`, or `read` webhook confirms the corresponding stage. Failed or unconfigured sends remain visible as such. Webhook status records contain message IDs and status metadata, not the full Meta payload.
