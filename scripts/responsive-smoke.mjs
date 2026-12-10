@@ -43,9 +43,11 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(path==='/tours/blue/'){
     const groupCta=page.locator('a[href*="book=blue"][href*="mode=group"]').first();
     const privateCta=page.locator('a[href*="book=blue"][href*="mode=private"]').first();
+    const languageSelect=page.locator('.remy-language-control select');
+    await languageSelect.selectOption('en');
+    await page.waitForFunction(()=>document.documentElement.lang==='en');
     if((await groupCta.textContent()).trim()!=='Check availability')errors.push(width+'px English group CTA label is misleading or untranslated');
     if((await privateCta.textContent()).trim()!=='Request private price')errors.push(width+'px English private CTA label is incorrect');
-    const languageSelect=page.locator('.remy-language-control select');
     await languageSelect.selectOption('ar');
     await page.waitForFunction(()=>document.documentElement.lang==='ar');
     if((await groupCta.textContent()).trim()!=='تحقق من التوافر')errors.push(width+'px Arabic group CTA label was not localized');
