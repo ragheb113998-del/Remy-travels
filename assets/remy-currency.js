@@ -3,8 +3,8 @@
  let fx=null,loading=null,observer=null;
  const number=value=>new Intl.NumberFormat(undefined,{maximumFractionDigits:0}).format(value);
  function getEuroAmount(text){
-  const clean=String(text||'').replace(/≈\\s*EGP[\\s\\S]*$/i,'');
-  const match=clean.match(/€\\s*([\\d,]+(?:\\.\\d+)?)/i)||clean.match(/([\\d,]+(?:\\.\\d+)?)\\s*EUR\\b/i);
+  const clean=String(text||'').replace(/≈\s*EGP[\s\S]*$/i,'');
+  const match=clean.match(/€\s*([\d,]+(?:\.\d+)?)/i)||clean.match(/([\d,]+(?:\.\d+)?)\s*EUR\b/i);
   if(!match)return null;
   const value=Number(match[1].replace(/,/g,''));
   return Number.isFinite(value)&&value>0?value:null;
