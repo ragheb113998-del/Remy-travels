@@ -17,7 +17,7 @@ Add these repository Actions secrets in GitHub:
 1. `CLOUDFLARE_API_TOKEN`: a scoped Cloudflare API token permitted to manage the Pages project, deploy Pages Functions, and execute D1 commands for this account.
 2. `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
 3. `REMY_STAGING_ADMIN_PASSWORD`: a new staging-only admin password (do not reuse the production password).
-4. `REMY_STAGING_SESSION_SECRET`: a new random staging-only session signing secret (at least 32 random bytes).
+The workflow generates a fresh random session-signing secret for the Preview environment on each staging deployment; you do not need to provide or share it.
 
 Do not paste any of these values into chat, source code, issue comments, or workflow logs.
 
