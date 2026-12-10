@@ -160,9 +160,34 @@ try {
     throw new Error("Authenticated admin booking list did not load.");
   }
   for (const booking of bookings) {
-    if (!adminBookings.data.bookings.some(item => item.booking_code === booking.reference)) {
-      throw new Error("Admin booking list is missing staging test booking " + booking.reference);
+    const record = adminBookings.data.bookings.find(item => item.booking_code === booking.reference);
+    if (!record) throw new Error("Admin booking list is missing staging test booking " + booking.reference);
+
+    const confirm = await desktop.evaluate(async ({ id, status }) => {
+      const response = await fetch("/api/bookings/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      return { status: response.status, data: await response.json() };
+    }, { id: record.id, status: "confirmed" });
+    if (confirm.status !== 200) throw new Error("Admin could not confirm staging booking " + booking.reference);
+
+    const confirmedTracking = await desktop.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(booking.reference));
+    const confirmedData = await confirmedTracking.json();
+    if (confirmedData.booking?.status !== "confirmed") {
+      throw new Error("Customer tracking did not reflect the admin confirmation for " + booking.reference);
     }
+
+    const reset = await desktop.evaluate(async ({ id, status }) => {
+      const response = await fetch("/api/bookings/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      return response.status;
+    }, { id: record.id, status: "new" });
+    if (reset !== 200) throw new Error("Could not reset staging test booking to new status.");
   }
 
   const layout = await page.goto(base + "/", { waitUntil: "domcontentloaded" });
