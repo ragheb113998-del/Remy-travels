@@ -1,9 +1,9 @@
 name: REMY website quality checks
 on:
   push:
-    branches: [main]
+    branches: [main, feat/remy-admin-studio-overhaul]
   pull_request:
-    branches: [main]
+    branches: [main, feat/remy-tour-discovery-redesign]
   workflow_dispatch:
 permissions:
   contents: read
