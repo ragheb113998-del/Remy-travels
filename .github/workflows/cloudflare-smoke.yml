@@ -183,14 +183,14 @@ jobs:
             const coverageResponse = await fetch(base + "/api/pages/coverage", { cache: "no-store" });
             if (!coverageResponse.ok) throw new Error("/api/pages/coverage returned HTTP " + coverageResponse.status);
             const coverage = await coverageResponse.json();
-            const expectedLanguages = ["en","ar","ru","pl","fr","es","de"];
+            const expectedLanguages = ["en"];
             if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLanguages)) {
               throw new Error("Coverage endpoint language list differs from the supported seven-language order.");
             }
-            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 399) {
+            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 57) {
               throw new Error("Unexpected coverage matrix dimensions: " + JSON.stringify({ pages: coverage.expected_page_count, cells: coverage.expected_cell_count }));
             }
-            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 399) {
+            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 57) {
               throw new Error("Coverage endpoint did not return all 399 page/language cells.");
             }
             const counts = coverage.pages.reduce((acc, cell) => {
@@ -201,17 +201,25 @@ jobs:
             if (reported !== 399) throw new Error("Coverage summary total does not equal 399: " + JSON.stringify(coverage.summary));
             for (const language of expectedLanguages) {
               const languageCells = coverage.pages.filter(cell => cell.language === language);
-              if (languageCells.length !== 57) throw new Error("Coverage matrix has " + languageCells.length + " cells for " + language + ", expected 57.");
+              if (languageCells.length !== 57) throw new Error("English coverage matrix has " + languageCells.length + " pages, expected 57.");
             }
             const englishIssues = coverage.pages.filter(cell => cell.language === "en" && cell.coverage_status !== "source");
             if (englishIssues.length) throw new Error("English source cells are not all classified as source: " + englishIssues.length);
-            console.log("Production multilingual CMS coverage: " + JSON.stringify({
+            console.log("Production English-only CMS coverage: " + JSON.stringify({
               pageCount: coverage.expected_page_count,
               cellCount: coverage.expected_cell_count,
               cmsRecordCount: coverage.cms_record_count,
               statuses: counts
             }));
           }
+          const publicLanguageProbe = await fetch(base + "/api/pages?slug=home&lang=ar", { cache: "no-store" });
+          if (!publicLanguageProbe.ok) throw new Error("Public page language probe failed.");
+          const publicLanguageData = await publicLanguageProbe.json();
+          if (publicLanguageData.page && publicLanguageData.page.language !== "en") throw new Error("Public API served non-English content.");
+          const publicSettingsResponse = await fetch(base + "/api/site-settings/public", { cache: "no-store" });
+          if (!publicSettingsResponse.ok) throw new Error("Public site settings check failed.");
+          const publicSettings = await publicSettingsResponse.json();
+          if (publicSettings.settings?.defaultLanguage !== "en") throw new Error("Public site default language is not English.");
           const publicChecks = [
             ["/api/tours", "tours"],
             ["/api/pages?slug=home&lang=en", "page"],
@@ -255,32 +263,11 @@ jobs:
           // Verify real published translation content after the production deployment is live.
           // This is read-only: it does not mutate D1 or create bookings.
           if (process.env.GITHUB_EVENT_NAME === "push") {
-            const translationChecks = [
-              { lang: "ar", expected: "البلو هول" },
-              { lang: "ru", expected: "Голубая дыра" }
-            ];
-            for (const check of translationChecks) {
-              const path = "/api/pages?slug=guide-blue-hole-abu-galum&lang=" + check.lang;
-              const response = await fetch(base + path, { cache: "no-store" });
-              if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
-              const data = await response.json();
-              const page = data.page;
-              if (!page || page.status !== "published") {
-                throw new Error(path + " did not return a published CMS page.");
-              }
-              for (const field of ["title", "description", "intro", "body"]) {
-                if (typeof page[field] !== "string" || !page[field].trim()) {
-                  throw new Error(path + " returned an empty " + field + ".");
-                }
-              }
-              if (!page.body.includes(check.expected)) {
-                throw new Error(path + " body does not contain expected localized text: " + check.expected);
-              }
-              if (page.body.length < 1200) {
-                throw new Error(path + " body appears unexpectedly short (" + page.body.length + " characters).");
-              }
-              console.log("Production published guide translation " + check.lang + ": title, description, intro and substantive body verified (" + page.body.length + " characters).");
-            }
+            const englishPageProbe = await fetch(base + "/api/pages?slug=guide-blue-hole-abu-galum&lang=en", { cache: "no-store" });
+            if (!englishPageProbe.ok) throw new Error("Production English page API returned HTTP " + englishPageProbe.status);
+            const englishPageData = await englishPageProbe.json();
+            if (englishPageData.page && englishPageData.page.language !== "en") throw new Error("Production public CMS returned a non-English page.");
+            console.log("Production public CMS language policy: English-only verified.");
           } else {
             console.log("Published translation-content assertions run only on push after production deployment; PR smoke does not claim production verification.");
           }
@@ -334,6 +321,7 @@ jobs:
   deploy-staging:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/english-only-public-and-admin') ||
       (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul"]'), github.ref))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -344,7 +332,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -458,7 +446,7 @@ jobs:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/staging-e2e-smoke.mjs
-      - name: Test admin CRUD, media upload and AI inference on isolated staging
+      - name: Test admin CRUD, media upload and English-only AI controls on isolated staging
         env:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
@@ -466,7 +454,7 @@ jobs:
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and Workers AI translation inference in non-persistent dry-run mode."
+          echo "Staging checks cover isolated Pages/D1, English-only public and admin interfaces, 57 English source pages, English group/private booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and English-only AI diagnostics."
           echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
           echo "Production runtime smoke checks run separately when target=production-smoke."
-          echo "AI inference test does not save or publish generated translations. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
+          echo "Multilingual AI draft generation is disabled in the English-only management studio; only AI service diagnostics remain. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."

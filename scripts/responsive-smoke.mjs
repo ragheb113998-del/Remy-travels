@@ -25,9 +25,10 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'€32',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
-   else if(url.pathname==='/api/pages/coverage')data={languages:['en','ar','ru'],expected_page_count:57,expected_cell_count:798,cms_record_count:2,summary:{source:57,partial:1,missing:740},pages:[{page_key:'home',language:'ar',coverage_status:'partial',title_complete:true,description_complete:true,intro_complete:true,body_complete:false,cms_status:'draft'},{page_key:'tour-white',language:'ar',coverage_status:'missing',title_complete:false,description_complete:false,intro_complete:false,body_complete:false,cms_status:null},{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
-   else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
-   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'Test page | REMY TRAVELS',description:'A practical test page for REMY TRAVELS visitors.',intro:'Explore local trips and travel services with clear details and booking support.',body:slug.startsWith('guide-')?'Read practical travel information for Dahab and South Sinai.':''}}}
+   else if(url.pathname==='/api/pages/coverage')data={languages:['en'],expected_page_count:57,expected_cell_count:57,cms_record_count:1,summary:{source:57},pages:[{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
+   else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'en',title:'English source page',description:'English source description',intro:'English source introduction',body:'English source content.',status:'published'}]}}
+   else if(url.pathname==='/api/site-settings')data={settings:{defaultLanguage:'ar',siteTitle:'REMY TRAVELS'}};
+   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:'en',title:'Test page | REMY TRAVELS',description:'A practical test page for REMY TRAVELS visitors.',intro:'Explore local trips and travel services with clear details and booking support.',body:slug.startsWith('guide-')?'Read practical travel information for Dahab and South Sinai.':''}}}
    else data={error:'Mocked API response'};
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
   }
@@ -112,22 +113,23 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
     if(!await page.locator('.booking-alert-panel').count()||!await page.locator('#enableBookingAlerts').isVisible())errors.push('Admin live booking alert controls are missing');
     await page.locator('[data-page="pages"]').click();
-    await page.locator('#cmsLanguage').selectOption('ar');
-    await page.waitForFunction(()=>document.getElementById('cmsTitle').value==='عنوان الصفحة');
-    await page.locator('#cmsTitle').fill('اختبار حفظ الترجمة');
-    await page.locator('#cmsDescription').fill('وصف تجريبي لحفظ الترجمة');
-    await page.locator('#cmsIntro').fill('مقدمة تجريبية');
+    if(await page.locator('#cmsLanguage:visible').count())errors.push('Admin CMS exposes a visible language selector');
+    if(await page.locator('#cmsLanguage').inputValue()!=='en')errors.push('Admin CMS language is not fixed to English');
+    await page.waitForFunction(()=>document.getElementById('cmsTitle').value==='English source page');
+    await page.locator('#cmsTitle').fill('English CMS save test');
+    await page.locator('#cmsDescription').fill('English-only CMS description test');
+    await page.locator('#cmsIntro').fill('English-only CMS introduction test');
+    await page.locator('#cmsBody').fill('This content is saved in English only.');
     await page.locator('#pageContentForm button[type="submit"]').click();
-    await page.waitForFunction(()=>document.getElementById('cmsSaveMsg').textContent==='Translation saved.');
-    if(!capturedPage||capturedPage.title!=='اختبار حفظ الترجمة'||capturedPage.language!=='ar')errors.push('CMS translation editor did not submit the expected Arabic page data');
+    await page.waitForFunction(()=>document.getElementById('cmsSaveMsg').textContent==='English page saved successfully.');
+    if(!capturedPage||capturedPage.title!=='English CMS save test'||capturedPage.language!=='en')errors.push('CMS editor did not submit English page data');
     const preview=await page.locator('#cmsPreviewTitle').textContent();
-    if(preview!=='اختبار حفظ الترجمة')errors.push('CMS live preview did not update with the edited title');
-    await page.locator('#runCoverageAudit').click();
-    await page.waitForFunction(()=>document.getElementById('coverageRunStatus').textContent.includes('Audited 2 pages for ar'));
-    if(await page.locator('#coverageTable tbody tr').count()!==2)errors.push('Translation coverage audit did not render all Arabic page rows');
-    if(!(await page.locator('#coverageTable').textContent()).includes('full content'))errors.push('Translation coverage audit did not identify missing translated fields');
-    await page.locator('#coverageLanguage').selectOption('en');
-    if(await page.locator('#coverageTable tbody tr').count()!==1)errors.push('Translation coverage language filter did not update the page list');
+    if(preview!=='English CMS save test')errors.push('CMS live preview did not update with the English title');
+    await page.locator('[data-page="ai"]').click();
+    if(!(await page.locator('#aiTranslationDisabled').textContent()).includes('English as its only active language'))errors.push('AI Studio does not communicate the English-only policy');
+    if(await page.locator('#runAiDrafts').count())errors.push('Multilingual AI draft generation is still exposed');
+    await page.locator('[data-page="settings"]').click();
+    if(await page.locator('[name="defaultLanguage"]').inputValue()!=='en')errors.push('Admin settings restored a legacy non-English website language');
    }
    if(width===1440&&path==='/'){
     await page.evaluate(()=>{window.open=()=>({opener:null,location:{set href(value){window.__testWhatsAppUrl=value}}});document.getElementById('modal').classList.add('open');document.querySelector('#bookingForm [name="experience"]').value='Blue Hole test booking'});

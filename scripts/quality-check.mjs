@@ -79,7 +79,10 @@ for(const locale of requiredLocales){
  if(!localeHomepage.includes('data-language="'+locale+'"'))failures.push('Homepage language menu missing '+locale);
  if(!adminSource.includes('value="'+locale+'"'))failures.push('Admin translation editor missing '+locale);
 }
-if(!adminSource.includes("['en','ar','ru','pl','fr','es','de'].map(lang=>"))failures.push('Admin translation status must cover all seven requested languages');
+if(!adminSource.includes("language:'en'")||!adminSource.includes('id="cmsLanguage" type="hidden" value="en"'))failures.push('Admin CMS must read and save English content only');
+if(!adminSource.includes('name="defaultLanguage" value="en"'))failures.push('Admin site settings must lock the website language to English');
+if(!adminSource.includes("form.elements.namedItem('defaultLanguage').value='en'"))failures.push('Admin settings loader must not restore a legacy non-English default.');
+if(!adminSource.includes('data-page="ai"')||!adminSource.includes('id="aiTranslationDisabled"')||!adminSource.includes('async function loadAiStatus()')||adminSource.includes("translations/tour"))failures.push('Admin AI Studio must remain English-only and must not expose multilingual draft generation');
 
 
 const currencySource=read(path.join(root,'assets/remy-currency.js'));
@@ -161,7 +164,7 @@ const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
 const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
-const localeList=['en','ar','ru','pl','fr','es','de'];
+const localeList=['en'];
 if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
 if(guides.length!==4)failures.push('Expected the guide hub plus three guide articles; found '+guides.length);
 if(!apiSource.includes('if (status === "published" && !pageBody)'))failures.push('CMS must reject publishing a translation without its full body');
@@ -169,7 +172,8 @@ if(!apiSource.includes('path === "pages/coverage" && method === "GET"'))failures
 if(!apiSource.includes('expected_cell_count: pages.length')||!apiSource.includes('coverage_status')||!apiSource.includes('translation_mode'))failures.push('Translation coverage must return the complete page × locale matrix with explicit source and translation states');
 if(!apiSource.includes('expected_page_count: pageKeys.length')||!apiSource.includes('"tour-white"'))failures.push('Translation coverage must include all 52 tour pages, four guides and homepage');
 if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures.push('Translation coverage must report the number of stored CMS records');
-if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all seven supported languages');
+if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API must retain English as the active language');
+if(!apiSource.includes('const languages = ["en"];')||!apiSource.includes('language !== "en"'))failures.push('Public coverage and CMS write APIs must be English-only');
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
 
