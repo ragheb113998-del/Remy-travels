@@ -30,7 +30,7 @@ body{background:var(--paper)!important;color:var(--ink)!important;font-family:va
 .hero-reimagined .hero-visual img{width:100%;height:100%;object-fit:cover;object-position:center 46%;filter:saturate(.78) brightness(.72);transform:none;animation:none}
 .hero-reimagined:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,30,29,.88) 0%,rgba(13,30,29,.67) 46%,rgba(13,30,29,.12) 100%),linear-gradient(0deg,rgba(13,30,29,.62),transparent 48%)}
 .hero-reimagined:after{display:none}
-.hero-banner-title{position:relative!important;z-index:2;width:min(1240px,calc(100% - 56px));margin:0 auto!important;padding:0 0 130px!important;max-width:850px!important;font:500 clamp(52px,7.2vw,94px)/1.02 var(--serif)!important;letter-spacing:-.055em!important;color:#fff!important;text-shadow:0 3px 30px #0003}
+.hero-banner-title{position:relative!important;z-index:2;width:min(850px,calc(100% - 56px));margin:0 auto 0 max(28px,calc((100vw - 1240px)/2))!important;padding:0 0 130px!important;max-width:850px!important;font:500 clamp(52px,7.2vw,94px)/1.02 var(--serif)!important;letter-spacing:-.055em!important;color:#fff!important;text-shadow:0 3px 30px #0003}
 .hero-banner-title em{color:#e2c493!important;font-weight:500}
 .hero-banner-actions{position:absolute!important;z-index:3;left:max(28px,calc((100vw - 1240px)/2));bottom:58px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .hero-banner-actions .hero-overline{margin:0;color:#e6d7bd!important;font-size:10px!important;letter-spacing:.16em!important;text-transform:uppercase}
