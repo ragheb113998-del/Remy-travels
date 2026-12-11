@@ -185,6 +185,7 @@ if(!tourSyncSource.includes('remy-tour-editorial-faq-schema')||!tourSyncSource.i
 const destinationGuideKeys=[...tourContentSource.matchAll(/^([a-z0-9]+):\{en:/gm)].map(m=>m[1]);
 if(destinationGuideKeys.length!==52)failures.push('Expected destination guide copy for all 52 tours; found '+destinationGuideKeys.length);
 for(const file of tours){const html=read(file);if(!html.includes('remy-live-tour-sync.js'))failures.push(path.relative(root,file)+': missing tour sync script for editorial guide');}
+for(const file of tours){const html=read(file);const rel=path.relative(root,file);if(!html.includes('id="remy-tour-editorial-guide"')||!html.includes('data-prerendered="true"'))failures.push(rel+': editorial guide must be present in the original HTML source');if((html.match(/class="tour-editorial-faq-item"/g)||[]).length!==7)failures.push(rel+': expected seven server-rendered tour FAQs');for(const marker of ['DESTINATION GUIDE','PLACE-BY-PLACE GUIDE','PRICE TRANSPARENCY','BEFORE YOU BOOK'])if(!html.includes(marker))failures.push(rel+': missing prerendered editorial section '+marker);}
 
 const guideBatchKeys=['guide-blue-hole-abu-galum','guide-mount-sinai-from-dahab','guide-sinai-canyon-safari'];
 if(!apiSource.includes('page_content_seeded_v3'))failures.push('Versioned guide translation migration marker missing');
