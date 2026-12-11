@@ -60,6 +60,9 @@ if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.in
 if(!adminSource.includes('async function optimizeTourImage')||!adminSource.includes('async function uploadTourImage'))failures.push('Admin photo uploads must optimize images and use the first-party media API');
 if(adminSource.includes('upload.imagekit.io')||adminSource.includes('uploadToImageKit'))failures.push('Admin photo uploads must not depend on the rejected ImageKit provider');
 if(!adminSource.includes('Paste a public Instagram Reel or video URL'))failures.push('Admin video management must provide the supported Instagram link workflow');
+const mediaUploadRoute=apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload));
+if(!mediaUploadRoute.includes('Only photo uploads are supported')||mediaUploadRoute.includes('"video/mp4"'))failures.push('Media upload API must accept photos only; videos must use external Instagram links');
+if(!adminSource.includes('id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"'))failures.push('Media Library must expose photo uploads only');
 const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
 if(!adminSource.includes("api('tours/manage')")||!adminSource.includes("o.value='tour-'+tour.slug"))failures.push('REMY Studio CMS must populate every tour from the live catalogue');
 if(!['cmsPage','cmsLanguage','cmsStatus','cmsTitle','cmsDescription','cmsIntro','cmsBody'].every(id=>adminSource.includes('id="'+id+'"')))failures.push('REMY Studio CMS page and translation editor is incomplete');
