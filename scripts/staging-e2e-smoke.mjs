@@ -32,6 +32,25 @@ try {
     throw new Error("Staging D1 is not configured and reachable.");
   }
 
+  const coverageResponse = await page.request.get(base + "/api/pages/coverage");
+  if (!coverageResponse.ok()) throw new Error("Staging translation coverage returned HTTP " + coverageResponse.status());
+  const coverage = await coverageResponse.json();
+  const expectedLocales = ["en", "ar", "ru", "pl", "fr", "es", "de"];
+  if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) {
+    throw new Error("Staging translation coverage must expose exactly the seven supported locales in order.");
+  }
+  if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 399 ||
+      !Array.isArray(coverage.pages) || coverage.pages.length !== 399) {
+    throw new Error("Staging translation coverage matrix must contain 57 pages × 7 locales (399 cells).");
+  }
+  for (const locale of expectedLocales) {
+    const cells = coverage.pages.filter(cell => cell.language === locale);
+    if (cells.length !== 57) throw new Error("Staging translation matrix has an incomplete page set for " + locale + ".");
+  }
+  if (coverage.pages.some(cell => cell.language === "en" && cell.coverage_status !== "source")) {
+    throw new Error("English source pages must all be classified as source content.");
+  }
+
   const publicChecks = [
     ["/", "REMY TRAVELS"],
     ["/guides/", "Dahab"],
@@ -205,6 +224,7 @@ try {
     environment: "isolated-staging",
     checks: [
       "health and isolated D1",
+      "complete 57-page × seven-locale translation coverage matrix",
       "public pages and tour catalogue",
       "EUR/EGP API shape when available",
       "English and Arabic booking persistence",
@@ -214,6 +234,7 @@ try {
       "authenticated admin booking visibility",
       "mobile horizontal overflow"
     ],
+    localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages },
     testBookings: bookings
   }, null, 2));
 } catch (error) {
