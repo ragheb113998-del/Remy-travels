@@ -3,31 +3,50 @@ async function hash(value) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
   return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
-function parseResult(result) {
+function extractAiText(result) {
   let value = result;
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    value = value.response ?? value.output_text ?? value.choices?.[0]?.message?.content ?? value.content ?? value;
+  for (let depth = 0; depth < 5 && value && typeof value === "object" && !Array.isArray(value); depth++) {
+    const next = value.response ?? value.output_text ?? value.generated_text ??
+      value.choices?.[0]?.message?.content ?? value.content ?? value.result;
+    if (next === undefined || next === value) break;
+    value = next;
   }
-  if (value && typeof value === "object" && !Array.isArray(value)) return value;
-  if (Array.isArray(value)) value = value.map(part => typeof part === "string" ? part : part?.text || "").join("\n");
-  let raw = String(value ?? "").trim();
-  raw = raw.replace(/^`{3}(?:json)?\s*/i, "").replace(/\s*`{3}$/i, "").trim();
+  if (Array.isArray(value)) return value.map(part =>
+    typeof part === "string" ? part : part?.text ?? part?.content ?? ""
+  ).join("\\n");
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object") return JSON.stringify(value);
+  return String(value ?? "");
+}
+function parseResult(result) {
+  const raw = extractAiText(result).trim()
+    .replace(/^`{3}(?:json)?\\s*/i, "")
+    .replace(/\\s*`{3}$/i, "").trim();
+  if (result && typeof result === "object" && !Array.isArray(result) &&
+      !("response" in result) && !("output_text" in result) && !("choices" in result) &&
+      !("content" in result) && !("result" in result)) return result;
   const start = raw.indexOf("{");
-  if (start < 0) throw new Error("AI returned no JSON object.");
+  if (start < 0) throw new Error("AI returned no JSON object; response began: " + raw.slice(0, 180));
   let depth = 0, quoted = false, escaped = false;
   for (let i = start; i < raw.length; i++) {
     const ch = raw[i];
     if (quoted) {
       if (escaped) escaped = false;
-      else if (ch === "\\") escaped = true;
+      else if (ch === "\\\\") escaped = true;
       else if (ch === '"') quoted = false;
       continue;
     }
     if (ch === '"') quoted = true;
     else if (ch === "{") depth++;
-    else if (ch === "}" && --depth === 0) return JSON.parse(raw.slice(start, i + 1));
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) {
+        try { return JSON.parse(raw.slice(start, i + 1)); }
+        catch (error) { throw new Error("AI JSON parse failed: " + error.message + "; response began: " + raw.slice(start, start + 180)); }
+      }
+    }
   }
-  throw new Error("AI returned incomplete JSON.");
+  throw new Error("AI returned incomplete JSON; response began: " + raw.slice(start, start + 180));
 }
 
 function numericTokens(value) {
@@ -83,11 +102,11 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
     // writes occur until all requested locale payloads pass validation.
     let parsed = null;
     let lastRaw = "";
-    for (let attempt = 0; attempt < 3 && !parsed; attempt++) {
+    for (let attempt = 0; attempt < 4 && !parsed; attempt++) {
       const messages = [
         {role:"system",content:attempt === 2
-          ? "Repair the supplied model output into valid JSON. Return ONLY one JSON object, no markdown or explanation. Keep the requested locale key and exactly four non-empty string fields: title, description, intro, body. Do not invent facts."
-          : "You are a professional travel translator. Output ONLY a valid JSON object. No markdown, fences, preamble, or explanation. Use the exact locale key and four concise non-empty string fields: title, description, intro, body."},
+          ? "Return valid JSON only. Rebuild the translation as one object keyed by the exact requested locale. Include exactly four non-empty string fields: title, description, intro, body. No markdown, comments, or extra text. Preserve all source facts."
+          : "Translate the source into the requested locale. Output exactly one valid JSON object and nothing else, shaped as {\\"locale-code\\":{\\"title\\":\\"...\\",\\"description\\":\\"...\\",\\"intro\\":\\"...\\",\\"body\\":\\"...\\"}}. Use the exact locale code. Keep each field concise and factual."},
         {role:"user",content:attempt === 2
           ? JSON.stringify({requested_locale:batch[0],invalid_previous_output:lastRaw.slice(0,9000),instruction:"Repair syntax and return the same translation as valid JSON only."})
           : JSON.stringify({...prompt,output_constraints:{one_locale_only:true,concise:true,valid_json_only:true,no_extra_keys:true}})}
@@ -98,10 +117,10 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
       try {
         parsed = parseResult(result);
       } catch (error) {
-        lastRaw = String(result?.response ?? result?.output_text ?? result?.choices?.[0]?.message?.content ?? result ?? "");
+        lastRaw = extractAiText(result).slice(0,9000);
       }
     }
-    if (!parsed) throw new Error("AI response was not valid JSON after two safe retries; no drafts saved.");
+    if (!parsed) throw new Error("AI response was not valid JSON after three safe retries; no drafts saved. Last response: " + lastRaw.slice(0,240));
     Object.assign(output,parsed);
   }
   const statements = [];
