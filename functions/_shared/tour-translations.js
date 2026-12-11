@@ -106,28 +106,40 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
     };
     // Keep each response compact. A third call repairs malformed JSON; no database
     // writes occur until all requested locale payloads pass validation.
-    let parsed = null;
+    let validTranslation = null;
     let lastRaw = "";
-    for (let attempt = 0; attempt < 4 && !parsed; attempt++) {
+    let lastProblem = "model response was not valid JSON";
+    for (let attempt = 0; attempt < 4 && !validTranslation; attempt++) {
+      const repair = attempt > 0;
       const messages = [
-        {role:"system",content:attempt === 2
-          ? "Return valid JSON only. Rebuild the translation as one object keyed by the exact requested locale. Include exactly four non-empty string fields: title, description, intro, body. No markdown, comments, or extra text. Preserve all source facts."
-          : "Translate the source into the requested locale. Return exactly one valid JSON object, with the exact requested locale code as its only top-level key. Its value must contain four concise, non-empty string fields: title, description, intro, and body. Do not use markdown or add commentary. Preserve all source facts."},
-        {role:"user",content:attempt === 2
-          ? JSON.stringify({requested_locale:batch[0],invalid_previous_output:lastRaw.slice(0,9000),instruction:"Repair syntax and return the same translation as valid JSON only."})
-          : JSON.stringify({...prompt,output_constraints:{one_locale_only:true,concise:true,valid_json_only:true,no_extra_keys:true}})}
+        {role:"system",content:"You are a careful travel-content translator. Return valid JSON only, with exactly one top-level key: the requested locale code. Its value must contain exactly four non-empty string fields: title, description, intro, body. No markdown or commentary. Preserve every source fact, price, currency, number, date, time and duration exactly."},
+        {role:"user",content:JSON.stringify(repair
+          ? {requested_locale:batch[0],source_content:prompt.source_content,previous_output:lastRaw.slice(0,6500),validation_error:lastProblem,instruction:"Regenerate the complete translation from source_content. Do not merely repeat the previous output. Return the exact required JSON shape."}
+          : {...prompt,output_constraints:{one_locale_only:true,exact_top_level_key:batch[0],exact_fields:["title","description","intro","body"],all_fields_non_empty:true,concise:true,valid_json_only:true}})}
       ];
       const result = await ai.run("@cf/google/gemma-4-26b-a4b-it", {
-        messages,temperature:0,max_tokens:1800
+        messages,temperature:0,max_tokens:2200
       });
+      lastRaw = (extractAiText(result) || JSON.stringify(result) || "[empty model response]").slice(0,9000);
       try {
-        parsed = parseResult(result);
+        const parsed = parseResult(result);
+        const candidate = parsed && parsed[batch[0]];
+        if (!candidate || ["title","description","intro","body"].some(key => typeof candidate[key] !== "string" || !candidate[key].trim())) {
+          lastProblem = "missing locale key or one or more required non-empty fields";
+          continue;
+        }
+        validTranslation = {
+          title:candidate.title.trim(),
+          description:candidate.description.trim(),
+          intro:candidate.intro.trim(),
+          body:candidate.body.trim()
+        };
       } catch (error) {
-        lastRaw = (extractAiText(result) || JSON.stringify(result) || "[empty model response]").slice(0,9000);
+        lastProblem = String(error?.message || error);
       }
     }
-    if (!parsed) throw new Error("AI response was not valid JSON after three safe retries; no drafts saved. Last response: " + lastRaw.slice(0,240));
-    Object.assign(output,parsed);
+    if (!validTranslation) throw new Error("AI response for " + batch[0] + " failed JSON/schema validation after four attempts; no drafts saved. " + lastProblem + ". Last response: " + lastRaw.slice(0,240));
+    output[batch[0]] = validTranslation;
   }
   const statements = [];
   for (const language of targets) {
