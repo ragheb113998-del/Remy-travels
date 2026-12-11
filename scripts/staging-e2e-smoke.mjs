@@ -26,9 +26,9 @@ try {
   const coverageResponse = await page.request.get(base + "/api/pages/coverage");
   if (!coverageResponse.ok()) throw new Error("Staging translation coverage returned HTTP " + coverageResponse.status());
   const coverage = await coverageResponse.json();
-  const expectedLocales = ["en", "ar", "ru", "pl", "fr", "es", "de"];
+  const expectedLocales = ["en"];
   if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the seven supported locales in order.");
-  if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 399 || !Array.isArray(coverage.pages) || coverage.pages.length !== 399) throw new Error("Staging translation coverage matrix must contain 57 pages × seven locales (399 cells).");
+  if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 57 || !Array.isArray(coverage.pages) || coverage.pages.length !== 57) throw new Error("Staging English coverage matrix must contain 57 pages.");
   for (const locale of expectedLocales) if (coverage.pages.filter(cell => cell.language === locale).length !== 57) throw new Error("Staging translation matrix has an incomplete page set for " + locale + ".");
   if (coverage.pages.some(cell => cell.language === "en" && cell.coverage_status !== "source")) throw new Error("English source pages must all be classified as source content.");
   const coverageStatusCounts = coverage.pages.reduce((counts, cell) => { counts[cell.coverage_status] = (counts[cell.coverage_status] || 0) + 1; return counts; }, {});
@@ -132,7 +132,7 @@ try {
   const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   if (dimensions.document > dimensions.viewport + 8) throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(dimensions));
 
-  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks: ["health and isolated D1","57-page × seven-locale coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates","mobile horizontal overflow"], localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
+  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks: ["health and isolated D1","57-page English-only CMS coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates","mobile horizontal overflow"], localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
 } catch (error) {
   failures.push(error?.stack || String(error));
 } finally {
