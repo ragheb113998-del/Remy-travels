@@ -76,3 +76,39 @@ body:has(main .crumb) .tour-editorial-faq-item summary{cursor:pointer;color:#fff
 body:has(main .crumb) .tour-editorial-faq-item p{color:#e4e9e3;margin:10px 0 0}
 body:has(main .crumb) .tour-editorial-disclaimer{margin:16px 0;padding:16px 20px;border-left:3px solid #b9955e;background:#e9e2d4;color:#58645d;font-size:12px;line-height:1.8}
 @media(max-width:760px){body:has(main .crumb) .tour-editorial-grid{grid-template-columns:1fr}body:has(main .crumb) .tour-editorial-card.tour-editorial-wide{grid-column:auto}body:has(main .crumb) .tour-editorial-card{padding:21px}body:has(main .crumb) .tour-editorial-faq{padding:22px}}
+
+
+/* Reference-inspired tour detail refinement — REMY identity retained. */
+@supports selector(body:has(main .crumb)){
+  body:has(main .crumb) .crumb a{color:#477b70;text-decoration:none}
+  body:has(main .crumb) .crumb a:hover{text-decoration:underline}
+  body:has(main .crumb) .hero .photo{object-position:center;transition:transform .45s ease,box-shadow .45s ease}
+  body:has(main .crumb) .hero .photo:hover{transform:translateY(-3px);box-shadow:18px 22px 0 #d5b77866}
+  body:has(main .crumb) .booking-options{align-items:stretch}
+  body:has(main .crumb) .booking-choice{display:flex;flex-direction:column;align-items:flex-start;min-height:100%}
+  body:has(main .crumb) .booking-choice .btn{margin-top:auto}
+  body:has(main .crumb) .booking-choice h2{margin:12px 0}
+  body:has(main .crumb) .content{align-items:stretch}
+  body:has(main .crumb) .panel{scroll-margin-top:100px}
+  body:has(main .crumb) .media-section{align-items:stretch}
+  body:has(main .crumb) .media-section img{cursor:zoom-in;transition:transform .25s ease,filter .25s ease}
+  body:has(main .crumb) .media-section img:hover{transform:translateY(-3px);filter:saturate(1.08)}
+  body:has(main .crumb) .tour-editorial-card{transition:transform .2s ease,border-color .2s ease}
+  body:has(main .crumb) .tour-editorial-card:hover{transform:translateY(-2px);border-color:#c6a36a}
+  body:has(main .crumb) .tour-mobile-actions{padding-bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 -8px 28px #14233122}
+  body:has(main .crumb) .tour-mobile-actions a{min-height:50px;font-size:11px;letter-spacing:.04em}
+  body:has(main .crumb) :focus-visible{outline:3px solid #c6a36a;outline-offset:3px}
+}
+@media(max-width:760px){
+  body:has(main .crumb) .hero .photo{width:100%;aspect-ratio:4/3;object-position:center;border-radius:5px 42px 5px 5px}
+  body:has(main .crumb) .booking-options{gap:12px}
+  body:has(main .crumb) .booking-choice{min-height:0}
+  body:has(main .crumb) .media-section{margin:18px 0 30px}
+  body:has(main .crumb) .media-section img{min-width:0;height:clamp(120px,38vw,175px)}
+  body:has(main .crumb) .tour-editorial-heading{text-align:left}
+  body:has(main .crumb) .tour-editorial-faq-item summary{line-height:1.55}
+  body:has(main .crumb) .tour-mobile-actions a{min-width:0;padding-inline:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(main .crumb) *,body:has(main .crumb) *::before,body:has(main .crumb) *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

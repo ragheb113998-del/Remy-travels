@@ -548,7 +548,7 @@ export async function onRequest({ request, env }) {
   if (path === "site-settings/public" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, false);
     if (cmsInitError) return cmsInitError;
-    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
@@ -684,10 +684,28 @@ export async function onRequest({ request, env }) {
     if (cmsInitError) return cmsInitError;
     const data = await body(request);
     if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
-    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
+    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
-        const value = key === "defaultLanguage" ? "en" : String(data.settings[key] ?? "").slice(0,3000);
+        let value;
+        if (key === "defaultLanguage") value = "en";
+        else if (key === "homeVideoEnabled") {
+          const enabled = data.settings[key];
+          if (typeof enabled !== "boolean") return json({ error: "Featured video visibility must be true or false." }, 400);
+          value = enabled;
+        } else if (key === "homeVideoUrl") {
+          const raw = String(data.settings[key] ?? "").trim();
+          if (raw.length > 1000) return json({ error: "Featured video URL is too long." }, 400);
+          if (raw) {
+            let video;
+            try { video = new URL(raw); } catch { return json({ error: "Enter a valid HTTPS video URL." }, 400); }
+            const host = video.hostname.toLowerCase().replace(/^www\./, "");
+            const hostedVideo = ["youtube.com","m.youtube.com","youtu.be","vimeo.com","player.vimeo.com"].includes(host);
+            const directVideo = /\.(mp4|webm|m4v)$/i.test(video.pathname);
+            if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !directVideo)) return json({ error: "Use a public HTTPS YouTube, Vimeo or direct MP4/WebM/M4V link." }, 400);
+          }
+          value = raw;
+        } else value = String(data.settings[key] ?? "").slice(0, key === "homeVideoTitle" ? 160 : 3000);
         await env.DB.prepare("INSERT INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=datetime('now')").bind(key,JSON.stringify(value)).run();
       }
     }

@@ -33,6 +33,9 @@ try{
  if(!(await page.locator("#aiTranslationDisabled").innerText()).includes("English as its only active language"))throw new Error("AI Studio must clearly state the English-only language policy.");
  if(await page.locator("#runAiDrafts").count())throw new Error("Multilingual AI draft generation must not be exposed.");
  await page.locator('[data-page="settings"]').click();
+ if(await page.locator('[name="homeVideoUrl"]').count()!==1)throw new Error("Homepage featured video URL control is missing.");
+ if(await page.locator('[name="homeVideoTitle"]').count()!==1)throw new Error("Homepage featured video title control is missing.");
+ if(await page.locator('[name="homeVideoEnabled"]').count()!==1)throw new Error("Homepage featured video visibility switch is missing.");
  if(await page.locator('[name="defaultLanguage"]').inputValue()!=="en")throw new Error("Admin website language setting must be fixed to English.");
  await page.locator('[data-page="appearance"]').click();
  await page.locator('[data-theme="midnight"]').click();
@@ -50,6 +53,25 @@ try{
   },{path,method,body});
   return response;
  };
+
+ const originalSettingsResponse=await api("site-settings");
+ if(originalSettingsResponse.status!==200)throw new Error("Could not read isolated staging site settings for video test.");
+ const originalVideoSettings=Object.fromEntries(["homeVideoUrl","homeVideoTitle","homeVideoEnabled"].map(key=>[key,originalSettingsResponse.data.settings?.[key]??(key==="homeVideoEnabled"?false:"")]));
+ try{
+  const videoSave=await api("site-settings","PUT",{settings:{homeVideoUrl:"https://youtu.be/REMYtest001",homeVideoTitle:"REMY staging video control test",homeVideoEnabled:true}});
+  if(videoSave.status!==200)throw new Error("Saving homepage video settings failed: HTTP "+videoSave.status);
+  const videoRead=await api("site-settings/public");
+  if(videoRead.status!==200||videoRead.data.settings?.homeVideoUrl!=="https://youtu.be/REMYtest001"||videoRead.data.settings?.homeVideoTitle!=="REMY staging video control test"||videoRead.data.settings?.homeVideoEnabled!==true)throw new Error("Homepage video settings were not returned correctly by the public settings endpoint.");
+  const videoHide=await api("site-settings","PUT",{settings:{homeVideoEnabled:false}});
+  if(videoHide.status!==200)throw new Error("Hiding the homepage video failed.");
+  const hiddenRead=await api("site-settings/public");
+  if(hiddenRead.data.settings?.homeVideoEnabled!==false||hiddenRead.data.settings?.homeVideoUrl!=="https://youtu.be/REMYtest001")throw new Error("Hiding the homepage video should preserve its saved URL.");
+  const invalidVideo=await api("site-settings","PUT",{settings:{homeVideoUrl:"javascript:alert(1)"}});
+  if(invalidVideo.status!==400)throw new Error("Unsafe homepage video URL was not rejected.");
+ }finally{
+  const restoreVideo=await api("site-settings","PUT",{settings:originalVideoSettings});
+  if(restoreVideo.status!==200)throw new Error("Could not restore the original staging homepage video settings.");
+ }
 
  const slug="studio-e2e-"+Date.now().toString(36);
  const created=await api("tours","POST",{slug,name:"REMY Studio Automated Test",description:"Temporary isolated staging test experience for admin CRUD validation.",price:"€1 / person",duration:"Test only",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
