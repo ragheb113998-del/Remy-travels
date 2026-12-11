@@ -446,7 +446,7 @@ jobs:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/staging-e2e-smoke.mjs
-      - name: Test admin CRUD, media upload and AI inference on isolated staging
+      - name: Test admin CRUD, media upload and English-only AI controls on isolated staging
         env:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
