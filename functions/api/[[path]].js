@@ -701,8 +701,9 @@ export async function onRequest({ request, env }) {
             try { video = new URL(raw); } catch { return json({ error: "Enter a valid HTTPS video URL." }, 400); }
             const host = video.hostname.toLowerCase().replace(/^www\./, "");
             const hostedVideo = ["youtube.com","m.youtube.com","youtu.be","vimeo.com","player.vimeo.com"].includes(host);
+            const instagramVideo = host === "instagram.com" && /^\/(reel|p|tv)\/[A-Za-z0-9_-]{5,20}\/?$/i.test(video.pathname);
             const directVideo = /\.(mp4|webm|m4v)$/i.test(video.pathname);
-            if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !directVideo)) return json({ error: "Use a public HTTPS YouTube, Vimeo or direct MP4/WebM/M4V link." }, 400);
+            if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !instagramVideo && !directVideo)) return json({ error: "Use a public HTTPS Instagram Reel/post, YouTube, Vimeo or direct MP4/WebM/M4V link." }, 400);
           }
           value = raw;
         } else value = String(data.settings[key] ?? "").slice(0, key === "homeVideoTitle" ? 160 : 3000);
