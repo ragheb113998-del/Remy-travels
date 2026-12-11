@@ -79,7 +79,7 @@ for(const locale of requiredLocales){
  if(!localeHomepage.includes('data-language="'+locale+'"'))failures.push('Homepage language menu missing '+locale);
  if(!adminSource.includes('value="'+locale+'"'))failures.push('Admin translation editor missing '+locale);
 }
-if(!adminSource.includes("language:'en'")||!adminSource.includes("Only English page content"))failures.push('Admin CMS must read and save English content only');
+if(!adminSource.includes("language:'en'")||!adminSource.includes('id="cmsLanguage" type="hidden" value="en"'))failures.push('Admin CMS must read and save English content only');
 if(!adminSource.includes('name="defaultLanguage" value="en"'))failures.push('Admin site settings must lock the website language to English');
 if(adminSource.includes('data-page="ai"')||adminSource.includes('translations/tour'))failures.push('Admin must not expose multilingual translation controls or draft generation');
 
