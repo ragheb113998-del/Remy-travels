@@ -459,7 +459,7 @@ export async function onRequest({ request, env }) {
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
     const nationality = String(data.nationality).trim().slice(0,80);
-    const supportedLanguages = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
+    const supportedLanguages = new Set(["en","ar","ru","pl","fr","es","de"]);
     const language = supportedLanguages.has(String(data.language || "")) ? String(data.language) : "en";
     const booking = {
       name: String(data.name).trim().slice(0,120),
@@ -562,7 +562,7 @@ export async function onRequest({ request, env }) {
   if (path === "pages/coverage" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, true);
     if (cmsInitError) return cmsInitError;
-    const languages = ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+    const languages = ["en","ar","ru","pl","fr","es","de"];
     const pageKeys = ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari","tour-airport","tour-alex","tour-aswan","tour-bedouinnight","tour-blue","tour-bluecanyon","tour-buggy","tour-cairo","tour-cairotrip","tour-camel","tour-combo","tour-dahabcity","tour-diving","tour-farsha","tour-fayoum","tour-freedive","tour-horse","tour-hotel","tour-hurghada","tour-lagunabbq","tour-luxor","tour-marsa","tour-morningyacht","tour-mountcatherine","tour-nabaq","tour-nilecruise","tour-nuweiba","tour-parasailing","tour-petra","tour-private","tour-quad","tour-rasmohammed","tour-rasnasrani","tour-rasroad","tour-semisub","tour-serabit","tour-sharmcity","tour-sinai","tour-siwa","tour-snorkel","tour-stcatherine","tour-sub","tour-sunsetboat","tour-taba","tour-tawilat","tour-threepools","tour-tiran","tour-wadinakb","tour-weshwash","tour-white","tour-whitedesert","tour-whiteisland"];
     const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content").all();
     const byKey = new Map((rows.results || []).map(row => [row.page_key + "::" + row.language, row]));
