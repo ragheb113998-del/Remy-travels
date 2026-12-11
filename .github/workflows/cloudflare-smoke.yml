@@ -177,28 +177,28 @@ jobs:
           }));
           if (!health.databaseConfigured) throw new Error("Production D1 binding is not configured.");
           if (!health.adminPasswordConfigured || !health.sessionSecretConfigured) throw new Error("Production admin authentication secrets are not fully configured.");
-          // Read-only audit of the live 14-language × canonical-page CMS matrix.
+          // Read-only audit of the live seven-language × canonical-page CMS matrix.
           // This reports real coverage without exposing translated page text.
           if (process.env.GITHUB_EVENT_NAME === "push") {
             const coverageResponse = await fetch(base + "/api/pages/coverage", { cache: "no-store" });
             if (!coverageResponse.ok) throw new Error("/api/pages/coverage returned HTTP " + coverageResponse.status);
             const coverage = await coverageResponse.json();
-            const expectedLanguages = ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+            const expectedLanguages = ["en","ar","ru","pl","fr","es","de"];
             if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLanguages)) {
-              throw new Error("Coverage endpoint language list differs from the supported 14-language order.");
+              throw new Error("Coverage endpoint language list differs from the supported seven-language order.");
             }
-            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 798) {
+            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 399) {
               throw new Error("Unexpected coverage matrix dimensions: " + JSON.stringify({ pages: coverage.expected_page_count, cells: coverage.expected_cell_count }));
             }
-            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 798) {
-              throw new Error("Coverage endpoint did not return all 798 page/language cells.");
+            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 399) {
+              throw new Error("Coverage endpoint did not return all 399 page/language cells.");
             }
             const counts = coverage.pages.reduce((acc, cell) => {
               acc[cell.coverage_status] = (acc[cell.coverage_status] || 0) + 1;
               return acc;
             }, {});
             const reported = Object.values(coverage.summary || {}).reduce((sum, count) => sum + count, 0);
-            if (reported !== 798) throw new Error("Coverage summary total does not equal 798: " + JSON.stringify(coverage.summary));
+            if (reported !== 399) throw new Error("Coverage summary total does not equal 399: " + JSON.stringify(coverage.summary));
             for (const language of expectedLanguages) {
               const languageCells = coverage.pages.filter(cell => cell.language === language);
               if (languageCells.length !== 57) throw new Error("Coverage matrix has " + languageCells.length + " cells for " + language + ", expected 57.");
