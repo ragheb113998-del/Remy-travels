@@ -50,6 +50,10 @@ try {
   if (coverage.pages.some(cell => cell.language === "en" && cell.coverage_status !== "source")) {
     throw new Error("English source pages must all be classified as source content.");
   }
+  const coverageStatusCounts = coverage.pages.reduce((counts, cell) => {
+    counts[cell.coverage_status] = (counts[cell.coverage_status] || 0) + 1;
+    return counts;
+  }, {});
 
   const publicChecks = [
     ["/", "REMY TRAVELS"],
@@ -234,7 +238,7 @@ try {
       "authenticated admin booking visibility",
       "mobile horizontal overflow"
     ],
-    localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages },
+    localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts },
     testBookings: bookings
   }, null, 2));
 } catch (error) {
