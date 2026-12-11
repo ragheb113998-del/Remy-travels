@@ -70,7 +70,9 @@ if(!adminSource.includes("api('pages/manage',{method:'PUT'"))failures.push('REMY
 if(!i18nSource.includes("tourMatch?'tour-'")||!i18nSource.includes("lang='+encodeURIComponent(lang)")||!i18nSource.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"))failures.push('Public page language rendering must cover tour pages and Arabic RTL');
 if(!i18nSource.includes("apply(initial)"))failures.push('Public site must load the configured default language and published English CMS content');
 const localeHomepage=read(path.join(root,'index.html'));
-const requiredLocales=['en','ar','ru','pl','fr','es','de'];
+const requiredLocales=['en'];
+if(!i18nSource.includes("const supported=['en']"))failures.push('Public website must be restricted to English until localization is complete');
+if(!localeHomepage.includes('.language-switcher{display:none!important}'))failures.push('Non-English public language picker must remain hidden during the English-only release');
 for(const locale of requiredLocales){
  if(!apiSource.includes('"'+locale+'"'))failures.push('API language allowlist missing '+locale);
  if(!i18nSource.includes("'"+locale+"'"))failures.push('Public language switcher missing '+locale);
