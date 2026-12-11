@@ -47,8 +47,9 @@ function localizeTourCtas(lang){
   const original=link.dataset.remyOriginalCta;
   let key='';
   if(href.includes('mode=private'))key='private';
+  else if(href.includes('mode=group'))key='group';
   else if(/ask remy travels/i.test(original))key='ask';
-  else if(/check availability|request group booking/i.test(original))key='group';
+  else if(/check availability|request group booking|book group/i.test(original))key='group';
   if(key)link.textContent=labels[key];
  });
 }
