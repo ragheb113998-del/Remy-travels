@@ -212,6 +212,14 @@ jobs:
               statuses: counts
             }));
           }
+          const publicLanguageProbe = await fetch(base + "/api/pages?slug=home&lang=ar", { cache: "no-store" });
+          if (!publicLanguageProbe.ok) throw new Error("Public page language probe failed.");
+          const publicLanguageData = await publicLanguageProbe.json();
+          if (publicLanguageData.page && publicLanguageData.page.language !== "en") throw new Error("Public API served non-English content.");
+          const publicSettingsResponse = await fetch(base + "/api/site-settings/public", { cache: "no-store" });
+          if (!publicSettingsResponse.ok) throw new Error("Public site settings check failed.");
+          const publicSettings = await publicSettingsResponse.json();
+          if (publicSettings.settings?.defaultLanguage !== "en") throw new Error("Public site default language is not English.");
           const publicChecks = [
             ["/api/tours", "tours"],
             ["/api/pages?slug=home&lang=en", "page"],
