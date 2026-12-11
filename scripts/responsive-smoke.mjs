@@ -52,7 +52,19 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.waitForFunction(()=>document.documentElement.lang==='ar');
     if((await groupCta.textContent()).trim()!=='تحقق من التوافر')errors.push(width+'px Arabic group CTA label was not localized');
     if((await privateCta.textContent()).trim()!=='اطلب سعر رحلة خاصة')errors.push(width+'px Arabic private CTA label was not localized');
+    if(width<=700){
+     const mobileGroup=page.locator('.tour-mobile-actions a.group-action');
+     const mobilePrivate=page.locator('.tour-mobile-actions a.private-action');
+     if(await mobileGroup.count()!==1||await mobilePrivate.count()!==1)errors.push(width+'px mobile tour booking dock must contain exactly two actions');
+     if((await mobileGroup.textContent()).trim()!=='تحقق من التوافر')errors.push(width+'px Arabic mobile group CTA was not localized');
+     if((await mobilePrivate.textContent()).trim()!=='اطلب سعر رحلة خاصة')errors.push(width+'px Arabic mobile private CTA was not localized');
+     if(!(await mobileGroup.getAttribute('href')||'').includes('mode=group')||!(await mobilePrivate.getAttribute('href')||'').includes('mode=private'))errors.push(width+'px mobile tour dock lost the selected booking modes');
+    }
     await languageSelect.selectOption('en');
+    if(width<=700){
+     if((await page.locator('.tour-mobile-actions a.group-action').textContent()).trim()!=='Check availability')errors.push(width+'px English mobile group CTA was not localized');
+     if((await page.locator('.tour-mobile-actions a.private-action').textContent()).trim()!=='Request private price')errors.push(width+'px English mobile private CTA was not localized');
+    }
    }
    if(width===390&&path==='/tours/blue/'){
     await page.locator('.price').first().evaluate(el=>{el.textContent='Price: €33 · Duration: mutation test'});
