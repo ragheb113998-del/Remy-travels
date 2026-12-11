@@ -27,7 +27,7 @@ try{
  await page.locator('[data-page="media"]').click();
  await page.locator("#mediaGrid").waitFor({state:"visible"});
  await page.locator('[data-page="ai"]').click();
- await page.waitForFunction(()=>document.getElementById("aiBindingStatus")?.textContent==="Connected",{timeout:10000}).catch(()=>{});
+ await page.waitForFunction(()=>document.getElementById("aiBindingStatus")?.textContent==="Connected",null,{timeout:10000}).catch(()=>{});
  if((await page.locator("#aiBindingStatus").innerText())!=="Connected")throw new Error("AI Studio does not show the connected Workers AI binding.");
  await page.locator('[data-page="appearance"]').click();
  await page.locator('[data-theme="midnight"]').click();
