@@ -70,7 +70,7 @@ function fakeAi({ omit = null, badPrice = false } = {}) {
   return {
     calls,
     async run(model, options) {
-      assert.equal(model, "@cf/google/gemma-4-26b-a4b-it");
+      assert.ok(["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.1-8b-instruct"].includes(model));
       const prompt = JSON.parse(options.messages[1].content);
       calls.push(prompt.target_languages);
       return {
@@ -88,6 +88,34 @@ function fakeAi({ omit = null, badPrice = false } = {}) {
     }
   };
 }
+
+test("falls back to a second Workers AI model when the primary returns an empty response", async () => {
+  const { db, rows, meta } = fakeDb();
+  const models = [];
+  const ai = {
+    async run(model, options) {
+      models.push(model);
+      if (model === "@cf/google/gemma-4-26b-a4b-it") {
+        return { choices: [{ finish_reason: "stop", message: { content: null, refusal: null } }] };
+      }
+      const prompt = JSON.parse(options.messages[1].content);
+      return {
+        response: JSON.stringify(Object.fromEntries(prompt.target_languages.map(language => [language, {
+          title: language + " Blue Hole",
+          description: language + " includes lunch and transfers",
+          intro: language + " introduction",
+          body: language + " €35 · " + source.duration + " · 08:30 · 17:00 · lunch · hotel transfers · mask · life jacket"
+        }])))
+      };
+    }
+  };
+  const result = await createTourTranslationDrafts(db, ai, source, validPageKey);
+  assert.equal(result.generated, 6);
+  assert.equal(rows.size, 6);
+  assert.equal(meta.size, 6);
+  assert.ok(models.includes("@cf/google/gemma-4-26b-a4b-it"));
+  assert.ok(models.includes("@cf/meta/llama-3.1-8b-instruct"));
+});
 
 test("creates all six supported non-English languages as drafts only", async () => {
   const { db, rows, meta } = fakeDb();
