@@ -39,6 +39,7 @@ try{
   const response=await page.evaluate(async({path,method,body})=>{
    const init={method,credentials:"same-origin",headers:body instanceof FormData?{}:{"Content-Type":"application/json"}};
    if(body!==undefined)init.body=body instanceof FormData?body:JSON.stringify(body);
+   init.signal=AbortSignal.timeout(90000);
    const r=await fetch("/api/"+path,init);
    return {status:r.status,data:await r.json().catch(()=>({}))};
   },{path,method,body});
@@ -86,6 +87,7 @@ try{
  };
  const localeResults=[];
  for(const language of ["ar","ru","pl","fr","es","de"]){
+  console.log("Starting isolated Workers AI dry-run for locale: "+language);
   try{
    const result=await api("translations/tour","POST",{...aiSource,target_languages:[language]});
    const valid=result.status===200&&result.data.translation?.status==="dry_run"&&
@@ -93,7 +95,9 @@ try{
     result.data.translation.languages[0]===language;
    localeResults.push({language,passed:valid,httpStatus:result.status,
     error:valid?null:(result.data.error||result.data.message||"Unexpected dry-run response")});
+   console.log("Finished Workers AI dry-run for "+language+": "+(valid?"PASS":"FAIL")+" (HTTP "+result.status+").");
   }catch(error){
+   console.error("Workers AI dry-run timed out or failed for "+language+": "+String(error?.message||error));
    localeResults.push({language,passed:false,error:String(error?.message||error)});
   }
  }
