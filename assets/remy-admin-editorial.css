@@ -112,3 +112,7 @@ tbody tr:hover td{background:#f1ebdf!important}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+/* Checkbox layout for the optional homepage video visibility switch. */
+.field .remy-video-toggle{display:flex!important;align-items:center!important;gap:11px!important;width:fit-content!important;margin:4px 0!important;color:#244d4a!important;cursor:pointer}
+.field .remy-video-toggle input[type="checkbox"]{width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important;margin:0!important;padding:0!important;accent-color:#477b70!important}
+.field small.muted{display:block;line-height:1.6}
