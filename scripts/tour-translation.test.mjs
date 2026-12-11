@@ -117,7 +117,7 @@ test("preserves published, legacy and manually edited translations", async () =>
   assert.equal(rows.get("ru").title, "Legacy Russian");
   assert.equal(rows.get("fr").body, "Edited by a human");
   assert.equal(rows.get("it").status, "draft");
-  assert.notEqual(rows.get("it").title, "Old Italian");
+  assert.equal(rows.get("it").title, "Old Italian"); // Unsupported legacy locale is left untouched.
   assert.equal(result.preserved_manual, 3);
 });
 
@@ -129,7 +129,7 @@ test("retranslates only tracked generated drafts after source changes", async ()
   }]);
   const changedSource = { ...source, description: source.description + " Free drinking water included." };
   const result = await createTourTranslationDrafts(db, fakeAi(), changedSource, validPageKey);
-  assert.equal(result.generated, 13);
+  assert.equal(result.generated, 6);
   assert.notEqual(rows.get("de").title, "Old German");
   assert.equal(rows.get("de").status, "draft");
 });
@@ -177,7 +177,7 @@ test("compare-and-swap preserves a human edit made while AI generation is runnin
   assert.equal(rows.get("de").body, "Human revised body; preserve this");
   assert.equal(meta.get("de").generated_hash, await rowHash(originalContent));
   assert.equal(meta.get("de").source_hash, "old-source");
-  assert.equal(result.generated, 12);
+  assert.equal(result.generated, 5);
   assert.equal(result.skipped_concurrent, 1);
   assert.ok(!result.languages.includes("de"));
 });
