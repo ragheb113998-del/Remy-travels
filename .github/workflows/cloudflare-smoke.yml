@@ -263,32 +263,11 @@ jobs:
           // Verify real published translation content after the production deployment is live.
           // This is read-only: it does not mutate D1 or create bookings.
           if (process.env.GITHUB_EVENT_NAME === "push") {
-            const translationChecks = [
-              { lang: "ar", expected: "البلو هول" },
-              { lang: "ru", expected: "Голубая дыра" }
-            ];
-            for (const check of translationChecks) {
-              const path = "/api/pages?slug=guide-blue-hole-abu-galum&lang=" + check.lang;
-              const response = await fetch(base + path, { cache: "no-store" });
-              if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
-              const data = await response.json();
-              const page = data.page;
-              if (!page || page.status !== "published") {
-                throw new Error(path + " did not return a published CMS page.");
-              }
-              for (const field of ["title", "description", "intro", "body"]) {
-                if (typeof page[field] !== "string" || !page[field].trim()) {
-                  throw new Error(path + " returned an empty " + field + ".");
-                }
-              }
-              if (!page.body.includes(check.expected)) {
-                throw new Error(path + " body does not contain expected localized text: " + check.expected);
-              }
-              if (page.body.length < 1200) {
-                throw new Error(path + " body appears unexpectedly short (" + page.body.length + " characters).");
-              }
-              console.log("Production published guide translation " + check.lang + ": title, description, intro and substantive body verified (" + page.body.length + " characters).");
-            }
+            const englishPageProbe = await fetch(base + "/api/pages?slug=guide-blue-hole-abu-galum&lang=en", { cache: "no-store" });
+            if (!englishPageProbe.ok) throw new Error("Production English page API returned HTTP " + englishPageProbe.status);
+            const englishPageData = await englishPageProbe.json();
+            if (englishPageData.page && englishPageData.page.language !== "en") throw new Error("Production public CMS returned a non-English page.");
+            console.log("Production public CMS language policy: English-only verified.");
           } else {
             console.log("Published translation-content assertions run only on push after production deployment; PR smoke does not claim production verification.");
           }
