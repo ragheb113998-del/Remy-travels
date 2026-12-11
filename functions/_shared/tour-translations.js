@@ -13,15 +13,15 @@ function extractAiText(result) {
   }
   if (Array.isArray(value)) return value.map(part =>
     typeof part === "string" ? part : part?.text ?? part?.content ?? ""
-  ).join("\\n");
+  ).join("\n");
   if (typeof value === "string") return value;
   if (value && typeof value === "object") return JSON.stringify(value);
   return String(value ?? "");
 }
 function parseResult(result) {
   const raw = extractAiText(result).trim()
-    .replace(/^`{3}(?:json)?\\s*/i, "")
-    .replace(/\\s*`{3}$/i, "").trim();
+    .replace(/^`{3}(?:json)?\s*/i, "")
+    .replace(/\s*`{3}$/i, "").trim();
   if (result && typeof result === "object" && !Array.isArray(result) &&
       !("response" in result) && !("output_text" in result) && !("choices" in result) &&
       !("content" in result) && !("result" in result)) return result;
@@ -32,7 +32,7 @@ function parseResult(result) {
     const ch = raw[i];
     if (quoted) {
       if (escaped) escaped = false;
-      else if (ch === "\\\\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === '"') quoted = false;
       continue;
     }
