@@ -452,7 +452,7 @@ jobs:
       - name: Install Playwright for real staging browser checks
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Test real staging booking, WhatsApp handoff, tracking and admin flow
         env:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
