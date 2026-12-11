@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createTourTranslationDrafts } from "../functions/_shared/tour-translations.js";
 
-const languages = ["ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+const languages = ["ar","ru","pl","fr","es","de"];
 const source = {
   name: "Blue Hole Test Expedition",
   slug: "blue-hole-test-expedition",
@@ -89,15 +89,15 @@ function fakeAi({ omit = null, badPrice = false } = {}) {
   };
 }
 
-test("creates all 13 non-English languages as drafts only", async () => {
+test("creates all six supported non-English languages as drafts only", async () => {
   const { db, rows, meta } = fakeDb();
   const ai = fakeAi();
   const result = await createTourTranslationDrafts(db, ai, source, validPageKey);
-  assert.equal(result.generated, 13);
+  assert.equal(result.generated, 6);
   assert.deepEqual(new Set(result.languages), new Set(languages));
-  assert.equal(rows.size, 13);
+  assert.equal(rows.size, 6);
   assert.ok([...rows.values()].every(row => row.status === "draft"));
-  assert.equal(meta.size, 13);
+  assert.equal(meta.size, 6);
   assert.ok(ai.calls.length >= 1);
 });
 
@@ -137,8 +137,8 @@ test("retranslates only tracked generated drafts after source changes", async ()
 test("saves nothing when any language field is missing", async () => {
   const { db, rows, meta } = fakeDb();
   await assert.rejects(
-    createTourTranslationDrafts(db, fakeAi({ omit: "ja" }), source, validPageKey),
-    /Incomplete AI response for ja/
+    createTourTranslationDrafts(db, fakeAi({ omit: "es" }), source, validPageKey),
+    /Incomplete AI response for es/
   );
   assert.equal(rows.size, 0);
   assert.equal(meta.size, 0);
