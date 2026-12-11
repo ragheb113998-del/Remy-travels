@@ -689,9 +689,10 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const videoSection=document.getElementById('remy-home-video');
     const videoPlayer=document.getElementById('remy-home-video-player');
     const videoTitle=document.getElementById('remy-home-video-title');
-    if(videoSection&&videoPlayer&&s.homeVideoEnabled===true&&typeof s.homeVideoInstagramUrl==='string'&&s.homeVideoInstagramUrl.trim()){
+    const featuredInstagramUrl=typeof s.homeVideoInstagramUrl==='string'&&s.homeVideoInstagramUrl.trim()?s.homeVideoInstagramUrl.trim():'https://www.instagram.com/reel/DgNvpxWxb9S/';
+    if(videoSection&&videoPlayer&&s.homeVideoEnabled!==false&&featuredInstagramUrl){
       try{
-        const reelUrl=new URL(s.homeVideoInstagramUrl.trim());
+        const reelUrl=new URL(featuredInstagramUrl);
         const instagramHost=['instagram.com','www.instagram.com','m.instagram.com'].includes(reelUrl.hostname.toLowerCase());
         const reelMatch=reelUrl.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]+)\/?$/);
         if(reelUrl.protocol==='https:'&&instagramHost&&!reelUrl.username&&!reelUrl.password&&reelMatch){
