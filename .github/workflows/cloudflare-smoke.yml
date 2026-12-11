@@ -265,6 +265,21 @@ jobs:
               });
               if (currencyIssues.length) throw new Error("Production catalogue still exposes non-EUR tour prices: " + JSON.stringify(currencyIssues.map(tour => ({ slug: tour.slug, price: tour.price }))));
               console.log("Production tour currency audit: " + data.tours.length + " active tours; every numeric price is EUR-only.");
+              const activeSlugs = data.tours.map(tour => String(tour.slug || "").trim()).filter(Boolean).sort();
+              if (new Set(activeSlugs).size !== activeSlugs.length) throw new Error("Production active tour catalogue contains duplicate slugs.");
+              const fs = await import("node:fs");
+              const sourceCatalogue = JSON.parse(fs.readFileSync("tour-catalog.json", "utf8"));
+              const sourceSlugs = sourceCatalogue.map(tour => String(tour.slug || "").trim()).filter(Boolean).sort();
+              const activeSet = new Set(activeSlugs), sourceSet = new Set(sourceSlugs);
+              const databaseOnly = activeSlugs.filter(slug => !sourceSet.has(slug));
+              const sourceOnly = sourceSlugs.filter(slug => !activeSet.has(slug));
+              console.log("Production tour catalogue reconciliation: " + JSON.stringify({
+                databaseActiveCount: activeSlugs.length,
+                sourceCatalogueCount: sourceSlugs.length,
+                databaseOnlySlugs: databaseOnly,
+                sourceOnlySlugs: sourceOnly,
+                activeSlugs
+              }));
               const privateCurrencyIssues = data.tours.flatMap(tour => {
                 let tiers = [];
                 try { tiers = Array.isArray(tour.private_pricing) ? tour.private_pricing : JSON.parse(tour.private_pricing || "[]"); } catch { return [{ slug: tour.slug, currency: "invalid" }]; }
