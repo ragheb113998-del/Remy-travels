@@ -111,7 +111,7 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
     let lastProblem = "model response was not valid JSON";
     for (let attempt = 0; attempt < 4 && !validTranslation; attempt++) {
       const repair = attempt > 0;
-      const model = attempt < 2 ? "@cf/meta/llama-3.1-8b-instruct" : "@cf/google/gemma-4-26b-a4b-it";
+      const model = attempt < 2 ? "@cf/google/gemma-4-26b-a4b-it" : "@cf/qwen/qwen3.8-27b";
       const messages = [
         {role:"system",content:"You are a careful travel-content translator. Return valid JSON only, with exactly one top-level key: the requested locale code. Its value must contain exactly four non-empty string fields: title, description, intro, body. No markdown or commentary. Preserve every source fact, price, currency, number, date, time and duration exactly."},
         {role:"user",content:JSON.stringify(repair
