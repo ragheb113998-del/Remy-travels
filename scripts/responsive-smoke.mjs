@@ -27,7 +27,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/service-requests')data={requests:[]};
    else if(url.pathname==='/api/pages/coverage')data={languages:['en','ar','ru'],expected_page_count:57,expected_cell_count:798,cms_record_count:2,summary:{source:57,partial:1,missing:740},pages:[{page_key:'home',language:'ar',coverage_status:'partial',title_complete:true,description_complete:true,intro_complete:true,body_complete:false,cms_status:'draft'},{page_key:'tour-white',language:'ar',coverage_status:'missing',title_complete:false,description_complete:false,intro_complete:false,body_complete:false,cms_status:null},{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'ar',title:'عنوان الصفحة',description:'وصف الصفحة',intro:'مقدمة الصفحة',body:'',status:'published'}]}}
-   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'اختبار الصفحة | REMY TRAVELS',description:'وصف تجريبي للصفحة باللغة العربية.',intro:'مقدمة تجريبية باللغة العربية لاختبار اتجاه الصفحة.',body:slug.startsWith('guide-')?'فقرة عربية تجريبية للاختبار.':''}}}
+   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:url.searchParams.get('lang')||'en',title:'Test page | REMY TRAVELS',description:'A practical test page for REMY TRAVELS visitors.',intro:'Explore local trips and travel services with clear details and booking support.',body:slug.startsWith('guide-')?'Read practical travel information for Dahab and South Sinai.':''}}}
    else data={error:'Mocked API response'};
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
   }
@@ -98,10 +98,9 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.keyboard.press('Escape');
     if(await gallery.isVisible())errors.push('Photo gallery did not close with Escape');
    
-    await page.locator('#lang, .remy-language-control select').first().selectOption('ar');
-    await page.waitForTimeout(300);
-    const rtl=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
-    if(rtl.dir!=='rtl'||rtl.lang!=='ar')errors.push('Arabic language switch failed: '+JSON.stringify(rtl));
+    const publicLanguage=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
+    if(publicLanguage.lang!=='en'||publicLanguage.dir==='rtl')errors.push('Public homepage must remain English-only: '+JSON.stringify(publicLanguage));
+    if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden while English-only mode is active');
    }
    if(width===1440&&path==='/admin.html'){
     await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
@@ -186,17 +185,14 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      await menu.tap();
     }else await menu.click();
     if(await menu.getAttribute('aria-expanded')!=='false')errors.push('Mobile navigation did not close at '+width+'px');
-    if(width<=700)await page.locator('#languageToggle').tap();else await page.locator('#languageToggle').click();
-    const bounds=await page.locator('#languageMenu').boundingBox();
-    if(!bounds||bounds.x<0||bounds.x+bounds.width>width+1)errors.push('Language menu is clipped off-screen at '+width+'px: '+JSON.stringify(bounds));
-    if(width<=700)await page.locator('#languageToggle').tap();else await page.locator('#languageToggle').click();
+    if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden at '+width+'px');
    }
-   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:!!document.querySelector('#lang,.remy-language-control select'),identityStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-identity.css')),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
+   const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:[...document.querySelectorAll('#languageToggle,#lang,.remy-language-control select')].some(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0}),identityStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-identity.css')),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');
    if(path!=='/admin.html'&&!state.h1)errors.push(path+' '+width+'px: missing H1');
-   if(path!=='/admin.html'&&!state.languageControl)errors.push(path+' '+width+'px: missing language selector');
+   if(path!=='/admin.html'&&state.languageControl)errors.push(path+' '+width+'px: public language selector must be hidden in English-only mode');
    if(!state.identityStylesheet)errors.push(path+' '+width+'px: REMY identity stylesheet did not load');
    results.push({path,viewport:width,...state,overflow});
   }catch(e){errors.push(path+' '+width+'px: '+e.message)}
