@@ -539,8 +539,8 @@ export async function onRequest({ request, env }) {
     if (cmsInitError) return cmsInitError;
     const url = new URL(request.url);
     const pageKey = String(url.searchParams.get("slug") || "");
-    const language = String(url.searchParams.get("lang") || "en");
-    if (!validPageKey(pageKey) || !validLanguage(language)) return json({ error: "Invalid page or language." }, 400);
+    const language = "en";
+    if (!validPageKey(pageKey)) return json({ error: "Invalid page." }, 400);
     const row = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content WHERE page_key=? AND language=? AND status='published'").bind(pageKey,language).first();
     return json({ page: row || null }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
@@ -553,6 +553,7 @@ export async function onRequest({ request, env }) {
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
     for (const row of rows.results || []) { try { settings[row.setting_key] = JSON.parse(row.setting_value); } catch { settings[row.setting_key] = row.setting_value; } }
+    settings.defaultLanguage = "en";
     return json({ settings }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
 
@@ -562,7 +563,7 @@ export async function onRequest({ request, env }) {
   if (path === "pages/coverage" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, true);
     if (cmsInitError) return cmsInitError;
-    const languages = ["en","ar","ru","pl","fr","es","de"];
+    const languages = ["en"];
     const pageKeys = ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari","tour-airport","tour-alex","tour-aswan","tour-bedouinnight","tour-blue","tour-bluecanyon","tour-buggy","tour-cairo","tour-cairotrip","tour-camel","tour-combo","tour-dahabcity","tour-diving","tour-farsha","tour-fayoum","tour-freedive","tour-horse","tour-hotel","tour-hurghada","tour-lagunabbq","tour-luxor","tour-marsa","tour-morningyacht","tour-mountcatherine","tour-nabaq","tour-nilecruise","tour-nuweiba","tour-parasailing","tour-petra","tour-private","tour-quad","tour-rasmohammed","tour-rasnasrani","tour-rasroad","tour-semisub","tour-serabit","tour-sharmcity","tour-sinai","tour-siwa","tour-snorkel","tour-stcatherine","tour-sub","tour-sunsetboat","tour-taba","tour-tawilat","tour-threepools","tour-tiran","tour-wadinakb","tour-weshwash","tour-white","tour-whitedesert","tour-whiteisland"];
     const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content").all();
     const byKey = new Map((rows.results || []).map(row => [row.page_key + "::" + row.language, row]));
@@ -686,7 +687,7 @@ export async function onRequest({ request, env }) {
     const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","seoTitle","seoDescription"];
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
-        const value = String(data.settings[key] ?? "").slice(0,3000);
+        const value = key === "defaultLanguage" ? "en" : String(data.settings[key] ?? "").slice(0,3000);
         await env.DB.prepare("INSERT INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=datetime('now')").bind(key,JSON.stringify(value)).run();
       }
     }
@@ -696,7 +697,7 @@ export async function onRequest({ request, env }) {
     const cmsInitError = await prepareCmsStorage(env.DB, true);
     if (cmsInitError) return cmsInitError;
     try { await ensureTourTranslationMeta(env.DB); } catch { /* Origin labels are optional; keep the CMS readable. */ }
-    const rows = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content ORDER BY page_key,language").all();
+    const rows = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content WHERE language='en' ORDER BY page_key").all();
     let metadata = new Map();
     try {
       const tracked = await env.DB.prepare("SELECT page_key,language,generated_hash FROM tour_translation_meta").all();
@@ -724,7 +725,7 @@ export async function onRequest({ request, env }) {
     const pageKey = String(data?.page_key || "");
     const language = String(data?.language || "");
     const status = String(data?.status || "draft");
-    if (!validPageKey(pageKey) || !validLanguage(language) || !["draft","published"].includes(status)) return json({ error: "Invalid page, language or publication status." }, 400);
+    if (!validPageKey(pageKey) || language !== "en" || !["draft","published"].includes(status)) return json({ error: "Only English page content can be managed." }, 400);
     const title = String(data.title || "").trim().slice(0,180);
     const description = String(data.description || "").trim().slice(0,320);
     const intro = String(data.intro || "").trim().slice(0,1200);
