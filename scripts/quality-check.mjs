@@ -82,7 +82,7 @@ for(const locale of requiredLocales){
 if(!adminSource.includes("language:'en'")||!adminSource.includes('id="cmsLanguage" type="hidden" value="en"'))failures.push('Admin CMS must read and save English content only');
 if(!adminSource.includes('name="defaultLanguage" value="en"'))failures.push('Admin site settings must lock the website language to English');
 if(!adminSource.includes("form.elements.namedItem('defaultLanguage').value='en'"))failures.push('Admin settings loader must not restore a legacy non-English default.');
-if(adminSource.includes('data-page="ai"')||adminSource.includes('translations/tour'))failures.push('Admin must not expose multilingual translation controls or draft generation');
+if(!adminSource.includes('data-page="ai"')||!adminSource.includes('id="aiTranslationDisabled"')||!adminSource.includes('async function loadAiStatus()')||adminSource.includes("translations/tour"))failures.push('Admin AI Studio must remain English-only and must not expose multilingual draft generation');
 
 
 const currencySource=read(path.join(root,'assets/remy-currency.js'));
