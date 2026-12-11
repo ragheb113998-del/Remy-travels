@@ -138,7 +138,7 @@ test("saves nothing when any language field is missing", async () => {
   const { db, rows, meta } = fakeDb();
   await assert.rejects(
     createTourTranslationDrafts(db, fakeAi({ omit: "es" }), source, validPageKey),
-    /Incomplete AI response for es/
+    /AI response for es failed JSON\/schema validation/
   );
   assert.equal(rows.size, 0);
   assert.equal(meta.size, 0);
