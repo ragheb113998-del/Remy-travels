@@ -1,22 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
-<title id="title">REMY TRAVELS</title>
-<desc id="desc">REMY TRAVELS — Discover more. Travel different. A gold travel arc, mountain peaks and airplane around the letter R.</desc>
-<defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d98e"/><stop offset=".52" stop-color="#d5b778"/><stop offset="1" stop-color="#a8792e"/></linearGradient>
- <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#174b49"/><stop offset="1" stop-color="#0d292b"/></linearGradient>
-</defs>
-<g transform="translate(5 4)">
- <path d="M42 143 104 73 132 104 175 42 224 111 253 82 305 143" fill="none" stroke="url(#teal)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="m81 143 48-53 24 27 30-43 42 69" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M39 151 Q170 178 303 143" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
- <path d="M67 39 C125 -12 242 -7 296 57" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
- <path d="M260 42 318 14 297 48 282 49 272 63Z" fill="#123b3b"/>
- <path d="M296 14 321 7 311 29 301 27Z" fill="url(#gold)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-labelledby="title desc">
+<title id="title">REMY TRAVELS — Sinai &amp; Beyond</title><desc id="desc">A modern monogram of a desert ridge meeting a Red Sea wave, with the REMY TRAVELS wordmark.</desc>
+<defs><linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5bd8b"/><stop offset="1" stop-color="#b96848"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#276c6a"/><stop offset="1" stop-color="#102b2d"/></linearGradient></defs>
+<g transform="translate(8 8)">
+ <path d="M18 125 68 75 91 93 135 37 177 86 205 59 252 125" fill="none" stroke="url(#copper)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M43 125q57-20 108 0t108 0" fill="none" stroke="url(#sea)" stroke-width="8" stroke-linecap="round"/>
+ <path d="M43 143q57-20 108 0t108 0" fill="none" stroke="#9bc7bd" stroke-width="4" stroke-linecap="round"/>
+ <path d="M35 28C94-9 189-4 238 35" fill="none" stroke="#c17d55" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+ <circle cx="212" cy="22" r="7" fill="#e2bd87"/>
 </g>
-<g transform="translate(330 0)">
- <text x="0" y="112" fill="url(#teal)" font-family="Georgia,'Times New Roman',serif" font-size="105" letter-spacing="3">REMY</text>
- <path d="M5 132 H390" stroke="url(#gold)" stroke-width="2.5"/>
- <text x="8" y="169" fill="#b88737" font-family="Arial,sans-serif" font-size="34" letter-spacing="14">TRAVELS</text>
- <text x="9" y="187" fill="#4f9994" font-family="Arial,sans-serif" font-size="10" letter-spacing="3.1">DISCOVER MORE · TRAVEL DIFFERENT</text>
-</g>
-</svg>
+<g transform="translate(292 0)">
+ <text x="0" y="101" fill="#102b2d" font-family="Georgia,'Times New Roman',serif" font-size="91" font-weight="600" letter-spacing="5">REMY</text>
+ <path d="M4 119H355" stroke="url(#copper)" stroke-width="2.5"/>
+ <text x="7" y="151" fill="#276c6a" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="11">TRAVELS</text>
+ <text x="8" y="169" fill="#687878" font-family="Arial,sans-serif" font-size="9" letter-spacing="3.4">SINAI  &amp;  BEYOND</text>
+</g></svg>
