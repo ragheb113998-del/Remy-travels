@@ -88,7 +88,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(JSON.stringify(groupSlugs)!==JSON.stringify(privateSlugs))errors.push('Group and private sections do not contain the same published trips');
     if(!await page.locator('#private-tours').isVisible())errors.push('Separate private tours section is not visible');
     if(await page.locator('#privateCards [data-private-tour-id]').count()!==privateSlugs.length)errors.push('Private tour quote buttons are missing');
-    const blueCard=page.locator('.card[data-tour-slug="blue"]');
+    const blueCard=page.locator('#cards .card[data-tour-slug="blue"]').first();
     if(await blueCard.locator('.tour-card-meta .tour-card-category').first().textContent()!=='sea')errors.push('Redesigned tour card did not show its category metadata');
     if(!(await blueCard.locator('.tour-card-duration').first().textContent()).includes('Full day'))errors.push('Redesigned tour card did not show its duration metadata');
     if(await blueCard.locator('.tour-card-actions .details-link').count()!==1||await blueCard.locator('.tour-card-actions [data-tour-id]').count()!==1)errors.push('Redesigned tour card must keep separate details and group enquiry actions');
