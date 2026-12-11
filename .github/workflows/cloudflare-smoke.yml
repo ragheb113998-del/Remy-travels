@@ -267,8 +267,9 @@ jobs:
               console.log("Production tour currency audit: " + data.tours.length + " active tours; every numeric price is EUR-only.");
               const activeSlugs = data.tours.map(tour => String(tour.slug || "").trim()).filter(Boolean).sort();
               if (new Set(activeSlugs).size !== activeSlugs.length) throw new Error("Production active tour catalogue contains duplicate slugs.");
-              const fs = await import("node:fs");
-              const sourceCatalogue = JSON.parse(fs.readFileSync("tour-catalog.json", "utf8"));
+              const sourceResponse = await fetch("https://raw.githubusercontent.com/ragheb113998-del/Remy-travels/main/tour-catalog.json", { cache: "no-store" });
+              if (!sourceResponse.ok) throw new Error("Could not fetch source tour catalogue from GitHub: HTTP " + sourceResponse.status);
+              const sourceCatalogue = await sourceResponse.json();
               const sourceSlugs = sourceCatalogue.map(tour => String(tour.slug || "").trim()).filter(Boolean).sort();
               const activeSet = new Set(activeSlugs), sourceSet = new Set(sourceSlugs);
               const databaseOnly = activeSlugs.filter(slug => !sourceSet.has(slug));
