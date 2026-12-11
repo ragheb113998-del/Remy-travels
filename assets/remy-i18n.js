@@ -20,7 +20,7 @@ const basePage={
  lead:document.querySelector('.hero-lead,.dek,.hero p')?.textContent||'',
  guideContent:pageKey.startsWith('guide-')?document.querySelector('.content')?.cloneNode(true):null
 };
-const supported=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
+const supported=['en','ar','ru','pl','fr','es','de'];
 
 const tourCtaCopy={
  en:{group:'Check availability',private:'Request private price',ask:'Ask REMY TRAVELS about this trip'},
@@ -28,15 +28,8 @@ const tourCtaCopy={
  ru:{group:'Узнать о наличии мест',private:'Запросить цену частной поездки',ask:'Уточнить детали поездки в REMY TRAVELS'},
  pl:{group:'Sprawdź dostępność',private:'Zapytaj o cenę wycieczki prywatnej',ask:'Zapytaj REMY TRAVELS o tę wycieczkę'},
  fr:{group:'Vérifier les disponibilités',private:'Demander un tarif privé',ask:'Contacter REMY TRAVELS à propos de ce voyage'},
- it:{group:'Verifica disponibilità',private:'Richiedi un prezzo privato',ask:'Chiedi a REMY TRAVELS informazioni su questo viaggio'},
  de:{group:'Verfügbarkeit prüfen',private:'Preis für Privattour anfragen',ask:'REMY TRAVELS zu dieser Tour fragen'},
  es:{group:'Consultar disponibilidad',private:'Solicitar precio privado',ask:'Consultar a REMY TRAVELS sobre este viaje'},
- lt:{group:'Tikrinti užimtumą',private:'Prašyti privačios kelionės kainos',ask:'Teirautis REMY TRAVELS apie šią kelionę'},
- 'zh-CN':{group:'查询可用名额',private:'咨询私人行程价格',ask:'向 REMY TRAVELS 咨询此行程'},
- ko:{group:'예약 가능 여부 확인',private:'프라이빗 투어 요금 문의',ask:'REMY TRAVELS에 이 투어 문의하기'},
- ja:{group:'空き状況を確認',private:'プライベート料金を問い合わせる',ask:'REMY TRAVELSにツアーについて問い合わせる'},
- nl:{group:'Beschikbaarheid controleren',private:'Prijs voor privétour aanvragen',ask:'REMY TRAVELS vragen over deze reis'},
- mt:{group:'Iċċekkja d-disponibbiltà',private:'Itlob prezz għal vjaġġ privat',ask:'Staqsi lil REMY TRAVELS dwar din il-vjaġġ'}
 };
 function localizeTourCtas(lang){
  if(!pageKey.startsWith('tour-'))return;
@@ -54,7 +47,7 @@ function localizeTourCtas(lang){
  });
 }
 
-const languageOptions=[['en','🇬🇧','English'],['ar','🇪🇬','العربية'],['ru','🇷🇺','Русский'],['pl','🇵🇱','Polski'],['fr','🇫🇷','Français'],['it','🇮🇹','Italiano'],['de','🇩🇪','Deutsch'],['es','🇪🇸','Español'],['lt','🇱🇹','Lietuvių'],['zh-CN','🇨🇳','中文'],['ko','🇰🇷','한국어'],['ja','🇯🇵','日本語'],['nl','🇳🇱','Nederlands'],['mt','🇲🇹','Malti']];
+const languageOptions=[['en','🇬🇧','English'],['ar','🇪🇬','العربية'],['ru','🇷🇺','Русский'],['pl','🇵🇱','Polski'],['fr','🇫🇷','Français'],['es','🇪🇸','Español'],['de','🇩🇪','Deutsch']];
 const mediaStyle=document.createElement('style');mediaStyle.id='remy-responsive-media';mediaStyle.textContent='img,video,iframe{max-width:100%}img{height:auto}';(document.head||document.documentElement).append(mediaStyle);
 function language(){try{return localStorage.getItem('remy-language')||document.documentElement.lang||'en'}catch{return document.documentElement.lang||'en'}}
 function hasSavedLanguage(){try{return Boolean(localStorage.getItem('remy-language'))}catch{return false}}
