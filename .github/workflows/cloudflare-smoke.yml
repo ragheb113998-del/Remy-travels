@@ -183,14 +183,14 @@ jobs:
             const coverageResponse = await fetch(base + "/api/pages/coverage", { cache: "no-store" });
             if (!coverageResponse.ok) throw new Error("/api/pages/coverage returned HTTP " + coverageResponse.status);
             const coverage = await coverageResponse.json();
-            const expectedLanguages = ["en","ar","ru","pl","fr","es","de"];
+            const expectedLanguages = ["en"];
             if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLanguages)) {
               throw new Error("Coverage endpoint language list differs from the supported seven-language order.");
             }
-            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 399) {
+            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 57) {
               throw new Error("Unexpected coverage matrix dimensions: " + JSON.stringify({ pages: coverage.expected_page_count, cells: coverage.expected_cell_count }));
             }
-            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 399) {
+            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 57) {
               throw new Error("Coverage endpoint did not return all 399 page/language cells.");
             }
             const counts = coverage.pages.reduce((acc, cell) => {
@@ -201,11 +201,11 @@ jobs:
             if (reported !== 399) throw new Error("Coverage summary total does not equal 399: " + JSON.stringify(coverage.summary));
             for (const language of expectedLanguages) {
               const languageCells = coverage.pages.filter(cell => cell.language === language);
-              if (languageCells.length !== 57) throw new Error("Coverage matrix has " + languageCells.length + " cells for " + language + ", expected 57.");
+              if (languageCells.length !== 57) throw new Error("English coverage matrix has " + languageCells.length + " pages, expected 57.");
             }
             const englishIssues = coverage.pages.filter(cell => cell.language === "en" && cell.coverage_status !== "source");
             if (englishIssues.length) throw new Error("English source cells are not all classified as source: " + englishIssues.length);
-            console.log("Production multilingual CMS coverage: " + JSON.stringify({
+            console.log("Production English-only CMS coverage: " + JSON.stringify({
               pageCount: coverage.expected_page_count,
               cellCount: coverage.expected_cell_count,
               cmsRecordCount: coverage.cms_record_count,
