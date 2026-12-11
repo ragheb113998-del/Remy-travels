@@ -93,7 +93,7 @@ tbody tr:hover td{background:#f1ebdf!important}
  .nav button{flex:0 0 auto!important;width:auto!important;min-height:36px!important;padding:7px 10px!important;gap:7px!important;margin:0!important;font-size:10px!important}
  .nav button span:last-child{display:inline!important;white-space:nowrap!important}
  .nav .ico{width:auto!important;font-size:13px!important}
- .main{margin:104px 0 0!important}
+ .main{margin:112px 0 0!important}
  .topbar{height:52px!important;padding:0 14px!important}
  .content{padding:18px 13px 42px!important}
  .pagehead{align-items:flex-start!important;flex-direction:column!important}
