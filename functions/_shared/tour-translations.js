@@ -101,6 +101,16 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
     statements.push(db.prepare("INSERT INTO tour_translation_meta (page_key,language,source_hash,generated_hash,updated_at) SELECT ?,?,?,?,datetime('now') WHERE EXISTS (SELECT 1 FROM page_content WHERE page_key=? AND language=? AND status='draft' AND title=? AND description=? AND intro=? AND body=?) ON CONFLICT(page_key,language) DO UPDATE SET source_hash=excluded.source_hash,generated_hash=excluded.generated_hash,updated_at=datetime('now')")
       .bind(pageKey,language,sourceHash,generatedHash,pageKey,language,row.title,row.description,row.intro,row.body));
   }
+  if (tour.dry_run === true) {
+    return {
+      page_key: pageKey,
+      generated: targets.length,
+      preserved_manual: preserved,
+      skipped_concurrent: 0,
+      status: "dry_run",
+      languages: targets
+    };
+  }
   await db.batch(statements);
   // Report only drafts that were actually committed and still match their
   // provenance record. A concurrent human edit makes the CAS write a no-op.
