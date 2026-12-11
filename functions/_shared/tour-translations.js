@@ -7,7 +7,7 @@ function parseResult(result) {
   let raw = typeof result === "string"
     ? result
     : String(result && (result.response || result.output_text || result.choices?.[0]?.message?.content) || "");
-  raw = raw.trim().replace(/^`{3}(?:json)?\\s*/i, "").replace(/\\s*`{3}$/i, "").trim();
+  raw = raw.trim().replace(/^`{3}(?:json)?\s*/i, "").replace(/\s*`{3}$/i, "").trim();
   // Extract the first complete JSON object, ignoring braces inside quoted strings.
   const start = raw.indexOf("{");
   if (start < 0) throw new Error("AI returned no JSON object.");
@@ -16,7 +16,7 @@ function parseResult(result) {
     const ch = raw[i];
     if (quoted) {
       if (escaped) escaped = false;
-      else if (ch === "\\\\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === '"') quoted = false;
       continue;
     }
