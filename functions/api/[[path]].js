@@ -548,7 +548,7 @@ export async function onRequest({ request, env }) {
   if (path === "site-settings/public" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, false);
     if (cmsInitError) return cmsInitError;
-    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoFileUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
@@ -684,7 +684,8 @@ export async function onRequest({ request, env }) {
     if (cmsInitError) return cmsInitError;
     const data = await body(request);
     if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
-    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoFileUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    await env.DB.prepare("DELETE FROM site_settings WHERE setting_key = ?").bind("homeVideoUrl").run();
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
         let value;
@@ -693,7 +694,7 @@ export async function onRequest({ request, env }) {
           const enabled = data.settings[key];
           if (typeof enabled !== "boolean") return json({ error: "Featured video visibility must be true or false." }, 400);
           value = enabled;
-        } else if (key === "homeVideoUrl") {
+        } else if (key === "homeVideoFileUrl") {
           const raw = String(data.settings[key] ?? "").trim();
           if (raw.length > 1000) return json({ error: "Featured video URL is too long." }, 400);
           if (raw) {
@@ -701,9 +702,9 @@ export async function onRequest({ request, env }) {
             try { video = new URL(raw); } catch { return json({ error: "Enter a valid HTTPS video URL." }, 400); }
             const host = video.hostname.toLowerCase().replace(/^www\./, "");
             const hostedVideo = ["youtube.com","m.youtube.com","youtu.be","vimeo.com","player.vimeo.com"].includes(host);
-            const instagramVideo = host === "instagram.com" && /^\/(reel|p|tv)\/[A-Za-z0-9_-]{5,20}\/?$/i.test(video.pathname);
             const directVideo = /\.(mp4|webm|m4v)$/i.test(video.pathname);
-            if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !instagramVideo && !directVideo)) return json({ error: "Use a public HTTPS Instagram Reel/post, YouTube, Vimeo or direct MP4/WebM/M4V link." }, 400);
+            const sameOriginUploaded = video.origin === new URL(request.url).origin && video.pathname.startsWith("/api/media/remy-travels/videos/");
+            if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !directVideo && !sameOriginUploaded)) return json({ error: "Use an uploaded REMY video file or a public HTTPS YouTube/Vimeo/direct MP4/WebM/M4V URL." }, 400);
           }
           value = raw;
         } else value = String(data.settings[key] ?? "").slice(0, key === "homeVideoTitle" ? 160 : 3000);
@@ -794,9 +795,23 @@ if (path === "media/upload" && method === "POST") {
  if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose an image file."},400);
  const type=file.type||"";
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
- if (!img) return json({error:"Only photo uploads are supported. Add a public Instagram Reel or video URL in the tour editor instead."},415);
- if(file.size<16 || file.size>26214400) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
+ const video=["video/mp4","video/webm","video/x-m4v"].includes(type);
+ if (!img && !video) return json({error:"Upload a supported image or MP4/WebM video file. For best compatibility use MP4 (H.264)."},415);
+ if(video && (!env.MEDIA || file.size>100*1024*1024)) return json({error:!env.MEDIA?"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first.":"Video is too large (maximum 100 MB)."},video?(!env.MEDIA?503:413):415);
+ if(img && (file.size<16 || file.size>26214400)) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
+ if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
  const bytes=new Uint8Array(await file.arrayBuffer());
+ if(video){
+  const isMp4=type==="video/mp4"||type==="video/x-m4v";
+  const isWebm=type==="video/webm";
+  const signature=isMp4?String.fromCharCode(...bytes.slice(4,8))==="ftyp":isWebm?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:false;
+  if(!signature)return json({error:"The file contents do not match the selected video type."},415);
+  const extension=isWebm?"webm":"mp4";
+  const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
+  await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:isWebm?"video/webm":"video/mp4",cacheControl:"public, max-age=31536000, immutable"}});
+  const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
+ }
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
  const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
   type==="image/png"?bytes[0]===0x89&&ascii(1,4)==="PNG":
@@ -829,7 +844,7 @@ if (path === "media/upload" && method === "POST") {
   return json({ok:true,key:id,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-d1"},201);
  }
 
- return json({error:"Video file uploads need object storage. Paste a public HTTPS video URL in the Video URL field; photo uploads work without an external storage account."},503);
+ return json({error:"Photo storage is not configured."},503);
 }
 if (path === "tours/import" && method === "POST") {
     const data = await body(request);
