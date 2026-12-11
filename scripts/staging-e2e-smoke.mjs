@@ -46,8 +46,15 @@ try {
 
   async function submitBooking(language, marker, mode = "group") {
     await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-    await page.locator("#lang").evaluate((el, code) => { el.value = code; el.dispatchEvent(new Event("change", { bubbles: true })); }, language);
-    await page.waitForFunction(code => document.documentElement.lang === code, language);
+    if (language !== "en") throw new Error("Public booking smoke tests must use the temporary English-only release.");
+    await page.waitForFunction(() => document.documentElement.lang === "en");
+    if (await page.locator(".language-switcher, #lang, [data-language]").count()) {
+      const visibleLanguageControls = await page.locator(".language-switcher, #lang, [data-language]").evaluateAll(nodes => nodes.filter(node => {
+        const style = getComputedStyle(node);
+        return style.display !== "none" && style.visibility !== "hidden" && node.getBoundingClientRect().width > 0;
+      }).length);
+      if (visibleLanguageControls) throw new Error("Non-English public language controls must remain hidden.");
+    }
     const selector = mode === "private" ? "#privateCards [data-private-tour-id]" : "#cards [data-tour-id]";
     await page.waitForSelector(selector, { timeout: 15000 });
     await page.locator(selector).first().click();
@@ -73,9 +80,8 @@ try {
     if (parsed.origin !== "https://wa.me" || parsed.pathname !== "/201554185751") throw new Error(language + " WhatsApp destination incorrect.");
     const message = parsed.searchParams.get("text") || "";
     if (!message.includes(reference) || !message.includes(marker)) throw new Error(language + " WhatsApp message missing booking details.");
-    if (language === "ar" && !message.includes("مرحباً")) throw new Error("Arabic WhatsApp message is not localized.");
-    if (language === "en" && !message.includes("Hello REMY TRAVELS Team")) throw new Error("English WhatsApp message is not localized.");
-    const expectedType = language === "ar" ? (mode === "private" ? "نوع الحجز: رحلة خاصة" : "نوع الحجز: رحلة جماعية") : "Booking type: " + (mode === "private" ? "Private" : "Group");
+    if (!message.includes("Hello REMY TRAVELS Team")) throw new Error("English WhatsApp message is not localized.");
+    const expectedType = "Booking type: " + (mode === "private" ? "Private" : "Group");
     if (!message.includes(expectedType)) throw new Error(language + " WhatsApp booking type incorrect.");
     const order = await page.locator("#bookingConfirmation").evaluate(root => ["bookingConfirmationCode","bookingWhatsAppLink","bookingTrackLink"].map(id => Array.from(root.querySelectorAll("*")).findIndex(n => n.id === id)));
     if (!(order[0] >= 0 && order[1] > order[0] && order[2] > order[1])) throw new Error("Confirmation elements are in the wrong order.");
@@ -89,8 +95,8 @@ try {
     bookings.push({ language, reference, marker });
   }
 
-  await submitBooking("en", "REMY STAGING E2E EN");
-  await submitBooking("ar", "REMY STAGING E2E AR", "private");
+  await submitBooking("en", "REMY STAGING E2E EN GROUP");
+  await submitBooking("en", "REMY STAGING E2E EN PRIVATE", "private");
   const invalid = await page.request.get(base + "/api/booking-track?reference=RT-INVALID-REFERENCE-12345");
   if (invalid.status() !== 404) throw new Error("Unknown booking reference should return HTTP 404.");
   const protectedResponse = await page.request.get(base + "/api/bookings");
@@ -126,7 +132,7 @@ try {
   const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   if (dimensions.document > dimensions.viewport + 8) throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(dimensions));
 
-  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks: ["health and isolated D1","57-page × seven-locale coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English and Arabic booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates","mobile horizontal overflow"], localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
+  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks: ["health and isolated D1","57-page × seven-locale coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates","mobile horizontal overflow"], localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
 } catch (error) {
   failures.push(error?.stack || String(error));
 } finally {
