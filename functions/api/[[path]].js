@@ -526,12 +526,35 @@ export async function onRequest({ request, env }) {
     if (!env.MEDIA) return json({error:"Media storage is not configured."},503);
     const key=decodeURIComponent(path.slice(6));
     if (!key || key.includes("..") || key.startsWith("/")) return json({error:"Invalid media key."},400);
-    const object=await env.MEDIA.get(key);
-    if (!object) return json({error:"Media not found."},404);
+    const rangeHeader=request.headers.get("Range");
+    let object;
+    let status=200;
     const headers=new Headers(corsHeaders);
+    if(rangeHeader){
+      const match=rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+      if(!match)return new Response(null,{status:416,headers:{"Content-Range":"bytes */*"}});
+      const sizeObject=await env.MEDIA.head(key);
+      if(!sizeObject)return json({error:"Media not found."},404);
+      const total=sizeObject.size;
+      let start=match[1]?Number(match[1]):Math.max(0,total-Number(match[2]||0));
+      let end=match[2]&&match[1]?Number(match[2]):total-1;
+      if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start>=total)return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+total}});
+      end=Math.min(end,total-1);
+      object=await env.MEDIA.get(key,{range:{offset:start,length:end-start+1}});
+      if(!object)return json({error:"Media not found."},404);
+      headers.set("Content-Range","bytes "+start+"-"+end+"/"+total);
+      headers.set("Content-Length",String(end-start+1));
+      status=206;
+    }else{
+      object=await env.MEDIA.get(key);
+      if(!object)return json({error:"Media not found."},404);
+      headers.set("Content-Length",String(object.size));
+    }
     headers.set("Content-Type",object.httpMetadata?.contentType||"application/octet-stream");
+    headers.set("Accept-Ranges","bytes");
     headers.set("Cache-Control","public, max-age=31536000, immutable");
-    return new Response(object.body,{headers});
+    headers.set("X-Content-Type-Options","nosniff");
+    return new Response(object.body,{status,headers});
   }
 
   if (path === "pages" && method === "GET") {
