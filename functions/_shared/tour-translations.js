@@ -106,7 +106,7 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
       const messages = [
         {role:"system",content:attempt === 2
           ? "Return valid JSON only. Rebuild the translation as one object keyed by the exact requested locale. Include exactly four non-empty string fields: title, description, intro, body. No markdown, comments, or extra text. Preserve all source facts."
-          : "Translate the source into the requested locale. Output exactly one valid JSON object and nothing else, shaped as {\\"locale-code\\":{\\"title\\":\\"...\\",\\"description\\":\\"...\\",\\"intro\\":\\"...\\",\\"body\\":\\"...\\"}}. Use the exact locale code. Keep each field concise and factual."},
+          : "Translate the source into the requested locale. Return exactly one valid JSON object, with the exact requested locale code as its only top-level key. Its value must contain four concise, non-empty string fields: title, description, intro, and body. Do not use markdown or add commentary. Preserve all source facts."},
         {role:"user",content:attempt === 2
           ? JSON.stringify({requested_locale:batch[0],invalid_previous_output:lastRaw.slice(0,9000),instruction:"Repair syntax and return the same translation as valid JSON only."})
           : JSON.stringify({...prompt,output_constraints:{one_locale_only:true,concise:true,valid_json_only:true,no_extra_keys:true}})}
