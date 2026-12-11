@@ -699,6 +699,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';
           media.setAttribute('aria-label','REMY TRAVELS featured film');
           media.setAttribute('controlsList','nodownload');
+          media.addEventListener('loadedmetadata',()=>videoPlayer.classList.toggle('is-portrait',media.videoHeight>media.videoWidth),{once:true});
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
           videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(media);videoSection.hidden=false;
         }
