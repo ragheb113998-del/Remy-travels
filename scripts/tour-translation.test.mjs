@@ -95,7 +95,7 @@ test("falls back to a second Workers AI model when the primary returns an empty 
   const ai = {
     async run(model, options) {
       models.push(model);
-      if (model === "@cf/google/gemma-4-26b-a4b-it") {
+      if (model === "@cf/meta/llama-3.1-8b-instruct") {
         return { choices: [{ finish_reason: "stop", message: { content: null, refusal: null } }] };
       }
       const prompt = JSON.parse(options.messages[1].content);
