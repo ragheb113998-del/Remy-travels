@@ -1,16 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-labelledby="title desc">
-<title id="title">REMY TRAVELS — Sinai &amp; Beyond</title><desc id="desc">A modern monogram of a desert ridge meeting a Red Sea wave, with the REMY TRAVELS wordmark.</desc>
-<defs><linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5bd8b"/><stop offset="1" stop-color="#b96848"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#276c6a"/><stop offset="1" stop-color="#102b2d"/></linearGradient></defs>
-<g transform="translate(8 8)">
- <path d="M18 125 68 75 91 93 135 37 177 86 205 59 252 125" fill="none" stroke="url(#copper)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M43 125q57-20 108 0t108 0" fill="none" stroke="url(#sea)" stroke-width="8" stroke-linecap="round"/>
- <path d="M43 143q57-20 108 0t108 0" fill="none" stroke="#9bc7bd" stroke-width="4" stroke-linecap="round"/>
- <path d="M35 28C94-9 189-4 238 35" fill="none" stroke="#c17d55" stroke-width="3" stroke-linecap="round" opacity=".9"/>
- <circle cx="212" cy="22" r="7" fill="#e2bd87"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" role="img" aria-labelledby="title desc">
+<title id="title">REMY TRAVELS — Sinai &amp; Beyond</title>
+<desc id="desc">A distinctive Sinai and Red Sea travel emblem with desert mountains, rising sun, palm, camel, hiker, sailboat and waves, paired with the REMY TRAVELS wordmark.</desc>
+<defs>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4d69a"/><stop offset="1" stop-color="#c98243"/></linearGradient>
+ <linearGradient id="mount" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8a36d"/><stop offset="1" stop-color="#8d583d"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2d7776"/><stop offset="1" stop-color="#123b3b"/></linearGradient>
+</defs>
+<g transform="translate(10 7)">
+ <circle cx="137" cy="88" r="68" fill="url(#sun)"/>
+ <path d="M14 165 76 91 103 119 151 48 190 100 219 73 275 165Z" fill="url(#mount)"/>
+ <path d="m76 91 27 28 48-71 39 52 29-27 56 92H14Z" fill="none" stroke="#f4d8aa" stroke-width="3" opacity=".75"/>
+ <path d="M17 165q65-18 129 0t130 0" fill="none" stroke="#f0c27e" stroke-width="5"/>
+ <path d="M18 180q62-16 126 0t130 0" fill="none" stroke="url(#sea)" stroke-width="12" stroke-linecap="round"/>
+ <path d="M30 194q58-13 114 0t116 0" fill="none" stroke="#8ec1b7" stroke-width="5" stroke-linecap="round"/>
+ <!-- palm silhouette -->
+ <path d="M48 157q8-44 3-85" stroke="#173a35" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M51 76Q20 40 7 57q27 1 44 25Q29 45 22 26q24 12 34 46Q59 34 82 18q-10 28-25 54Q82 43 105 44 84 67 57 78q31-12 54 2-31 5-59 1Z" fill="#173a35"/>
+ <!-- traveler and camel silhouettes -->
+ <circle cx="207" cy="121" r="7" fill="#173a35"/><path d="M203 129 197 151 205 154 211 134 217 151 223 150 216 128Z" fill="#173a35"/>
+ <path d="M230 145q-4-14 7-18 7-3 12 3l8 1 5-8 5 2-3 13-12 2-6 16h-5l1-15-8 1-5 14h-5l2-15Z" fill="#173a35"/>
+ <path d="M249 132q5-12 14-8l7 8 9 1 2 7-8 1-5-5-7 2-2 13h-5l-1-11-6 12h-5l5-15Z" fill="#173a35"/>
+ <!-- sailboat -->
+ <path d="M226 172h48q-8 13-25 13-16 0-23-13Z" fill="#f8f3e7"/>
+ <path d="M249 120v51l-19-1Z" fill="#f8f3e7"/><path d="M253 129v42l20-1Z" fill="#d6b77d"/>
+ <path d="M8 212H286" stroke="#c28a56" stroke-width="2" opacity=".8"/>
 </g>
-<g transform="translate(292 0)">
- <text x="0" y="101" fill="#102b2d" font-family="Georgia,'Times New Roman',serif" font-size="91" font-weight="600" letter-spacing="5">REMY</text>
- <path d="M4 119H355" stroke="url(#copper)" stroke-width="2.5"/>
- <text x="7" y="151" fill="#276c6a" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="11">TRAVELS</text>
- <text x="8" y="169" fill="#687878" font-family="Arial,sans-serif" font-size="9" letter-spacing="3.4">SINAI  &amp;  BEYOND</text>
+<g transform="translate(322 0)">
+ <text x="0" y="121" fill="#123b3b" font-family="Georgia,'Times New Roman',serif" font-size="100" font-weight="600" letter-spacing="5">REMY</text>
+ <path d="M4 141H418" stroke="#c58b55" stroke-width="3"/>
+ <text x="7" y="183" fill="#b67b45" font-family="Arial,sans-serif" font-size="39" font-weight="700" letter-spacing="13">TRAVELS</text>
+ <text x="9" y="210" fill="#426564" font-family="Arial,sans-serif" font-size="15" letter-spacing="7">SINAI &amp; BEYOND</text>
 </g></svg>
