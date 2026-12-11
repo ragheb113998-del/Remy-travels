@@ -114,7 +114,7 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
       const messages = [
         {role:"system",content:"You are a careful travel-content translator. Return valid JSON only, with exactly one top-level key: the requested locale code. Its value must contain exactly four non-empty string fields: title, description, intro, body. No markdown or commentary. Preserve every source fact, price, currency, number, date, time and duration exactly."},
         {role:"user",content:JSON.stringify(repair
-          ? {requested_locale:batch[0],source_content:prompt.source_content,previous_output:lastRaw.slice(0,6500),validation_error:lastProblem,instruction:"Regenerate the complete translation from source_content. Do not merely repeat the previous output. Return the exact required JSON shape."}
+          ? {...prompt,requested_locale:batch[0],target_languages:batch,source_content:prompt.source_content,previous_output:lastRaw.slice(0,6500),validation_error:lastProblem,instruction:"Regenerate the complete translation from source_content. Do not merely repeat the previous output. Return the exact required JSON shape."}
           : {...prompt,output_constraints:{one_locale_only:true,exact_top_level_key:batch[0],exact_fields:["title","description","intro","body"],all_fields_non_empty:true,concise:true,valid_json_only:true}})}
       ];
       const result = await ai.run("@cf/google/gemma-4-26b-a4b-it", {
