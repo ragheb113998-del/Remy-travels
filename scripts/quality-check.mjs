@@ -59,7 +59,10 @@ const adminSource=read(path.join(root,'admin.html'));
 if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.includes('path.startsWith("media/d1/")')||!apiSource.includes('provider:"cloudflare-d1"'))failures.push('First-party D1 photo storage and public media delivery must be available');
 if(!adminSource.includes('async function optimizeTourImage')||!adminSource.includes('async function uploadTourImage'))failures.push('Admin photo uploads must optimize images and use the first-party media API');
 if(adminSource.includes('upload.imagekit.io')||adminSource.includes('uploadToImageKit'))failures.push('Admin photo uploads must not depend on the rejected ImageKit provider');
-if(!adminSource.includes('Paste a public HTTPS video URL'))failures.push('Admin video management must provide the supported public URL workflow');
+if(!adminSource.includes('Paste a public Instagram Reel or video URL'))failures.push('Admin video management must provide the supported Instagram link workflow');
+const mediaUploadRoute=apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload));
+if(!mediaUploadRoute.includes('Only photo uploads are supported')||mediaUploadRoute.includes('"video/mp4"'))failures.push('Media upload API must accept photos only; videos must use external Instagram links');
+if(!adminSource.includes('id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"'))failures.push('Media Library must expose photo uploads only');
 const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
 if(!adminSource.includes("api('tours/manage')")||!adminSource.includes("o.value='tour-'+tour.slug"))failures.push('REMY Studio CMS must populate every tour from the live catalogue');
 if(!['cmsPage','cmsLanguage','cmsStatus','cmsTitle','cmsDescription','cmsIntro','cmsBody'].every(id=>adminSource.includes('id="'+id+'"')))failures.push('REMY Studio CMS page and translation editor is incomplete');
@@ -67,15 +70,16 @@ if(!adminSource.includes("api('pages/manage',{method:'PUT'"))failures.push('REMY
 if(!i18nSource.includes("tourMatch?'tour-'")||!i18nSource.includes("lang='+encodeURIComponent(lang)")||!i18nSource.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"))failures.push('Public page language rendering must cover tour pages and Arabic RTL');
 if(!i18nSource.includes("apply(initial)"))failures.push('Public site must load the configured default language and published English CMS content');
 const localeHomepage=read(path.join(root,'index.html'));
-const requiredLocales=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
+const requiredLocales=['en'];
+if(!i18nSource.includes("const supported=['en']"))failures.push('Public website must be restricted to English until localization is complete');
+if(!localeHomepage.includes('.language-switcher{display:none!important}'))failures.push('Non-English public language picker must remain hidden during the English-only release');
 for(const locale of requiredLocales){
  if(!apiSource.includes('"'+locale+'"'))failures.push('API language allowlist missing '+locale);
  if(!i18nSource.includes("'"+locale+"'"))failures.push('Public language switcher missing '+locale);
  if(!localeHomepage.includes('data-language="'+locale+'"'))failures.push('Homepage language menu missing '+locale);
  if(!adminSource.includes('value="'+locale+'"'))failures.push('Admin translation editor missing '+locale);
 }
-if(!localeHomepage.includes("lt:['🇱🇹','LT']")||!localeHomepage.includes("mt:['🇲🇹','MT']"))failures.push('Lithuanian and Maltese language flags must be mapped');
-if(!adminSource.includes("['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'].map(lang=>"))failures.push('Admin translation status must cover all requested languages');
+if(!adminSource.includes("['en','ar','ru','pl','fr','es','de'].map(lang=>"))failures.push('Admin translation status must cover all seven requested languages');
 
 
 const currencySource=read(path.join(root,'assets/remy-currency.js'));
@@ -157,7 +161,7 @@ const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
 const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
-const localeList=['en','ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt'];
+const localeList=['en','ar','ru','pl','fr','es','de'];
 if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
 if(guides.length!==4)failures.push('Expected the guide hub plus three guide articles; found '+guides.length);
 if(!apiSource.includes('if (status === "published" && !pageBody)'))failures.push('CMS must reject publishing a translation without its full body');
@@ -165,7 +169,7 @@ if(!apiSource.includes('path === "pages/coverage" && method === "GET"'))failures
 if(!apiSource.includes('expected_cell_count: pages.length')||!apiSource.includes('coverage_status')||!apiSource.includes('translation_mode'))failures.push('Translation coverage must return the complete page × locale matrix with explicit source and translation states');
 if(!apiSource.includes('expected_page_count: pageKeys.length')||!apiSource.includes('"tour-white"'))failures.push('Translation coverage must include all 52 tour pages, four guides and homepage');
 if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures.push('Translation coverage must report the number of stored CMS records');
-if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all 14 supported languages');
+if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API locale allowlist must cover all seven supported languages');
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
 

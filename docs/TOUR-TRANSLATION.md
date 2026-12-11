@@ -2,7 +2,7 @@
 
 ## Behaviour
 
-When an administrator creates or edits a tour, the admin interface requests 13 non-English language drafts through the protected `POST /api/translations/tour` endpoint. English remains the source language. The supported locales are Arabic, Russian, Polish, French, Italian, German, Spanish, Lithuanian, Simplified Chinese, Korean, Japanese, Dutch, and Maltese.
+When an administrator creates or edits a tour, the admin interface requests six non-English language drafts through the protected `POST /api/translations/tour` endpoint. English remains the source language. The supported locales are Arabic, Russian, Polish, French, Spanish, and German.
 
 - AI output is saved as `draft`; it is never published automatically.
 - The source tour's EUR price and duration must remain exact in each generated body.

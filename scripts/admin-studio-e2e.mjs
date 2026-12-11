@@ -1,0 +1,106 @@
+import { chromium } from "playwright";
+
+const base=String(process.env.REMY_STAGING_URL||"").replace(/\/$/,"");
+const password=String(process.env.REMY_STAGING_ADMIN_PASSWORD||"");
+if(!base||!password)throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PASSWORD are required.");
+
+const browser=await chromium.launch({headless:true});
+const failures=[];
+let tempTourId=null;
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ page.on("pageerror",e=>failures.push("Browser error: "+e.message));
+ const healthResponse=await page.request.get(base+"/api/health");
+ if(!healthResponse.ok())throw new Error("Staging health endpoint failed.");
+ const health=await healthResponse.json();
+ if(health.databaseReachable!==true)throw new Error("Staging D1 is not reachable.");
+
+ await page.goto(base+"/admin.html",{waitUntil:"domcontentloaded"});
+ await page.locator("#password").fill(password);
+ await page.locator('#loginForm button[type="submit"]').click();
+ await page.waitForFunction(()=>!document.getElementById("dashboard")?.classList.contains("hidden"),null,{timeout:15000});
+
+ for(const key of ["overview","tours","bookings","services","pages","settings","media","ai","appearance"]){
+  if(!(await page.locator('[data-page="'+key+'"]').count()))throw new Error("Admin navigation is missing "+key+".");
+ }
+ await page.locator('[data-page="media"]').click();
+ await page.locator("#mediaGrid").waitFor({state:"visible"});
+ await page.locator('[data-page="ai"]').click();
+ if(!(await page.locator("#aiBindingStatus").count()))throw new Error("AI Studio status indicator is missing.");
+ // The public release is English-only. Translation inference for six unused locales
+ // is intentionally excluded from release-blocking E2E checks.
+ await page.locator('[data-page="appearance"]').click();
+ await page.locator('[data-theme="midnight"]').click();
+ const themeApplied=await page.locator("#themeStatus").innerText();
+ if(!themeApplied.includes("saved"))throw new Error("Dashboard theme preset did not apply/save.");
+ await page.locator("#resetDashColors").click();
+
+ const api=async(path,method="GET",body)=>{
+  const response=await page.evaluate(async({path,method,body})=>{
+   const init={method,credentials:"same-origin",headers:body instanceof FormData?{}:{"Content-Type":"application/json"}};
+   if(body!==undefined)init.body=body instanceof FormData?body:JSON.stringify(body);
+   init.signal=AbortSignal.timeout(90000);
+   const r=await fetch("/api/"+path,init);
+   return {status:r.status,data:await r.json().catch(()=>({}))};
+  },{path,method,body});
+  return response;
+ };
+
+ const slug="studio-e2e-"+Date.now().toString(36);
+ const created=await api("tours","POST",{slug,name:"REMY Studio Automated Test",description:"Temporary isolated staging test experience for admin CRUD validation.",price:"€1 / person",duration:"Test only",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
+ if(created.status!==201||!created.data.id)throw new Error("Tour create test failed: HTTP "+created.status+" "+JSON.stringify(created.data));
+ tempTourId=created.data.id;
+
+ const updated=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
+ if(updated.status!==200)throw new Error("Tour update test failed: HTTP "+updated.status);
+ const listed=await api("tours/manage");
+ const testTour=listed.data.tours?.find(t=>t.id===tempTourId);
+ if(!testTour||testTour.name!=="REMY Studio Automated Test Updated")throw new Error("Updated tour was not returned by management list.");
+
+ const visibility=await api("tours/"+tempTourId+"/visibility","PATCH",{active:true});
+ if(visibility.status!==200||visibility.data.active!==true)throw new Error("Tour visibility toggle test failed.");
+
+ const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j9ioAAAAASUVORK5CYII=","base64");
+ const upload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-studio-smoke.png",mimeType:"image/png",buffer:png}}});
+ const uploadData=await upload.json().catch(()=>({}));
+ if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+JSON.stringify(uploadData));
+ const videoUpload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-video-smoke.mp4",mimeType:"video/mp4",buffer:Buffer.from("REMY VIDEO UPLOAD MUST BE REJECTED")}}});
+ const videoUploadData=await videoUpload.json().catch(()=>({}));
+ if(videoUpload.status()!==415||!String(videoUploadData.error||"").includes("Only photo uploads are supported"))throw new Error("Video upload was not rejected as required: HTTP "+videoUpload.status()+" "+JSON.stringify(videoUploadData));
+ const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
+ const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:instagramUrl,private_pricing:[]});
+ if(withMedia.status!==200)throw new Error("Attaching uploaded media to a tour failed.");
+ const mediaList=await api("tours/manage");
+ const savedMediaTour=mediaList.data.tours?.find(t=>t.id===tempTourId);
+ if(savedMediaTour?.video_url!==instagramUrl)throw new Error("Instagram video link was not saved and returned exactly.");
+ const mediaRead=await page.context().request.get(uploadData.url);
+ if(!mediaRead.ok())throw new Error("Uploaded media URL did not return a successful response: HTTP "+mediaRead.status());
+
+ const locale=await page.evaluate(()=>({htmlLang:document.documentElement.lang,languagePicker:document.querySelector(".language-switcher")}));
+ if(locale.htmlLang!=="en")throw new Error("Admin/public shell must remain English-only; detected lang="+locale.htmlLang);
+
+ const deleted=await api("tours/"+tempTourId,"DELETE");
+ if(deleted.status!==200)throw new Error("Temporary staging tour cleanup failed.");
+ tempTourId=null;
+
+ console.log(JSON.stringify({ok:true,environment:"isolated-staging",siteLanguage:"en",checks:[
+  "Admin navigation and media/AI/appearance workspaces",
+  "Dashboard theme preset and reset",
+  "Tour create, update, list, visibility and delete",
+  "Real image upload, URL delivery and tour media attachment",
+  "Video file rejection and Instagram Reel URL persistence",
+  "English-only release shell; non-English translation inference is not release-blocking"
+ ],mediaProvider:uploadData.provider},null,2));
+}catch(error){failures.push(error?.stack||String(error))}
+finally{
+ if(tempTourId!==null){
+  try{await pageCleanup(tempTourId)}catch(error){failures.push("Temporary test tour cleanup failed: "+error.message)}
+ }
+ await browser.close();
+}
+async function pageCleanup(id){
+ const page=browser.contexts()[0]?.pages()[0];
+ if(!page)return;
+ await page.evaluate(async id=>fetch("/api/tours/"+id,{method:"DELETE",credentials:"same-origin"}),id);
+}
+if(failures.length){for(const failure of failures)console.error(failure);process.exit(1)}

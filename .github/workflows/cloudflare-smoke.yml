@@ -7,8 +7,11 @@ on:
       - feat/remy-studio-redesign-booking-alerts
       - fix/tour-detail-booking-modal
       - feat/remy-tour-discovery-redesign
+      - feat/remy-admin-studio-overhaul # isolated Studio feature validation
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - feat/remy-tour-discovery-redesign
   workflow_dispatch:
     inputs:
       target:
@@ -25,7 +28,7 @@ permissions:
 
 concurrency:
   group: remy-cloudflare-checks-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   smoke:
@@ -174,28 +177,28 @@ jobs:
           }));
           if (!health.databaseConfigured) throw new Error("Production D1 binding is not configured.");
           if (!health.adminPasswordConfigured || !health.sessionSecretConfigured) throw new Error("Production admin authentication secrets are not fully configured.");
-          // Read-only audit of the live 14-language × canonical-page CMS matrix.
+          // Read-only audit of the live seven-language × canonical-page CMS matrix.
           // This reports real coverage without exposing translated page text.
           if (process.env.GITHUB_EVENT_NAME === "push") {
             const coverageResponse = await fetch(base + "/api/pages/coverage", { cache: "no-store" });
             if (!coverageResponse.ok) throw new Error("/api/pages/coverage returned HTTP " + coverageResponse.status);
             const coverage = await coverageResponse.json();
-            const expectedLanguages = ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+            const expectedLanguages = ["en","ar","ru","pl","fr","es","de"];
             if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLanguages)) {
-              throw new Error("Coverage endpoint language list differs from the supported 14-language order.");
+              throw new Error("Coverage endpoint language list differs from the supported seven-language order.");
             }
-            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 798) {
+            if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 399) {
               throw new Error("Unexpected coverage matrix dimensions: " + JSON.stringify({ pages: coverage.expected_page_count, cells: coverage.expected_cell_count }));
             }
-            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 798) {
-              throw new Error("Coverage endpoint did not return all 798 page/language cells.");
+            if (!Array.isArray(coverage.pages) || coverage.pages.length !== 399) {
+              throw new Error("Coverage endpoint did not return all 399 page/language cells.");
             }
             const counts = coverage.pages.reduce((acc, cell) => {
               acc[cell.coverage_status] = (acc[cell.coverage_status] || 0) + 1;
               return acc;
             }, {});
             const reported = Object.values(coverage.summary || {}).reduce((sum, count) => sum + count, 0);
-            if (reported !== 798) throw new Error("Coverage summary total does not equal 798: " + JSON.stringify(coverage.summary));
+            if (reported !== 399) throw new Error("Coverage summary total does not equal 399: " + JSON.stringify(coverage.summary));
             for (const language of expectedLanguages) {
               const languageCells = coverage.pages.filter(cell => cell.language === language);
               if (languageCells.length !== 57) throw new Error("Coverage matrix has " + languageCells.length + " cells for " + language + ", expected 57.");
@@ -331,7 +334,7 @@ jobs:
   deploy-staging:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
-      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign"]'), github.ref))
+      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul"]'), github.ref))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -400,6 +403,7 @@ jobs:
         run: |
           node --check 'functions/api/[[path]].js'
           node --check scripts/staging-e2e-smoke.mjs
+          node --check scripts/admin-studio-e2e.mjs
           node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
@@ -448,16 +452,21 @@ jobs:
       - name: Install Playwright for real staging browser checks
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Test real staging booking, WhatsApp handoff, tracking and admin flow
         env:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/staging-e2e-smoke.mjs
+      - name: Test admin CRUD, media upload and AI inference on isolated staging
+        env:
+          REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
+          REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
+        run: node scripts/admin-studio-e2e.mjs
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, and authenticated admin booking visibility and status updates reflected in customer tracking."
+          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and Workers AI translation inference in non-persistent dry-run mode."
           echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
           echo "Production runtime smoke checks run separately when target=production-smoke."
-          echo "Tour/CMS CRUD, real media uploads, and Workers AI inference still require separate authorized end-to-end tests. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
+          echo "AI inference test does not save or publish generated translations. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."

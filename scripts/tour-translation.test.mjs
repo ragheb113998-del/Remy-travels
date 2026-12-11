@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createTourTranslationDrafts } from "../functions/_shared/tour-translations.js";
 
-const languages = ["ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+const languages = ["ar","ru","pl","fr","es","de"];
 const source = {
   name: "Blue Hole Test Expedition",
   slug: "blue-hole-test-expedition",
@@ -70,7 +70,7 @@ function fakeAi({ omit = null, badPrice = false } = {}) {
   return {
     calls,
     async run(model, options) {
-      assert.equal(model, "@cf/google/gemma-4-26b-a4b-it");
+      assert.ok(["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b"].includes(model));
       const prompt = JSON.parse(options.messages[1].content);
       calls.push(prompt.target_languages);
       return {
@@ -89,15 +89,43 @@ function fakeAi({ omit = null, badPrice = false } = {}) {
   };
 }
 
-test("creates all 13 non-English languages as drafts only", async () => {
+test("falls back to a second Workers AI model when the primary returns an empty response", async () => {
+  const { db, rows, meta } = fakeDb();
+  const models = [];
+  const ai = {
+    async run(model, options) {
+      models.push(model);
+      if (model === "@cf/google/gemma-4-26b-a4b-it") {
+        return { choices: [{ finish_reason: "stop", message: { content: null, refusal: null } }] };
+      }
+      const prompt = JSON.parse(options.messages[1].content);
+      return {
+        response: JSON.stringify(Object.fromEntries(prompt.target_languages.map(language => [language, {
+          title: language + " Blue Hole",
+          description: language + " includes lunch and transfers",
+          intro: language + " introduction",
+          body: language + " €35 · " + source.duration + " · 08:30 · 17:00 · lunch · hotel transfers · mask · life jacket"
+        }])))
+      };
+    }
+  };
+  const result = await createTourTranslationDrafts(db, ai, source, validPageKey);
+  assert.equal(result.generated, 6);
+  assert.equal(rows.size, 6);
+  assert.equal(meta.size, 6);
+  assert.ok(models.includes("@cf/google/gemma-4-26b-a4b-it"));
+  assert.ok(models.includes("@cf/qwen/qwen3.8-27b"));
+});
+
+test("creates all six supported non-English languages as drafts only", async () => {
   const { db, rows, meta } = fakeDb();
   const ai = fakeAi();
   const result = await createTourTranslationDrafts(db, ai, source, validPageKey);
-  assert.equal(result.generated, 13);
+  assert.equal(result.generated, 6);
   assert.deepEqual(new Set(result.languages), new Set(languages));
-  assert.equal(rows.size, 13);
+  assert.equal(rows.size, 6);
   assert.ok([...rows.values()].every(row => row.status === "draft"));
-  assert.equal(meta.size, 13);
+  assert.equal(meta.size, 6);
   assert.ok(ai.calls.length >= 1);
 });
 
@@ -117,7 +145,7 @@ test("preserves published, legacy and manually edited translations", async () =>
   assert.equal(rows.get("ru").title, "Legacy Russian");
   assert.equal(rows.get("fr").body, "Edited by a human");
   assert.equal(rows.get("it").status, "draft");
-  assert.notEqual(rows.get("it").title, "Old Italian");
+  assert.equal(rows.get("it").title, "Old Italian"); // Unsupported legacy locale is left untouched.
   assert.equal(result.preserved_manual, 3);
 });
 
@@ -129,7 +157,7 @@ test("retranslates only tracked generated drafts after source changes", async ()
   }]);
   const changedSource = { ...source, description: source.description + " Free drinking water included." };
   const result = await createTourTranslationDrafts(db, fakeAi(), changedSource, validPageKey);
-  assert.equal(result.generated, 13);
+  assert.equal(result.generated, 6);
   assert.notEqual(rows.get("de").title, "Old German");
   assert.equal(rows.get("de").status, "draft");
 });
@@ -137,8 +165,8 @@ test("retranslates only tracked generated drafts after source changes", async ()
 test("saves nothing when any language field is missing", async () => {
   const { db, rows, meta } = fakeDb();
   await assert.rejects(
-    createTourTranslationDrafts(db, fakeAi({ omit: "ja" }), source, validPageKey),
-    /Incomplete AI response for ja/
+    createTourTranslationDrafts(db, fakeAi({ omit: "es" }), source, validPageKey),
+    /AI response for es failed JSON\/schema validation/
   );
   assert.equal(rows.size, 0);
   assert.equal(meta.size, 0);
@@ -177,7 +205,7 @@ test("compare-and-swap preserves a human edit made while AI generation is runnin
   assert.equal(rows.get("de").body, "Human revised body; preserve this");
   assert.equal(meta.get("de").generated_hash, await rowHash(originalContent));
   assert.equal(meta.get("de").source_hash, "old-source");
-  assert.equal(result.generated, 12);
+  assert.equal(result.generated, 5);
   assert.equal(result.skipped_concurrent, 1);
   assert.ok(!result.languages.includes("de"));
 });
