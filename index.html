@@ -697,7 +697,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           let media=null;
           let isInstagram=false;
           if(host==='instagram.com'){
-            const match=videoUrl.pathname.match(/^\\/(reel|p|tv)\\/([A-Za-z0-9_-]{5,20})\\/?$/i);
+            const match=videoUrl.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]{5,20})\/?$/i);
             if(match){isInstagram=true;media=document.createElement('iframe');media.src='https://www.instagram.com/'+match[1].toLowerCase()+'/'+match[2]+'/embed/';media.title='REMY TRAVELS Instagram reel';media.loading='lazy';media.referrerPolicy='strict-origin-when-cross-origin';media.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';media.allowFullscreen=true;}
           }else if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
             let id='';
