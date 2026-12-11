@@ -44,14 +44,25 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     const groupCta=page.locator('a[href*="book=blue"][href*="mode=group"]').first();
     const privateCta=page.locator('a[href*="book=blue"][href*="mode=private"]').first();
     const languageSelect=page.locator('.remy-language-control select');
-    await languageSelect.selectOption('en');
-    await page.waitForFunction(()=>document.documentElement.lang==='en');
-    if((await groupCta.textContent()).trim()!=='Check availability')errors.push(width+'px English group CTA label is misleading or untranslated');
-    if((await privateCta.textContent()).trim()!=='Request private price')errors.push(width+'px English private CTA label is incorrect');
+    const localeCta={
+     en:['Check availability','Request private price'],
+     ar:['تحقق من التوافر','اطلب سعر رحلة خاصة'],
+     ru:['Узнать о наличии мест','Запросить цену частной поездки'],
+     pl:['Sprawdź dostępność','Zapytaj o cenę wycieczki prywatnej'],
+     fr:['Vérifier les disponibilités','Demander un tarif privé'],
+     es:['Consultar disponibilidad','Solicitar precio privado'],
+     de:['Verfügbarkeit prüfen','Preis für Privattour anfragen']
+    };
+    for(const [locale,labels] of Object.entries(localeCta)){
+     await languageSelect.selectOption(locale);
+     await page.waitForFunction(code=>document.documentElement.lang===code,locale);
+     const direction=await page.locator('html').getAttribute('dir');
+     if(direction!==(locale==='ar'?'rtl':'ltr'))errors.push(width+'px '+locale+' document direction is incorrect: '+direction);
+     if((await groupCta.textContent()).trim()!==labels[0])errors.push(width+'px '+locale+' group CTA label was not localized');
+     if((await privateCta.textContent()).trim()!==labels[1])errors.push(width+'px '+locale+' private CTA label was not localized');
+    }
     await languageSelect.selectOption('ar');
     await page.waitForFunction(()=>document.documentElement.lang==='ar');
-    if((await groupCta.textContent()).trim()!=='تحقق من التوافر')errors.push(width+'px Arabic group CTA label was not localized');
-    if((await privateCta.textContent()).trim()!=='اطلب سعر رحلة خاصة')errors.push(width+'px Arabic private CTA label was not localized');
     if(width<=700){
      const mobileGroup=page.locator('.tour-mobile-actions a.group-action');
      const mobilePrivate=page.locator('.tour-mobile-actions a.private-action');
