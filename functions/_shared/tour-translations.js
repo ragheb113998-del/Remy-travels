@@ -1,4 +1,4 @@
-const LANGUAGES = ["ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+const LANGUAGES = ["ar","ru","pl","fr","es","de"];
 async function hash(value) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
   return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
