@@ -182,7 +182,7 @@ const tourSyncSource=read(path.join(root,'assets/remy-live-tour-sync.js'));
 const tourContentSource=read(path.join(root,'tour-content.js'));
 if(!tourSyncSource.includes('function buildTourEditorialGuide(tour)')||!tourSyncSource.includes('await loadEditorialContent()'))failures.push('Tour pages must build the editorial guide from approved tour content');
 if(!tourSyncSource.includes('remy-tour-editorial-faq-schema')||!tourSyncSource.includes('tour-editorial-faq-item'))failures.push('Tour editorial FAQ content and structured data are required');
-const destinationGuideKeys=[...tourContentSource.matchAll(/^([a-z0-9]+):\\{en:/gm)].map(m=>m[1]);
+const destinationGuideKeys=[...tourContentSource.matchAll(/^([a-z0-9]+):\{en:/gm)].map(m=>m[1]);
 if(destinationGuideKeys.length!==52)failures.push('Expected destination guide copy for all 52 tours; found '+destinationGuideKeys.length);
 for(const file of tours){const html=read(file);if(!html.includes('remy-live-tour-sync.js'))failures.push(path.relative(root,file)+': missing tour sync script for editorial guide');}
 
