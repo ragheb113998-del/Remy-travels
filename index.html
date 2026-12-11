@@ -689,19 +689,21 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const videoSection=document.getElementById('remy-home-video');
     const videoPlayer=document.getElementById('remy-home-video-player');
     const videoTitle=document.getElementById('remy-home-video-title');
-    if(videoSection&&videoPlayer&&s.homeVideoEnabled===true&&typeof s.homeVideoFileUrl==='string'&&s.homeVideoFileUrl.trim()){
+    const featuredInstagramUrl=typeof s.homeVideoInstagramUrl==='string'&&s.homeVideoInstagramUrl.trim()?s.homeVideoInstagramUrl.trim():'https://www.instagram.com/reel/DgNvpxWxb9S/';
+    if(videoSection&&videoPlayer&&s.homeVideoEnabled!==false&&featuredInstagramUrl){
       try{
-        const videoUrl=new URL(s.homeVideoFileUrl.trim(),window.location.origin);
-        const sameOrigin=videoUrl.origin===window.location.origin;
-        const uploadedVideo=sameOrigin&&videoUrl.pathname.startsWith('/api/media/remy-travels/videos/');
-        if(videoUrl.protocol==='https:'&&uploadedVideo){
-          const media=document.createElement('video');
-          media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';
-          media.setAttribute('aria-label','REMY TRAVELS featured film');
-          media.setAttribute('controlsList','nodownload');
-          media.addEventListener('loadedmetadata',()=>videoPlayer.classList.toggle('is-portrait',media.videoHeight>media.videoWidth),{once:true});
+        const reelUrl=new URL(featuredInstagramUrl);
+        const instagramHost=['instagram.com','www.instagram.com','m.instagram.com'].includes(reelUrl.hostname.toLowerCase());
+        const reelMatch=reelUrl.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]+)\/?$/);
+        if(reelUrl.protocol==='https:'&&instagramHost&&!reelUrl.username&&!reelUrl.password&&reelMatch){
+          const embed=document.createElement('iframe');
+          embed.src='https://www.instagram.com/'+reelMatch[1]+'/'+reelMatch[2]+'/embed/';
+          embed.title='REMY TRAVELS featured Instagram video';
+          embed.loading='lazy';embed.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';embed.allowFullscreen=true;
+          embed.referrerPolicy='strict-origin-when-cross-origin';
+          embed.style.cssText='display:block;width:100%;max-width:540px;min-height:560px;margin:0 auto;border:0;border-radius:12px;overflow:hidden;background:#142331';
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
-          videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(media);videoSection.hidden=false;
+          videoPlayer.classList.add('is-instagram');videoPlayer.replaceChildren(embed);videoSection.hidden=false;
         }
       }catch(e){}
     }

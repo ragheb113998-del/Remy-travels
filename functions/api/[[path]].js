@@ -571,7 +571,7 @@ export async function onRequest({ request, env }) {
   if (path === "site-settings/public" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, false);
     if (cmsInitError) return cmsInitError;
-    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoFileUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoInstagramUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
@@ -707,8 +707,8 @@ export async function onRequest({ request, env }) {
     if (cmsInitError) return cmsInitError;
     const data = await body(request);
     if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
-    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoFileUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
-    await env.DB.prepare("DELETE FROM site_settings WHERE setting_key = ?").bind("homeVideoUrl").run();
+    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoInstagramUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    await env.DB.prepare("DELETE FROM site_settings WHERE setting_key IN (?,?)").bind("homeVideoUrl","homeVideoFileUrl").run();
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
         let value;
@@ -717,17 +717,16 @@ export async function onRequest({ request, env }) {
           const enabled = data.settings[key];
           if (typeof enabled !== "boolean") return json({ error: "Featured video visibility must be true or false." }, 400);
           value = enabled;
-        } else if (key === "homeVideoFileUrl") {
+        } else if (key === "homeVideoInstagramUrl") {
           const raw = String(data.settings[key] ?? "").trim();
-          if (raw.length > 1000) return json({ error: "Featured video URL is too long." }, 400);
+          if (raw.length > 1000) return json({ error: "Instagram video URL is too long." }, 400);
           if (raw) {
             let video;
-            try { video = new URL(raw); } catch { return json({ error: "Enter a valid HTTPS video URL." }, 400); }
-            const host = video.hostname.toLowerCase().replace(/^www\./, "");
-            const hostedVideo = ["youtube.com","m.youtube.com","youtu.be","vimeo.com","player.vimeo.com"].includes(host);
-            const directVideo = /\.(mp4|webm|m4v)$/i.test(video.pathname);
-            const sameOriginUploaded = video.origin === new URL(request.url).origin && video.pathname.startsWith("/api/media/remy-travels/videos/");
-            if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !directVideo && !sameOriginUploaded)) return json({ error: "Use an uploaded REMY video file or a public HTTPS YouTube/Vimeo/direct MP4/WebM/M4V URL." }, 400);
+            try { video = new URL(raw); } catch { return json({ error: "Enter a valid public Instagram Reel, post or video URL." }, 400); }
+            const host = video.hostname.toLowerCase();
+            const instagramHost = ["instagram.com","www.instagram.com","m.instagram.com"].includes(host);
+            const validPath = /^\/(reel|p|tv)\/[A-Za-z0-9_-]+\/?$/.test(video.pathname);
+            if (video.protocol !== "https:" || !instagramHost || video.username || video.password || !validPath) return json({ error: "Use a public HTTPS Instagram Reel, post or video URL." }, 400);
           }
           value = raw;
         } else value = String(data.settings[key] ?? "").slice(0, key === "homeVideoTitle" ? 160 : 3000);
