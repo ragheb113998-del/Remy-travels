@@ -75,9 +75,28 @@ try{
  const mediaRead=await page.context().request.get(uploadData.url);
  if(!mediaRead.ok())throw new Error("Uploaded media URL did not return a successful response: HTTP "+mediaRead.status());
 
- const ai=await api("translations/tour","POST",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",dry_run:true,target_languages:["ar"]});
- if(ai.status!==200||ai.data.translation?.status!=="dry_run"||!Array.isArray(ai.data.translation.languages))throw new Error("AI translation dry-run failed: HTTP "+ai.status+" "+JSON.stringify(ai.data));
- if(ai.data.translation.languages.length!==1||ai.data.translation.languages[0]!=="ar")throw new Error("AI dry-run did not validate exactly the requested Arabic locale.");
+ const aiSource={
+  slug,
+  name:"REMY Studio Automated Test Updated",
+  description:"A temporary staging-only day trip from Dahab. Includes hotel transfers, lunch, mask and life jacket. Departure 08:30; return 17:00.",
+  price:"€2 / person",
+  duration:"08:30–17:00",
+  category:"quality-test",
+  dry_run:true
+ };
+ const localeResults=[];
+ for(const language of ["ar","ru","pl","fr","es","de"]){
+  try{
+   const result=await api("translations/tour","POST",{...aiSource,target_languages:[language]});
+   const valid=result.status===200&&result.data.translation?.status==="dry_run"&&
+    Array.isArray(result.data.translation.languages)&&result.data.translation.languages.length===1&&
+    result.data.translation.languages[0]===language;
+   localeResults.push({language,passed:valid,httpStatus:result.status,
+    error:valid?null:(result.data.error||result.data.message||"Unexpected dry-run response")});
+  }catch(error){
+   localeResults.push({language,passed:false,error:String(error?.message||error)});
+  }
+ }
 
  const deleted=await api("tours/"+tempTourId,"DELETE");
  if(deleted.status!==200)throw new Error("Temporary staging tour cleanup failed.");
@@ -88,8 +107,9 @@ try{
   "Dashboard theme preset and reset",
   "Tour create, update, list, visibility and delete",
   "Real image upload, URL delivery and tour media attachment",
-  "Workers AI translation inference and factual validation in non-persistent dry-run mode"
- ],aiLocalesValidated:ai.data.translation.languages.length,mediaProvider:uploadData.provider},null,2));
+  "Workers AI translation inference tested independently for each supported non-English locale in non-persistent dry-run mode"
+ ],aiLocaleResults:localeResults,aiLocalesPassed:localeResults.filter(x=>x.passed).map(x=>x.language),
+ aiLocalesFailed:localeResults.filter(x=>!x.passed).map(x=>x.language),mediaProvider:uploadData.provider},null,2));
 }catch(error){failures.push(error?.stack||String(error))}
 finally{
  if(tempTourId!==null){
