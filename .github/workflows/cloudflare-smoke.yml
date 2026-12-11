@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/remy-studio-redesign-booking-alerts
+      - fix/tour-detail-booking-modal
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -329,7 +330,7 @@ jobs:
   deploy-staging:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/feat/remy-studio-redesign-booking-alerts')
+      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal"]'), github.ref))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
