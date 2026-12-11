@@ -298,3 +298,50 @@ body:has(#dashboard) .content{min-width:0}
  .footlinks a,.footgrid p,.footgrid h3{overflow-wrap:anywhere;word-break:normal}
  .copyright{min-width:0;max-width:100%;overflow-wrap:anywhere}
 }
+/* REMY destination photography direction — authentic place imagery, consistent framing */
+:root{
+ --remy-photo-radius:6px;
+ --remy-photo-shadow:0 22px 58px rgba(18,45,43,.15);
+}
+.photo,.hero-visual img,.destination-card img,.card .photo img,.media-gallery img{
+ image-rendering:auto;
+}
+.card .photo{
+ aspect-ratio: 4 / 3;
+ isolation:isolate;
+}
+.card .photo:after{
+ content:"";
+ position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(180deg,rgba(16,43,45,.02) 45%,rgba(16,43,45,.23) 100%);
+}
+.card .photo img{
+ width:100%;height:100%;object-fit:cover;object-position:center;
+ filter:saturate(.82) contrast(1.035);
+}
+.destination-card{isolation:isolate;overflow:hidden}
+.destination-card img{object-fit:cover;filter:saturate(.8) contrast(1.04)}
+body:has(main .crumb) main .photo{
+ display:block;width:100%;height:auto;max-height:650px;min-height:300px;
+ aspect-ratio:16/9;object-fit:cover;object-position:center;
+ border-radius:6px 110px 6px 6px;box-shadow:var(--remy-photo-shadow);
+ background:#d5d9ce;
+}
+body:has(main .crumb) .media-gallery{
+ display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:13px;margin:12px 0 34px;
+}
+body:has(main .crumb) .media-gallery img{
+ display:block;width:100%;height:230px;object-fit:cover;
+ border-radius:4px;filter:saturate(.82) contrast(1.035);
+ box-shadow:0 9px 25px rgba(18,45,43,.08);
+}
+body:has(main .crumb) .media-gallery .tour-reel{border-radius:4px;overflow:hidden}
+body:has(main .crumb) .media-caption{
+ color:var(--remy-copper);font-size:9px;letter-spacing:.2em;font-weight:700;
+}
+@media(max-width:760px){
+ .card .photo{aspect-ratio:5/4}
+ body:has(main .crumb) main .photo{aspect-ratio:4/3;min-height:220px;border-top-right-radius:70px}
+ body:has(main .crumb) .media-gallery{grid-template-columns:1fr 1fr;gap:8px}
+ body:has(main .crumb) .media-gallery img{height:155px}
+}
