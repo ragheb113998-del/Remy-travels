@@ -123,7 +123,7 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
       try {
         parsed = parseResult(result);
       } catch (error) {
-        lastRaw = extractAiText(result).slice(0,9000);
+        lastRaw = (extractAiText(result) || JSON.stringify(result) || "[empty model response]").slice(0,9000);
       }
     }
     if (!parsed) throw new Error("AI response was not valid JSON after three safe retries; no drafts saved. Last response: " + lastRaw.slice(0,240));
