@@ -28,7 +28,10 @@ try{
  await page.locator('[data-page="pages"]').click();
  if(await page.locator("#cmsLanguage:visible").count())throw new Error("Admin CMS must not expose a language selector.");
  if(await page.locator("#cmsLanguage").inputValue()!=="en")throw new Error("Admin CMS must be locked to English.");
- if(await page.locator('[data-page="ai"]').count())throw new Error("Multilingual AI translation controls must not be exposed in the English-only admin.");
+ await page.locator('[data-page="ai"]').click();
+ if(!(await page.locator("#aiBindingStatus").count()))throw new Error("English-only AI diagnostics are missing.");
+ if(!(await page.locator("#aiTranslationDisabled").innerText()).includes("English as its only active language"))throw new Error("AI Studio must clearly state the English-only language policy.");
+ if(await page.locator("#runAiDrafts").count())throw new Error("Multilingual AI draft generation must not be exposed.");
  await page.locator('[data-page="settings"]').click();
  if(await page.locator('[name="defaultLanguage"]').inputValue()!=="en")throw new Error("Admin website language setting must be fixed to English.");
  await page.locator('[data-page="appearance"]').click();
