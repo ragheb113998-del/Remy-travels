@@ -26,6 +26,10 @@ try {
   const coverageResponse = await page.request.get(base + "/api/pages/coverage");
   if (!coverageResponse.ok()) throw new Error("Staging translation coverage returned HTTP " + coverageResponse.status());
   const coverage = await coverageResponse.json();
+  const publicLocaleProbe = await page.request.get(base + "/api/pages?slug=home&lang=ar");
+  if (!publicLocaleProbe.ok()) throw new Error("Public page API language fallback probe failed.");
+  const publicLocaleData = await publicLocaleProbe.json();
+  if (publicLocaleData.page && publicLocaleData.page.language !== "en") throw new Error("Public page API exposed a non-English page despite the English-only setting.");
   const expectedLocales = ["en"];
   if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the seven supported locales in order.");
   if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 57 || !Array.isArray(coverage.pages) || coverage.pages.length !== 57) throw new Error("Staging English coverage matrix must contain 57 pages.");
