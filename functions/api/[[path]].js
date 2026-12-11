@@ -614,7 +614,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "translations/tour" && method === "POST") {
-    if (!(await allowRequest(env.DB, request, "tour-translation", 5))) {
+    if (!(await allowRequest(env.DB, request, "tour-translation", 10))) {
       return json({ error: "Translation limit reached." }, 429, { "Retry-After": "60" });
     }
     const data = await body(request);
