@@ -38,50 +38,28 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
-   if(path==='/tours/blue/')await page.waitForFunction(()=>!!document.querySelector('#lang,.remy-language-control select'),{timeout:5000}).catch(()=>{});
-   if(path==='/tours/blue/'){await page.waitForFunction(()=>!!document.querySelector('.price .remy-egp-equivalent'),{timeout:5000}).catch(()=>errors.push(width+'px tour detail page did not display EGP beside its EUR price'));}
+   if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
    if(path==='/tours/blue/'){
     const groupCta=page.locator('a[href*="book=blue"][href*="mode=group"]').first();
     const privateCta=page.locator('a[href*="book=blue"][href*="mode=private"]').first();
-    const languageSelect=page.locator('.remy-language-control select');
-    const localeCta={
-     en:['Check availability','Request private price'],
-     ar:['تحقق من التوافر','اطلب سعر رحلة خاصة'],
-     ru:['Узнать о наличии мест','Запросить цену частной поездки'],
-     pl:['Sprawdź dostępność','Zapytaj o cenę wycieczki prywatnej'],
-     fr:['Vérifier les disponibilités','Demander un tarif privé'],
-     es:['Consultar disponibilidad','Solicitar precio privado'],
-     de:['Verfügbarkeit prüfen','Preis für Privattour anfragen']
-    };
-    for(const [locale,labels] of Object.entries(localeCta)){
-     await languageSelect.selectOption(locale);
-     await page.waitForFunction(code=>document.documentElement.lang===code,locale);
-     const direction=await page.locator('html').getAttribute('dir');
-     if(direction!==(locale==='ar'?'rtl':'ltr'))errors.push(width+'px '+locale+' document direction is incorrect: '+direction);
-     if((await groupCta.textContent()).trim()!==labels[0])errors.push(width+'px '+locale+' group CTA label was not localized');
-     if((await privateCta.textContent()).trim()!==labels[1])errors.push(width+'px '+locale+' private CTA label was not localized');
-    }
-    await languageSelect.selectOption('ar');
-    await page.waitForFunction(()=>document.documentElement.lang==='ar');
+    if(await page.locator('.remy-language-control').isVisible().catch(()=>false))errors.push(width+'px non-English language selector must be hidden');
+    if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px public tour page must remain English-only');
+    if((await groupCta.textContent()).trim()!=='Check availability')errors.push(width+'px English group CTA label is incorrect');
+    if((await privateCta.textContent()).trim()!=='Request private price')errors.push(width+'px English private CTA label is incorrect');
     if(width<=700){
      const mobileGroup=page.locator('.tour-mobile-actions a.group-action');
      const mobilePrivate=page.locator('.tour-mobile-actions a.private-action');
      if(await mobileGroup.count()!==1||await mobilePrivate.count()!==1)errors.push(width+'px mobile tour booking dock must contain exactly two actions');
-     if((await mobileGroup.textContent()).trim()!=='تحقق من التوافر')errors.push(width+'px Arabic mobile group CTA was not localized');
-     if((await mobilePrivate.textContent()).trim()!=='اطلب سعر رحلة خاصة')errors.push(width+'px Arabic mobile private CTA was not localized');
+     if((await mobileGroup.textContent()).trim()!=='Check availability')errors.push(width+'px English mobile group CTA was not displayed');
+     if((await mobilePrivate.textContent()).trim()!=='Request private price')errors.push(width+'px English mobile private CTA was not displayed');
      if(!(await mobileGroup.getAttribute('href')||'').includes('mode=group')||!(await mobilePrivate.getAttribute('href')||'').includes('mode=private'))errors.push(width+'px mobile tour dock lost the selected booking modes');
-    }
-    await languageSelect.selectOption('en');
-    if(width<=700){
-     if((await page.locator('.tour-mobile-actions a.group-action').textContent()).trim()!=='Check availability')errors.push(width+'px English mobile group CTA was not localized');
-     if((await page.locator('.tour-mobile-actions a.private-action').textContent()).trim()!=='Request private price')errors.push(width+'px English mobile private CTA was not localized');
     }
    }
    if(width===390&&path==='/tours/blue/'){
     await page.locator('.price').first().evaluate(el=>{el.textContent='Price: €33 · Duration: mutation test'});
     await page.waitForFunction(()=>document.querySelector('.price .remy-egp-equivalent')?.textContent.includes('EGP 1,944'),{timeout:3000}).catch(()=>errors.push('Tour detail EGP equivalent was not restored after the live price text changed'));
    }
-   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');await page.locator('#langToggle').selectOption('ar');if(await page.locator('html').getAttribute('dir')!=='rtl')errors.push(width+'px tracking page Arabic direction toggle failed');}
+   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');if(await page.locator('#langToggle').count())errors.push(width+'px tracking page must not expose a language selector');if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px tracking page must remain English-only');}
    if(width===390&&path==='/'){
     
     await page.waitForFunction(()=>!!document.querySelector('.card[data-tour-slug="blue"] .remy-egp-equivalent'),{timeout:5000}).catch(()=>errors.push('Homepage did not display the EGP equivalent beside a EUR tour price'));
