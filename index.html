@@ -475,7 +475,7 @@ function renderTourCard(t,privateMode=false){
    '<span class="photo-open-hint">'+(lang==='ar'?'استعرض الصور':'VIEW PHOTOS')+' · '+gallery.length+'</span>'+
   '</button>'+galleryRail+videoMarkup(t[13])+
   '<div class="cardbody">'+
-   '<div class="tour-card-meta"><span class="tour-card-category">'+escAttr(experienceLabel)+' · '+escAttr(t[9])+'</span><span class="tour-card-duration" aria-label="'+durationLabel+'">'+escAttr(t[9])+'</span></div>'+
+   '<div class="tour-card-meta"><span class="tour-card-category">'+escAttr(t[1])+'</span><span class="tour-card-duration" aria-label="'+durationLabel+'">'+escAttr(t[9])+'</span></div>'+
    '<h3>'+escAttr(t[titleIndex[lang]])+'</h3>'+
    '<p>'+(lang==='ar'?t[11]:t[10])+'</p>'+
    (t[14]&&t[15]&&t[16]?'<details class="tour-more"><summary>'+(lang==='ar'?'اكتشف البرنامج والمشتملات':lang==='ru'?'Маршрут и что включено':lang==='fr'?'Voir le programme et les prestations':lang==='de'?'Reiseverlauf & Leistungen':'Explore itinerary & what is included')+'</summary>'+tourDetailsMarkup(t)+'</details>':'')+
