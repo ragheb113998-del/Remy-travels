@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/remy-studio-redesign-booking-alerts
+      - fix/tour-detail-booking-modal
   pull_request:
     branches: [main]
   workflow_dispatch:
