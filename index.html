@@ -262,6 +262,12 @@ footer{background:#101914}
 <select class="lang" id="lang" aria-label="Language" tabindex="-1" aria-hidden="true"><option value="en">🇬🇧 English</option><option value="ar">🇪🇬 العربية</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option></select></div><a class="btn" href="#custom" data-t="navCta">Plan with us</a><button class="menu" id="menu" type="button" aria-label="Open navigation" aria-controls="links" aria-expanded="false">☰</button></div></div></header>
 <main id="home">
 <section class="hero hero-reimagined hero-banner" aria-label="REMY TRAVELS — Discover more, travel different"><div class="hero-visual"><img src="/assets/remy-sinai-hero.webp" alt="REMY TRAVELS founder and signature Sinai travel experiences across the desert and Red Sea" fetchpriority="high" decoding="async" width="1536" height="864"></div><h1 class="hero-banner-title" data-t="heroTitle">Discover Sinai. <em>Travel differently.</em></h1><div class="hero-banner-actions"><p class="hero-overline" data-t="heroEyebrow">Your local travel partner · Dahab, Egypt</p><div class="actions"><a class="btn hero-primary" href="#tours" data-t="heroBtn1">Explore our journeys ↗</a><a class="btn ghost hero-secondary" href="#custom" data-t="heroBtn2">Build your own trip</a></div></div></section>
+<section id="remy-home-video" class="remy-home-video" aria-label="REMY TRAVELS featured video" hidden>
+ <div class="wrap">
+  <div class="remy-home-video-heading"><span class="kicker">WATCH THE EXPERIENCE</span><h2 id="remy-home-video-title">Explore Sinai with REMY</h2></div>
+  <div id="remy-home-video-player" class="remy-home-video-player"></div>
+ </div>
+</section>
 <div class="trustbar"><div class="wrap"><div class="trustitem" data-t="trust1">Local knowledge, genuine experiences</div><div class="trustitem" data-t="trust2">Thoughtful, transparent planning</div><div class="trustitem">Dahab · Sharm · Nuweiba pickup</div><div class="trustitem">Your pace. Your journey.</div></div></div>
 <section class="section" id="about"><div class="wrap intro"><div class="introcopy"><div class="kicker" data-t="aboutK">A different spirit of travel</div><h2 data-t="aboutH">Come as a guest.<br>Leave as family.</h2><p data-t="aboutP">REMY TRAVELS is a Dahab-based travel company built around genuine hospitality, local knowledge and a love for Sinai. We bring together desert adventures, sea escapes and journeys across Egypt — thoughtfully planned, honestly presented and shaped around you.</p><p data-t="aboutP2">From your first message to the last view of the mountains, our aim is simple: your comfort, happiness and a story worth taking home.</p><a class="btn dark" href="#custom" data-t="navCta">Plan with us ↗</a></div><div class="introimg"><div class="imglabel" data-t="imageLabel">The magic of South Sinai</div></div></div></section>
 
@@ -680,6 +686,37 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     else if(englishContent&&s.siteTitle){document.title=document.title.replace(/^REMY TRAVELS/,s.siteTitle)}
     if(englishContent&&s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
     setText('.hero-overline',s.tagline);if(englishContent){setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro)}
+    const videoSection=document.getElementById('remy-home-video');
+    const videoPlayer=document.getElementById('remy-home-video-player');
+    const videoTitle=document.getElementById('remy-home-video-title');
+    if(videoSection&&videoPlayer&&s.homeVideoEnabled===true&&typeof s.homeVideoUrl==='string'&&s.homeVideoUrl.trim()){
+      try{
+        const videoUrl=new URL(s.homeVideoUrl.trim());
+        if(videoUrl.protocol==='https:'&&!videoUrl.username&&!videoUrl.password){
+          const host=videoUrl.hostname.toLowerCase().replace(/^www\\./,'');
+          let media=null;
+          if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
+            let id='';
+            if(host==='youtu.be')id=videoUrl.pathname.split('/').filter(Boolean)[0]||'';
+            else if(videoUrl.pathname==='/watch')id=videoUrl.searchParams.get('v')||'';
+            else {const match=videoUrl.pathname.match(/^\\/(?:embed|shorts)\\/([A-Za-z0-9_-]+)/);if(match)id=match[1]}
+            if(/^[A-Za-z0-9_-]{6,}$/.test(id)){
+              media=document.createElement('iframe');
+              media.src='https://www.youtube-nocookie.com/embed/'+id;
+              media.title='REMY TRAVELS featured film';media.loading='lazy';
+              media.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+              media.referrerPolicy='strict-origin-when-cross-origin';media.allowFullscreen=true;
+            }
+          }else if(host==='vimeo.com'||host==='player.vimeo.com'){
+            const match=videoUrl.pathname.match(/(?:video\\/)?(\\d{6,})/);
+            if(match){media=document.createElement('iframe');media.src='https://player.vimeo.com/video/'+match[1];media.title='REMY TRAVELS featured film';media.loading='lazy';media.allow='autoplay; fullscreen; picture-in-picture';media.allowFullscreen=true}
+          }else if(/\\.(mp4|webm|m4v)$/i.test(videoUrl.pathname)){
+            media=document.createElement('video');media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label','REMY TRAVELS featured film');
+          }
+          if(media){if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();videoPlayer.replaceChildren(media);videoSection.hidden=false}
+        }
+      }catch(e){}
+    }
     if(s.whatsapp){const number=String(s.whatsapp).replace(/[^0-9]/g,'');if(number)document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href='https://wa.me/'+number)}
     if(s.contactPhone){document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.href='tel:'+s.contactPhone.replace(/[^0-9+]/g,''))}
     document.querySelectorAll('a[href*="instagram.com"]').forEach(a=>a.href='https://www.instagram.com/remytravelsegypt/')
