@@ -689,35 +689,19 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const videoSection=document.getElementById('remy-home-video');
     const videoPlayer=document.getElementById('remy-home-video-player');
     const videoTitle=document.getElementById('remy-home-video-title');
-    if(videoSection&&videoPlayer&&s.homeVideoEnabled===true&&typeof s.homeVideoUrl==='string'&&s.homeVideoUrl.trim()){
+    if(videoSection&&videoPlayer&&s.homeVideoEnabled===true&&typeof s.homeVideoFileUrl==='string'&&s.homeVideoFileUrl.trim()){
       try{
-        const videoUrl=new URL(s.homeVideoUrl.trim());
-        if(videoUrl.protocol==='https:'&&!videoUrl.username&&!videoUrl.password){
-          const host=videoUrl.hostname.toLowerCase().replace(/^www\./,'');
-          let media=null;
-          let isInstagram=false;
-          if(host==='instagram.com'){
-            const match=videoUrl.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]{5,20})\/?$/i);
-            if(match){isInstagram=true;media=document.createElement('iframe');media.src='https://www.instagram.com/'+match[1].toLowerCase()+'/'+match[2]+'/embed/';media.title='REMY TRAVELS Instagram reel';media.loading='lazy';media.referrerPolicy='strict-origin-when-cross-origin';media.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';media.allowFullscreen=true;}
-          }else if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
-            let id='';
-            if(host==='youtu.be')id=videoUrl.pathname.split('/').filter(Boolean)[0]||'';
-            else if(videoUrl.pathname==='/watch')id=videoUrl.searchParams.get('v')||'';
-            else {const match=videoUrl.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]+)/);if(match)id=match[1]}
-            if(/^[A-Za-z0-9_-]{6,}$/.test(id)){
-              media=document.createElement('iframe');
-              media.src='https://www.youtube-nocookie.com/embed/'+id;
-              media.title='REMY TRAVELS featured film';media.loading='lazy';
-              media.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-              media.referrerPolicy='strict-origin-when-cross-origin';media.allowFullscreen=true;
-            }
-          }else if(host==='vimeo.com'||host==='player.vimeo.com'){
-            const match=videoUrl.pathname.match(/(?:video\/)?(\d{6,})/);
-            if(match){media=document.createElement('iframe');media.src='https://player.vimeo.com/video/'+match[1];media.title='REMY TRAVELS featured film';media.loading='lazy';media.allow='autoplay; fullscreen; picture-in-picture';media.allowFullscreen=true}
-          }else if(/\.(mp4|webm|m4v)$/i.test(videoUrl.pathname)){
-            media=document.createElement('video');media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label','REMY TRAVELS featured film');
-          }
-          if(media){if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();videoPlayer.classList.toggle('is-instagram',isInstagram);videoPlayer.replaceChildren(media);videoSection.hidden=false}
+        const videoUrl=new URL(s.homeVideoFileUrl.trim(),window.location.origin);
+        const sameOrigin=videoUrl.origin===window.location.origin;
+        const uploadedVideo=sameOrigin&&videoUrl.pathname.startsWith('/api/media/remy-travels/videos/');
+        if(videoUrl.protocol==='https:'&&uploadedVideo){
+          const media=document.createElement('video');
+          media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';
+          media.setAttribute('aria-label','REMY TRAVELS featured film');
+          media.setAttribute('controlsList','nodownload');
+          media.addEventListener('loadedmetadata',()=>videoPlayer.classList.toggle('is-portrait',media.videoHeight>media.videoWidth),{once:true});
+          if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
+          videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(media);videoSection.hidden=false;
         }
       }catch(e){}
     }

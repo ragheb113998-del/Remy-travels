@@ -40,7 +40,7 @@ if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behi
 if(!apiSource.includes('Cross-origin request rejected.')||!apiSource.includes('new URL(origin).origin !== new URL(request.url).origin'))failures.push('state-changing API requests must reject cross-origin browser origins');
 if(!apiSource.includes('try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }'))failures.push('malformed session cookies must fail closed without crashing API requests');
 if(bookingPost<0||!apiSource.slice(bookingPost,bookingPost+500).includes('allowRequest(env.DB,request,"booking"'))failures.push('public booking endpoint must retain rate limiting');
-if(mediaUpload<0||!apiSource.slice(mediaUpload,mediaUpload+2500).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
+if(mediaUpload<0||!apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload)).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
 for(const file of publicPages){
  const html=read(file).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
@@ -56,12 +56,16 @@ for(const file of publicPages){
  }
 }
 const adminSource=read(path.join(root,'admin.html'));
+const homeSource=read(path.join(root,'index.html'));
 if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.includes('path.startsWith("media/d1/")')||!apiSource.includes('provider:"cloudflare-d1"'))failures.push('First-party D1 photo storage and public media delivery must be available');
 if(!adminSource.includes('async function optimizeTourImage')||!adminSource.includes('async function uploadTourImage'))failures.push('Admin photo uploads must optimize images and use the first-party media API');
 if(adminSource.includes('upload.imagekit.io')||adminSource.includes('uploadToImageKit'))failures.push('Admin photo uploads must not depend on the rejected ImageKit provider');
-if(!adminSource.includes('Paste a public Instagram Reel or video URL'))failures.push('Admin video management must provide the supported Instagram link workflow');
+if(!adminSource.includes('id="homeVideoFile" type="file"')||!adminSource.includes("api('media/upload'"))failures.push('Admin featured video management must support uploading a video file');
+if(!adminSource.includes('id="uploadHomeVideo"')||!adminSource.includes('id="removeHomeVideo"')||!adminSource.includes('name="homeVideoEnabled"'))failures.push('Admin featured video controls must support replace, remove and visibility toggle');
 const mediaUploadRoute=apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload));
-if(!mediaUploadRoute.includes('Only photo uploads are supported')||mediaUploadRoute.includes('"video/mp4"'))failures.push('Media upload API must accept photos only; videos must use external Instagram links');
+if(!mediaUploadRoute.includes('"video/mp4"')||!mediaUploadRoute.includes('env.MEDIA.put(key,bytes')||!mediaUploadRoute.includes('The file contents do not match the selected video type'))failures.push('Video uploads must validate file signatures and store video objects in R2');
+if(!apiSource.includes('Accept-Ranges')||!apiSource.includes('Content-Range'))failures.push('Hosted video delivery must support byte-range requests for seeking and progressive playback');
+if(homeSource.includes('instagram.com/')&&homeSource.includes('REMY TRAVELS Instagram reel'))failures.push('Homepage featured video must not embed Instagram content');
 if(!adminSource.includes('id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"'))failures.push('Media Library must expose photo uploads only');
 const i18nSource=read(path.join(root,'assets/remy-i18n.js'));
 if(!adminSource.includes("api('tours/manage')")||!adminSource.includes("o.value='tour-'+tour.slug"))failures.push('REMY Studio CMS must populate every tour from the live catalogue');
