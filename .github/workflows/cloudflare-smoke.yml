@@ -7,7 +7,7 @@ on:
       - feat/remy-studio-redesign-booking-alerts
       - fix/tour-detail-booking-modal
       - feat/remy-tour-discovery-redesign
-      - feat/remy-admin-studio-overhaul
+      - feat/remy-admin-studio-overhaul # isolated Studio feature validation
   pull_request:
     branches:
       - main
