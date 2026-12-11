@@ -56,6 +56,7 @@ for(const file of publicPages){
  }
 }
 const adminSource=read(path.join(root,'admin.html'));
+const homeSource=read(path.join(root,'index.html'));
 if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.includes('path.startsWith("media/d1/")')||!apiSource.includes('provider:"cloudflare-d1"'))failures.push('First-party D1 photo storage and public media delivery must be available');
 if(!adminSource.includes('async function optimizeTourImage')||!adminSource.includes('async function uploadTourImage'))failures.push('Admin photo uploads must optimize images and use the first-party media API');
 if(adminSource.includes('upload.imagekit.io')||adminSource.includes('uploadToImageKit'))failures.push('Admin photo uploads must not depend on the rejected ImageKit provider');
