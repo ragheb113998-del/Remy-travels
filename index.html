@@ -693,13 +693,13 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       try{
         const videoUrl=new URL(s.homeVideoUrl.trim());
         if(videoUrl.protocol==='https:'&&!videoUrl.username&&!videoUrl.password){
-          const host=videoUrl.hostname.toLowerCase().replace(/^www\\./,'');
+          const host=videoUrl.hostname.toLowerCase().replace(/^www\./,'');
           let media=null;
           if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
             let id='';
             if(host==='youtu.be')id=videoUrl.pathname.split('/').filter(Boolean)[0]||'';
             else if(videoUrl.pathname==='/watch')id=videoUrl.searchParams.get('v')||'';
-            else {const match=videoUrl.pathname.match(/^\\/(?:embed|shorts)\\/([A-Za-z0-9_-]+)/);if(match)id=match[1]}
+            else {const match=videoUrl.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]+)/);if(match)id=match[1]}
             if(/^[A-Za-z0-9_-]{6,}$/.test(id)){
               media=document.createElement('iframe');
               media.src='https://www.youtube-nocookie.com/embed/'+id;
@@ -708,9 +708,9 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
               media.referrerPolicy='strict-origin-when-cross-origin';media.allowFullscreen=true;
             }
           }else if(host==='vimeo.com'||host==='player.vimeo.com'){
-            const match=videoUrl.pathname.match(/(?:video\\/)?(\\d{6,})/);
+            const match=videoUrl.pathname.match(/(?:video\/)?(\d{6,})/);
             if(match){media=document.createElement('iframe');media.src='https://player.vimeo.com/video/'+match[1];media.title='REMY TRAVELS featured film';media.loading='lazy';media.allow='autoplay; fullscreen; picture-in-picture';media.allowFullscreen=true}
-          }else if(/\\.(mp4|webm|m4v)$/i.test(videoUrl.pathname)){
+          }else if(/\.(mp4|webm|m4v)$/i.test(videoUrl.pathname)){
             media=document.createElement('video');media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label','REMY TRAVELS featured film');
           }
           if(media){if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();videoPlayer.replaceChildren(media);videoSection.hidden=false}
