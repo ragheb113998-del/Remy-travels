@@ -70,7 +70,7 @@ function fakeAi({ omit = null, badPrice = false } = {}) {
   return {
     calls,
     async run(model, options) {
-      assert.ok(["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.1-8b-instruct"].includes(model));
+      assert.ok(["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b"].includes(model));
       const prompt = JSON.parse(options.messages[1].content);
       calls.push(prompt.target_languages);
       return {
