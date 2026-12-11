@@ -72,9 +72,15 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
   const existing = new Map((rows.results || []).map(row => [row.language,row]));
   const tracked = new Map((meta.results || []).map(row => [row.language,row]));
   const rowHash = row => hash(JSON.stringify({title:row.title,description:row.description,intro:row.intro,body:row.body}));
+  const requestedLanguages = tour.dry_run === true && Array.isArray(tour.target_languages)
+    ? [...new Set(tour.target_languages.filter(language => LANGUAGES.includes(language)))]
+    : LANGUAGES;
+  if (tour.dry_run === true && Array.isArray(tour.target_languages) && requestedLanguages.length !== tour.target_languages.length) {
+    throw new Error("Unsupported dry-run target language.");
+  }
   const targets = [];
   let preserved = 0;
-  for (const language of LANGUAGES) {
+  for (const language of requestedLanguages) {
     const row = existing.get(language), record = tracked.get(language);
     if (row && (row.status === "published" || !record || !record.generated_hash || await rowHash(row) !== record.generated_hash)) {
       preserved++;
