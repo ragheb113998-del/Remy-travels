@@ -128,7 +128,7 @@ async function ensureBookingNationalityColumn(db) {
 async function ensureTourTranslationMeta(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS tour_translation_meta (
     page_key TEXT NOT NULL,
-    language TEXT NOT NULL CHECK (language IN ('ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt')),
+    language TEXT NOT NULL CHECK (language IN ('ar','ru','pl','fr','es','de')),
     source_hash TEXT NOT NULL,
     generated_hash TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -299,7 +299,7 @@ async function prepareCmsStorage(db, includePages = false) {
 function validPageKey(value) {
   return ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari"].includes(value) || /^tour-[a-z0-9-]{1,80}$/.test(value);
 }
-function validLanguage(value) { return ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"].includes(value); }
+function validLanguage(value) { return ["en","ar","ru","pl","fr","es","de"].includes(value); }
 
 async function body(request) {
   try { return await request.json(); } catch { return null; }
@@ -459,7 +459,7 @@ export async function onRequest({ request, env }) {
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
     const nationality = String(data.nationality).trim().slice(0,80);
-    const supportedLanguages = new Set(["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"]);
+    const supportedLanguages = new Set(["en","ar","ru","pl","fr","es","de"]);
     const language = supportedLanguages.has(String(data.language || "")) ? String(data.language) : "en";
     const booking = {
       name: String(data.name).trim().slice(0,120),
@@ -562,7 +562,7 @@ export async function onRequest({ request, env }) {
   if (path === "pages/coverage" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, true);
     if (cmsInitError) return cmsInitError;
-    const languages = ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"];
+    const languages = ["en","ar","ru","pl","fr","es","de"];
     const pageKeys = ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari","tour-airport","tour-alex","tour-aswan","tour-bedouinnight","tour-blue","tour-bluecanyon","tour-buggy","tour-cairo","tour-cairotrip","tour-camel","tour-combo","tour-dahabcity","tour-diving","tour-farsha","tour-fayoum","tour-freedive","tour-horse","tour-hotel","tour-hurghada","tour-lagunabbq","tour-luxor","tour-marsa","tour-morningyacht","tour-mountcatherine","tour-nabaq","tour-nilecruise","tour-nuweiba","tour-parasailing","tour-petra","tour-private","tour-quad","tour-rasmohammed","tour-rasnasrani","tour-rasroad","tour-semisub","tour-serabit","tour-sharmcity","tour-sinai","tour-siwa","tour-snorkel","tour-stcatherine","tour-sub","tour-sunsetboat","tour-taba","tour-tawilat","tour-threepools","tour-tiran","tour-wadinakb","tour-weshwash","tour-white","tour-whitedesert","tour-whiteisland"];
     const rows = await env.DB.prepare("SELECT page_key,language,status,title,description,intro,body FROM page_content").all();
     const byKey = new Map((rows.results || []).map(row => [row.page_key + "::" + row.language, row]));
@@ -614,7 +614,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "translations/tour" && method === "POST") {
-    if (!(await allowRequest(env.DB, request, "tour-translation", 5))) {
+    if (!(await allowRequest(env.DB, request, "tour-translation", 10))) {
       return json({ error: "Translation limit reached." }, 429, { "Retry-After": "60" });
     }
     const data = await body(request);
@@ -774,27 +774,24 @@ if (path === "media/upload" && method === "POST") {
  if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose an image file."},400);
  const type=file.type||"";
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
- const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
- if (!img && !vid) return json({error:"Unsupported media type."},415);
- if(file.size<16 || file.size>(vid?104857600:26214400)) return json({error:"File is empty or too large."},413);
+ if (!img) return json({error:"Only photo uploads are supported. Add a public Instagram Reel or video URL in the tour editor instead."},415);
+ if(file.size<16 || file.size>26214400) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
  const bytes=new Uint8Array(await file.arrayBuffer());
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
  const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
-  type==="image/png"?ascii(0,4)==="\x89PNG":
+  type==="image/png"?bytes[0]===0x89&&ascii(1,4)==="PNG":
   type==="image/gif"?ascii(0,3)==="GIF":
   type==="image/webp"?ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP":
-  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):
-  type==="video/webm"?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:
-  (type==="video/mp4"||type==="video/quicktime")?ascii(4,8)==="ftyp":false;
- if(!valid)return json({error:"The file contents do not match the selected media type."},415);
+  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):false;
+ if(!valid)return json({error:"The file contents do not match the selected photo type."},415);
 
- // Prefer R2 if already connected; otherwise save optimized photos in the existing D1 database.
+ // Store photos in first-party storage; video is linked externally through Instagram.
  if (env.MEDIA) {
-  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[type] || "bin";
+  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif"})[type] || "bin";
   const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
   await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:img?"image":"video",provider:"cloudflare-r2"},201);
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-r2"},201);
  }
 
  if (img) {
