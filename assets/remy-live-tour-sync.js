@@ -95,6 +95,103 @@
   }
   section.append(title,frame);const gallery=document.querySelector('.remy-gallery');const hero=document.querySelector('main .hero');if(gallery)gallery.insertAdjacentElement('afterend',section);else if(hero)hero.insertAdjacentElement('afterend',section);else document.querySelector('main')?.append(section);
  }
+
+ function loadEditorialContent(){
+  if(window.REMY_TOUR_DETAILS)return Promise.resolve();
+  return new Promise(resolve=>{
+   const s=document.createElement('script');s.src='/tour-content.js?v=20261211-editorial';s.defer=true;s.onload=resolve;s.onerror=resolve;document.head.append(s);
+  });
+ }
+ function editorialTextForHeading(pattern){
+  for(const panel of document.querySelectorAll('main .panel')){
+   const heads=[...panel.querySelectorAll('h2,h3,h4')];
+   for(const h of heads){
+    if(!pattern.test((h.textContent||'').trim()))continue;
+    const parts=[];let n=h.nextElementSibling;
+    while(n&&!/^(H2|H3|H4)$/.test(n.tagName)){
+     if(n.matches('ul,ol'))parts.push(...[...n.querySelectorAll('li')].map(x=>x.textContent.trim()));
+     else if(n.matches('p'))parts.push(n.textContent.trim());
+     n=n.nextElementSibling;
+    }
+    const value=parts.filter(Boolean).join(' ');
+    if(value&&!/contact us for confirmed|details are confirmed/i.test(value))return value;
+   }
+  }
+  return '';
+ }
+ function buildTourEditorialGuide(tour){
+  const old=document.getElementById('remy-tour-editorial-guide');if(old)old.remove();
+  const main=document.querySelector('main');if(!main)return;
+  const d=(window.REMY_TOUR_DETAILS||{})[slug]||{};
+  const category=String(tour.category||'Travel experience');
+  const destination=String(d.en||tour.description||'The experience focuses on the places and activities named in the tour title.');
+  const highlights=String(d.h||'').split(/\s*;\s*/).filter(Boolean);
+  function classifyHighlight(item){
+   const v=item.toLowerCase();
+   if(/reserve|protected area/.test(v))return ['Protected natural area','Its value is the natural setting and the conservation context; access rules and permitted activities apply.'];
+   if(/temple|pyramid|sphinx|museum|monastery|fortress|citadel|heritage|historic/.test(v))return ['Cultural or historical landmark','It adds historical or cultural context to the journey; opening hours and access determine the visit.'];
+   if(/reef|snorkel|diving|blue hole|lagoon|island|beach|bay|coast|sea/.test(v)||/sea|snorkel|yacht|marine/.test(category.toLowerCase()))return ['Marine or coastal setting','It offers a Red Sea or coastal perspective; sea conditions, visibility and safety guidance shape the experience.'];
+   if(/wadi|canyon|mountain|desert|oasis|waterfall|valley|rock|stone|landscape|salt lake/.test(v))return ['Natural landscape or geological setting','It contributes the landscape character of the route; access, weather and the guide’s route plan shape the stop.'];
+   if(/bedouin|traditional|village|market|craft|dinner|music|cafe|culture/.test(v))return ['Local culture and hospitality','It adds a local cultural or hospitality element; the programme can vary by date and provider.'];
+   if(/horse|camel|quad|buggy|safari|cruise|boat|ride|transfer/.test(v))return ['Guided activity or travel experience','It is an activity or service element of the trip; operator requirements and suitability are confirmed before booking.'];
+   return ['Named tour highlight','It is a named part of the published experience; the exact stop and time allocated are confirmed for your date.'];
+  }
+  const placeGuide=highlights.map(item=>{const c=classifyHighlight(item);return item+' — '+c[0]+'. '+c[1]});
+
+  const included=editorialTextForHeading(/what is included|included in/i);
+  const excluded=editorialTextForHeading(/not included|excluded/i);
+  const planning=editorialTextForHeading(/planning\b|itinerary\b/i);
+  const price=String(tour.price||'On request'),duration=String(tour.duration||'To be confirmed');
+  const why=({
+   'Sea & snorkeling':'A sea-focused experience gives you time to enjoy the Red Sea coast and its named stops, with water activities shaped by conditions and your comfort.',
+   'Mountain adventure':'A mountain journey offers a different perspective on South Sinai. Understanding the route, physical demands, weather and local access is part of choosing it well.',
+   'Ancient Egypt':'This journey connects you with major places in Egypt’s ancient heritage. The value lies in seeing the named sites with context, subject to opening times and the confirmed ticket package.',
+   'Jordan · Request only':'A cross-border cultural journey needs careful coordination. Travel documents, border arrangements, boat connections and entry conditions must be confirmed before booking.',
+   'Airport Transfers':'A pre-arranged transfer makes the journey between pickup and destination clearer. Vehicle size, luggage capacity, waiting time and route should be agreed in advance.',
+   'Hotels, Apartments & Chalets':'A suitable stay depends on dates, location, guest count, room type and facilities. The exact property and terms are confirmed before payment.',
+   'Private Custom Tour':'A private itinerary lets the route, pace and pickup arrangements be shaped around your group rather than a fixed shared schedule.'
+  })[category]||'This experience is valuable when its setting and activity match what you want from your trip. The category and destination guide explain its focus; final access and operating details are confirmed for your date.';
+  const faq=[
+   ['Which places or activities are part of this experience?',destination+' The exact stop order and access-dependent locations are confirmed for your selected date.'],
+   ['What is included in the price?',included||'The public summary describes the current package. We will send a booking-specific list of included transport, guide, tickets, meals, equipment and other services before you commit.'],
+   ['What is not included?',excluded||'Anything not explicitly named in your written booking confirmation should be treated as not included. Optional extras and personal spending are not assumed to be covered.'],
+   ['Is the displayed price per person?', 'The current published price is '+price+'. The written offer confirms whether it is per person, per vehicle, per room or a starting rate, and states the final total for your group.'],
+   ['How long does the experience take?','The published duration is '+duration+'. Exact pickup, stop times and expected return are confirmed for your date; weather, access rules and provider operations may affect the schedule.'],
+   ['Can you confirm suitability and practical requirements?','Please share children’s ages and any mobility, swimming or health considerations before booking. We will check the specific activity and provider requirements.'],
+   ['When is my reservation confirmed?','A booking request is not yet a confirmed reservation. We confirm availability, pickup, final price and written inclusions first; your reservation is confirmed only after those details are agreed.']
+  ];
+  const make=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n};
+  const guide=make('section','tour-editorial-guide');guide.id='remy-tour-editorial-guide';
+  const head=make('header','tour-editorial-heading');
+  head.append(make('p','tour-editorial-kicker','THE REMY TRAVELS FIELD GUIDE'),make('h2','','A complete guide to '+(tour.name||'this experience')),make('p','tour-editorial-lead','Destination context, highlights, itinerary, price, inclusions and clear answers before you book.'));
+  guide.append(head);
+  const grid=make('div','tour-editorial-grid');
+  function card(label,title,body,wide){
+   const a=make('article','tour-editorial-card'+(wide?' tour-editorial-wide':''));
+   a.append(make('span','tour-editorial-label',label),make('h3','',title));
+   if(Array.isArray(body)){const ul=make('ul','');body.forEach(x=>ul.append(make('li','',x)));a.append(ul)}else a.append(make('p','',body));
+   grid.append(a);
+  }
+  card('01 · EXPERIENCE CLASSIFICATION','What kind of experience is this?',category+'. This is the catalogue classification for the activity or service; it does not imply an official legal, heritage or conservation designation.');
+  card('02 · DESTINATION GUIDE','Places, setting and significance',destination,true);
+  card('03 · WHY IT MATTERS','Why choose this experience?',why);
+  card('04 · HIGHLIGHTS','The moments to look forward to',highlights.length?highlights:['The locations and activities named in the experience title','Local arrangements confirmed before departure']);
+  card('05 · PLACE-BY-PLACE GUIDE','What each highlight represents',placeGuide.length?placeGuide:['The named locations are confirmed in the booking itinerary.'],true);
+  card('06 · ITINERARY & DURATION','How the experience is organised','Published duration: '+duration+'. '+(planning||'The exact pickup time, stop sequence, time at each location and return estimate are confirmed in writing for your date. Weather, sea state, permits, opening hours or provider operations may affect the final plan.'),true);
+  card('07 · PRICE TRANSPARENCY','Price and final booking total','Published price: '+price+'. The final offer confirms the price basis (per person, vehicle, room or starting rate), availability, mandatory fees and the total for your group. No optional extra is assumed included unless listed in writing.');
+  card('08 · INCLUDED','What is included',included||'The public summary is shown in the experience overview. Every included service will be itemised in your written booking confirmation; no unlisted service is assumed.');
+  card('09 · EXCLUDED','What is not included',excluded||'Anything not expressly listed as included in your written booking confirmation is excluded. Optional activities, extra hours, personal purchases, tips, meals, entry fees or transport are not assumed covered.');
+  card('10 · BEFORE YOU BOOK','Your confirmation checklist',['Date, guest count and exact pickup point','Price basis and final total for your group','Stop-by-stop itinerary and expected return','Written inclusions, exclusions and optional extras','Activity suitability and access requirements','Payment, cancellation and weather-change terms'],true);
+  guide.append(grid);
+  const faqBox=make('section','tour-editorial-faq');faqBox.append(make('p','tour-editorial-kicker','CLEAR ANSWERS BEFORE YOU BOOK'),make('h3','','Frequently asked questions'));
+  faq.forEach(([q,a])=>{const item=make('details','tour-editorial-faq-item');item.append(make('summary','',q),make('p','',a));faqBox.append(item)});
+  guide.append(faqBox,make('p','tour-editorial-disclaimer','REMY TRAVELS confirms final operating details before accepting a booking. If a detail is not stated in the written confirmation, treat it as unconfirmed rather than included.'));
+  const content=main.querySelector('.content');if(content)content.insertAdjacentElement('afterend',guide);else main.append(guide);
+  const schema=document.getElementById('remy-tour-editorial-faq-schema');if(schema)schema.remove();
+  const json=document.createElement('script');json.type='application/ld+json';json.id='remy-tour-editorial-faq-schema';
+  json.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});document.head.append(json);
+ }
+
  function applyPublicSettings(settings){
   if(!settings||typeof settings!=='object')return;
   const phone=String(settings.contactPhone||'').trim();
@@ -114,6 +211,7 @@
  loadPublicSettings();
  async function sync(){
   try{
+   await loadEditorialContent();
    const response=await fetch('/api/tours',{cache:'no-store'});if(!response.ok)return;
    const data=await response.json();const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour){
     document.title='Experience currently unavailable | REMY TRAVELS';
@@ -147,6 +245,7 @@
    const twitterDescription=document.querySelector('meta[name="twitter:description"]');if(twitterDescription&&tour.description)twitterDescription.content=tour.description.slice(0,300);
    const twitterImage=document.querySelector('meta[name="twitter:image"]');if(twitterImage&&images[0])twitterImage.content=images[0];
    updateStructuredData(tour,images);
+   buildTourEditorialGuide(tour);
   }catch(error){console.warn('REMY live tour sync unavailable',error)}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();

@@ -177,6 +177,15 @@ if(!apiSource.includes('const languages = ["en"];')||!apiSource.includes('langua
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
 
+
+const tourSyncSource=read(path.join(root,'assets/remy-live-tour-sync.js'));
+const tourContentSource=read(path.join(root,'tour-content.js'));
+if(!tourSyncSource.includes('function buildTourEditorialGuide(tour)')||!tourSyncSource.includes('await loadEditorialContent()'))failures.push('Tour pages must build the editorial guide from approved tour content');
+if(!tourSyncSource.includes('remy-tour-editorial-faq-schema')||!tourSyncSource.includes('tour-editorial-faq-item'))failures.push('Tour editorial FAQ content and structured data are required');
+const destinationGuideKeys=[...tourContentSource.matchAll(/^([a-z0-9]+):\{en:/gm)].map(m=>m[1]);
+if(destinationGuideKeys.length!==52)failures.push('Expected destination guide copy for all 52 tours; found '+destinationGuideKeys.length);
+for(const file of tours){const html=read(file);if(!html.includes('remy-live-tour-sync.js'))failures.push(path.relative(root,file)+': missing tour sync script for editorial guide');}
+
 const guideBatchKeys=['guide-blue-hole-abu-galum','guide-mount-sinai-from-dahab','guide-sinai-canyon-safari'];
 if(!apiSource.includes('page_content_seeded_v3'))failures.push('Versioned guide translation migration marker missing');
 if(!apiSource.includes('Reviewed first content batch: complete Arabic and Russian guide articles'))failures.push('Reviewed Arabic/Russian guide translation batch missing');
