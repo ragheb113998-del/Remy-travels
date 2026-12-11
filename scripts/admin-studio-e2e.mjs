@@ -33,6 +33,9 @@ try{
  if(!(await page.locator("#aiTranslationDisabled").innerText()).includes("English as its only active language"))throw new Error("AI Studio must clearly state the English-only language policy.");
  if(await page.locator("#runAiDrafts").count())throw new Error("Multilingual AI draft generation must not be exposed.");
  await page.locator('[data-page="settings"]').click();
+ if(await page.locator('[name="homeVideoUrl"]').count()!==1)throw new Error("Homepage featured video URL control is missing.");
+ if(await page.locator('[name="homeVideoTitle"]').count()!==1)throw new Error("Homepage featured video title control is missing.");
+ if(await page.locator('[name="homeVideoEnabled"]').count()!==1)throw new Error("Homepage featured video visibility switch is missing.");
  if(await page.locator('[name="defaultLanguage"]').inputValue()!=="en")throw new Error("Admin website language setting must be fixed to English.");
  await page.locator('[data-page="appearance"]').click();
  await page.locator('[data-theme="midnight"]').click();
