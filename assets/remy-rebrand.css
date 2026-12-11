@@ -170,3 +170,18 @@ body:has(.content) .content p,body:has(.content) .content li{color:#617372!impor
 body:has(.content) .callout{background:#e4eae2!important;border-left-color:var(--remy-copper)!important;border-radius:0 5px 5px 0!important}
 body:has(.content) .cta{background:var(--remy-night)!important;border-radius:5px!important}
 body:has(.content) .cta a{background:var(--remy-copper)!important;border-radius:999px!important;color:#fff!important}
+
+/* Mobile hero: preserve the approved image-first composition and place the title below it. */
+@media(max-width:700px){
+ .hero.hero-banner{height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:0!important}
+ .hero-banner .hero-visual{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;order:0!important;z-index:0!important}
+ .hero-banner .hero-visual img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+ .hero-banner-title{position:relative!important;top:auto!important;left:auto!important;z-index:2!important;order:1!important;width:calc(100% - 34px)!important;max-width:none!important;margin:20px auto 8px!important;text-align:left!important;font:600 clamp(23px,6vw,30px)/1.16 var(--remy-serif)!important;letter-spacing:-.025em!important}
+ .hero-banner-title em{display:inline!important}
+ .hero-banner-actions{order:2!important;width:calc(100% - 34px)!important;margin:0 auto!important;padding:12px 0 22px!important;display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:13px!important;border-top:0!important}
+ .hero-banner-actions .hero-overline{font-size:9px!important;margin:0!important}
+ .hero-banner-actions .actions{width:100%!important;display:flex!important;flex-wrap:wrap!important;gap:9px!important}
+ .hero-banner-actions .btn{min-height:46px!important;padding:14px 16px!important;font-size:9px!important}
+ .hero-banner:before{background:linear-gradient(0deg,rgba(7,26,29,.34),transparent 60%)!important}
+ .hero-banner:after{display:none!important}
+}
