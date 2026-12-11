@@ -699,9 +699,9 @@ export async function onRequest({ request, env }) {
           if (raw) {
             let video;
             try { video = new URL(raw); } catch { return json({ error: "Enter a valid HTTPS video URL." }, 400); }
-            const host = video.hostname.toLowerCase().replace(/^www\\./, "");
+            const host = video.hostname.toLowerCase().replace(/^www\./, "");
             const hostedVideo = ["youtube.com","m.youtube.com","youtu.be","vimeo.com","player.vimeo.com"].includes(host);
-            const directVideo = /\\.(mp4|webm|m4v)$/i.test(video.pathname);
+            const directVideo = /\.(mp4|webm|m4v)$/i.test(video.pathname);
             if (video.protocol !== "https:" || video.username || video.password || (!hostedVideo && !directVideo)) return json({ error: "Use a public HTTPS YouTube, Vimeo or direct MP4/WebM/M4V link." }, 400);
           }
           value = raw;
