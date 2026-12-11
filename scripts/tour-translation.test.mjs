@@ -95,7 +95,7 @@ test("falls back to a second Workers AI model when the primary returns an empty 
   const ai = {
     async run(model, options) {
       models.push(model);
-      if (model === "@cf/meta/llama-3.1-8b-instruct") {
+      if (model === "@cf/google/gemma-4-26b-a4b-it") {
         return { choices: [{ finish_reason: "stop", message: { content: null, refusal: null } }] };
       }
       const prompt = JSON.parse(options.messages[1].content);
@@ -114,7 +114,7 @@ test("falls back to a second Workers AI model when the primary returns an empty 
   assert.equal(rows.size, 6);
   assert.equal(meta.size, 6);
   assert.ok(models.includes("@cf/google/gemma-4-26b-a4b-it"));
-  assert.ok(models.includes("@cf/meta/llama-3.1-8b-instruct"));
+  assert.ok(models.includes("@cf/qwen/qwen3.8-27b"));
 });
 
 test("creates all six supported non-English languages as drafts only", async () => {
