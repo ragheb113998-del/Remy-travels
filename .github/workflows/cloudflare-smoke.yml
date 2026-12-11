@@ -331,7 +331,7 @@ jobs:
   deploy-staging:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
-      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign"]'), github.ref))
+      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul"]'), github.ref))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -400,6 +400,7 @@ jobs:
         run: |
           node --check 'functions/api/[[path]].js'
           node --check scripts/staging-e2e-smoke.mjs
+          node --check scripts/admin-studio-e2e.mjs
           node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
@@ -454,10 +455,15 @@ jobs:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/staging-e2e-smoke.mjs
+      - name: Test admin CRUD, media upload and AI inference on isolated staging
+        env:
+          REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
+          REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
+        run: node scripts/admin-studio-e2e.mjs
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, and authenticated admin booking visibility and status updates reflected in customer tracking."
+          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and Workers AI translation inference in non-persistent dry-run mode."
           echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
           echo "Production runtime smoke checks run separately when target=production-smoke."
-          echo "Tour/CMS CRUD, real media uploads, and Workers AI inference still require separate authorized end-to-end tests. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
+          echo "AI inference test does not save or publish generated translations. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
