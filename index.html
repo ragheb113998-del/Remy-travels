@@ -250,7 +250,7 @@ footer{background:#101914}
 /* REMY GROUP / PRIVATE TOUR CHOICE */
 .tour-mode-switch{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:34px 0 0;padding:24px 28px;border:1px solid var(--line);background:var(--white);color:var(--ink);font-size:13px}.private-tours-section{background:#e4ddcf}.private-tours-section .sectionhead{align-items:end}.private-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 28px;padding:20px 24px;background:#183d3a;color:#f5f1e8}.private-intro div{display:grid;gap:4px}.private-intro strong{font:500 22px var(--serif);color:#e0c58f}.private-intro span{font-size:12px;line-height:1.6}.private-quote-note{white-space:nowrap;padding:9px 13px;border:1px solid #d3b77e;color:#f5e5c4!important;font-weight:700}.private-price{font-size:19px!important;white-space:normal!important;color:#183d3a}.private-price small{max-width:190px}.private-tours-section .card{box-shadow:0 12px 35px #252c2b0b}.private-booking-banner{padding:14px 16px;background:#e9e1d1;border-inline-start:3px solid #b99a62}.private-booking-banner[hidden]{display:none!important}.private-booking-banner strong,.private-booking-banner span{display:block}.private-booking-banner strong{font:500 19px var(--serif);color:#183d3a}.private-booking-banner span{font-size:12px;line-height:1.6;color:#666052}.tour-mode-switch .btn{white-space:nowrap}
 @media(max-width:700px){.tour-mode-switch,.private-intro{align-items:stretch;flex-direction:column;padding:18px}.tour-mode-switch .btn{width:100%}.private-quote-note{white-space:normal}.private-tours-section .sectionhead{align-items:flex-start}.private-price{font-size:17px!important}}
-</style><link rel="stylesheet" href="/assets/remy-identity.css?v=20261211-relaunch"><link rel="stylesheet" href="/assets/remy-luxury-sinai.css?v=5"><link rel="stylesheet" href="/assets/remy-tour-discovery.css?v=1"><link rel="stylesheet" href="/assets/remy-reference-inspired.css?v=1">
+</style><link rel="stylesheet" href="/assets/remy-identity.css?v=20261211-relaunch"><link rel="stylesheet" href="/assets/remy-luxury-sinai.css?v=5"><link rel="stylesheet" href="/assets/remy-tour-discovery.css?v=1"><link rel="stylesheet" href="/assets/remy-reference-inspired.css?v=1"><link rel="stylesheet" href="/assets/remy-mobile-instagram-fixes.css?v=20261211-1">
 <script defer src="/assets/remy-currency.js?v=2"></script>
 </head><body>
 <div class="top"><div class="wrap"><span>DAHAB · SOUTH SINAI · EGYPT</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
@@ -695,7 +695,11 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
         if(videoUrl.protocol==='https:'&&!videoUrl.username&&!videoUrl.password){
           const host=videoUrl.hostname.toLowerCase().replace(/^www\./,'');
           let media=null;
-          if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
+          let isInstagram=false;
+          if(host==='instagram.com'){
+            const match=videoUrl.pathname.match(/^\\/(reel|p|tv)\\/([A-Za-z0-9_-]{5,20})\\/?$/i);
+            if(match){isInstagram=true;media=document.createElement('iframe');media.src='https://www.instagram.com/'+match[1].toLowerCase()+'/'+match[2]+'/embed/';media.title='REMY TRAVELS Instagram reel';media.loading='lazy';media.referrerPolicy='strict-origin-when-cross-origin';media.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';media.allowFullscreen=true;}
+          }else if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
             let id='';
             if(host==='youtu.be')id=videoUrl.pathname.split('/').filter(Boolean)[0]||'';
             else if(videoUrl.pathname==='/watch')id=videoUrl.searchParams.get('v')||'';
@@ -713,7 +717,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           }else if(/\.(mp4|webm|m4v)$/i.test(videoUrl.pathname)){
             media=document.createElement('video');media.src=videoUrl.href;media.controls=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label','REMY TRAVELS featured film');
           }
-          if(media){if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();videoPlayer.replaceChildren(media);videoSection.hidden=false}
+          if(media){if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();videoPlayer.classList.toggle('is-instagram',isInstagram);videoPlayer.replaceChildren(media);videoSection.hidden=false}
         }
       }catch(e){}
     }
