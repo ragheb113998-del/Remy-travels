@@ -111,13 +111,14 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
     let lastProblem = "model response was not valid JSON";
     for (let attempt = 0; attempt < 4 && !validTranslation; attempt++) {
       const repair = attempt > 0;
+      const model = attempt < 2 ? "@cf/google/gemma-4-26b-a4b-it" : "@cf/meta/llama-3.1-8b-instruct";
       const messages = [
         {role:"system",content:"You are a careful travel-content translator. Return valid JSON only, with exactly one top-level key: the requested locale code. Its value must contain exactly four non-empty string fields: title, description, intro, body. No markdown or commentary. Preserve every source fact, price, currency, number, date, time and duration exactly."},
         {role:"user",content:JSON.stringify(repair
           ? {...prompt,requested_locale:batch[0],target_languages:batch,source_content:prompt.source_content,previous_output:lastRaw.slice(0,6500),validation_error:lastProblem,instruction:"Regenerate the complete translation from source_content. Do not merely repeat the previous output. Return the exact required JSON shape."}
           : {...prompt,output_constraints:{one_locale_only:true,exact_top_level_key:batch[0],exact_fields:["title","description","intro","body"],all_fields_non_empty:true,concise:true,valid_json_only:true}})}
       ];
-      const result = await ai.run("@cf/google/gemma-4-26b-a4b-it", {
+      const result = await ai.run(model, {
         messages,temperature:0,max_tokens:2200
       });
       lastRaw = (extractAiText(result) || JSON.stringify(result) || "[empty model response]").slice(0,9000);
@@ -125,7 +126,11 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
         const parsed = parseResult(result);
         const candidate = parsed && parsed[batch[0]];
         if (!candidate || ["title","description","intro","body"].some(key => typeof candidate[key] !== "string" || !candidate[key].trim())) {
-          lastProblem = "missing locale key or one or more required non-empty fields";
+          const choice = result?.choices?.[0];
+          const refusal = choice?.message?.refusal;
+          lastProblem = "missing locale key or one or more required non-empty fields" +
+            (choice?.finish_reason ? " (finish_reason: " + choice.finish_reason + ")" : "") +
+            (refusal ? " (model refusal: " + String(refusal).slice(0,160) + ")" : "");
           continue;
         }
         validTranslation = {
@@ -138,7 +143,7 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
         lastProblem = String(error?.message || error);
       }
     }
-    if (!validTranslation) throw new Error("AI response for " + batch[0] + " failed JSON/schema validation after four attempts; no drafts saved. " + lastProblem + ". Last response: " + lastRaw.slice(0,240));
+    if (!validTranslation) throw new Error("AI response for " + batch[0] + " failed JSON/schema validation after four attempts across primary and fallback models; no drafts saved. " + lastProblem + ". Last response: " + lastRaw.slice(0,240));
     output[batch[0]] = validTranslation;
   }
   const statements = [];
