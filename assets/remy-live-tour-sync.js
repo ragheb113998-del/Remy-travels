@@ -126,6 +126,18 @@
   const category=String(tour.category||'Travel experience');
   const destination=String(d.en||tour.description||'The experience focuses on the places and activities named in the tour title.');
   const highlights=String(d.h||'').split(/\s*;\s*/).filter(Boolean);
+  function classifyHighlight(item){
+   const v=item.toLowerCase();
+   if(/reserve|protected area/.test(v))return ['Protected natural area','Its value is the natural setting and the conservation context; access rules and permitted activities apply.'];
+   if(/temple|pyramid|sphinx|museum|monastery|fortress|citadel|heritage|historic/.test(v))return ['Cultural or historical landmark','It adds historical or cultural context to the journey; opening hours and access determine the visit.'];
+   if(/reef|snorkel|diving|blue hole|lagoon|island|beach|bay|coast|sea/.test(v)||/sea|snorkel|yacht|marine/.test(category.toLowerCase()))return ['Marine or coastal setting','It offers a Red Sea or coastal perspective; sea conditions, visibility and safety guidance shape the experience.'];
+   if(/wadi|canyon|mountain|desert|oasis|waterfall|valley|rock|stone|landscape|salt lake/.test(v))return ['Natural landscape or geological setting','It contributes the landscape character of the route; access, weather and the guide’s route plan shape the stop.'];
+   if(/bedouin|traditional|village|market|craft|dinner|music|cafe|culture/.test(v))return ['Local culture and hospitality','It adds a local cultural or hospitality element; the programme can vary by date and provider.'];
+   if(/horse|camel|quad|buggy|safari|cruise|boat|ride|transfer/.test(v))return ['Guided activity or travel experience','It is an activity or service element of the trip; operator requirements and suitability are confirmed before booking.'];
+   return ['Named tour highlight','It is a named part of the published experience; the exact stop and time allocated are confirmed for your date.'];
+  }
+  const placeGuide=highlights.map(item=>{const c=classifyHighlight(item);return item+' — '+c[0]+'. '+c[1]});
+
   const included=editorialTextForHeading(/what is included|included in/i);
   const excluded=editorialTextForHeading(/not included|excluded/i);
   const planning=editorialTextForHeading(/planning\b|itinerary\b/i);
@@ -164,11 +176,12 @@
   card('02 · DESTINATION GUIDE','Places, setting and significance',destination,true);
   card('03 · WHY IT MATTERS','Why choose this experience?',why);
   card('04 · HIGHLIGHTS','The moments to look forward to',highlights.length?highlights:['The locations and activities named in the experience title','Local arrangements confirmed before departure']);
-  card('05 · ITINERARY & DURATION','How the experience is organised','Published duration: '+duration+'. '+(planning||'The exact pickup time, stop sequence, time at each location and return estimate are confirmed in writing for your date. Weather, sea state, permits, opening hours or provider operations may affect the final plan.'),true);
-  card('06 · PRICE TRANSPARENCY','Price and final booking total','Published price: '+price+'. The final offer confirms the price basis (per person, vehicle, room or starting rate), availability, mandatory fees and the total for your group. No optional extra is assumed included unless listed in writing.');
-  card('07 · INCLUDED','What is included',included||'The public summary is shown in the experience overview. Every included service will be itemised in your written booking confirmation; no unlisted service is assumed.');
-  card('08 · EXCLUDED','What is not included',excluded||'Anything not expressly listed as included in your written booking confirmation is excluded. Optional activities, extra hours, personal purchases, tips, meals, entry fees or transport are not assumed covered.');
-  card('09 · BEFORE YOU BOOK','Your confirmation checklist',['Date, guest count and exact pickup point','Price basis and final total for your group','Stop-by-stop itinerary and expected return','Written inclusions, exclusions and optional extras','Activity suitability and access requirements','Payment, cancellation and weather-change terms'],true);
+  card('05 · PLACE-BY-PLACE GUIDE','What each highlight represents',placeGuide.length?placeGuide:['The named locations are confirmed in the booking itinerary.'],true);
+  card('06 · ITINERARY & DURATION','How the experience is organised','Published duration: '+duration+'. '+(planning||'The exact pickup time, stop sequence, time at each location and return estimate are confirmed in writing for your date. Weather, sea state, permits, opening hours or provider operations may affect the final plan.'),true);
+  card('07 · PRICE TRANSPARENCY','Price and final booking total','Published price: '+price+'. The final offer confirms the price basis (per person, vehicle, room or starting rate), availability, mandatory fees and the total for your group. No optional extra is assumed included unless listed in writing.');
+  card('08 · INCLUDED','What is included',included||'The public summary is shown in the experience overview. Every included service will be itemised in your written booking confirmation; no unlisted service is assumed.');
+  card('09 · EXCLUDED','What is not included',excluded||'Anything not expressly listed as included in your written booking confirmation is excluded. Optional activities, extra hours, personal purchases, tips, meals, entry fees or transport are not assumed covered.');
+  card('10 · BEFORE YOU BOOK','Your confirmation checklist',['Date, guest count and exact pickup point','Price basis and final total for your group','Stop-by-stop itinerary and expected return','Written inclusions, exclusions and optional extras','Activity suitability and access requirements','Payment, cancellation and weather-change terms'],true);
   guide.append(grid);
   const faqBox=make('section','tour-editorial-faq');faqBox.append(make('p','tour-editorial-kicker','CLEAR ANSWERS BEFORE YOU BOOK'),make('h3','','Frequently asked questions'));
   faq.forEach(([q,a])=>{const item=make('details','tour-editorial-faq-item');item.append(make('summary','',q),make('p','',a));faqBox.append(item)});
