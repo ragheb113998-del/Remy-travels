@@ -454,7 +454,7 @@ jobs:
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging checks cover isolated Pages/D1, English and Arabic booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and Workers AI translation inference in non-persistent dry-run mode."
+          echo "Staging checks cover isolated Pages/D1, English-only public and admin interfaces, 57 English source pages, English group/private booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and English-only AI diagnostics."
           echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
           echo "Production runtime smoke checks run separately when target=production-smoke."
-          echo "AI inference test does not save or publish generated translations. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
+          echo "Multilingual AI draft generation is disabled in the English-only management studio; only AI service diagnostics remain. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
