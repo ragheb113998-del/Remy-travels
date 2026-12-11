@@ -25,3 +25,21 @@ html,body{max-width:100%;overflow-x:hidden}
   .remy-home-video-player iframe{max-width:100%}
 }
 .remy-home-video-player.is-instagram iframe{width:100%;height:100%;min-height:0;display:block;border:0}
+
+/* Follow-up: fix remaining homepage overflow detected at 390px in Chromium. */
+@media(max-width:760px),(hover:none) and (pointer:coarse){
+  .hero-visual,.hero-visual img,.hero-banner{max-width:100%;min-width:0}
+  .hero-visual img{width:100%;height:100%;object-fit:cover}
+  .destination-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
+  .destination-card,.destination-card:first-child{grid-column:auto!important;grid-row:auto!important;min-width:0;width:100%;min-height:240px}
+  .destination-cta{width:fit-content;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .footgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:22px 16px;min-width:0}
+  .footgrid>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  footer .wrap{min-width:0}
+  footer .copyright{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:420px){
+  .hero-banner-title{max-width:calc(100% - 32px);overflow-wrap:anywhere}
+  .destination-card{padding:20px}
+  .footgrid{grid-template-columns:minmax(0,1fr)!important}
+}
