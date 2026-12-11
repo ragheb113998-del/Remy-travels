@@ -63,8 +63,12 @@ try{
  const upload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-studio-smoke.png",mimeType:"image/png",buffer:png}}});
  const uploadData=await upload.json().catch(()=>({}));
  if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+JSON.stringify(uploadData));
- const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:"",private_pricing:[]});
+ const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
+ const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:instagramUrl,private_pricing:[]});
  if(withMedia.status!==200)throw new Error("Attaching uploaded media to a tour failed.");
+ const mediaList=await api("tours/manage");
+ const savedMediaTour=mediaList.data.tours?.find(t=>t.id===tempTourId);
+ if(savedMediaTour?.video_url!==instagramUrl)throw new Error("Instagram video link was not saved and returned exactly.");
  const mediaRead=await page.context().request.get(uploadData.url);
  if(!mediaRead.ok())throw new Error("Uploaded media URL did not return a successful response: HTTP "+mediaRead.status());
 
