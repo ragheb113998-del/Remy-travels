@@ -1,0 +1,27 @@
+/* REMY TRAVELS — mobile layout and embedded Instagram reel refinements.
+   Coarse-pointer override also protects phones using browser "Desktop site" mode. */
+html,body{max-width:100%;overflow-x:hidden}
+@media(max-width:760px),(hover:none) and (pointer:coarse){
+  .wrap{width:calc(100% - 32px)!important;max-width:100%!important}
+  #cards.cards,#privateCards.cards,
+  .tour-region-cards{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;width:100%;min-width:0}
+  .tour-region-group,.tour-region-cards>.card,.cards>.card{min-width:0;width:100%;max-width:100%}
+  .tour-region-cards .card,.cards .card{overflow:hidden}
+  .tour-region-cards .cardbody,.cards .cardbody{min-width:0;overflow-wrap:anywhere}
+  .tour-region-cards .cardfoot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .tour-region-cards .price{white-space:normal}
+  .tour-card-actions{min-width:0}
+  .tour-card-actions a{min-width:0;white-space:normal}
+  .tour-region-heading{min-width:0;flex-wrap:wrap}
+  .tour-region-heading>div{min-width:0;flex:1 1 220px}
+  .tour-region-heading h3{overflow-wrap:anywhere}
+  .tour-tools{grid-template-columns:minmax(0,1fr)!important}
+  .destination-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .destination-card:first-child{grid-column:1/-1!important}
+  .intro{grid-template-columns:minmax(0,1fr)!important}
+  .introcopy,.introimg{min-width:0;width:100%}
+  .remy-home-video-player{width:100%;max-width:100%;aspect-ratio:16/9}
+  .remy-home-video-player.is-instagram{width:min(100%,420px);aspect-ratio:9/16;margin-inline:auto}
+  .remy-home-video-player iframe{max-width:100%}
+}
+.remy-home-video-player.is-instagram iframe{width:100%;height:100%;min-height:0;display:block;border:0}
