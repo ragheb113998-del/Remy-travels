@@ -774,27 +774,24 @@ if (path === "media/upload" && method === "POST") {
  if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose an image file."},400);
  const type=file.type||"";
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
- const vid=["video/mp4","video/webm","video/quicktime"].includes(type);
- if (!img && !vid) return json({error:"Unsupported media type."},415);
- if(file.size<16 || file.size>(vid?104857600:26214400)) return json({error:"File is empty or too large."},413);
+ if (!img) return json({error:"Only photo uploads are supported. Add a public Instagram Reel or video URL in the tour editor instead."},415);
+ if(file.size<16 || file.size>26214400) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
  const bytes=new Uint8Array(await file.arrayBuffer());
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
  const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
-  type==="image/png"?ascii(0,4)==="\x89PNG":
+  type==="image/png"?ascii(0,4)==="\\x89PNG":
   type==="image/gif"?ascii(0,3)==="GIF":
   type==="image/webp"?ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP":
-  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):
-  type==="video/webm"?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:
-  (type==="video/mp4"||type==="video/quicktime")?ascii(4,8)==="ftyp":false;
- if(!valid)return json({error:"The file contents do not match the selected media type."},415);
+  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):false;
+ if(!valid)return json({error:"The file contents do not match the selected photo type."},415);
 
- // Prefer R2 if already connected; otherwise save optimized photos in the existing D1 database.
+ // Store photos in first-party storage; video is linked externally through Instagram.
  if (env.MEDIA) {
-  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[type] || "bin";
+  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif"})[type] || "bin";
   const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
   await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:img?"image":"video",provider:"cloudflare-r2"},201);
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-r2"},201);
  }
 
  if (img) {
