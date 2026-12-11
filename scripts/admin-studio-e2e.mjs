@@ -63,6 +63,9 @@ try{
  const upload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-studio-smoke.png",mimeType:"image/png",buffer:png}}});
  const uploadData=await upload.json().catch(()=>({}));
  if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+JSON.stringify(uploadData));
+ const videoUpload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-video-smoke.mp4",mimeType:"video/mp4",buffer:Buffer.from("REMY VIDEO UPLOAD MUST BE REJECTED")}}});
+ const videoUploadData=await videoUpload.json().catch(()=>({}));
+ if(videoUpload.status()!==415||!String(videoUploadData.error||"").includes("Only photo uploads are supported"))throw new Error("Video upload was not rejected as required: HTTP "+videoUpload.status()+" "+JSON.stringify(videoUploadData));
  const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
  const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:instagramUrl,private_pricing:[]});
  if(withMedia.status!==200)throw new Error("Attaching uploaded media to a tour failed.");
