@@ -218,6 +218,8 @@ function renderPageStatus(){
  $('cmsTranslationStatus').textContent=row?'English source · '+row.status+' · Last updated '+(row.updated_at||'date unavailable'):'English source · no CMS override saved; static English page content remains active.';
 }
 $('cmsPage').addEventListener('change',()=>{loadPageEditor();renderPageStatus()});
+['cmsTitle','cmsDescription','cmsIntro','cmsBody','cmsStatus'].forEach(id=>$(id).addEventListener('input',updateCmsPreview));
+$('cmsStatus').addEventListener('change',updateCmsPreview);
 $('pageContentForm').onsubmit=async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$('cmsSaveMsg').textContent='Saving English content…';
  const data={page_key:$('cmsPage').value,language:'en',title:$('cmsTitle').value,description:$('cmsDescription').value,intro:$('cmsIntro').value,body:$('cmsBody').value,status:$('cmsStatus').value};
