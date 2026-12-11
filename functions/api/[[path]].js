@@ -128,7 +128,7 @@ async function ensureBookingNationalityColumn(db) {
 async function ensureTourTranslationMeta(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS tour_translation_meta (
     page_key TEXT NOT NULL,
-    language TEXT NOT NULL CHECK (language IN ('ar','ru','pl','fr','it','de','es','lt','zh-CN','ko','ja','nl','mt')),
+    language TEXT NOT NULL CHECK (language IN ('ar','ru','pl','fr','es','de')),
     source_hash TEXT NOT NULL,
     generated_hash TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -299,7 +299,7 @@ async function prepareCmsStorage(db, includePages = false) {
 function validPageKey(value) {
   return ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari"].includes(value) || /^tour-[a-z0-9-]{1,80}$/.test(value);
 }
-function validLanguage(value) { return ["en","ar","ru","pl","fr","it","de","es","lt","zh-CN","ko","ja","nl","mt"].includes(value); }
+function validLanguage(value) { return ["en","ar","ru","pl","fr","es","de"].includes(value); }
 
 async function body(request) {
   try { return await request.json(); } catch { return null; }
