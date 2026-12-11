@@ -68,9 +68,9 @@ try{
  const mediaRead=await page.context().request.get(uploadData.url);
  if(!mediaRead.ok())throw new Error("Uploaded media URL did not return a successful response: HTTP "+mediaRead.status());
 
- const ai=await api("translations/tour","POST",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",dry_run:true});
+ const ai=await api("translations/tour","POST",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",dry_run:true,target_languages:["ar"]});
  if(ai.status!==200||ai.data.translation?.status!=="dry_run"||!Array.isArray(ai.data.translation.languages))throw new Error("AI translation dry-run failed: HTTP "+ai.status+" "+JSON.stringify(ai.data));
- if(ai.data.translation.languages.length<1)throw new Error("AI test returned no locale outputs to validate.");
+ if(ai.data.translation.languages.length!==1||ai.data.translation.languages[0]!=="ar")throw new Error("AI dry-run did not validate exactly the requested Arabic locale.");
 
  const deleted=await api("tours/"+tempTourId,"DELETE");
  if(deleted.status!==200)throw new Error("Temporary staging tour cleanup failed.");
