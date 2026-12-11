@@ -779,7 +779,7 @@ if (path === "media/upload" && method === "POST") {
  const bytes=new Uint8Array(await file.arrayBuffer());
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
  const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
-  type==="image/png"?ascii(0,4)==="\\x89PNG":
+  type==="image/png"?bytes[0]===0x89&&ascii(1,4)==="PNG":
   type==="image/gif"?ascii(0,3)==="GIF":
   type==="image/webp"?ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP":
   type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):false;
