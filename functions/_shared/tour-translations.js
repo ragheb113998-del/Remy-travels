@@ -4,14 +4,27 @@ async function hash(value) {
   return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
 function parseResult(result) {
-  let raw = typeof result === "string" ? result : String(result && (result.response || result.output_text) || "");
-  raw = raw.trim();
-  if (raw.startsWith(" ") || raw.startsWith(String.fromCharCode(96,96,96))) {
-    raw = raw.replace(/^\x60{3}[a-z]*\s*/i, "").replace(/\s*\x60{3}$/, "");
+  let raw = typeof result === "string"
+    ? result
+    : String(result && (result.response || result.output_text || result.choices?.[0]?.message?.content) || "");
+  raw = raw.trim().replace(/^\\x60{3}(?:json)?\\s*/i, "").replace(/\\s*\\x60{3}$/i, "").trim();
+  // Extract the first complete JSON object, ignoring braces inside quoted strings.
+  const start = raw.indexOf("{");
+  if (start < 0) throw new Error("AI returned no JSON object.");
+  let depth = 0, quoted = false, escaped = false;
+  for (let i = start; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') quoted = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return JSON.parse(raw.slice(start, i + 1));
   }
-  const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("AI returned invalid JSON.");
-  return JSON.parse(raw.slice(start, end + 1));
+  throw new Error("AI returned incomplete JSON.");
 }
 function numericTokens(value) {
   return String(value || "").match(/\d+(?:[.,]\d+)?|[€$£]/g) || [];
@@ -48,8 +61,9 @@ export async function createTourTranslationDrafts(db, ai, tour, validPageKey) {
   }
   if (!targets.length) return {page_key:pageKey,generated:0,preserved_manual:preserved,status:"up_to_date"};
   const output = {};
-  for (let i=0;i<targets.length;i+=2) {
-    const batch = targets.slice(i,i+2);
+  for (let i=0;i<targets.length;i++) {
+    // Keep each inference small: this model is more reliable with one locale per response.
+    const batch = [targets[i]];
     const prompt = {
       source_language:"English",target_languages:batch,required_fields:["title","description","intro","body"],
       source_content:{title,description,category,price,duration},
