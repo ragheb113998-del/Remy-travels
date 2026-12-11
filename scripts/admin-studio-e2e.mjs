@@ -20,15 +20,17 @@ try{
  await page.locator('#loginForm button[type="submit"]').click();
  await page.waitForFunction(()=>!document.getElementById("dashboard")?.classList.contains("hidden"),null,{timeout:15000});
 
- for(const key of ["overview","tours","bookings","services","pages","settings","media","ai","appearance"]){
+ for(const key of ["overview","tours","bookings","services","pages","settings","media","appearance"]){
   if(!(await page.locator('[data-page="'+key+'"]').count()))throw new Error("Admin navigation is missing "+key+".");
  }
  await page.locator('[data-page="media"]').click();
  await page.locator("#mediaGrid").waitFor({state:"visible"});
- await page.locator('[data-page="ai"]').click();
- if(!(await page.locator("#aiBindingStatus").count()))throw new Error("AI Studio status indicator is missing.");
- // The public release is English-only. Translation inference for six unused locales
- // is intentionally excluded from release-blocking E2E checks.
+ await page.locator('[data-page="pages"]').click();
+ if(await page.locator("#cmsLanguage:visible").count())throw new Error("Admin CMS must not expose a language selector.");
+ if(await page.locator("#cmsLanguage").inputValue()!=="en")throw new Error("Admin CMS must be locked to English.");
+ if(await page.locator('[data-page="ai"]').count())throw new Error("Multilingual AI translation controls must not be exposed in the English-only admin.");
+ await page.locator('[data-page="settings"]').click();
+ if(await page.locator('[name="defaultLanguage"]').inputValue()!=="en")throw new Error("Admin website language setting must be fixed to English.");
  await page.locator('[data-page="appearance"]').click();
  await page.locator('[data-theme="midnight"]').click();
  const themeApplied=await page.locator("#themeStatus").innerText();
@@ -84,12 +86,12 @@ try{
  tempTourId=null;
 
  console.log(JSON.stringify({ok:true,environment:"isolated-staging",siteLanguage:"en",checks:[
-  "Admin navigation and media/AI/appearance workspaces",
+  "Admin navigation and media/appearance workspaces",
   "Dashboard theme preset and reset",
   "Tour create, update, list, visibility and delete",
   "Real image upload, URL delivery and tour media attachment",
   "Video file rejection and Instagram Reel URL persistence",
-  "English-only release shell; non-English translation inference is not release-blocking"
+  "English-only public website and management studio; fixed English CMS and site settings"
  ],mediaProvider:uploadData.provider},null,2));
 }catch(error){failures.push(error?.stack||String(error))}
 finally{
