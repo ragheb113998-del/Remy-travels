@@ -7,8 +7,11 @@ on:
       - feat/remy-studio-redesign-booking-alerts
       - fix/tour-detail-booking-modal
       - feat/remy-tour-discovery-redesign
+      - feat/remy-admin-studio-overhaul
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - feat/remy-tour-discovery-redesign
   workflow_dispatch:
     inputs:
       target:
