@@ -51,7 +51,50 @@ th{background:#f2eee5;color:#63736e}tbody tr:hover{background:#f7f4ec}.pill{bord
 @media(max-width:700px){.sidebar{background:linear-gradient(110deg,#102f30,#153e3d);box-shadow:0 8px 25px #0b22252c;padding:11px 12px}.nav button{border-radius:7px}.main{margin-top:112px}.booking-alert-panel{align-items:stretch;flex-direction:column;padding:16px}.booking-alert-panel .btn{width:100%}.content{padding:18px 12px 40px}.stat{min-width:0}.stat .label{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style><link rel="stylesheet" href="/assets/remy-identity.css?v=1"><link rel="stylesheet" href="/assets/remy-admin-studio.css?v=1">
-<style>.private-pricing-editor{padding:16px;background:#f1ede5;border:1px solid #d9cfbd;border-radius:10px}.private-pricing-editor textarea{font:13px/1.8 ui-monospace,monospace;background:#fff}.private-pricing-help{font-size:11px;color:#6f624d;margin-top:7px;line-height:1.6}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/remy-admin-rebrand.css?v=1"></head><body>
+<style>.private-pricing-editor{padding:16px;background:#f1ede5;border:1px solid #d9cfbd;border-radius:10px}.private-pricing-editor textarea{font:13px/1.8 ui-monospace,monospace;background:#fff}.private-pricing-help{font-size:11px;color:#6f624d;margin-top:7px;line-height:1.6}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/remy-admin-rebrand.css?v=1">
+<style id="remy-black-orange-green-dashboard">
+:root{
+ --bg:#000000!important;--paper:#101010!important;--ink:#ff8a00!important;
+ --muted:#16803c!important;--line:#16803c!important;--green:#16803c!important;
+ --gold:#ff8a00!important;--red:#ff8a00!important;
+ --shadow:0 12px 35px #000000!important;
+ color-scheme:dark;
+}
+html,body{background:#000!important;color:#ff8a00!important}
+.sidebar,.loginwrap{background:#000!important;color:#ff8a00!important}
+.sidebar{border-right:2px solid #16803c!important;box-shadow:none!important}
+.sidebar .logo,.loginbox .logo,.sublogo,.navlabel,.sidefoot{color:#ff8a00!important}
+.sidebar .logo:before,.loginbox .logo:before{border-color:#16803c!important;color:#ff8a00!important}
+.nav button{background:#000!important;color:#ff8a00!important;border:1px solid #16803c!important}
+.nav button.active,.nav button:hover{background:#16803c!important;color:#000!important;border-color:#ff8a00!important}
+.nav .ico,.eyebrow,.crumb{color:#ff8a00!important}
+.topbar,.stat,.panel,.loginbox,.preview-card{background:#101010!important;color:#ff8a00!important;border:1px solid #16803c!important;box-shadow:none!important}
+.pagehead h1,.panel h2,.stat strong,.booking-alert-panel strong{color:#ff8a00!important}
+.stat .label,.stat small,.muted,.field label,.tourmeta,.statusbar{color:#16803c!important}
+.btn{background:#16803c!important;color:#000!important;border:1px solid #ff8a00!important}
+.btn:hover,.btn.gold,.btn.light,.btn.red{background:#ff8a00!important;color:#000!important}
+.mini,.track-link{background:#000!important;color:#ff8a00!important;border:1px solid #16803c!important}
+.field input,.field textarea,.field select,.search,select, input,textarea{
+ background:#000!important;color:#ff8a00!important;border:1px solid #16803c!important;
+}
+.field input:focus,.field textarea:focus,.field select:focus,.search:focus{
+ border-color:#ff8a00!important;box-shadow:0 0 0 3px #ff8a0033!important;
+}
+th{background:#16803c!important;color:#000!important}
+td{background:#101010!important;color:#ff8a00!important;border-color:#16803c!important}
+tbody tr:hover{background:#16803c!important}
+.pill.on,.statusdot,.toggle.on{background:#16803c!important;color:#000!important}
+.pill.off{background:#ff8a00!important;color:#000!important}
+.notice,.editor-note,.private-pricing-editor{background:#101010!important;color:#ff8a00!important;border:1px solid #16803c!important}
+.notice{border-left:4px solid #ff8a00!important}
+.toast{background:#16803c!important;color:#000!important;border:1px solid #ff8a00!important}
+.booking-alert-panel{background:#101010!important;color:#ff8a00!important;border:1px solid #16803c!important}
+.avatar{background:#16803c!important;color:#000!important}
+.preview-image{background:#16803c!important;color:#000!important}
+.media-tile{background:#101010!important;border-color:#16803c!important}
+.media-tile button,.media-tile small{background:#000!important;color:#ff8a00!important}
+:focus-visible{outline:3px solid #ff8a00!important}
+</style></head><body>
 <section id="loginView" class="loginwrap"><div class="loginbox"><div class="logo"><img src="/assets/remy-logo.svg?v=20261211-brand" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="eyebrow" style="margin-top:8px">Private website control</div><h1>Welcome back.</h1><p class="muted">Sign in to manage your travel business website.</p><form id="loginForm"><div class="field"><label>Administrator password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Enter control room</button></form><p id="loginMsg" class="muted"></p></div></section>
 <div id="dashboard" class="shell hidden"><aside class="sidebar"><div class="logo"><img src="/assets/remy-logo.svg?v=20261211-brand" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="sublogo">DAHAB · SOUTH SINAI · EGYPT</div><div class="navlabel">WORKSPACE</div><nav class="nav"><button class="active" data-page="overview"><span class="ico">◈</span><span>Overview</span></button><button data-page="tours"><span class="ico">⌁</span><span>Experiences</span></button><button data-page="bookings"><span class="ico">▤</span><span>Bookings</span></button><button data-page="services"><span class="ico">◇</span><span>Requests</span></button><div class="navlabel">WEBSITE</div><button data-page="settings"><span class="ico">⚙</span><span>Site settings</span></button><button data-page="pages"><span class="ico">文</span><span>Page content</span></button><div class="navlabel">ASSETS & TOOLS</div><button data-page="media"><span class="ico">▧</span><span>Media library</span></button><button data-page="ai"><span class="ico">✦</span><span>AI Studio</span></button><button data-page="appearance"><span class="ico">◐</span><span>Dashboard colors</span></button></nav><div class="sidefoot">REMY STUDIO · DAHAB, EGYPT<br><span style="color:#c4a36d">SECURE ADMINISTRATION</span></div></aside>
 <main class="main"><header class="topbar"><div class="crumb" id="crumb">Workspace / Overview</div><div class="topright"><span class="muted" style="font-size:11px">Administrator</span><div class="avatar">R</div><button id="logout" class="btn light">Sign out</button></div></header><div class="content">
