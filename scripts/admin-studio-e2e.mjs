@@ -102,6 +102,11 @@ try{
  if(deleted.status!==200)throw new Error("Temporary staging tour cleanup failed.");
  tempTourId=null;
 
+ const failedLocales=localeResults.filter(result=>!result.passed);
+ if(localeResults.length!==6||failedLocales.length){
+  throw new Error("Workers AI locale validation did not pass for all six supported languages: "+JSON.stringify(failedLocales));
+ }
+
  console.log(JSON.stringify({ok:true,environment:"isolated-staging",checks:[
   "Admin navigation and media/AI/appearance workspaces",
   "Dashboard theme preset and reset",
