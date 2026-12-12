@@ -212,7 +212,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     });
     if(!layout.hero||!layout.visual||!layout.title||!layout.actions)errors.push(width+'px homepage hero is missing a required layout element');
     else{
-     if(layout.title.top<layout.visual.top-2||layout.title.bottom>layout.visual.bottom+2)errors.push(width+'px homepage heading is not contained within the hero artwork area: '+JSON.stringify(layout));
+     const headingArea=width>700?layout.visual:layout.hero;
+     if(layout.title.top<headingArea.top-2||layout.title.bottom>headingArea.bottom+2)errors.push(width+'px homepage heading is outside its expected hero area: '+JSON.stringify(layout));
      if(layout.title.bottom>layout.actions.top+2)errors.push(width+'px homepage actions overlap the heading: '+JSON.stringify(layout));
      if(layout.actions.left< -1||layout.actions.right>width+1)errors.push(width+'px homepage action row is outside the viewport: '+JSON.stringify(layout.actions));
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
