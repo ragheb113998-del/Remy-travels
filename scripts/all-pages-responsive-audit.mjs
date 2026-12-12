@@ -69,12 +69,16 @@ for (const width of viewports) {
         }
         const clippedHeadings = [...document.querySelectorAll('h1,h2,h3,.hero-banner-title')].filter(visible).filter(el => el.scrollWidth > el.clientWidth + 3).length;
         const clippedControls = controls.filter(c => c.left < -2 || c.right > innerWidth + 2 || c.width < 1 || c.height < 1);
-        const navItems = ['.nav .brand','.nav .links','.nav .navright','.nav .menu']
-          .map(selector => { const el=document.querySelector(selector); return el && visible(el) ? {selector,...box(el)} : null; }).filter(Boolean);
+        const navSelectors = ['.nav .brand','.nav .links','.nav .navright','.nav .menu'];
+        const navNodes = navSelectors.map(selector => ({selector,el:document.querySelector(selector)}).filter(item => item.el && visible(item.el));
+        const navItems = navNodes.map(({selector,el}) => ({selector,...box(el)}));
         const navOverlaps = [];
-        for(let i=0;i<navItems.length;i++) for(let j=i+1;j<navItems.length;j++) {
-          const a=navItems[i],b=navItems[j];
-          if(a.left<b.right-3 && a.right>b.left+3 && a.top<b.bottom-3 && a.bottom>b.top+3) navOverlaps.push([a.selector,b.selector]);
+        for(let i=0;i<navNodes.length;i++) for(let j=i+1;j<navNodes.length;j++) {
+          const a=navNodes[i],b=navNodes[j];
+          // A control nested inside its own navigation container is not an overlap.
+          if(a.el.contains(b.el) || b.el.contains(a.el)) continue;
+          const ar=box(a.el),br=box(b.el);
+          if(ar.left<br.right-3 && ar.right>br.left+3 && ar.top<br.bottom-3 && ar.bottom>br.top+3) navOverlaps.push([a.selector,b.selector]);
         }
         return { title:document.title.trim(), h1:[...document.querySelectorAll('h1')].some(visible), width:innerWidth,
           scrollWidth:document.documentElement.scrollWidth, bodyWidth:document.body.scrollWidth,
