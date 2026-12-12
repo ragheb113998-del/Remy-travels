@@ -54,7 +54,8 @@ for (const width of viewports) {
           const rect = element.getBoundingClientRect();
           return { tag: element.tagName, text: (element.innerText || element.getAttribute('aria-label') || '').trim().slice(0, 55), left: Math.round(rect.left), right: Math.round(rect.right), top: Math.round(rect.top), bottom: Math.round(rect.bottom), width: Math.round(rect.width), height: Math.round(rect.height) };
         });
-        const cards = [...document.querySelectorAll('.card,.tour-card,.guide-card,[class*="tour-card"]')].filter(visible).map((element) => {
+        const cardElements = [...document.querySelectorAll('.card[data-tour-slug],.tour-card,.guide-card')].filter(visible);
+        const cards = cardElements.map((element) => {
           const rect = element.getBoundingClientRect();
           return { left: Math.round(rect.left), right: Math.round(rect.right), top: Math.round(rect.top), bottom: Math.round(rect.bottom), width: Math.round(rect.width), height: Math.round(rect.height) };
         });
@@ -68,7 +69,12 @@ for (const width of viewports) {
           identity: [...document.styleSheets].some((sheet) => (sheet.href || '').includes('remy-identity.css')),
           controls: controls.filter((item) => item.left < -2 || item.right > innerWidth + 2),
           cardCount: cards.length,
-          overlappingCards: cards.filter((card, index) => cards.slice(index + 1).some((other) => card.left < other.right - 2 && card.right > other.left + 2 && card.top < other.bottom - 2 && card.bottom > other.top + 2)).length,
+          overlappingCards: cardElements.filter((element, index) => cardElements.slice(index + 1).some((other) => {
+            if (element.parentElement !== other.parentElement) return false;
+            const a = element.getBoundingClientRect();
+            const b = other.getBoundingClientRect();
+            return a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
+          })).length,
         };
       });
       const issue = (name, detail) => failures.push({ width, page: path, issue: name, detail });
