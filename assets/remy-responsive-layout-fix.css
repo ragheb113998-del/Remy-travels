@@ -39,3 +39,36 @@
   .menu{flex:0 0 auto}
   .links{max-height:calc(100svh - 70px);overflow-y:auto}
 }
+
+
+/* Keep tour-card action labels readable in the tablet-width Safari/WebKit grid. */
+@media (min-width:761px) and (max-width:1200px){
+  .tour-region-cards .cardfoot{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;
+    align-items:stretch;
+    gap:10px;
+  }
+  .tour-region-cards .cardfoot>.price,
+  .tour-region-cards .cardfoot>.private-price{
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .tour-region-cards .tour-card-actions{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    min-width:0;
+  }
+  .tour-region-cards .tour-card-actions .details-link,
+  .tour-region-cards .tour-card-actions .request{
+    display:flex;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.35;
+    text-align:center;
+  }
+}
