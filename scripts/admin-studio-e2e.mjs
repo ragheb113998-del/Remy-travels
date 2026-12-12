@@ -58,10 +58,10 @@ try{
  if(originalSettingsResponse.status!==200)throw new Error("Could not read isolated staging site settings for video test.");
  const originalVideoSettings=Object.fromEntries(["homeVideoUrl","homeVideoTitle","homeVideoEnabled"].map(key=>[key,originalSettingsResponse.data.settings?.[key]??(key==="homeVideoEnabled"?false:"")]));
  try{
-  const videoSave=await api("site-settings","PUT",{settings:{homeVideoUrl:"https://youtu.be/REMYtest001",homeVideoTitle:"REMY staging video control test",homeVideoEnabled:true}});
+  const videoSave=await api("site-settings","PUT",{settings:{homeVideoUrl:"/api/media/remy-travels/videos/staging-test.mp4",homeVideoTitle:"REMY staging video control test",homeVideoEnabled:true}});
   if(videoSave.status!==200)throw new Error("Saving homepage video settings failed: HTTP "+videoSave.status);
   const videoRead=await api("site-settings/public");
-  if(videoRead.status!==200||videoRead.data.settings?.homeVideoUrl!=="https://youtu.be/REMYtest001"||videoRead.data.settings?.homeVideoTitle!=="REMY staging video control test"||videoRead.data.settings?.homeVideoEnabled!==true)throw new Error("Homepage video settings were not returned correctly by the public settings endpoint.");
+  if(videoRead.status!==200||videoRead.data.settings?.homeVideoUrl!=="/api/media/remy-travels/videos/staging-test.mp4"||videoRead.data.settings?.homeVideoTitle!=="REMY staging video control test"||videoRead.data.settings?.homeVideoEnabled!==true)throw new Error("Homepage video settings were not returned correctly by the public settings endpoint.");
   const videoHide=await api("site-settings","PUT",{settings:{homeVideoEnabled:false}});
   if(videoHide.status!==200)throw new Error("Hiding the homepage video failed.");
   const hiddenRead=await api("site-settings/public");
@@ -91,9 +91,12 @@ try{
  const upload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-studio-smoke.png",mimeType:"image/png",buffer:png}}});
  const uploadData=await upload.json().catch(()=>({}));
  if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+JSON.stringify(uploadData));
- const videoUpload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-video-smoke.mp4",mimeType:"video/mp4",buffer:Buffer.from("REMY VIDEO UPLOAD MUST BE REJECTED")}}});
+ const mp4=Buffer.alloc(2048);mp4.write("ftyp",4,"ascii");
+ const videoUpload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-video-smoke.mp4",mimeType:"video/mp4",buffer:mp4}}});
  const videoUploadData=await videoUpload.json().catch(()=>({}));
- if(videoUpload.status()!==415||!String(videoUploadData.error||"").includes("Only photo uploads are supported"))throw new Error("Video upload was not rejected as required: HTTP "+videoUpload.status()+" "+JSON.stringify(videoUploadData));
+ if(videoUpload.status()!==201||videoUploadData.resource_type!=="video"||!videoUploadData.url)throw new Error("R2 video upload failed: HTTP "+videoUpload.status()+" "+JSON.stringify(videoUploadData));
+ const videoRead=await page.context().request.get(videoUploadData.url,{headers:{Range:"bytes=0-15"}});
+ if(videoRead.status()!==206||!String(videoRead.headers()["content-type"]||"").includes("video/mp4"))throw new Error("Uploaded video did not support byte-range playback: HTTP "+videoRead.status());
  const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
  const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:instagramUrl,private_pricing:[]});
  if(withMedia.status!==200)throw new Error("Attaching uploaded media to a tour failed.");
@@ -115,7 +118,7 @@ try{
   "Dashboard theme preset and reset",
   "Tour create, update, list, visibility and delete",
   "Real image upload, URL delivery and tour media attachment",
-  "Video file rejection and Instagram Reel URL persistence",
+  "R2 MP4 upload, byte-range playback and Instagram Reel tour media persistence",
   "English-only public website and management studio; fixed English CMS and site settings"
  ],mediaProvider:uploadData.provider},null,2));
 }catch(error){failures.push(error?.stack||String(error))}
