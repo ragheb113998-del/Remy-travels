@@ -70,7 +70,7 @@ for (const width of viewports) {
         const clippedHeadings = [...document.querySelectorAll('h1,h2,h3,.hero-banner-title')].filter(visible).filter(el => el.scrollWidth > el.clientWidth + 3).length;
         const clippedControls = controls.filter(c => c.left < -2 || c.right > innerWidth + 2 || c.width < 1 || c.height < 1);
         const navSelectors = ['.nav .brand','.nav .links','.nav .navright','.nav .menu'];
-        const navNodes = navSelectors.map(selector => ({selector,el:document.querySelector(selector)}).filter(item => item.el && visible(item.el));
+        const navNodes = navSelectors.map(selector => ({selector,el:document.querySelector(selector)})).filter(item => item.el && visible(item.el));
         const navItems = navNodes.map(({selector,el}) => ({selector,...box(el)}));
         const navOverlaps = [];
         for(let i=0;i<navNodes.length;i++) for(let j=i+1;j<navNodes.length;j++) {
