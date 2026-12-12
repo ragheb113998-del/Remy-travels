@@ -13,7 +13,7 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
     ? ['/' + relative(root, full).split(sep).join('/').replace(/index\.html$/, '')] : [];
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
-const viewports = [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
+const viewports = [320, 360, 375, 390, 414, 430, 480, 600, 700, 720, 768, 820, 900, 960, 1024, 1100, 1280, 1366, 1440, 1600, 1920];
 const browserName = process.env.REMY_BROWSER || 'chromium';
 const browserType = { chromium, firefox, webkit }[browserName];
 if (!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
@@ -69,10 +69,17 @@ for (const width of viewports) {
         }
         const clippedHeadings = [...document.querySelectorAll('h1,h2,h3,.hero-banner-title')].filter(visible).filter(el => el.scrollWidth > el.clientWidth + 3).length;
         const clippedControls = controls.filter(c => c.left < -2 || c.right > innerWidth + 2 || c.width < 1 || c.height < 1);
+        const navItems = ['.nav .brand','.nav .links','.nav .navright','.nav .menu']
+          .map(selector => { const el=document.querySelector(selector); return el && visible(el) ? {selector,...box(el)} : null; }).filter(Boolean);
+        const navOverlaps = [];
+        for(let i=0;i<navItems.length;i++) for(let j=i+1;j<navItems.length;j++) {
+          const a=navItems[i],b=navItems[j];
+          if(a.left<b.right-3 && a.right>b.left+3 && a.top<b.bottom-3 && a.bottom>b.top+3) navOverlaps.push([a.selector,b.selector]);
+        }
         return { title:document.title.trim(), h1:[...document.querySelectorAll('h1')].some(visible), width:innerWidth,
           scrollWidth:document.documentElement.scrollWidth, bodyWidth:document.body.scrollWidth,
           identity:[...document.styleSheets].some(s=>(s.href||'').includes('remy-identity.css')),
-          controls, clippedControls, clippedHeadings, cardCount:cards.length, cardOverlaps,
+          controls, clippedControls, clippedHeadings, navItems, navOverlaps, cardCount:cards.length, cardOverlaps,
           groupCards:document.querySelectorAll('#cards .card[data-tour-slug]').length,
           privateCards:document.querySelectorAll('#privateCards .card[data-tour-slug]').length };
       });
@@ -84,6 +91,7 @@ for (const width of viewports) {
       if(overflow>2) issue('horizontal-overflow',overflow+'px');
       if(state.clippedControls.length) issue('offscreen-controls',JSON.stringify(state.clippedControls.slice(0,5)));
       if(state.clippedHeadings) issue('clipped-heading-text',state.clippedHeadings+' headings exceed their own content box');
+      if(state.navOverlaps.length) issue('navigation-overlap',JSON.stringify(state.navOverlaps));
       if(state.cardOverlaps.length) issue('overlapping-cards',JSON.stringify(state.cardOverlaps.slice(0,5)));
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
@@ -94,7 +102,7 @@ for (const width of viewports) {
         if(counts.group!==catalog.length) issue('real-catalogue-not-rendered',`Expected ${catalog.length} group cards, received ${counts.group}`);
         if(counts.private!==catalog.length) issue('private-catalogue-not-rendered',`Expected ${catalog.length} private cards, received ${counts.private}`);
         if(counts.unique!==counts.group) issue('duplicate-tour-cards','Rendered group catalogue contains duplicate slugs');
-        if(width===320 || width===390 || width===768 || width===1440) {
+        if([320,390,768,900,1024,1366,1920].includes(width)) {
           await page.screenshot({ path:join(root,'artifacts','responsive',`home-${browserName}-${width}.png`), fullPage:false, animations:'disabled' });
         }
       }
