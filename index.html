@@ -695,7 +695,11 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
         const videoUrl=new URL(featuredVideoUrl,location.origin);
         if(videoUrl.origin===location.origin&&videoUrl.pathname.startsWith('/api/media/')){
           const video=document.createElement('video');
-          video.controls=true;video.playsInline=true;video.preload='none';
+          // Start automatically without sound: modern browsers generally allow muted inline autoplay.
+          // Keep controls available so visitors can pause or enable sound themselves.
+          video.autoplay=true;video.muted=true;video.defaultMuted=true;video.loop=true;
+          video.playsInline=true;video.preload='auto';video.controls=true;
+          video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('loop','');
           video.setAttribute('controlsList','nodownload');
           video.setAttribute('aria-label','Watch the REMY TRAVELS featured video');
           video.style.cssText='display:block;width:100%;height:auto;max-height:78vh;aspect-ratio:16/9;object-fit:contain;margin:0 auto;border:0;border-radius:14px;background:#101714';
