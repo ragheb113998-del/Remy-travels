@@ -639,7 +639,7 @@ export async function onRequest({ request, env }) {
     const settings = {};
     for (const row of rows.results || []) { try { settings[row.setting_key] = JSON.parse(row.setting_value); } catch { settings[row.setting_key] = row.setting_value; } }
     settings.defaultLanguage = "en";
-    return json({ settings }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+    return json({ settings }, 200, { "Cache-Control": "no-store" });
   }
 
 

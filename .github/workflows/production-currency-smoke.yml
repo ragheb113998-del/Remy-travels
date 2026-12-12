@@ -18,7 +18,7 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Verify actual production EGP display in a mobile browser
         env:
           REMY_PRODUCTION_URL: https://remy-travels.pages.dev
