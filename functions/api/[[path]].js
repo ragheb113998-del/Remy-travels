@@ -364,6 +364,67 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  // Stream homepage and tour media directly from the configured R2 bucket.
+  // This route intentionally runs before the D1 guard: media delivery must not
+  // depend on database availability.
+  const mediaMatch = path.match(/^media\\/(.+)$/);
+  if (mediaMatch && (method === "GET" || method === "HEAD")) {
+    if (!mediaBucket) return json({ error: "Media storage is not configured. Connect the FEATURED_MEDIA R2 binding." }, 503, { "Cache-Control": "no-store" });
+    let key;
+    try {
+      key = mediaMatch[1].split("/").map(segment => decodeURIComponent(segment)).join("/");
+    } catch {
+      return json({ error: "Invalid media path." }, 400, { "Cache-Control": "no-store" });
+    }
+    if (!key || key.startsWith("/") || key.includes("\\\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
+      return json({ error: "Invalid media path." }, 400, { "Cache-Control": "no-store" });
+    }
+    const rangeHeader = request.headers.get("Range");
+    let range;
+    if (rangeHeader) {
+      const match = rangeHeader.match(/^bytes=(\\d*)-(\\d*)$/);
+      if (!match || (!match[1] && !match[2])) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
+      const start = match[1] ? Number(match[1]) : null;
+      const end = match[2] ? Number(match[2]) : null;
+      if (start === null) range = { suffix: end };
+      else range = { offset: start, ...(end !== null ? { length: Math.max(0, end - start + 1) } : {}) };
+      if ((start !== null && (!Number.isSafeInteger(start) || start < 0)) || (end !== null && (!Number.isSafeInteger(end) || end < 0)) || (start === null && (!Number.isSafeInteger(end) || end <= 0))) {
+        return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
+      }
+    }
+    let object;
+    try {
+      if (range?.suffix) {
+        const head = await mediaBucket.head(key);
+        if (!head) return json({ error: "Media not found." }, 404, { "Cache-Control": "no-store" });
+        const length = Math.min(range.suffix, head.size);
+        object = await mediaBucket.get(key, { range: { offset: head.size - length, length } });
+      } else {
+        object = await mediaBucket.get(key, range ? { range } : undefined);
+      }
+    } catch (error) {
+      console.error("REMY media read failed:", error?.name || "Error");
+      return json({ error: "Media could not be loaded." }, 502, { "Cache-Control": "no-store" });
+    }
+    if (!object) return json({ error: "Media not found." }, 404, { "Cache-Control": "no-store" });
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Cache-Control", "public, max-age=86400");
+    headers.set("X-Content-Type-Options", "nosniff");
+    if (object.httpEtag) headers.set("ETag", object.httpEtag);
+    const partial = Boolean(rangeHeader);
+    if (partial) {
+      const offset = object.range?.offset ?? range?.offset ?? 0;
+      const length = object.range?.length ?? object.size;
+      headers.set("Content-Range", `bytes ${offset}-${offset + length - 1}/${object.size}`);
+      headers.set("Content-Length", String(length));
+    } else {
+      headers.set("Content-Length", String(object.size));
+    }
+    return new Response(method === "HEAD" ? null : object.body, { status: partial ? 206 : 200, headers });
+  }
+
   if (!env.DB) return json({ error: "Database is not connected yet. Configure the D1 binding named DB." }, 503);
 
   // Health is deliberately independent from content migrations so an initialization
