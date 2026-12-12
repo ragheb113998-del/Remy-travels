@@ -112,3 +112,29 @@ body:has(main .crumb) .tour-editorial-disclaimer{margin:16px 0;padding:16px 20px
 @media(prefers-reduced-motion:reduce){
   body:has(main .crumb) *,body:has(main .crumb) *::before,body:has(main .crumb) *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Responsive text containment: prevent long destination names from widening cards. */
+@supports selector(body:has(main .crumb)){
+  body:has(main .crumb) h1,
+  body:has(main .crumb) h2,
+  body:has(main .crumb) h3,
+  body:has(main .crumb) h4,
+  body:has(main .crumb) .tour-editorial-heading,
+  body:has(main .crumb) .tour-editorial-card,
+  body:has(main .crumb) .tour-editorial-faq-item{
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  body:has(main .crumb) .hero h1{
+    width:100%;
+    font-size:clamp(34px,5.2vw,72px);
+    letter-spacing:-.035em;
+  }
+  @media(max-width:760px){
+    body:has(main .crumb) .hero h1{font-size:clamp(34px,9vw,52px);letter-spacing:-.025em}
+    body:has(main .crumb) .tour-editorial-heading h2{font-size:clamp(28px,7.5vw,40px)}
+  }
+}

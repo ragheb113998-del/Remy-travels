@@ -1,9 +1,12 @@
-import { chromium } from 'playwright';
-const browser=await chromium.launch({headless:true});
+import { chromium, firefox, webkit } from 'playwright';
+const browserName=process.env.REMY_BROWSER||'chromium';
+const browserType={chromium,firefox,webkit}[browserName];
+if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
+const browser=await browserType.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-CI-TEST-1234','/admin.html'];
 const errors=[],results=[],failedRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
- const isMobile=width<=700;const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,isMobile,hasTouch:isMobile});
+ const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();
  let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px '+page.url()+': '+e.message));
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
@@ -168,7 +171,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(!capturedBooking||capturedBooking.nationality!=='German'||Number(capturedBooking.guests)!==4||!String(capturedBooking.notes||'').includes('PRIVATE TOUR'))errors.push('Private booking payload mismatch: '+JSON.stringify(capturedBooking)+'; quote='+quoteText);
    }
    if(path==='/'&&width<=900){
-    const menu=page.locator('#menu');if(width<=700)await menu.tap();else await menu.click();
+    const menu=page.locator('#menu');if(width<=700&&browserName!=='firefox')await menu.tap();else await menu.click();
     const menuVisible=await page.locator('#links').evaluate(e=>getComputedStyle(e).display!=='none');
     if(!menuVisible)errors.push('Mobile/tablet navigation did not open at '+width+'px');
     if(await menu.getAttribute('aria-expanded')!=='true')errors.push('Mobile navigation did not expose expanded state at '+width+'px');
@@ -193,7 +196,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      const dock=page.locator('.mobile-booking');if(!await dock.isVisible())errors.push('Mobile booking dock is missing at '+width+'px');
      const dockHeight=await dock.locator('a').first().evaluate(el=>el.getBoundingClientRect().height);
      if(dockHeight<44)errors.push('Mobile booking dock touch target is too small at '+width+'px: '+dockHeight);
-     await menu.tap();
+     if(browserName!=='firefox')await menu.tap();else await menu.click();
     }else await menu.click();
     if(await menu.getAttribute('aria-expanded')!=='false')errors.push('Mobile navigation did not close at '+width+'px');
     if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden at '+width+'px');

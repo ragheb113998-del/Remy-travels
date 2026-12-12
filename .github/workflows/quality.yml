@@ -23,6 +23,7 @@ jobs:
           node --check assets/remy-public-settings.js
           node --check scripts/responsive-smoke.mjs
           node --check scripts/all-pages-responsive-audit.mjs
+          node --check scripts/performance-audit.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
         run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Check inline scripts, SEO metadata and sitemap coverage
@@ -30,13 +31,18 @@ jobs:
       - name: Install Chromium for responsive smoke tests
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server and test mobile and desktop layouts
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
-          node scripts/responsive-smoke.mjs
-          node scripts/all-pages-responsive-audit.mjs
+          for browser in chromium firefox webkit; do
+            echo "Running full responsive and interaction smoke suite in $browser"
+            REMY_BROWSER=$browser node scripts/responsive-smoke.mjs
+            REMY_BROWSER=$browser node scripts/all-pages-responsive-audit.mjs
+          done
+          echo "Running all-pages performance budgets in Chromium, Firefox and WebKit"
+          node scripts/performance-audit.mjs
       - name: Upload responsive screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4
