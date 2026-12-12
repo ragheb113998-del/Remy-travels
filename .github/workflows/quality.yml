@@ -1,7 +1,7 @@
 name: REMY website quality checks
 on:
   push:
-    branches: [main, feat/remy-admin-studio-overhaul]
+    branches: [main, feat/remy-admin-studio-overhaul, test/deep-responsive-audit]
   pull_request:
     branches: [main, feat/remy-tour-discovery-redesign]
   workflow_dispatch:
