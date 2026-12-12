@@ -23,6 +23,7 @@ jobs:
           node --check assets/remy-public-settings.js
           node --check scripts/responsive-smoke.mjs
           node --check scripts/all-pages-responsive-audit.mjs
+          node --check scripts/performance-audit.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
         run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Check inline scripts, SEO metadata and sitemap coverage
@@ -40,6 +41,8 @@ jobs:
             REMY_BROWSER=$browser node scripts/responsive-smoke.mjs
             REMY_BROWSER=$browser node scripts/all-pages-responsive-audit.mjs
           done
+          echo "Running all-pages performance budgets in Chromium, Firefox and WebKit"
+          node scripts/performance-audit.mjs
       - name: Upload responsive screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4
