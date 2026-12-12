@@ -376,7 +376,7 @@ export async function onRequest({ request, env }) {
     } catch {
       return json({ error: "Invalid media path." }, 400, { "Cache-Control": "no-store" });
     }
-    if (!key || key.startsWith("/") || key.includes("\\\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
+    if (!key || key.startsWith("/") || key.includes("\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
       return json({ error: "Invalid media path." }, 400, { "Cache-Control": "no-store" });
     }
     const rangeHeader = request.headers.get("Range");
