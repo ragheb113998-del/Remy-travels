@@ -23,9 +23,16 @@ for (const browserName of browserNames) {
     const page = await context.newPage();
     let pageError = null;
     page.on('pageerror', error => { pageError ||= error.message; });
+    // Measure the deployed site's own static assets consistently; abort third-party requests
+    // so external image/font/CDN availability cannot stall the local performance audit.
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'http://127.0.0.1:4173') return route.abort();
+      return route.continue();
+    });
     const started = Date.now();
     try {
-      const response = await page.goto('http://127.0.0.1:4173' + target.path, { waitUntil: 'load', timeout: 30000 });
+      const response = await page.goto('http://127.0.0.1:4173' + target.path, { waitUntil: 'load', timeout: 12000 });
       await page.waitForTimeout(500);
       const metrics = await page.evaluate(() => {
         const nav = performance.getEntriesByType('navigation')[0];
@@ -57,5 +64,5 @@ const summary = browserNames.map(browser => {
   const percentile = (values, p) => values.length ? values[Math.min(values.length-1, Math.ceil(values.length*p)-1)] : null;
   return { browser, pagesTested: rows.length, p75DomContentLoadedMs: percentile(sorted('domContentLoadedMs'), .75), p75LoadMs: percentile(sorted('loadMs'), .75), p75TransferBytes: percentile(sorted('transferBytes'), .75) };
 });
-console.log(JSON.stringify({ budgets, pagesDiscovered: pages.length, summary, failures, results }, null, 2));
+console.log(JSON.stringify({ measurementScope: 'same-origin site assets only; third-party requests are intentionally excluded', budgets, pagesDiscovered: pages.length, summary, failures, results }, null, 2));
 if (failures.length) process.exitCode = 1;
