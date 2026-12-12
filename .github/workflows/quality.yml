@@ -1,7 +1,7 @@
 name: REMY website quality checks
 on:
   push:
-    branches: [main, feat/remy-admin-studio-overhaul]
+    branches: [main, feat/remy-admin-studio-overhaul, test/deep-responsive-audit]
   pull_request:
     branches: [main, feat/remy-tour-discovery-redesign]
   workflow_dispatch:
@@ -37,3 +37,11 @@ jobs:
           sleep 2
           node scripts/responsive-smoke.mjs
           node scripts/all-pages-responsive-audit.mjs
+      - name: Upload responsive screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remy-responsive-screenshots
+          path: artifacts/responsive/
+          if-no-files-found: warn
+          retention-days: 7
