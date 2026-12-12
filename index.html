@@ -689,21 +689,23 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const videoSection=document.getElementById('remy-home-video');
     const videoPlayer=document.getElementById('remy-home-video-player');
     const videoTitle=document.getElementById('remy-home-video-title');
-    const featuredInstagramUrl=typeof s.homeVideoInstagramUrl==='string'&&s.homeVideoInstagramUrl.trim()?s.homeVideoInstagramUrl.trim():'https://www.instagram.com/reel/DgNvpxWxb9S/';
-    if(videoSection&&videoPlayer&&s.homeVideoEnabled!==false&&featuredInstagramUrl){
+    const featuredVideoUrl=typeof s.homeVideoUrl==='string'?s.homeVideoUrl.trim():'';
+    if(videoSection&&videoPlayer&&s.homeVideoEnabled!==false&&featuredVideoUrl){
       try{
-        const reelUrl=new URL(featuredInstagramUrl);
-        const instagramHost=['instagram.com','www.instagram.com','m.instagram.com'].includes(reelUrl.hostname.toLowerCase());
-        const reelMatch=reelUrl.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]+)\/?$/);
-        if(reelUrl.protocol==='https:'&&instagramHost&&!reelUrl.username&&!reelUrl.password&&reelMatch){
-          const embed=document.createElement('iframe');
-          embed.src='https://www.instagram.com/'+reelMatch[1]+'/'+reelMatch[2]+'/embed/';
-          embed.title='REMY TRAVELS featured Instagram video';
-          embed.loading='lazy';embed.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';embed.allowFullscreen=true;
-          embed.referrerPolicy='strict-origin-when-cross-origin';
-          embed.style.cssText='display:block;width:100%;max-width:540px;min-height:560px;margin:0 auto;border:0;border-radius:12px;overflow:hidden;background:#142331';
+        const videoUrl=new URL(featuredVideoUrl,location.origin);
+        if(videoUrl.origin===location.origin&&videoUrl.pathname.startsWith('/api/media/')){
+          const video=document.createElement('video');
+          video.controls=true;video.playsInline=true;video.preload='none';
+          video.setAttribute('controlsList','nodownload');
+          video.setAttribute('aria-label','Watch the REMY TRAVELS featured video');
+          video.style.cssText='display:block;width:100%;height:auto;max-height:78vh;aspect-ratio:16/9;object-fit:contain;margin:0 auto;border:0;border-radius:14px;background:#101714';
+          const source=document.createElement('source');
+          source.src=videoUrl.href;
+          source.type=/\\.webm(?:$|\\?)/i.test(videoUrl.pathname)?'video/webm':'video/mp4';
+          video.append(source);
+          videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(video);
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
-          videoPlayer.classList.add('is-instagram');videoPlayer.replaceChildren(embed);videoSection.hidden=false;
+          videoSection.hidden=false;
         }
       }catch(e){}
     }

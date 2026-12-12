@@ -343,6 +343,7 @@ function normalizePublicTourPrice(tour) {
 }
 
 export async function onRequest({ request, env }) {
+  const mediaBucket = env.FEATURED_MEDIA || env.MEDIA;
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   const path = new URL(request.url).pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
   const method = request.method;
@@ -382,9 +383,9 @@ export async function onRequest({ request, env }) {
       databaseReachable,
       adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD),
       sessionSecretConfigured: Boolean(env.SESSION_SECRET),
-      mediaStorageConfigured: Boolean(env.MEDIA) || Boolean(env.DB),
+      mediaStorageConfigured: Boolean(mediaBucket) || Boolean(env.DB),
       d1MediaConfigured: Boolean(env.DB),
-      cloudflareR2Configured: Boolean(env.MEDIA),
+      cloudflareR2Configured: Boolean(mediaBucket),
       imagekitConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim() && String(env.IMAGEKIT_PRIVATE_KEY || "").trim()),
       imagekitPublicKeyConfigured: Boolean(String(env.IMAGEKIT_PUBLIC_KEY || "").trim()),
       imagekitPrivateKeyConfigured: Boolean(String(env.IMAGEKIT_PRIVATE_KEY || "").trim()),
@@ -523,7 +524,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path.startsWith("media/") && path !== "media/imagekit-auth" && method === "GET") {
-    if (!env.MEDIA) return json({error:"Media storage is not configured."},503);
+    if (!mediaBucket) return json({error:"Media storage is not configured."},503);
     const key=decodeURIComponent(path.slice(6));
     if (!key || key.includes("..") || key.startsWith("/")) return json({error:"Invalid media key."},400);
     const rangeHeader=request.headers.get("Range");
@@ -533,20 +534,20 @@ export async function onRequest({ request, env }) {
     if(rangeHeader){
       const match=rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
       if(!match)return new Response(null,{status:416,headers:{"Content-Range":"bytes */*"}});
-      const sizeObject=await env.MEDIA.head(key);
+      const sizeObject=await mediaBucket.head(key);
       if(!sizeObject)return json({error:"Media not found."},404);
       const total=sizeObject.size;
       let start=match[1]?Number(match[1]):Math.max(0,total-Number(match[2]||0));
       let end=match[2]&&match[1]?Number(match[2]):total-1;
       if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start>=total)return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+total}});
       end=Math.min(end,total-1);
-      object=await env.MEDIA.get(key,{range:{offset:start,length:end-start+1}});
+      object=await mediaBucket.get(key,{range:{offset:start,length:end-start+1}});
       if(!object)return json({error:"Media not found."},404);
       headers.set("Content-Range","bytes "+start+"-"+end+"/"+total);
       headers.set("Content-Length",String(end-start+1));
       status=206;
     }else{
-      object=await env.MEDIA.get(key);
+      object=await mediaBucket.get(key);
       if(!object)return json({error:"Media not found."},404);
       headers.set("Content-Length",String(object.size));
     }
@@ -571,7 +572,7 @@ export async function onRequest({ request, env }) {
   if (path === "site-settings/public" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, false);
     if (cmsInitError) return cmsInitError;
-    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoInstagramUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
@@ -707,8 +708,7 @@ export async function onRequest({ request, env }) {
     if (cmsInitError) return cmsInitError;
     const data = await body(request);
     if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
-    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoInstagramUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
-    await env.DB.prepare("DELETE FROM site_settings WHERE setting_key IN (?,?)").bind("homeVideoUrl","homeVideoFileUrl").run();
+    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
         let value;
@@ -717,6 +717,10 @@ export async function onRequest({ request, env }) {
           const enabled = data.settings[key];
           if (typeof enabled !== "boolean") return json({ error: "Featured video visibility must be true or false." }, 400);
           value = enabled;
+        } else if (key === "homeVideoUrl") {
+          const raw = String(data.settings[key] ?? "").trim();
+          if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\\\")))) return json({ error: "Featured video must be uploaded to the connected REMY media library." }, 400);
+          value = raw;
         } else if (key === "homeVideoInstagramUrl") {
           const raw = String(data.settings[key] ?? "").trim();
           if (raw.length > 1000) return json({ error: "Instagram video URL is too long." }, 400);
@@ -819,7 +823,7 @@ if (path === "media/upload" && method === "POST") {
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
  const video=["video/mp4","video/webm","video/x-m4v"].includes(type);
  if (!img && !video) return json({error:"Upload a supported image or MP4/WebM video file. For best compatibility use MP4 (H.264)."},415);
- if(video && (!env.MEDIA || file.size>100*1024*1024)) return json({error:!env.MEDIA?"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first.":"Video is too large (maximum 100 MB)."},video?(!env.MEDIA?503:413):415);
+ if(video && (!mediaBucket || file.size>100*1024*1024)) return json({error:!mediaBucket?"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first.":"Video is too large (maximum 100 MB)."},video?(!mediaBucket?503:413):415);
  if(img && (file.size<16 || file.size>26214400)) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
  if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
  const bytes=new Uint8Array(await file.arrayBuffer());
@@ -830,7 +834,7 @@ if (path === "media/upload" && method === "POST") {
   if(!signature)return json({error:"The file contents do not match the selected video type."},415);
   const extension=isWebm?"webm":"mp4";
   const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
-  await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:isWebm?"video/webm":"video/mp4",cacheControl:"public, max-age=31536000, immutable"}});
+  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:isWebm?"video/webm":"video/mp4",cacheControl:"public, max-age=31536000, immutable"}});
   const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
   return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
  }
@@ -843,10 +847,10 @@ if (path === "media/upload" && method === "POST") {
  if(!valid)return json({error:"The file contents do not match the selected photo type."},415);
 
  // Store photos in first-party storage; video is linked externally through Instagram.
- if (env.MEDIA) {
+ if (mediaBucket) {
   const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif"})[type] || "bin";
   const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
-  await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
+  await mediaBucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
   return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-r2"},201);
  }
