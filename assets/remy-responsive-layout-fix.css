@@ -72,3 +72,149 @@
     text-align:center;
   }
 }
+
+
+/* Desktop hero correction: override the later reference-inspired flow title.
+   Keep the image as the hero canvas and anchor the headline over it on desktop. */
+@media (min-width:701px){
+  .hero.hero-reimagined.hero-banner{
+    position:relative!important;
+    display:block!important;
+    isolation:isolate;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-title{
+    position:absolute!important;
+    z-index:4!important;
+    top:29%!important;
+    left:clamp(36px,calc((100vw - 1320px)/2),120px)!important;
+    right:auto!important;
+    bottom:auto!important;
+    width:min(900px,72vw)!important;
+    max-width:900px!important;
+    margin:0!important;
+    padding:0!important;
+    color:#f4efe4!important;
+    font:normal clamp(58px,7.2vw,108px)/.98 var(--remy-serif,Georgia,serif)!important;
+    letter-spacing:-.055em!important;
+    text-align:left!important;
+    text-wrap:balance;
+    text-shadow:0 8px 35px rgba(0,0,0,.45)!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-title em{
+    color:#ddc59b!important;
+    font-style:italic;
+    -webkit-text-fill-color:#ddc59b!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions{
+    z-index:4!important;
+    left:clamp(36px,calc((100vw - 1320px)/2),120px)!important;
+    right:auto!important;
+    bottom:9%!important;
+    width:min(760px,72vw)!important;
+    margin:0!important;
+    padding:0!important;
+    text-align:left!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions{
+    justify-content:flex-start;
+  }
+}
+@media (min-width:701px) and (max-width:980px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-title{
+    top:25%!important;
+    width:min(760px,82vw)!important;
+    font-size:clamp(52px,7.4vw,76px)!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions{
+    bottom:7%!important;
+    width:82vw!important;
+  }
+}
+
+
+/* Cross-engine desktop hero headline: keep the copy in the left portrait
+   column so it cannot collide with the large Remy artwork on the right. */
+@media (min-width:981px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-title{
+    top:34%!important;
+    left:clamp(28px,4vw,64px)!important;
+    width:min(52vw,710px)!important;
+    max-width:710px!important;
+    font-size:clamp(42px,5vw,68px)!important;
+    line-height:1.02!important;
+    letter-spacing:-.045em!important;
+    text-wrap:pretty!important;
+  }
+}
+@media (min-width:701px) and (max-width:980px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-title{
+    top:31%!important;
+    left:clamp(24px,4vw,40px)!important;
+    width:min(58vw,540px)!important;
+    max-width:540px!important;
+    font-size:clamp(38px,5.2vw,52px)!important;
+    line-height:1.04!important;
+    letter-spacing:-.04em!important;
+  }
+}
+
+
+/* Tablet hero: reserve the right-hand brand artwork and keep the headline
+   within the left portrait column; remove the scroll cue from the CTA area. */
+@media (min-width:701px) and (max-width:980px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-title{
+    top:34%!important;
+    left:clamp(22px,3.5vw,32px)!important;
+    width:min(44vw,340px)!important;
+    max-width:340px!important;
+    font-size:clamp(30px,4.2vw,40px)!important;
+    line-height:1.06!important;
+    letter-spacing:-.035em!important;
+    text-wrap:pretty!important;
+  }
+  #remy-scroll-cue{display:none!important}
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions{
+    bottom:5%!important;
+    left:24px!important;
+    right:24px!important;
+    width:auto!important;
+    max-width:none!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions{
+    gap:10px!important;
+    flex-wrap:wrap!important;
+  }
+}
+
+
+/* Tablet CTA bounds: the 768px responsive audit found the action row
+   extending beyond the right edge. Give the absolutely positioned row an
+   explicit containing-block width and allow its buttons to wrap/shrink. */
+@media (min-width:701px) and (max-width:980px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions{
+    position:absolute!important;
+    box-sizing:border-box!important;
+    left:24px!important;
+    right:auto!important;
+    width:calc(100% - 48px)!important;
+    max-width:calc(100% - 48px)!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions{
+    display:flex!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    flex-wrap:wrap!important;
+    justify-content:flex-start!important;
+    gap:10px!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions > *{
+    box-sizing:border-box!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+  }
+}

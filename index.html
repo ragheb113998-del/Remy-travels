@@ -724,6 +724,13 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(video);
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
           videoSection.hidden=false;
+          // Explicitly request muted autoplay as soon as the configured video is mounted.
+          // Browser policies may still block playback (e.g. data saver / low-power mode),
+          // so native controls remain available as a fallback.
+          const autoplayAttempt=video.play();
+          if(autoplayAttempt&&typeof autoplayAttempt.catch==='function'){
+            autoplayAttempt.catch(()=>{video.dataset.autoplayBlocked='true';});
+          }
         }
       }catch(e){}
     }

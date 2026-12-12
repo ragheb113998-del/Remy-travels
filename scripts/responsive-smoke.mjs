@@ -43,6 +43,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
+   await page.evaluate(()=>window.scrollTo(0,0));
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
@@ -50,6 +51,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     const featuredVideo=page.locator('#remy-home-video video');
     if(await featuredVideo.count()!==1)errors.push(width+'px homepage featured video must use a native video element');
     if(await featuredVideo.count()&&!(await featuredVideo.evaluate(video=>video.controls)))errors.push(width+'px homepage featured video controls are missing');
+    if(await featuredVideo.count()&&!(await featuredVideo.evaluate(video=>video.autoplay&&video.muted&&video.defaultMuted&&video.loop&&video.playsInline)))errors.push(width+'px homepage video must be muted, inline, looping and configured for autoplay');
     if(await page.locator('#remy-home-video iframe').count())errors.push(width+'px homepage must not embed an Instagram iframe');
    }
    if(path==='/tours/blue/'){
@@ -210,7 +212,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     });
     if(!layout.hero||!layout.visual||!layout.title||!layout.actions)errors.push(width+'px homepage hero is missing a required layout element');
     else{
-     if(layout.visual.bottom>layout.title.top+2)errors.push(width+'px homepage heading overlaps hero artwork: '+JSON.stringify(layout));
+     const headingArea=width>700?layout.visual:layout.hero;
+     if(layout.title.top<headingArea.top-2||layout.title.bottom>headingArea.bottom+2)errors.push(width+'px homepage heading is outside its expected hero area: '+JSON.stringify(layout));
      if(layout.title.bottom>layout.actions.top+2)errors.push(width+'px homepage actions overlap the heading: '+JSON.stringify(layout));
      if(layout.actions.left< -1||layout.actions.right>width+1)errors.push(width+'px homepage action row is outside the viewport: '+JSON.stringify(layout.actions));
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));

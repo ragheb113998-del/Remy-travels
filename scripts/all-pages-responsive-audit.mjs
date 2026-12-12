@@ -55,6 +55,10 @@ for (const width of viewports) {
     try {
       const response = await page.goto('http://127.0.0.1:4173' + path, { waitUntil: 'domcontentloaded', timeout: 20000 });
       await page.waitForTimeout(180);
+      // External stylesheets can finish loading after DOMContentLoaded on slower CI workers.
+      // Wait for the REMY identity stylesheet before evaluating responsive layout.
+      await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .some(link => link.href.includes('remy-identity.css') && Boolean(link.sheet)), { timeout: 5000 }).catch(() => {});
       if (!response || response.status() >= 400) failures.push({ width, page: path, issue: 'http', detail: response?.status() ?? 'no response' });
       const state = await page.evaluate(() => {
         const visible = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 && r.width > 0 && r.height > 0; };
