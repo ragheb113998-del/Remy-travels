@@ -95,7 +95,7 @@ for (const width of viewports) {
         if(counts.private!==catalog.length) issue('private-catalogue-not-rendered',`Expected ${catalog.length} private cards, received ${counts.private}`);
         if(counts.unique!==counts.group) issue('duplicate-tour-cards','Rendered group catalogue contains duplicate slugs');
         if(width===320 || width===390 || width===768 || width===1440) {
-          await page.screenshot({ path:join(root,'artifacts','responsive',`home-${browserName}-${width}.png`), fullPage:true, animations:'disabled' });
+          await page.screenshot({ path:join(root,'artifacts','responsive',`home-${browserName}-${width}.png`), fullPage:false, animations:'disabled' });
         }
       }
     } catch(error) { failures.push({width,page:path,issue:'navigation-or-evaluation',detail:error.message}); }
