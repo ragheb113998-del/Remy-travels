@@ -157,3 +157,31 @@
     letter-spacing:-.04em!important;
   }
 }
+
+
+/* Tablet hero: reserve the right-hand brand artwork and keep the headline
+   within the left portrait column; remove the scroll cue from the CTA area. */
+@media (min-width:701px) and (max-width:980px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-title{
+    top:34%!important;
+    left:clamp(22px,3.5vw,32px)!important;
+    width:min(44vw,340px)!important;
+    max-width:340px!important;
+    font-size:clamp(30px,4.2vw,40px)!important;
+    line-height:1.06!important;
+    letter-spacing:-.035em!important;
+    text-wrap:pretty!important;
+  }
+  #remy-scroll-cue{display:none!important}
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions{
+    bottom:5%!important;
+    left:24px!important;
+    right:24px!important;
+    width:auto!important;
+    max-width:none!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions{
+    gap:10px!important;
+    flex-wrap:wrap!important;
+  }
+}
