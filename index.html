@@ -716,7 +716,21 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('loop','');
           video.setAttribute('controlsList','nodownload');
           video.setAttribute('aria-label','Watch the REMY TRAVELS featured video');
-          video.style.cssText='display:block;width:100%;height:auto;max-height:78vh;aspect-ratio:16/9;object-fit:contain;margin:0 auto;border:0;border-radius:14px;background:#101714';
+          video.style.cssText='display:block;width:100%;height:100%;max-height:78vh;object-fit:contain;margin:0 auto;border:0;border-radius:14px;background:#101714';
+          // Match the player frame to the uploaded media orientation. Portrait clips
+          // should not be letterboxed inside a wide 16:9 frame on mobile.
+          video.addEventListener('loadedmetadata',()=>{
+            const portrait=video.videoHeight>video.videoWidth;
+            videoPlayer.classList.toggle('is-portrait',portrait);
+            video.style.aspectRatio=portrait?'9 / 16':'16 / 9';
+          },{once:true});
+          video.addEventListener('error',()=>{
+            videoPlayer.classList.remove('is-portrait');
+            const message=document.createElement('p');
+            message.textContent='This video is temporarily unavailable. Please try again later.';
+            message.style.cssText='margin:0;padding:24px;text-align:center;color:#f5f1e8;font:14px/1.6 Arial,sans-serif';
+            videoPlayer.replaceChildren(message);
+          },{once:true});
           const source=document.createElement('source');
           source.src=videoUrl.href;
           source.type=/\\.webm(?:$|\\?)/i.test(videoUrl.pathname)?'video/webm':'video/mp4';
