@@ -22,6 +22,7 @@ jobs:
           node --check assets/remy-i18n.js
           node --check assets/remy-public-settings.js
           node --check scripts/responsive-smoke.mjs
+          node --check scripts/all-pages-responsive-audit.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
         run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Check inline scripts, SEO metadata and sitemap coverage
@@ -35,3 +36,4 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           node scripts/responsive-smoke.mjs
+          node scripts/all-pages-responsive-audit.mjs
