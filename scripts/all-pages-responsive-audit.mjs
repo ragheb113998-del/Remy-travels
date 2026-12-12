@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -14,7 +14,10 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
 const viewports = [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
-const browser = await chromium.launch({ headless: true });
+const browserName = process.env.REMY_BROWSER || 'chromium';
+const browserType = { chromium, firefox, webkit }[browserName];
+if (!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
+const browser = await browserType.launch({ headless: true });
 const failures = [];
 const totals = { pages: pages.length, viewports: viewports.length, pageViewportPairs: 0, checks: 0, renderedGroupCards: 0, renderedPrivateCards: 0, adminViewportRuns: 0 };
 const samples = [];
@@ -90,7 +93,7 @@ for (const width of viewports) {
         if(counts.private!==catalog.length) issue('private-catalogue-not-rendered',`Expected ${catalog.length} private cards, received ${counts.private}`);
         if(counts.unique!==counts.group) issue('duplicate-tour-cards','Rendered group catalogue contains duplicate slugs');
         if(width===320 || width===390 || width===768 || width===1440) {
-          await page.screenshot({ path:join(root,'artifacts','responsive',`home-${width}.png`), fullPage:true, animations:'disabled' });
+          await page.screenshot({ path:join(root,'artifacts','responsive',`home-${browserName}-${width}.png`), fullPage:true, animations:'disabled' });
         }
       }
     } catch(error) { failures.push({width,page:path,issue:'navigation-or-evaluation',detail:error.message}); }
@@ -113,7 +116,7 @@ for (const width of viewports) {
       const bounds=await button.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}});
       if(bounds.left < -2 || bounds.right > width+2) failures.push({width,page:'/admin.html',issue:'admin-tab-offscreen',detail:tab+' '+JSON.stringify(bounds)});
     }
-    await page.screenshot({path:join(root,'artifacts','responsive',`admin-${width}.png`),fullPage:true,animations:'disabled'});
+    await page.screenshot({path:join(root,'artifacts','responsive',`admin-${browserName}-${width}.png`),fullPage:true,animations:'disabled'});
     totals.adminViewportRuns++;
   } catch(error) { failures.push({width,page:'/admin.html',issue:'admin-interaction',detail:error.message}); }
   await page.close();
