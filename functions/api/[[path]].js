@@ -367,7 +367,7 @@ export async function onRequest({ request, env }) {
   // Stream homepage and tour media directly from the configured R2 bucket.
   // This route intentionally runs before the D1 guard: media delivery must not
   // depend on database availability.
-  const mediaMatch = path.match(/^media\/(.+)$/);
+  const mediaMatch = path.match(/^media\/(?!imagekit-auth(?:\/|$)|d1(?:\/|$))(.+)$/);
   if (mediaMatch && (method === "GET" || method === "HEAD")) {
     if (!mediaBucket) return json({ error: "Media storage is not configured. Connect the FEATURED_MEDIA R2 binding." }, 503, { "Cache-Control": "no-store" });
     let key;
