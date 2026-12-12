@@ -1,0 +1,74 @@
+/* REMY responsive navigation correction: prevent desktop/tablet nav collisions. */
+@media (min-width:701px) and (max-width:980px){
+  .navin{height:82px;gap:14px}
+  .brand-logo{width:clamp(145px,19vw,175px);max-height:50px}
+  .navright{margin-left:auto;flex:0 0 auto;gap:10px}
+  .navright>.btn{display:none}
+  .menu{display:block;flex:0 0 auto;padding:8px 10px;font-size:27px;line-height:1}
+  .links{
+    display:none;
+    position:absolute;
+    left:24px;
+    right:24px;
+    top:calc(100% + 1px);
+    z-index:60;
+    max-height:calc(100svh - 112px);
+    overflow-y:auto;
+    padding:20px 22px 24px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-top:0;
+    box-shadow:0 16px 34px rgba(21,27,24,.14);
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+  }
+  .links.show{display:flex}
+  .links a{display:block;width:100%;padding:12px 4px;font-size:12px;line-height:1.4;border-bottom:1px solid rgba(21,27,24,.09)}
+  .links a:last-child{border-bottom:0}
+}
+@media (min-width:981px){
+  .menu{display:none}
+  .links{position:static;display:flex;max-height:none;overflow:visible}
+}
+@media (max-width:700px){
+  .navin{min-width:0}
+  .brand{min-width:0}
+  .brand-logo{max-width:100%;height:auto}
+  .navright{min-width:0;flex:0 0 auto}
+  .menu{flex:0 0 auto}
+  .links{max-height:calc(100svh - 70px);overflow-y:auto}
+}
+
+
+/* Keep tour-card action labels readable in the tablet-width Safari/WebKit grid. */
+@media (min-width:761px) and (max-width:1200px){
+  .tour-region-cards .cardfoot{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;
+    align-items:stretch;
+    gap:10px;
+  }
+  .tour-region-cards .cardfoot>.price,
+  .tour-region-cards .cardfoot>.private-price{
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .tour-region-cards .tour-card-actions{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    min-width:0;
+  }
+  .tour-region-cards .tour-card-actions .details-link,
+  .tour-region-cards .tour-card-actions .request{
+    display:flex;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.35;
+    text-align:center;
+  }
+}
