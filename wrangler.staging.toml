@@ -8,5 +8,10 @@ binding = "DB"
 database_name = "remy-travels-staging"
 database_id = "9abef412-0a80-4e32-9138-714330e3b214"
 
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "remy-travels-staging-media"
+preview_bucket_name = "remy-travels-staging-media"
+
 [ai]
 binding = "AI"
