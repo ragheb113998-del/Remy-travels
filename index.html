@@ -686,6 +686,19 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     else if(englishContent&&s.siteTitle){document.title=document.title.replace(/^REMY TRAVELS/,s.siteTitle)}
     if(englishContent&&s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
     setText('.hero-overline',s.tagline);if(englishContent){setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro)}
+    const heroImageUrl=typeof s.homeHeroImageUrl==='string'?s.homeHeroImageUrl.trim():'';
+    if(heroImageUrl){
+      try{
+        const heroUrl=new URL(heroImageUrl,location.origin);
+        if(heroUrl.origin===location.origin&&heroUrl.pathname.startsWith('/api/media/')&&!heroUrl.pathname.includes('..')){
+          const heroImage=document.querySelector('.hero-visual img');
+          if(heroImage){heroImage.src=heroUrl.pathname;heroImage.removeAttribute('srcset');}
+          document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(meta=>meta.content=heroUrl.href);
+          const preload=document.querySelector('link[rel="preload"][as="image"]');
+          if(preload)preload.href=heroUrl.pathname;
+        }
+      }catch(e){}
+    }
     const videoSection=document.getElementById('remy-home-video');
     const videoPlayer=document.getElementById('remy-home-video-player');
     const videoTitle=document.getElementById('remy-home-video-title');

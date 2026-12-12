@@ -633,7 +633,7 @@ export async function onRequest({ request, env }) {
   if (path === "site-settings/public" && method === "GET") {
     const cmsInitError = await prepareCmsStorage(env.DB, false);
     if (cmsInitError) return cmsInitError;
-    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeHeroImageUrl","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     const placeholders = safeKeys.map(() => "?").join(",");
     const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
     const settings = {};
@@ -769,7 +769,7 @@ export async function onRequest({ request, env }) {
     if (cmsInitError) return cmsInitError;
     const data = await body(request);
     if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return json({ error: "Invalid settings payload." }, 400);
-    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+    const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeHeroImageUrl","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
     for (const key of allowed) {
       if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
         let value;
@@ -778,6 +778,10 @@ export async function onRequest({ request, env }) {
           const enabled = data.settings[key];
           if (typeof enabled !== "boolean") return json({ error: "Featured video visibility must be true or false." }, 400);
           value = enabled;
+        } else if (key === "homeHeroImageUrl") {
+          const raw = String(data.settings[key] ?? "").trim();
+          if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\\\")))) return json({ error: "Homepage hero image must be uploaded to the connected REMY media library." }, 400);
+          value = raw;
         } else if (key === "homeVideoUrl") {
           const raw = String(data.settings[key] ?? "").trim();
           if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\\\")))) return json({ error: "Featured video must be uploaded to the connected REMY media library." }, 400);
