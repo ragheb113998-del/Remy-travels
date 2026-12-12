@@ -65,7 +65,7 @@ try{
   const videoHide=await api("site-settings","PUT",{settings:{homeVideoEnabled:false}});
   if(videoHide.status!==200)throw new Error("Hiding the homepage video failed.");
   const hiddenRead=await api("site-settings/public");
-  if(hiddenRead.data.settings?.homeVideoEnabled!==false||hiddenRead.data.settings?.homeVideoUrl!=="https://youtu.be/REMYtest001")throw new Error("Hiding the homepage video should preserve its saved URL.");
+  if(hiddenRead.data.settings?.homeVideoEnabled!==false||hiddenRead.data.settings?.homeVideoUrl!=="/api/media/remy-travels/videos/staging-test.mp4")throw new Error("Hiding the homepage video should preserve its saved URL.");
   const invalidVideo=await api("site-settings","PUT",{settings:{homeVideoUrl:"javascript:alert(1)"}});
   if(invalidVideo.status!==400)throw new Error("Unsafe homepage video URL was not rejected.");
  }finally{
