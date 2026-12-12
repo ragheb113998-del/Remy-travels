@@ -28,7 +28,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/pages/coverage')data={languages:['en'],expected_page_count:57,expected_cell_count:57,cms_record_count:1,summary:{source:57},pages:[{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'en',title:'English source page',description:'English source description',intro:'English source introduction',body:'English source content.',status:'published'}]}}
    else if(url.pathname==='/api/site-settings')data={settings:{defaultLanguage:'ar',siteTitle:'REMY TRAVELS'}};
-   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';data={page:{page_key:slug,language:'en',title:'Test page | REMY TRAVELS',description:'A practical test page for REMY TRAVELS visitors.',intro:'Explore local trips and travel services with clear details and booking support.',body:slug.startsWith('guide-')?'Read practical travel information for Dahab and South Sinai.':''}}}
+   else if(url.pathname==='/api/pages'){const slug=url.searchParams.get('slug')||'home';const titles={guides:'Dahab & South Sinai Travel Guides | REMY TRAVELS','guide-blue-hole-abu-galum':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','tour-blue':'Blue Hole & Abu Galum Tour | REMY TRAVELS'};data={page:{page_key:slug,language:'en',title:titles[slug]||'REMY TRAVELS | Signature Sinai & Red Sea Journeys from Dahab',description:'Explore Dahab and South Sinai with REMY TRAVELS.',intro:'Discover carefully planned journeys and travel experiences in Sinai.',body:slug.startsWith('guide-')?'Read practical travel information for Dahab and South Sinai.':''}}}
    else data={error:'Mocked API response'};
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});return;
   }
@@ -39,6 +39,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
+   const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
+   if(expectedTitles[path]&&await page.title()!==expectedTitles[path])errors.push(width+'px '+path+' title mismatch: '+await page.title());
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
    if(path==='/tours/blue/'){
     const groupCta=page.locator('a[href*="book=blue"][href*="mode=group"]').first();
