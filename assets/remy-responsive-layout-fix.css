@@ -185,3 +185,36 @@
     flex-wrap:wrap!important;
   }
 }
+
+
+/* Tablet CTA bounds: the 768px responsive audit found the action row
+   extending beyond the right edge. Give the absolutely positioned row an
+   explicit containing-block width and allow its buttons to wrap/shrink. */
+@media (min-width:701px) and (max-width:980px){
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions{
+    position:absolute!important;
+    box-sizing:border-box!important;
+    left:24px!important;
+    right:auto!important;
+    width:calc(100% - 48px)!important;
+    max-width:calc(100% - 48px)!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions{
+    display:flex!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    flex-wrap:wrap!important;
+    justify-content:flex-start!important;
+    gap:10px!important;
+  }
+  .hero.hero-reimagined.hero-banner > .hero-banner-actions .actions > *{
+    box-sizing:border-box!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+  }
+}
