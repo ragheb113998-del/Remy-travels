@@ -43,3 +43,108 @@ html,body{max-width:100%;overflow-x:hidden}
   .destination-card{padding:20px}
   .footgrid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* REMY responsive alignment hardening — keep navigation, hero copy and actions in flow. */
+html{overflow-x:clip}
+body{max-width:100%;overflow-x:clip}
+.wrap,.navin,.navright,.sectionhead,.tour-region-heading,.tour-region-cards,.card,.cardbody,.cardfoot{min-width:0}
+img,video,iframe{max-width:100%}
+button,a{overflow-wrap:anywhere}
+.sectionhead>*{min-width:0}
+.sectionhead h2,.tour-region-heading h3,.card h3{overflow-wrap:break-word;text-wrap:balance}
+.sectionhead p{min-width:0;max-width:100%}
+.cardfoot{flex-wrap:wrap}
+.tour-card-actions{min-width:0}
+.tour-card-actions .request,.tour-card-actions .details-link{max-width:100%;white-space:normal;line-height:1.35;text-align:center}
+
+/* The tablet navigation was trying to fit eight links beside the logo.
+   Collapse it before the available width becomes cramped. */
+@media(max-width:1200px){
+  .navin{position:relative}
+  .brand{min-width:0;flex:0 1 auto}
+  .brand-logo{width:clamp(138px,18vw,180px);max-width:100%}
+  .navright{margin-left:auto;flex:0 0 auto}
+  .navright>.btn{display:none!important}
+  .menu{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px}
+  .links{display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;z-index:85;max-height:calc(100svh - 82px);overflow-y:auto;overscroll-behavior:contain;padding:18px 22px!important;background:var(--paper,#f3efe5)!important;border:1px solid var(--line,#d9d0bf);box-shadow:0 18px 32px rgba(20,32,27,.16);flex-direction:column;align-items:stretch;gap:0!important}
+  .links.show{display:flex!important}
+  .links a{display:flex;align-items:center;min-height:44px;padding:10px 4px;border-bottom:1px solid rgba(20,32,27,.08);font-size:11px!important;line-height:1.4;white-space:normal}
+}
+@media(min-width:1201px){
+  .links{display:flex!important;position:static;max-width:100%;flex-wrap:nowrap}
+  .menu{display:none!important}
+}
+
+/* Homepage banner: image, heading, eyebrow and buttons are normal-flow siblings.
+   This prevents the absolutely-positioned CTA override from covering text. */
+.hero.hero-banner{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  padding:0!important;overflow:hidden!important;
+}
+.hero-banner .hero-visual{
+  position:relative!important;inset:auto!important;flex:0 0 auto;
+  display:block;width:100%!important;height:auto!important;aspect-ratio:16/9!important;
+  max-width:100%;overflow:hidden;
+}
+.hero-banner .hero-visual img{
+  display:block;width:100%!important;height:100%!important;max-width:100%;
+  object-fit:cover!important;object-position:center!important;
+}
+.hero.hero-banner .hero-banner-title{
+  position:relative!important;inset:auto!important;z-index:2;
+  width:min(1120px,calc(100% - 48px))!important;max-width:100%;
+  margin:24px auto 0!important;padding:0!important;
+  text-align:center;line-height:1.18!important;overflow-wrap:break-word;
+}
+.hero-banner .hero-banner-actions{
+  position:relative!important;inset:auto!important;z-index:3;
+  width:min(1320px,calc(100% - 48px))!important;max-width:100%;
+  margin:0 auto!important;padding:20px 0 30px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:20px!important;
+}
+.hero-banner-actions .hero-overline{min-width:0;max-width:100%;line-height:1.5}
+.hero-banner-actions .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.hero-banner-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;white-space:normal;text-align:center;line-height:1.35}
+
+@media(max-width:900px){
+  .sectionhead{align-items:flex-start!important;flex-direction:column!important;gap:12px!important}
+  .sectionhead>p{max-width:680px!important}
+  .footgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 18px!important}
+  .tour-region-heading{align-items:flex-start;flex-wrap:wrap}
+  .tour-region-heading>div{min-width:0;flex:1 1 220px}
+}
+@media(max-width:700px){
+  .hero.hero-banner{height:auto!important;min-height:0!important}
+  .hero-banner .hero-visual{aspect-ratio:16/9!important}
+  .hero.hero-banner .hero-banner-title{
+    width:calc(100% - 34px)!important;margin:19px auto 0!important;
+    padding:0!important;font-size:clamp(23px,6vw,30px)!important;
+    line-height:1.22!important;letter-spacing:-.02em!important;
+  }
+  .hero-banner .hero-banner-actions{
+    width:calc(100% - 34px)!important;margin:0 auto!important;
+    padding:17px 0 24px!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:12px!important;
+  }
+  .hero-banner-actions .hero-overline{font-size:12px!important}
+  .hero-banner-actions .actions{width:100%;display:flex;flex-wrap:wrap;gap:9px}
+  .hero-banner-actions .btn{flex:1 1 145px;min-height:46px;padding:12px 11px!important;font-size:10px!important}
+  .sectionhead h2{max-width:100%;font-size:clamp(36px,10vw,46px)!important}
+  .tour-region-heading{gap:10px}
+  .tour-region-count{max-width:100%;white-space:normal}
+  .tour-region-cards .cardfoot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}
+  .tour-region-cards .price{white-space:normal!important;overflow-wrap:anywhere}
+  .tour-card-actions .request,.tour-card-actions .details-link{min-height:42px;padding:9px 8px!important}
+  .mobile-booking a{white-space:normal;line-height:1.25;text-align:center}
+  .wa{max-width:48px}
+}
+@media(max-width:380px){
+  .hero-banner-actions .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .hero-banner-actions .btn{width:100%;min-width:0}
+  .tour-region-cards .cardfoot{grid-template-columns:minmax(0,1fr)!important}
+  .tour-card-actions{width:100%}
+  .footgrid{grid-template-columns:minmax(0,1fr)!important}
+}

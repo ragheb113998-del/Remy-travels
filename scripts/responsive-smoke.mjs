@@ -198,6 +198,38 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(await menu.getAttribute('aria-expanded')!=='false')errors.push('Mobile navigation did not close at '+width+'px');
     if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden at '+width+'px');
    }
+   if(path==='/'){
+    const layout=await page.evaluate(()=> {
+     const box=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+     const hero=document.querySelector('.hero-banner'),visual=hero?.querySelector('.hero-visual'),title=hero?.querySelector('.hero-banner-title'),actions=hero?.querySelector('.hero-banner-actions');
+     const brand=document.querySelector('.nav .brand'),links=document.querySelector('.nav .links'),right=document.querySelector('.nav .navright'),menu=document.querySelector('.nav #menu');
+     return {hero:box(hero),visual:box(visual),title:box(title),actions:box(actions),brand:box(brand),links:box(links),navright:box(right),menuDisplay:menu?getComputedStyle(menu).display:'missing',linksDisplay:links?getComputedStyle(links).display:'missing'};
+    });
+    if(!layout.hero||!layout.visual||!layout.title||!layout.actions)errors.push(width+'px homepage hero is missing a required layout element');
+    else{
+     if(layout.visual.bottom>layout.title.top+2)errors.push(width+'px homepage heading overlaps hero artwork: '+JSON.stringify(layout));
+     if(layout.title.bottom>layout.actions.top+2)errors.push(width+'px homepage actions overlap the heading: '+JSON.stringify(layout));
+     if(layout.actions.left< -1||layout.actions.right>width+1)errors.push(width+'px homepage action row is outside the viewport: '+JSON.stringify(layout.actions));
+     const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
+     if(!ctas.length||ctas.some(r=>r.left< -1||r.right>width+1||r.width<100||r.height<44))errors.push(width+'px homepage CTA is clipped or too small: '+JSON.stringify(ctas));
+    }
+    if(width<=1200){
+     if(layout.menuDisplay==='none')errors.push(width+'px tablet/mobile menu button is hidden');
+     if(layout.linksDisplay!=='none')errors.push(width+'px tablet/mobile navigation links should be collapsed by default');
+     if(layout.brand&&layout.navright&&layout.brand.right>layout.navright.left+2)errors.push(width+'px brand and menu controls overlap: '+JSON.stringify(layout));
+    }else{
+     if(layout.menuDisplay!=='none')errors.push(width+'px desktop menu button should be hidden');
+     if(layout.linksDisplay==='none')errors.push(width+'px desktop navigation links are hidden');
+     if(layout.brand&&layout.links&&layout.brand.right>layout.links.left+2)errors.push(width+'px brand overlaps desktop navigation: '+JSON.stringify(layout));
+     if(layout.links&&layout.navright&&layout.links.right>layout.navright.left+2)errors.push(width+'px desktop navigation overlaps action controls: '+JSON.stringify(layout));
+    }
+    const headingCollisions=await page.locator('.sectionhead').evaluateAll(els=>els.filter(section=>{
+     const title=section.querySelector('h2'),copy=section.querySelector(':scope > p');if(!title||!copy)return false;
+     const a=title.getBoundingClientRect(),b=copy.getBoundingClientRect();
+     return a.width>0&&b.width>0&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2;
+    }).length);
+    if(headingCollisions)errors.push(width+'px '+headingCollisions+' section heading/description pairs overlap');
+   }
    const state=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:[...document.querySelectorAll('#languageToggle,#lang,.remy-language-control select')].some(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0}),identityStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-identity.css')),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,80),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}))}));
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-state.width;
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
