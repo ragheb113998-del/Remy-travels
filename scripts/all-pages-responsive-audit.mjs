@@ -10,7 +10,7 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
   const full = join(dir, entry.name);
   if (entry.isDirectory()) return collect(full);
   return entry.isFile() && entry.name === 'index.html'
-    ? ['/' + relative(root, full).split(sep).join('/').replace(/index\\.html$/, '')] : [];
+    ? ['/' + relative(root, full).split(sep).join('/').replace(/index\.html$/, '')] : [];
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
 const viewports = [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
