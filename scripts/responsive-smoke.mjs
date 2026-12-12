@@ -39,7 +39,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
-   const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum Tour | REMY TRAVELS'};
+   const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]&&await page.title()!==expectedTitles[path])errors.push(width+'px '+path+' title mismatch: '+await page.title());
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
    if(path==='/tours/blue/'){
