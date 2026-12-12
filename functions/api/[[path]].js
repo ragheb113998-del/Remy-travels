@@ -367,7 +367,7 @@ export async function onRequest({ request, env }) {
   // Stream homepage and tour media directly from the configured R2 bucket.
   // This route intentionally runs before the D1 guard: media delivery must not
   // depend on database availability.
-  const mediaMatch = path.match(/^media\\/(.+)$/);
+  const mediaMatch = path.match(/^media\/(.+)$/);
   if (mediaMatch && (method === "GET" || method === "HEAD")) {
     if (!mediaBucket) return json({ error: "Media storage is not configured. Connect the FEATURED_MEDIA R2 binding." }, 503, { "Cache-Control": "no-store" });
     let key;
@@ -382,7 +382,7 @@ export async function onRequest({ request, env }) {
     const rangeHeader = request.headers.get("Range");
     let range;
     if (rangeHeader) {
-      const match = rangeHeader.match(/^bytes=(\\d*)-(\\d*)$/);
+      const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
       if (!match || (!match[1] && !match[2])) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
       const start = match[1] ? Number(match[1]) : null;
       const end = match[2] ? Number(match[2]) : null;
