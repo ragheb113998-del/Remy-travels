@@ -24,7 +24,9 @@ const samples = [];
 mkdirSync(join(root, 'artifacts', 'responsive'), { recursive: true });
 
 for (const width of viewports) {
-  const page = await browser.newPage({ viewport: { width, height: 960 }, deviceScaleFactor: width <= 430 ? 2 : 1, isMobile: width <= 700, hasTouch: width <= 700 });
+  const isMobile = width <= 700;
+  const context = await browser.newContext({ viewport: { width, height: 960 }, deviceScaleFactor: isMobile ? 2 : 1, ...(browserName === 'firefox' ? {} : { isMobile, hasTouch: isMobile }) });
+  const page = await context.newPage();
   page.on('pageerror', error => failures.push({ width, page: page.url(), issue: 'pageerror', detail: error.message }));
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -119,7 +121,7 @@ for (const width of viewports) {
     await page.screenshot({path:join(root,'artifacts','responsive',`admin-${browserName}-${width}.png`),fullPage:true,animations:'disabled'});
     totals.adminViewportRuns++;
   } catch(error) { failures.push({width,page:'/admin.html',issue:'admin-interaction',detail:error.message}); }
-  await page.close();
+  await context.close();
 }
 await browser.close();
 console.log(JSON.stringify({totals,pages,viewports,failures,samples},null,2));
