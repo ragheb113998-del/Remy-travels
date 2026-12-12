@@ -1,5 +1,8 @@
-import { chromium } from 'playwright';
-const browser=await chromium.launch({headless:true});
+import { chromium, firefox, webkit } from 'playwright';
+const browserName=process.env.REMY_BROWSER||'chromium';
+const browserType={chromium,firefox,webkit}[browserName];
+if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
+const browser=await browserType.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-CI-TEST-1234','/admin.html'];
 const errors=[],results=[],failedRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
