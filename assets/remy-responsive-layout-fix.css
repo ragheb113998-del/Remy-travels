@@ -72,3 +72,74 @@
     text-align:center;
   }
 }
+
+
+/* Desktop hero correction: keep the headline anchored to the left content column.
+   The current hero markup uses .hero-banner-title/.hero-banner-actions (not .hero-inner),
+   so the older .hero-reimagined h1 rules alone do not position these elements. */
+@media (min-width:701px){
+  .hero.hero-banner{
+    display:block!important;
+    position:relative;
+    isolation:isolate;
+  }
+  .hero-banner-title{
+    position:absolute;
+    z-index:3;
+    top:31%;
+    left:clamp(36px,calc((100vw - 1320px)/2),120px);
+    right:auto;
+    width:min(900px,72vw);
+    max-width:900px;
+    margin:0!important;
+    padding:0;
+    color:#f4efe4!important;
+    font:normal clamp(58px,7.2vw,108px)/.98 var(--remy-serif,Georgia,serif)!important;
+    letter-spacing:-.055em!important;
+    text-align:left;
+    text-wrap:balance;
+    text-shadow:0 8px 35px rgba(0,0,0,.35)!important;
+  }
+  .hero-banner-title em{
+    color:#ddc59b!important;
+    font-style:italic;
+    -webkit-text-fill-color:#ddc59b!important;
+  }
+  .hero-banner-actions{
+    position:absolute;
+    z-index:3;
+    left:clamp(36px,calc((100vw - 1320px)/2),120px);
+    right:auto;
+    bottom:11%;
+    width:min(760px,72vw);
+    margin:0;
+    padding:0;
+    text-align:left;
+  }
+  .hero-banner-actions .hero-overline{
+    margin:0 0 18px!important;
+    color:#e1cda7!important;
+    font-size:10px!important;
+    line-height:1.5;
+    letter-spacing:.2em!important;
+    text-transform:uppercase;
+  }
+  .hero-banner-actions .actions{
+    display:flex;
+    justify-content:flex-start;
+    align-items:center;
+    gap:12px;
+    margin:0;
+  }
+}
+@media (min-width:701px) and (max-width:980px){
+  .hero-banner-title{
+    top:27%;
+    width:min(760px,82vw);
+    font-size:clamp(52px,7.4vw,76px)!important;
+  }
+  .hero-banner-actions{
+    bottom:9%;
+    width:82vw;
+  }
+}
