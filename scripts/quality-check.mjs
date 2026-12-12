@@ -166,7 +166,7 @@ if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must r
 
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep));
+const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&path.basename(path.dirname(f))!=='tours');
 const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
 const localeList=['en'];
 if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
