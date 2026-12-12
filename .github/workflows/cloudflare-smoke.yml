@@ -441,6 +441,14 @@ jobs:
       - name: Create the isolated Pages project if needed
         run: |
           npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main || (npx --yes wrangler@4 pages project list | grep -F 'remy-travels-staging')
+      - name: Create the isolated staging R2 media bucket if needed
+        run: |
+          set -euo pipefail
+          if npx --yes wrangler@4 r2 bucket list | grep -Fq "remy-travels-staging-media"; then
+            echo "Isolated staging R2 bucket already exists."
+          else
+            npx --yes wrangler@4 r2 bucket create remy-travels-staging-media
+          fi
       - name: Initialize only the staging D1 database
         run: npx --yes wrangler@4 d1 execute remy-travels-staging --remote --file=./schema.sql --config=./wrangler.staging.toml
       - name: Set staging-only admin credentials
