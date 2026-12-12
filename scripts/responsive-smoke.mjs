@@ -43,6 +43,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
   try{
    const response=await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded',timeout:20000});
    await page.waitForTimeout(700);
+   await page.evaluate(()=>window.scrollTo(0,0));
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
@@ -211,7 +212,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     });
     if(!layout.hero||!layout.visual||!layout.title||!layout.actions)errors.push(width+'px homepage hero is missing a required layout element');
     else{
-     if(layout.visual.bottom>layout.title.top+2)errors.push(width+'px homepage heading overlaps hero artwork: '+JSON.stringify(layout));
+     if(layout.title.top<layout.visual.top-2||layout.title.bottom>layout.visual.bottom+2)errors.push(width+'px homepage heading is not contained within the hero artwork area: '+JSON.stringify(layout));
      if(layout.title.bottom>layout.actions.top+2)errors.push(width+'px homepage actions overlap the heading: '+JSON.stringify(layout));
      if(layout.actions.left< -1||layout.actions.right>width+1)errors.push(width+'px homepage action row is outside the viewport: '+JSON.stringify(layout.actions));
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
