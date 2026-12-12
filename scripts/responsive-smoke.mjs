@@ -50,6 +50,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     const featuredVideo=page.locator('#remy-home-video video');
     if(await featuredVideo.count()!==1)errors.push(width+'px homepage featured video must use a native video element');
     if(await featuredVideo.count()&&!(await featuredVideo.evaluate(video=>video.controls)))errors.push(width+'px homepage featured video controls are missing');
+    if(await featuredVideo.count()&&!(await featuredVideo.evaluate(video=>video.autoplay&&video.muted&&video.defaultMuted&&video.loop&&video.playsInline)))errors.push(width+'px homepage video must be muted, inline, looping and configured for autoplay');
     if(await page.locator('#remy-home-video iframe').count())errors.push(width+'px homepage must not embed an Instagram iframe');
    }
    if(path==='/tours/blue/'){
