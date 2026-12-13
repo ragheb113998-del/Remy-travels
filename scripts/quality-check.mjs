@@ -166,7 +166,8 @@ if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must r
 
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&path.basename(path.dirname(f))!=='tours');
+const categoryPages=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&/name=[\"']remy-page-type[\"']\\s+content=[\"']category[\"']/i.test(read(f)));
+const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&path.basename(path.dirname(f))!=='tours'&&!categoryPages.includes(f));
 const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
 const localeList=['en'];
 if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
@@ -179,6 +180,8 @@ if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures
 if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API must retain English as the active language');
 if(!apiSource.includes('const languages = ["en"];')||!apiSource.includes('language !== "en"'))failures.push('Public coverage and CMS write APIs must be English-only');
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
+if(categoryPages.length!==7)failures.push('Expected exactly 7 category landing pages; found '+categoryPages.length);
+for(const file of categoryPages){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing category '+url)}
 for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
 
 
