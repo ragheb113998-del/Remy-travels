@@ -166,7 +166,7 @@ if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must r
 
 const sitemap=read(path.join(root,'sitemap.xml'));
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-const categoryPages=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&/name=[\"']remy-page-type[\"']\\s+content=[\"']category[\"']/i.test(read(f)));
+const categoryPages=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&/name=["']remy-page-type["']\s+content=["']category["']/i.test(read(f)));
 const tours=publicPages.filter(f=>f.includes(path.sep+'tours'+path.sep)&&path.basename(path.dirname(f))!=='tours'&&!categoryPages.includes(f));
 const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
 const localeList=['en'];
