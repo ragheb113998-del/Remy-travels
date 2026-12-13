@@ -142,7 +142,8 @@ async function ensureTourMediaColumns(db) {
   const requiredColumns = [
     ["image_urls", "ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'"],
     ["video_url", "ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"],
-    ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"]
+    ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"],
+    ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"]
   ];
   let info = await db.prepare("PRAGMA table_info(tours)").all();
   let columns = new Set((info.results || []).map(column => column.name));
@@ -161,6 +162,20 @@ async function ensureTourMediaColumns(db) {
         throw error;
       }
     }
+  }
+  // Keep legacy tours in the same seven public sections used by the new website.
+  const sectionCases = {
+    "safaris": ["white","weshwash","sinai","threepools","quad","buggy","bluecanyon","wadinakb","serabit","mountcatherine"],
+    "sea-trips": ["blue","combo","rasmohammed","rasroad","tiran","morningyacht","sunsetboat","snorkel","whiteisland","rasnasrani","nabaq","hurghada","marsa","nuweiba","taba"],
+    "diving-water": ["diving","freedive","sub","semisub","parasailing"],
+    "stays": ["hotel"],
+    "transfers": ["airport"],
+    "egypt-jordan": ["petra","cairo","cairotrip","luxor","aswan","alex","fayoum","siwa","whitedesert","nilecruise","private"],
+    "local-experiences": ["horse","camel","bedouinnight","tawilat","lagunabbq","sharmcity","farsha","dahabcity","stcatherine"]
+  };
+  for (const [section, slugs] of Object.entries(sectionCases)) {
+    const placeholders = slugs.map(() => "?").join(",");
+    await db.prepare(`UPDATE tours SET section=? WHERE (section IS NULL OR section='') AND slug IN (${placeholders})`).bind(section, ...slugs).run();
   }
 }
 
@@ -476,6 +491,18 @@ export async function onRequest({ request, env }) {
       });
       return json({ error: "Tour media database setup failed. Please check the D1 tours table." }, 503);
     }
+  }
+
+  // Public active catalogue for the seven website sections. Keep admin-only fields private.
+  if (path === "tours/public" && method === "GET") {
+    const section = String(new URL(request.url).searchParams.get("section") || "").trim();
+    const allowedSections = new Set(["safaris","sea-trips","diving-water","stays","transfers","egypt-jordan","local-experiences"]);
+    if (section && !allowedSections.has(section)) return json({ error: "Unknown website section." }, 400);
+    const query = section
+      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url FROM tours WHERE active=1 AND section=? ORDER BY sort_order,name").bind(section)
+      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url FROM tours WHERE active=1 ORDER BY section,sort_order,name");
+    const rows = await query.all();
+    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
 
   // Public, rate-limited booking lookup. Exposes status and trip details only, never guest contact or nationality.
@@ -899,7 +926,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "tours/manage" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,active,sort_order,image_urls,video_url,private_pricing FROM tours ORDER BY sort_order,name").all();
+    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,private_pricing FROM tours ORDER BY section,sort_order,name").all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
@@ -1016,10 +1043,10 @@ if (path === "tours/import" && method === "POST") {
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
     try {
-      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order,image_urls,video_url,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers)).run();
+          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -1031,10 +1058,10 @@ if (path === "tours/import" && method === "POST") {
     if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
-    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, active=?, sort_order=?, image_urls=?, video_url=?, private_pricing=?, updated_at=datetime('now') WHERE id=?")
+    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, active=?, sort_order=?, image_urls=?, video_url=?, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-        String(data.category || "tour").slice(0,60), data.active === false ? 0 : 1,
+        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1,
         Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
     return json({ ok: true });
   }
