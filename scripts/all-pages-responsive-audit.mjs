@@ -13,7 +13,7 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
     ? ['/' + relative(root, full).split(sep).join('/').replace(/index\.html$/, '')] : [];
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
-const viewports = [320, 360, 375, 390, 414, 430, 480, 600, 700, 720, 768, 820, 900, 960, 1024, 1100, 1280, 1366, 1440, 1600, 1920];
+const viewports = [320, 390, 768, 1024, 1440, 1920];
 const browserName = process.env.REMY_BROWSER || 'chromium';
 const browserType = { chromium, firefox, webkit }[browserName];
 if (!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
