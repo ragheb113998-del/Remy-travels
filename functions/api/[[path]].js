@@ -493,6 +493,18 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  // Public active catalogue for the seven website sections. Keep admin-only fields private.
+  if (path === "tours/public" && method === "GET") {
+    const section = String(new URL(request.url).searchParams.get("section") || "").trim();
+    const allowedSections = new Set(["safaris","sea-trips","diving-water","stays","transfers","egypt-jordan","local-experiences"]);
+    if (section && !allowedSections.has(section)) return json({ error: "Unknown website section." }, 400);
+    const query = section
+      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url FROM tours WHERE active=1 AND section=? ORDER BY sort_order,name").bind(section)
+      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url FROM tours WHERE active=1 ORDER BY section,sort_order,name");
+    const rows = await query.all();
+    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  }
+
   // Public, rate-limited booking lookup. Exposes status and trip details only, never guest contact or nationality.
   if (path === "booking-track" && method === "GET") {
     if (!(await allowRequest(env.DB, request, "booking-track", 5))) {
