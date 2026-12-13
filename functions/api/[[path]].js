@@ -661,7 +661,7 @@ export async function onRequest({ request, env }) {
     await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
     return json({ok:true,id,url:mediaUrl,category},201);
   }
-  const galleryDeleteMatch = path.match(/^gallery\\/manage\\/([0-9a-f-]{36})$/i);
+  const galleryDeleteMatch = path.match(/^gallery\/manage\/([0-9a-f-]{36})$/i);
   if (galleryDeleteMatch && method === "DELETE") {
     await ensureHomeGallery(env.DB);
     const result = await env.DB.prepare("DELETE FROM home_gallery WHERE id=?").bind(galleryDeleteMatch[1]).run();
