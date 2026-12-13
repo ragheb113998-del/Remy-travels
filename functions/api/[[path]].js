@@ -1044,11 +1044,13 @@ if (path === "tours/import" && method === "POST") {
   }
 
   if (path === "service-requests" && method === "GET") {
+    if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
     const rows = await env.DB.prepare("SELECT * FROM service_requests ORDER BY created_at DESC LIMIT 500").all();
     return json({ requests: rows.results || [] });
   }
   const serviceMatch = path.match(/^service-requests\/(\d+)$/);
   if (serviceMatch && method === "PATCH") {
+    if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
     const data = await body(request);
     const allowed = ["new","pending","confirmed","cancelled","completed"];
     if (!data || !allowed.includes(data.status)) return json({error:"Invalid request status."},400);
@@ -1065,8 +1067,10 @@ if (path === "tours/import" && method === "POST") {
   if (path === "hotels/see-breeze/media" && method === "POST") {
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
-    const data=await body(request),url=String(data?.url||"").trim();
-    if(!url||url.length>1000||!url.startsWith("/api/media/")||url.includes("..")||url.includes("\\\\"))return json({error:"Choose a photo uploaded to REMY media storage."},400);
+    const data=await body(request),rawUrl=String(data?.url||"").trim();
+    let url;
+    try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\\\")) throw new Error(); url=parsed.pathname+parsed.search; }
+    catch { return json({error:"Choose a photo uploaded to REMY media storage."},400); }
     const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url},201);
   }
   const hotelMediaDelete=path.match(/^hotels\/see-breeze\/media\/([0-9a-f-]{36})$/i);
