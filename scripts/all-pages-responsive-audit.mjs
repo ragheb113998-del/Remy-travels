@@ -13,7 +13,8 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
     ? ['/' + relative(root, full).split(sep).join('/').replace(/index\.html$/, '')] : [];
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
-const viewports = [320, 390, 768, 1024, 1440, 1920];
+// Representative mobile, tablet, and desktop widths. The focused smoke suite separately covers narrow phones and intermediate sizes.
+const viewports = [390, 768, 1440];
 const browserName = process.env.REMY_BROWSER || 'chromium';
 const browserType = { chromium, firefox, webkit }[browserName];
 if (!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
