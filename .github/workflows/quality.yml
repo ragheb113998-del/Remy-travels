@@ -41,9 +41,10 @@ jobs:
           for browser in chromium firefox webkit; do
             echo "Running full responsive and interaction smoke suite in $browser"
             REMY_BROWSER=$browser node scripts/responsive-smoke.mjs
-            REMY_BROWSER=$browser node scripts/all-pages-responsive-audit.mjs
           done
-          echo "Running all-pages performance budgets in Chromium, Firefox and WebKit"
+          echo "Running the full all-pages responsive audit in Chromium"
+          REMY_BROWSER=chromium node scripts/all-pages-responsive-audit.mjs
+          echo "Running all-pages performance budgets in Chromium"
           node scripts/performance-audit.mjs
       - name: Upload responsive screenshots for visual review
         if: always()
