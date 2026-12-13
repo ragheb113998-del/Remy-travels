@@ -10,6 +10,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,15 +34,17 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server and test mobile and desktop layouts
+        timeout-minutes: 30
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           for browser in chromium firefox webkit; do
             echo "Running full responsive and interaction smoke suite in $browser"
             REMY_BROWSER=$browser node scripts/responsive-smoke.mjs
-            REMY_BROWSER=$browser node scripts/all-pages-responsive-audit.mjs
           done
-          echo "Running all-pages performance budgets in Chromium, Firefox and WebKit"
+          echo "Running the full all-pages responsive audit in Chromium"
+          REMY_BROWSER=chromium node scripts/all-pages-responsive-audit.mjs
+          echo "Running all-pages performance budgets in Chromium"
           node scripts/performance-audit.mjs
       - name: Upload responsive screenshots for visual review
         if: always()

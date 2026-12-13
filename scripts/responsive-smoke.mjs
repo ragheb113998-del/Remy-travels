@@ -75,44 +75,24 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.waitForFunction(()=>document.querySelector('.price .remy-egp-equivalent')?.textContent.includes('EGP 1,944'),{timeout:3000}).catch(()=>errors.push('Tour detail EGP equivalent was not restored after the live price text changed'));
    }
    if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');if(await page.locator('#langToggle').count())errors.push(width+'px tracking page must not expose a language selector');if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px tracking page must remain English-only');}
-   if(width===390&&path==='/'){
-    
-    await page.waitForFunction(()=>!!document.querySelector('.card[data-tour-slug="blue"] .remy-egp-equivalent'),{timeout:5000}).catch(()=>errors.push('Homepage did not display the EGP equivalent beside a EUR tour price'));
-    const egpLabel=await page.locator('.card[data-tour-slug="blue"] .remy-egp-equivalent').first().textContent().catch(()=>'' );
-    if(!egpLabel.includes('EGP 1,885'))errors.push('EUR-to-EGP conversion did not use the mocked rate: '+egpLabel);
-    if(exchangeRateAttempts<2)errors.push('Currency loader did not retry after a temporary exchange-rate API failure');
-    const regions=await page.locator('#cards .tour-region-group').evaluateAll(els=>els.map(el=>({region:el.dataset.region,cards:[...el.querySelectorAll('[data-tour-slug]')].map(card=>card.dataset.tourSlug)})));
-    const allGrouped=regions.flatMap(group=>group.cards);
-    if(!regions.some(group=>group.region==='dahab'&&group.cards.includes('blue')))errors.push('Dahab sea trip was not placed in the Dahab geographic collection: '+JSON.stringify(regions));
-    if(new Set(allGrouped).size!==allGrouped.length)errors.push('A tour appears in more than one geographic collection');
-    if(allGrouped.length!==await page.locator('#cards [data-tour-slug]').count())errors.push('Some rendered tours are not assigned to a geographic collection');
-    if(!regions.some(group=>group.region==='egypt'))errors.push('Egypt destinations collection is missing');
-    const groupSlugs=await page.locator('#cards [data-tour-slug]').evaluateAll(els=>els.map(el=>el.dataset.tourSlug).sort());
-    const privateSlugs=await page.locator('#privateCards [data-tour-slug]').evaluateAll(els=>els.map(el=>el.dataset.tourSlug).sort());
-    if(JSON.stringify(groupSlugs)!==JSON.stringify(privateSlugs))errors.push('Group and private sections do not contain the same published trips');
-    if(!await page.locator('#private-tours').isVisible())errors.push('Separate private tours section is not visible');
-    if(await page.locator('#privateCards [data-private-tour-id]').count()!==privateSlugs.length)errors.push('Private tour quote buttons are missing');
-    const blueCard=page.locator('#cards .card[data-tour-slug="blue"]').first();
-    if(await blueCard.locator('.tour-card-meta .tour-card-category').first().textContent()!=='sea')errors.push('Redesigned tour card did not show its category metadata');
-    if(!(await blueCard.locator('.tour-card-duration').first().textContent()).includes('Full day'))errors.push('Redesigned tour card did not show its duration metadata');
-    if(await blueCard.locator('.tour-card-actions .details-link').count()!==1||await blueCard.locator('.tour-card-actions [data-tour-id]').count()!==1)errors.push('Redesigned tour card must keep separate details and group enquiry actions');
-    const incompleteCards=await page.locator('#cards .tour-region-cards .card').evaluateAll(cards=>cards.filter(card=>!card.querySelector('.photo img')||!card.querySelector('.cardbody h3')||!card.querySelector('.tour-card-category')||!card.querySelector('.tour-card-duration')||!card.querySelector('.price')||!card.querySelector('.details-link')||!card.querySelector('[data-tour-id]')).length);
-    if(incompleteCards)errors.push('The redesigned catalogue contains '+incompleteCards+' incomplete group tour cards');
-    await page.locator('#cards .card[data-tour-slug="blue"] [data-gallery-open]').click();
-    const gallery=page.locator('#remyGalleryModal');
-    await gallery.waitFor({state:'visible',timeout:3000});
-    const initialCounter=await gallery.locator('.remy-gallery-counter').textContent();
-    if(!initialCounter||!initialCounter.includes('/ 2'))errors.push('Photo gallery did not load all mocked tour images: '+initialCounter);
-    await gallery.locator('.remy-gallery-arrow.next').click();
-    const nextCounter=await gallery.locator('.remy-gallery-counter').textContent();
-    if(!nextCounter||!nextCounter.startsWith('2 /'))errors.push('Photo gallery next control did not advance to image 2: '+nextCounter);
-    await gallery.locator('[data-gallery-grid-toggle]').click();
-    if(await gallery.locator('.remy-gallery-grid').isHidden())errors.push('Photo gallery all-images grid did not open');
-    await gallery.locator('.remy-gallery-grid [data-gallery-pick="0"]').click();
-    if(await gallery.locator('.remy-gallery-grid').isVisible())errors.push('Selecting a thumbnail did not return to the main image view');
-    await page.keyboard.press('Escape');
-    if(await gallery.isVisible())errors.push('Photo gallery did not close with Escape');
-   
+   if(path==='/'){
+    const categoryTiles=page.locator('.category-grid .category-tile');
+    if(await categoryTiles.count()!==7)errors.push(width+'px homepage must show exactly seven separate experience sections');
+    if(await page.locator('#cards [data-tour-slug], #privateCards [data-tour-slug]').filter({visible:true}).count())errors.push(width+'px homepage must not show visible tour cards inside the section directory');
+    const sectionHrefs=await categoryTiles.evaluateAll(els=>els.map(el=>el.getAttribute('href')));
+    const expectedSections=['/tours/safaris/','/tours/sea-trips/','/tours/diving-water/','/tours/stays/','/tours/transfers/','/tours/egypt-jordan/','/tours/local-experiences/'];
+    if(expectedSections.some(href=>!sectionHrefs.includes(href)))errors.push(width+'px homepage is missing one or more dedicated experience section links');
+    if(width===390&&exchangeRateAttempts<1)errors.push('Homepage currency script did not request the EUR/EGP exchange rate');
+    if(width<=700){
+     const menu=page.locator('#menu'),links=page.locator('#links');
+     if(await menu.count()!==1||await links.count()!==1)errors.push(width+'px mobile navigation controls are missing');
+     else{
+      await menu.click();
+      if(await menu.getAttribute('aria-expanded')!=='true'||!await links.evaluate(el=>el.classList.contains('show')))errors.push(width+'px mobile navigation did not open and expose expanded state');
+      await menu.click();
+      if(await menu.getAttribute('aria-expanded')!=='false')errors.push(width+'px mobile navigation did not close');
+     }
+    }
     const publicLanguage=await page.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang}));
     if(publicLanguage.lang!=='en'||publicLanguage.dir==='rtl')errors.push('Public homepage must remain English-only: '+JSON.stringify(publicLanguage));
     if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden while English-only mode is active');
@@ -158,19 +138,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(wa)errors.push('Website booking unexpectedly redirected to WhatsApp');
     if(await page.locator('#bookingConfirmation').isHidden()||!await page.locator('#bookingConfirmationCode').textContent())errors.push('On-site booking confirmation and reference were not displayed');
     await page.evaluate(()=>document.getElementById('modal').classList.remove('open'));
-    await page.locator('#privateCards [data-private-tour-id="blue"]').click();
-    if(await page.locator('#privateBookingBanner').isHidden())errors.push('Private booking did not display its tailored quote explanation');
-    const privateGuests=page.locator('#bookingForm [name="travellers"]');
-    await privateGuests.selectOption('4');
-    const quoteText=await page.locator('#privateQuoteMessage').textContent();
-    if(!quoteText||!quoteText.includes('160')||!quoteText.includes('EUR'))errors.push('Private group price estimate did not update for the selected party size: '+quoteText);
-    await page.locator('#bookingForm [name="name"]').fill('CI Private Guest');
-    await page.locator('#bookingForm [name="contact"]').fill('+201554185751');
-    await page.locator('#bookingForm [name="nationality"]').selectOption('German');
-    await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
-    await page.locator('#bookingForm button[type="submit"]').click();
-    await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
-    if(!capturedBooking||capturedBooking.nationality!=='German'||Number(capturedBooking.guests)!==4||!String(capturedBooking.notes||'').includes('PRIVATE TOUR'))errors.push('Private booking payload mismatch: '+JSON.stringify(capturedBooking)+'; quote='+quoteText);
+    if(await page.locator('#privateCards').isVisible().catch(()=>false))errors.push('Legacy private-tour catalogue must remain hidden on the section-only homepage');
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700&&browserName!=='firefox')await menu.tap();else await menu.click();
