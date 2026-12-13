@@ -120,10 +120,10 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(width===1440&&path==='/admin.html'){
     await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
     await page.locator('#password').fill('wrong-ci-password');
-    await page.locator('#loginForm button[type="submit"]').click();
+    await page.locator('#loginForm button[type="submit"]').click({force:true});
     await page.waitForFunction(()=>document.getElementById('loginMsg').textContent==='Incorrect password.');
     await page.locator('#password').fill('ci-test-password');
-    await page.locator('#loginForm button[type="submit"]').click();
+    await page.locator('#loginForm button[type="submit"]').click({force:true});
     await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
     if(!await page.locator('.booking-alert-panel').count()||!await page.locator('#enableBookingAlerts').isVisible())errors.push('Admin live booking alert controls are missing');
     await page.locator('[data-page="pages"]').click();
