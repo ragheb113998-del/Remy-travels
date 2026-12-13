@@ -583,10 +583,12 @@ export async function onRequest({ request, env }) {
     if (!data || !allowedTypes.includes(requestType) || !String(data.name || "").trim() || !String(data.contact || "").trim()) {
       return json({ error: "A valid request type, name and contact are required." }, 400);
     }
-    const details = JSON.stringify(data.details && typeof data.details === "object" ? data.details : {});
+    const requestCode = "RS-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0,4).toUpperCase();
+    const detailsData = data.details && typeof data.details === "object" ? { ...data.details } : {};
+    detailsData.requestReference = requestCode;
+    const details = JSON.stringify(detailsData);
     const result = await env.DB.prepare("INSERT INTO service_requests (request_type, customer_name, contact, details) VALUES (?, ?, ?, ?)")
       .bind(requestType, String(data.name).trim().slice(0,120), String(data.contact).trim().slice(0,160), details.slice(0,5000)).run();
-    const requestCode = "RS-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0,4).toUpperCase();
     return json({ ok: true, requestCode, id: result.meta.last_row_id }, 201);
   }
 
