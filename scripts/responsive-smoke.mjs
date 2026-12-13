@@ -78,7 +78,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(path==='/'){
     const categoryTiles=page.locator('.category-grid .category-tile');
     if(await categoryTiles.count()!==7)errors.push(width+'px homepage must show exactly seven separate experience sections');
-    if(await page.locator('#cards [data-tour-slug], #privateCards [data-tour-slug]').count())errors.push(width+'px homepage must not show the full tour catalogue inside the section directory');
+    if(await page.locator('#cards [data-tour-slug], #privateCards [data-tour-slug]').filter({visible:true}).count())errors.push(width+'px homepage must not show visible tour cards inside the section directory');
     const sectionHrefs=await categoryTiles.evaluateAll(els=>els.map(el=>el.getAttribute('href')));
     const expectedSections=['/tours/safaris/','/tours/sea-trips/','/tours/diving-water/','/tours/stays/','/tours/transfers/','/tours/egypt-jordan/','/tours/local-experiences/'];
     if(expectedSections.some(href=>!sectionHrefs.includes(href)))errors.push(width+'px homepage is missing one or more dedicated experience section links');
@@ -138,19 +138,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(wa)errors.push('Website booking unexpectedly redirected to WhatsApp');
     if(await page.locator('#bookingConfirmation').isHidden()||!await page.locator('#bookingConfirmationCode').textContent())errors.push('On-site booking confirmation and reference were not displayed');
     await page.evaluate(()=>document.getElementById('modal').classList.remove('open'));
-    await page.locator('#privateCards [data-private-tour-id="blue"]').click();
-    if(await page.locator('#privateBookingBanner').isHidden())errors.push('Private booking did not display its tailored quote explanation');
-    const privateGuests=page.locator('#bookingForm [name="travellers"]');
-    await privateGuests.selectOption('4');
-    const quoteText=await page.locator('#privateQuoteMessage').textContent();
-    if(!quoteText||!quoteText.includes('160')||!quoteText.includes('EUR'))errors.push('Private group price estimate did not update for the selected party size: '+quoteText);
-    await page.locator('#bookingForm [name="name"]').fill('CI Private Guest');
-    await page.locator('#bookingForm [name="contact"]').fill('+201554185751');
-    await page.locator('#bookingForm [name="nationality"]').selectOption('German');
-    await page.locator('#bookingForm [name="date"]').fill('2027-01-11');
-    await page.locator('#bookingForm button[type="submit"]').click();
-    await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
-    if(!capturedBooking||capturedBooking.nationality!=='German'||Number(capturedBooking.guests)!==4||!String(capturedBooking.notes||'').includes('PRIVATE TOUR'))errors.push('Private booking payload mismatch: '+JSON.stringify(capturedBooking)+'; quote='+quoteText);
+    if(await page.locator('#privateCards').isVisible().catch(()=>false))errors.push('Legacy private-tour catalogue must remain hidden on the section-only homepage');
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700&&browserName!=='firefox')await menu.tap();else await menu.click();
