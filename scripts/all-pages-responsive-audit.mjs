@@ -95,7 +95,8 @@ for (const width of viewports) {
       const issue = (name, detail) => failures.push({ width, page:path, issue:name, detail });
       if (!state.title) issue('missing-title','Document title is empty');
       if (path !== '/admin.html' && !state.h1) issue('missing-h1','No visible H1');
-      if (!state.identity) issue('identity-css','REMY identity stylesheet not detected');
+      // The homepage uses the shared REMY identity system. The new /tours/ directory and category pages intentionally use their own self-contained editorial stylesheets.
+      if (path === '/' && !state.identity) issue('identity-css','REMY identity stylesheet not detected on homepage');
       const overflow=Math.max(state.scrollWidth,state.bodyWidth)-width;
       if(overflow>2) issue('horizontal-overflow',overflow+'px');
       if(state.clippedControls.length) issue('offscreen-controls',JSON.stringify(state.clippedControls.slice(0,5)));
@@ -104,14 +105,13 @@ for (const width of viewports) {
       if(state.cardOverlaps.length) issue('overlapping-cards',JSON.stringify(state.cardOverlaps.slice(0,5)));
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
-        await page.waitForFunction(() => document.querySelectorAll('#cards .card[data-tour-slug]').length > 0, { timeout: 8000 }).catch(()=>{});
-        const counts=await page.evaluate(()=>({group:document.querySelectorAll('#cards .card[data-tour-slug]').length,private:document.querySelectorAll('#privateCards .card[data-tour-slug]').length,unique:new Set([...document.querySelectorAll('#cards .card[data-tour-slug]')].map(e=>e.dataset.tourSlug)).size}));
-        totals.renderedGroupCards=Math.max(totals.renderedGroupCards,counts.group);
-        totals.renderedPrivateCards=Math.max(totals.renderedPrivateCards,counts.private);
-        if(counts.group!==catalog.length) issue('real-catalogue-not-rendered',`Expected ${catalog.length} group cards, received ${counts.group}`);
-        if(counts.private!==catalog.length) issue('private-catalogue-not-rendered',`Expected ${catalog.length} private cards, received ${counts.private}`);
-        if(counts.unique!==counts.group) issue('duplicate-tour-cards','Rendered group catalogue contains duplicate slugs');
-        if([320,390,768,900,1024,1366,1920].includes(width)) {
+        const sections = await page.locator('.category-tile').count();
+        const hiddenPrivate = await page.locator('#private-tours').evaluate(el => el.hidden || getComputedStyle(el).display === 'none');
+        if (sections !== 7) issue('homepage-section-count',`Expected 7 separate category sections, received ${sections}`);
+        if (!hiddenPrivate) issue('private-catalogue-visible','Legacy private-tour catalogue must remain hidden on the homepage');
+        totals.renderedGroupCards = Math.max(totals.renderedGroupCards, sections);
+        totals.renderedPrivateCards = Math.max(totals.renderedPrivateCards, hiddenPrivate ? 0 : 1);
+        if ([390,768,1440].includes(width)) {
           await page.screenshot({ path:join(root,'artifacts','responsive',`home-${browserName}-${width}.png`), fullPage:false, animations:'disabled' });
         }
       }
