@@ -590,10 +590,53 @@ export async function onRequest({ request, env }) {
     return json({ ok: true, requestCode, id: result.meta.last_row_id }, 201);
   }
 
-  // Public catalogue: only active tours are visible on the website.
+  // Public catalogue: explicitly allowlist fields so internal pricing metadata never leaves this route.
   if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, private_pricing FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
-    return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    return json({ tours: (rows.results || []).map(t => ({
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      description: t.description,
+      price: normalizePublicTourPrice(t),
+      duration: t.duration,
+      category: t.category,
+      image_urls: t.image_urls,
+      video_url: t.video_url
+    })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  }
+
+  // Return only the selected private-tour quote, never the complete tier schedule.
+  if (path === "private-tour-quote" && method === "GET") {
+    const url = new URL(request.url);
+    const slug = String(url.searchParams.get("slug") || "").trim().toLowerCase();
+    const guests = Number(url.searchParams.get("guests"));
+    if (!/^[a-z0-9-]{1,80}$/.test(slug) || !Number.isInteger(guests) || guests < 1 || guests > 20) {
+      return json({ error: "Choose a valid tour and a group size between 1 and 20." }, 400, { "Cache-Control": "no-store" });
+    }
+    if (!(await allowRequest(env.DB, request, "private-tour-quote", 12))) {
+      return json({ error: "Quote limit reached. Please wait one minute and try again." }, 429, { "Retry-After": "60", "Cache-Control": "no-store" });
+    }
+    const tour = await env.DB.prepare("SELECT private_pricing FROM tours WHERE slug = ? AND active = 1 LIMIT 1").bind(slug).first();
+    let tiers = [];
+    try {
+      const parsed = Array.isArray(tour?.private_pricing) ? tour.private_pricing : JSON.parse(String(tour?.private_pricing || "[]"));
+      if (Array.isArray(parsed)) tiers = parsed;
+    } catch {
+      tiers = [];
+    }
+    const tier = tiers.find(item =>
+      Number.isInteger(Number(item?.min)) &&
+      Number.isInteger(Number(item?.max)) &&
+      guests >= Number(item.min) &&
+      guests <= Number(item.max) &&
+      String(item?.currency || "").toUpperCase() === "EUR" &&
+      Number.isFinite(Number(item?.amount)) &&
+      Number(item.amount) > 0
+    );
+    return json({
+      quote: tier ? { amount: Number(tier.amount), currency: "EUR", guests } : null
+    }, 200, { "Cache-Control": "no-store" });
   }
 
   // First-party D1 media fallback: tour photos work without an external upload provider or R2.
