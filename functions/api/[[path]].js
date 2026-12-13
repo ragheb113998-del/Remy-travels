@@ -168,6 +168,9 @@ async function ensureMediaAssets(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS media_assets (id TEXT PRIMARY KEY, content_type TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
 }
 
+async function ensureHomeGallery(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS home_gallery (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, category TEXT NOT NULL CHECK(category IN ('review','memory')), created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+}
 async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
 }
@@ -628,6 +631,42 @@ export async function onRequest({ request, env }) {
     if (!validPageKey(pageKey)) return json({ error: "Invalid page." }, 400);
     const row = await env.DB.prepare("SELECT page_key,language,title,description,intro,body,status,updated_at FROM page_content WHERE page_key=? AND language=? AND status='published'").bind(pageKey,language).first();
     return json({ page: row || null }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  }
+
+  if (path === "gallery" && method === "GET") {
+    await ensureHomeGallery(env.DB);
+    const url = new URL(request.url);
+    const offset = Math.max(0, Math.min(1000000, Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0));
+    const limit = Math.max(1, Math.min(24, Number.parseInt(url.searchParams.get("limit") || "12", 10) || 12));
+    const [rows,total] = await Promise.all([
+      env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery").first()
+    ]);
+    const items = rows.results || [];
+    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
+  }
+  if (path === "gallery/manage" && method === "GET") {
+    await ensureHomeGallery(env.DB);
+    const rows = await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery ORDER BY created_at DESC,id DESC").all();
+    return json({items:rows.results||[]});
+  }
+  if (path === "gallery/manage" && method === "POST") {
+    await ensureHomeGallery(env.DB);
+    const data = await body(request);
+    const mediaUrl = String(data?.url||"").trim();
+    const category = String(data?.category||"memory");
+    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
+    if (!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
+    return json({ok:true,id,url:mediaUrl,category},201);
+  }
+  const galleryDeleteMatch = path.match(/^gallery\\/manage\\/([0-9a-f-]{36})$/i);
+  if (galleryDeleteMatch && method === "DELETE") {
+    await ensureHomeGallery(env.DB);
+    const result = await env.DB.prepare("DELETE FROM home_gallery WHERE id=?").bind(galleryDeleteMatch[1]).run();
+    if (!result.meta.changes) return json({error:"Gallery photo not found."},404);
+    return json({ok:true});
   }
 
   if (path === "site-settings/public" && method === "GET") {
