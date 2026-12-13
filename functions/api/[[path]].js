@@ -638,16 +638,28 @@ export async function onRequest({ request, env }) {
     const url = new URL(request.url);
     const offset = Math.max(0, Math.min(1000000, Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0));
     const limit = Math.max(1, Math.min(24, Number.parseInt(url.searchParams.get("limit") || "12", 10) || 12));
+    const category = String(url.searchParams.get("category") || "");
+    if (category && !["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const filterSql = category ? " WHERE category=?" : "";
     const [rows,total] = await Promise.all([
-      env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all(),
-      env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery").first()
+      category
+        ? env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery"+filterSql+" ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(category,limit,offset).all()
+        : env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all(),
+      category
+        ? env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery"+filterSql).bind(category).first()
+        : env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery").first()
     ]);
     const items = rows.results || [];
     return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
   }
   if (path === "gallery/manage" && method === "GET") {
     await ensureHomeGallery(env.DB);
-    const rows = await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery ORDER BY created_at DESC,id DESC").all();
+    const url = new URL(request.url);
+    const category = String(url.searchParams.get("category") || "");
+    if (category && !["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const rows = category
+      ? await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery WHERE category=? ORDER BY created_at DESC,id DESC").bind(category).all()
+      : await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery ORDER BY created_at DESC,id DESC").all();
     return json({items:rows.results||[]});
   }
   if (path === "gallery/manage" && method === "POST") {
