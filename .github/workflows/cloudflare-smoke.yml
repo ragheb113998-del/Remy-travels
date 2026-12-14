@@ -125,7 +125,7 @@ jobs:
               if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
             }
             const sitemapXml = await sitemapResponse.text();
-            const sitemapUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/remy-travels\.pages\.dev\/[^<]+)<\/loc>/g)].map(match => match[1]);
+            const sitemapUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/remytravels\.com\/[^<]+)<\/loc>/g)].map(match => match[1]);
             if (sitemapUrls.length < 50) throw new Error("Production sitemap unexpectedly contains only " + sitemapUrls.length + " URLs.");
             if (new Set(sitemapUrls).size !== sitemapUrls.length) throw new Error("Production sitemap contains duplicate URLs.");
             const foreignUrls = sitemapUrls.filter(url => new URL(url).origin !== base);
