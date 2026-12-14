@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /api/
 
-Sitemap: https://remy-travels.pages.dev/sitemap.xml
+Sitemap: https://remytravels.com/sitemap.xml
