@@ -49,7 +49,7 @@ try {
   else if (fxResponse.status() !== 503) throw new Error("/api/exchange-rate returned unexpected HTTP " + fxResponse.status());
 
   async function submitBooking(language, marker, mode = "group") {
-    await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    await page.goto(base + "/tours/blue/", { waitUntil: "domcontentloaded" });
     if (language !== "en") throw new Error("Public booking smoke tests must use the temporary English-only release.");
     await page.waitForFunction(() => document.documentElement.lang === "en");
     if (await page.locator(".language-switcher, #lang, [data-language]").count()) {
@@ -59,10 +59,12 @@ try {
       }).length);
       if (visibleLanguageControls) throw new Error("Non-English public language controls must remain hidden.");
     }
-    const selector = mode === "private" ? "#privateCards [data-private-tour-id]" : "#cards [data-tour-id]";
-    await page.waitForSelector(selector, { timeout: 15000 });
-    await page.locator(selector).first().click();
+    const bookingHref = "/?book=blue&mode=" + mode + "#tours";
+    const bookingLink = page.locator('a[href="' + bookingHref + '"]').first();
+    await bookingLink.waitFor({ state: "visible", timeout: 15000 });
+    await bookingLink.click();
     const form = page.locator("#bookingForm");
+    await form.waitFor({ state: "visible", timeout: 15000 });
     await form.locator('[name="name"]').fill(marker);
     await form.locator('[name="contact"]').fill("staging-smoke@example.invalid");
     await form.locator('[name="nationality"]').selectOption("British");
