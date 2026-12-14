@@ -583,8 +583,8 @@ export async function onRequest({ request, env }) {
     if (!data || !allowedTypes.includes(requestType) || !String(data.name || "").trim() || !String(data.contact || "").trim()) {
       return json({ error: "A valid request type, name and contact are required." }, 400);
     }
-    const normalizedContact = String(data.contact || "").replace(/[\\s().-]/g, "");
-    if (requestType === "hotel" && !/^\\+[1-9]\\d{7,14}$/.test(normalizedContact)) {
+    const normalizedContact = String(data.contact || "").replace(/[\s().-]/g, "");
+    if (requestType === "hotel" && ! /^\+[1-9]\d{7,14}$/.test(normalizedContact)) {
       return json({ error: "Please enter a WhatsApp number in international format, including the + country code." }, 400);
     }
     const requestCode = "RS-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0,4).toUpperCase();
