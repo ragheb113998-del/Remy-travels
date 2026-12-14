@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
-          const base = "https://remy-travels.pages.dev";
+          const base = "https://remytravels.com";
           const get = async (path) => {
             const response = await fetch(base + path, { redirect: "follow", cache: "no-store" });
             if (!response.ok) {
