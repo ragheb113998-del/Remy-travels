@@ -47,7 +47,7 @@ for(const file of publicPages){
  for(const match of html.matchAll(/\bhref=["']([^"']+)["']/gi)){
   const href=match[1];if(!href||href.startsWith('#')||/^(mailto:|tel:|javascript:|data:)/i.test(href))continue;
   let pathname='';
-  try{const u=new URL(href,'https://remy-travels.pages.dev/');if(u.hostname!=='remy-travels.pages.dev')continue;pathname=decodeURIComponent(u.pathname)}catch{continue}
+  try{const u=new URL(href,'https://remytravels.com/');if(u.hostname!=='remytravels.com')continue;pathname=decodeURIComponent(u.pathname)}catch{continue}
   if(pathname.startsWith('/api/'))continue;
   let target=path.join(root,pathname.replace(/^\/+/,''));
   if(pathname.endsWith('/'))target=path.join(target,'index.html');
@@ -185,10 +185,10 @@ if(!apiSource.includes('expected_page_count: pageKeys.length')||!apiSource.inclu
 if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures.push('Translation coverage must report the number of stored CMS records');
 if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API must retain English as the active language');
 if(!apiSource.includes('const languages = ["en"];')||!apiSource.includes('language !== "en"'))failures.push('Public coverage and CMS write APIs must be English-only');
-for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
+for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remytravels.com/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 if(categoryPages.length!==7)failures.push('Expected exactly 7 category landing pages; found '+categoryPages.length);
-for(const file of categoryPages){const slug=path.basename(path.dirname(file)),url='https://remy-travels.pages.dev/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing category '+url)}
-for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remy-travels.pages.dev/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
+for(const file of categoryPages){const slug=path.basename(path.dirname(file)),url='https://remytravels.com/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing category '+url)}
+for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').replace(/index\.html$/,'');const url='https://remytravels.com/'+rel;if(!urls.includes(url))failures.push('sitemap missing '+url)}
 
 
 const tourSyncSource=read(path.join(root,'assets/remy-live-tour-sync.js'));
@@ -210,7 +210,7 @@ for(const key of guideBatchKeys){
 }
 if((apiSource.match(/\["guide-(?:blue-hole-abu-galum|mount-sinai-from-dahab|sinai-canyon-safari)","(?:ar|ru)",/g)||[]).length!==6)failures.push('Guide translation migration must contain exactly six reviewed page/language entries');
 if(!apiSource.includes('ON CONFLICT(page_key,language) DO UPDATE SET title=excluded.title,description=excluded.description,intro=excluded.intro,body=excluded.body,status=\'published\''))failures.push('Guide translation migration must safely upsert complete published CMS records');
-if(!urls.includes('https://remy-travels.pages.dev/'))failures.push('sitemap missing homepage');
+if(!urls.includes('https://remytravels.com/'))failures.push('sitemap missing homepage');
 if(!sitemap.includes('<urlset')||!sitemap.includes('</urlset>'))failures.push('sitemap XML wrapper invalid');
 console.log(JSON.stringify({publicPages:publicPages.length,tourPages:tours.length,guidePages:guides.length,sitemapUrls:urls.length,failures,warnings},null,2));
 if(failures.length)process.exit(1);
