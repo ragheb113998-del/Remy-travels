@@ -12,9 +12,14 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   page.on("pageerror", error => failures.push("Browser JavaScript error: " + error.message));
   page.on("console", message => {
-    if (message.type() === "error" && !message.text().includes("401 (Unauthorized)") &&
-        !message.text().includes("503 (Service Unavailable)") && !message.text().includes("net::ERR_FAILED")) {
-      failures.push("Browser console error: " + message.text());
+    const text = message.text();
+    const isKnownOptionalWidgetNetworkFailure =
+      text.includes("app.wewidget.app/widget.js") ||
+      text.includes("[wewidget/track]");
+    if (message.type() === "error" && !isKnownOptionalWidgetNetworkFailure &&
+        !text.includes("401 (Unauthorized)") &&
+        !text.includes("503 (Service Unavailable)") && !text.includes("net::ERR_FAILED")) {
+      failures.push("Browser console error: " + text);
     }
   });
 
