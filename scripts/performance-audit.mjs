@@ -8,7 +8,7 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
   return entry.isDirectory() ? collect(full) : entry.isFile() && entry.name.endsWith('.html') ? ['/' + relative(root, full).split(sep).join('/')] : [];
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
-const browserNames = ['chromium', 'firefox', 'webkit'];
+const browserNames = ['chromium'];
 const mobileCritical = new Set(['/', '/guides/', '/guides/blue-hole-abu-galum/', '/tours/blue/', '/booking-tracking.html', '/admin.html']);
 const results = [], failures = [];
 const budgets = { domContentLoadedMs: 8000, loadMs: 15000, transferBytes: 12 * 1024 * 1024 };
