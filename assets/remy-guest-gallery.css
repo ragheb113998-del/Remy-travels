@@ -12,3 +12,85 @@
 .remy-google-reviews-card{min-width:0;overflow:hidden}
 .remy-google-reviews-widget{width:100%;min-width:0;margin:18px 0;overflow:hidden}
 .remy-google-reviews-widget iframe{max-width:100%}
+
+/* REMY editorial guest galleries: responsive mosaic, distinct treatment per content type. */
+.remy-home-galleries .remy-guest-gallery{
+ border-radius:2px;
+ padding:clamp(16px,2.2vw,26px);
+ overflow:hidden;
+}
+.remy-home-galleries .remy-gallery-top{margin-bottom:12px}
+.remy-home-galleries .remy-gallery-count{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:28px;padding:5px 10px;border:1px solid #c3a16d66;
+ border-radius:99px;letter-spacing:.08em;
+}
+.remy-home-galleries .remy-gallery-intro{font-size:clamp(12px,1.1vw,14px);max-width:52ch;margin:0 0 18px}
+.remy-home-galleries .remy-gallery-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-auto-flow:dense;gap:12px;
+}
+.remy-home-galleries .remy-gallery-tile,
+.remy-home-galleries .remy-gallery-tile:first-child{
+ position:relative;grid-row:auto;aspect-ratio:4/3;min-height:0;
+ border:1px solid #c3a16d55;border-radius:2px;background:#102b28;
+ isolation:isolate;
+}
+.remy-home-galleries .remy-gallery-tile:first-child{
+ grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:330px;
+}
+.remy-home-galleries .remy-gallery-tile::after{
+ content:"";position:absolute;inset:45% 0 0;
+ background:linear-gradient(transparent,#071b18a8);pointer-events:none;
+}
+.remy-home-galleries .remy-gallery-tile img{
+ width:100%;height:100%;object-fit:cover;display:block;
+ transition:transform .45s ease,filter .35s ease;
+}
+.remy-home-galleries .remy-gallery-tile:hover img{transform:scale(1.035);filter:saturate(1.06)}
+.remy-home-galleries .remy-gallery-tile:focus-visible{outline:3px solid #d5b77f;outline-offset:3px}
+.remy-home-galleries .remy-gallery-tag{
+ z-index:1;left:12px;bottom:12px;padding:7px 10px;
+ font-size:9px;letter-spacing:.12em;border-radius:1px;
+}
+.remy-home-galleries .remy-guest-gallery-review .remy-gallery-tile{background:#eee8dc}
+.remy-home-galleries .remy-guest-gallery-review .remy-gallery-tile img{
+ object-fit:contain;padding:8px;
+}
+.remy-home-galleries .remy-guest-gallery-review .remy-gallery-tile::after{display:none}
+.remy-home-galleries .remy-guest-gallery-review .remy-gallery-tag{
+ background:#173532;color:#f4ead8;
+}
+.remy-home-galleries .remy-guest-gallery-memory .remy-gallery-tile img{object-fit:cover}
+.remy-home-galleries .remy-gallery-more{
+ min-width:150px;min-height:44px;border-radius:1px;cursor:pointer;
+ transition:background .2s,border-color .2s;
+}
+.remy-home-galleries .remy-gallery-more:focus-visible,
+.remy-home-galleries .remy-gallery-more:hover{outline:2px solid #d5b77f;outline-offset:3px}
+.remy-home-galleries .remy-gallery-more:disabled{opacity:.65;cursor:wait}
+.remy-home-galleries .remy-gallery-lightbox img{
+ max-width:min(100%,1200px);max-height:calc(100dvh - 150px);
+}
+@media(max-width:760px){
+ .remy-home-galleries{gap:18px}
+ .remy-home-galleries .remy-guest-gallery{padding:16px}
+ .remy-home-galleries .remy-gallery-top{align-items:flex-start;flex-direction:row;justify-content:space-between;gap:8px}
+ .remy-home-galleries .remy-gallery-count{font-size:9px;white-space:nowrap}
+ .remy-home-galleries .remy-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .remy-home-galleries .remy-gallery-tile,
+ .remy-home-galleries .remy-gallery-tile:first-child{
+  grid-column:auto;grid-row:auto;aspect-ratio:1/1;min-height:0;
+ }
+ .remy-home-galleries .remy-gallery-tile:first-child{grid-column:1/-1;aspect-ratio:16/9}
+ .remy-home-galleries .remy-guest-gallery-review .remy-gallery-tile img{padding:5px}
+ .remy-home-galleries .remy-gallery-tag{left:8px;bottom:8px;font-size:8px}
+}
+@media(max-width:360px){
+ .remy-home-galleries .remy-guest-gallery{padding:12px}
+ .remy-home-galleries .remy-gallery-grid{gap:7px}
+ .remy-home-galleries .remy-gallery-count{font-size:8px;padding-inline:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .remy-home-galleries .remy-gallery-tile img{transition:none}
+}
