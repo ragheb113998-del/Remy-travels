@@ -593,7 +593,11 @@ export async function onRequest({ request, env }) {
     // Random 128-bit public reference; legacy timestamp-based RS references remain admin-only.\n    const requestCode = "RS-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
     const detailsData = { requestReference: requestCode, ...(data.details && typeof data.details === "object" ? data.details : {}) };
     detailsData.requestReference = requestCode;
-    const details = JSON.stringify(detailsData);
+    const serializedDetails = JSON.stringify(detailsData);
+    // Keep details valid JSON so public tracking can safely query the reference.
+    const details = serializedDetails.length <= 5000
+      ? serializedDetails
+      : JSON.stringify({ requestReference: requestCode, note: "Additional details omitted because the request exceeded the storage limit." });
     const result = await env.DB.prepare("INSERT INTO service_requests (request_type, customer_name, contact, details) VALUES (?, ?, ?, ?)")
       .bind(requestType, String(data.name).trim().slice(0,120), (requestType === "hotel" ? normalizedContact : String(data.contact).trim()).slice(0,160), details.slice(0,5000)).run();
     return json({ ok: true, requestCode, id: result.meta.last_row_id }, 201);
