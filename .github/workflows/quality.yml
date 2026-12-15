@@ -47,13 +47,34 @@ jobs:
           REMY_BROWSER=chromium node scripts/all-pages-responsive-audit.mjs
           echo "Running all-pages performance budgets in Chromium"
           node scripts/performance-audit.mjs
-          echo "Capturing live guest gallery sections on mobile and desktop"
-          node scripts/guest-gallery-visual-review.mjs
       - name: Upload responsive screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: remy-responsive-screenshots
           path: artifacts/responsive/
+          if-no-files-found: warn
+          retention-days: 7
+
+  guest-gallery-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Capture live guest galleries on mobile and desktop
+        run: node scripts/guest-gallery-visual-review.mjs
+      - name: Upload guest gallery screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remy-guest-gallery-visual-review
+          path: artifacts/responsive/guest-gallery-*.png
           if-no-files-found: warn
           retention-days: 7
