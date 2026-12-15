@@ -48,3 +48,12 @@ test("customer tracking page accepts both new reference types", async () => {
   const trackingPage = await readFile(new URL("../booking-tracking.html", import.meta.url), "utf8");
   assert.ok(trackingPage.includes('pattern="(?:RT-[A-Fa-f0-9]{32}|RS-[A-Fa-f0-9]{32})"'));
 });
+
+
+test("service request confirmation displays its reference and unified tracking link", async () => {
+  const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(homepage, /result\.requestCode/);
+  assert.match(homepage, /service-request-confirmation/);
+  assert.match(homepage, /booking-tracking\.html\?reference=/);
+  assert.match(homepage, /not confirmed until our team issues official confirmation/i);
+});
