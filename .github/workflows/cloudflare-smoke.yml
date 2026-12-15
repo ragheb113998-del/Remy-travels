@@ -140,6 +140,16 @@ jobs:
               if (failed.length) throw new Error("Sitemap URLs failed: " + JSON.stringify(failed));
             }
             console.log("Production sitemap routes: " + sitemapUrls.length + "/" + sitemapUrls.length + " returned HTTP 200.");
+            const safariCategoryResponse = await get("/tours/safaris/");
+            const safariCategoryHtml = await safariCategoryResponse.text();
+            if (!safariCategoryHtml.includes('href="/tours/horse/">Sunset Horse Riding Experience</a>')) {
+              throw new Error("Production safari category is missing the Sunset Horse Riding Experience discovery link.");
+            }
+            if (!safariCategoryHtml.includes('"numberOfItems":11') ||
+                !safariCategoryHtml.includes('"position":11,"name":"Sunset Horse Riding Experience","url":"https://remytravels.com/tours/horse/"')) {
+              throw new Error("Production safari category structured data does not include all 11 trips, including Horse Riding.");
+            }
+            console.log("Production safari category Horse Riding link and 11-item structured data: verified.");
             const homeHtml = await homeResponse.text();
             if (!homeHtml.includes("/assets/remy-currency.js")) throw new Error("Production homepage is missing the EUR/EGP display script.");
             if (!homeHtml.includes("https://www.instagram.com/remytravelsegypt/")) {
