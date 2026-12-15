@@ -305,6 +305,21 @@ jobs:
             console.log(path + ": HTTP " + response.status + "; response shape valid.");
           }
 
+          // Verify the live safari category API, not only the static category HTML.
+          // This catches regressions where the horse-riding tour exists in the catalogue
+          // but is missing from the public safari response used to render the cards.
+          const safariResponse = await get("/api/tours/public?section=safaris");
+          const safariData = await safariResponse.json();
+          if (!Array.isArray(safariData.tours)) {
+            throw new Error("Production safari category API did not return a tours array.");
+          }
+          const safariSlugs = safariData.tours.map(tour => String(tour.slug || "").trim()).filter(Boolean);
+          if (safariSlugs.length !== 11 || !safariSlugs.includes("horse")) {
+            throw new Error("Production safari category should return exactly 11 tours including horse; received " +
+              safariSlugs.length + ": " + JSON.stringify(safariSlugs));
+          }
+          console.log("Production safari category API: 11 tours verified, including horse riding.");
+
           // Verify the exchange-rate payload independently of the tour catalogue.
           const fxResponse = await get("/api/exchange-rate");
           const fx = await fxResponse.json();
