@@ -62,12 +62,17 @@ for (const viewport of [
       });
 
       if (!tileCount) throw new Error(category + ' gallery has no visible guest photos');
+      const placeholderCount = await section.locator('.remy-gallery-loading').count();
+      if (placeholderCount) throw new Error(category + ' gallery kept its loading placeholder after photos loaded');
       if (layout.scrollWidth > layout.clientWidth + 2) {
         throw new Error(category + ' gallery has horizontal overflow: ' + JSON.stringify(layout));
       }
 
       await section.locator('.remy-gallery-tile img').evaluateAll(async (images) => {
+        images.forEach((img) => { img.loading = 'eager'; });
         await Promise.all(images.map((img) => img.decode().catch(() => null)));
+        const failed = images.filter((img) => !img.complete || img.naturalWidth === 0);
+        if (failed.length) throw new Error(failed.length + ' guest gallery images failed to load');
       });
       await page.waitForTimeout(350);
 
