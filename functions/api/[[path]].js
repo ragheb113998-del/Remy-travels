@@ -507,26 +507,27 @@ export async function onRequest({ request, env }) {
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
 
-  // Public, rate-limited booking lookup. Exposes status and trip details only, never guest contact or nationality.
+  // Unified public tracking. High-entropy references act as unguessable lookup keys.
+  // Never return customer identity, contact information, nationality, or raw request details.
   if (path === "booking-track" && method === "GET") {
     if (!(await allowRequest(env.DB, request, "booking-track", 5))) {
       return json({ error: "Too many lookup attempts. Please wait one minute and try again." }, 429, { "Retry-After": "60", "Cache-Control": "no-store" });
     }
     const reference = String(new URL(request.url).searchParams.get("reference") || "").trim().toUpperCase();
-    if (!/^RT-[A-Z0-9-]{8,48}$/.test(reference)) return json({ error: "Booking not found. Check your reference and try again." }, 404, { "Cache-Control": "no-store" });
-    const booking = await env.DB.prepare("SELECT booking_code, service_name, travel_date, guests, status, created_at, updated_at FROM bookings WHERE booking_code = ? LIMIT 1").bind(reference).first();
-    if (!booking) return json({ error: "Booking not found. Check your reference and try again." }, 404, { "Cache-Control": "no-store" });
-    return json({ ok: true, booking: {
-      reference: booking.booking_code,
-      experience: booking.service_name,
-      travelDate: booking.travel_date || "",
-      travellers: booking.guests,
-      status: booking.status,
-      submittedAt: booking.created_at,
-      updatedAt: booking.updated_at
-    } }, 200, { "Cache-Control": "no-store, max-age=0" });
+    const noStore = { "Cache-Control": "no-store, max-age=0" };
+    if (/^RT-[A-F0-9]{32}$/.test(reference)) {
+      const row = await env.DB.prepare("SELECT booking_code, service_name, travel_date, guests, status, created_at, updated_at FROM bookings WHERE booking_code = ? LIMIT 1").bind(reference).first();
+      if (!row) return json({ error: "Request not found. Check your reference and try again." }, 404, noStore);
+      return json({ ok: true, booking: { reference: row.booking_code, experience: row.service_name, travelDate: row.travel_date || "", travellers: row.guests, status: row.status, submittedAt: row.created_at, updatedAt: row.updated_at, requestKind: "tour" } }, 200, noStore);
+    }
+    if (/^RS-[A-F0-9]{32}$/.test(reference)) {
+      const row = await env.DB.prepare("SELECT request_type, status, created_at, updated_at FROM service_requests WHERE json_extract(details, '$.requestReference') = ? LIMIT 1").bind(reference).first();
+      if (!row) return json({ error: "Request not found. Check your reference and try again." }, 404, noStore);
+      const labels = { hotel: "Hotel / stay request", transfer: "Transfer request", airport: "Airport pickup request", custom_trip: "Custom trip request" };
+      return json({ ok: true, booking: { reference, experience: labels[row.request_type] || "Service request", travelDate: "", travellers: "—", status: row.status, submittedAt: row.created_at, updatedAt: row.updated_at, requestKind: "service" } }, 200, noStore);
+    }
+    return json({ error: "Request not found. Check your reference and try again." }, 404, noStore);
   }
-
 
 
   if (path === "login" && method === "POST") {
@@ -589,7 +590,7 @@ export async function onRequest({ request, env }) {
     if (requestType === "hotel" && ! /^\+[1-9]\d{7,14}$/.test(normalizedContact)) {
       return json({ error: "Please enter a WhatsApp number in international format, including the + country code." }, 400);
     }
-    const requestCode = "RS-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0,4).toUpperCase();
+    // Random 128-bit public reference; legacy timestamp-based RS references remain admin-only.\n    const requestCode = "RS-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
     const detailsData = data.details && typeof data.details === "object" ? { ...data.details } : {};
     detailsData.requestReference = requestCode;
     const details = JSON.stringify(detailsData);
