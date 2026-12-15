@@ -1,0 +1,91 @@
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+
+const baseUrl = process.env.REMY_LIVE_URL || 'https://remytravels.com';
+const outputDir = 'artifacts/responsive';
+await mkdir(outputDir, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+const captures = [];
+
+for (const viewport of [
+  { name: 'mobile-390', width: 390, height: 844, isMobile: true },
+  { name: 'desktop-1440', width: 1440, height: 1000, isMobile: false }
+]) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    deviceScaleFactor: viewport.isMobile ? 2 : 1,
+    isMobile: viewport.isMobile,
+    hasTouch: viewport.isMobile
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(25000);
+
+  try {
+    const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    if (!response || response.status() >= 400) {
+      throw new Error('Live homepage returned HTTP ' + (response?.status() ?? 'no response'));
+    }
+
+    for (const category of ['review', 'memory']) {
+      const section = page.locator('[data-remy-gallery="' + category + '"]');
+      await section.waitFor({ state: 'attached' });
+      await section.scrollIntoViewIfNeeded();
+      await page.waitForFunction((name) => {
+        const root = document.querySelector('[data-remy-gallery="' + name + '"]');
+        return !!root && root.querySelectorAll('.remy-gallery-tile').length > 0;
+      }, category, { timeout: 30000 });
+
+      const tileCount = await section.locator('.remy-gallery-tile').count();
+      const layout = await section.evaluate((root) => {
+        const rect = root.getBoundingClientRect();
+        const grid = root.querySelector('[data-gallery-grid]');
+        const gridRect = grid.getBoundingClientRect();
+        const tiles = [...root.querySelectorAll('.remy-gallery-tile')];
+        const images = tiles.map((tile) => {
+          const img = tile.querySelector('img');
+          return {
+            loaded: !!img && img.complete && img.naturalWidth > 0,
+            width: img?.naturalWidth || 0,
+            height: img?.naturalHeight || 0
+          };
+        });
+        return {
+          sectionWidth: rect.width,
+          gridWidth: gridRect.width,
+          scrollWidth: root.scrollWidth,
+          clientWidth: root.clientWidth,
+          columns: getComputedStyle(grid).gridTemplateColumns,
+          tileCount: tiles.length,
+          images
+        };
+      });
+
+      if (!tileCount) throw new Error(category + ' gallery has no visible guest photos');
+      if (layout.scrollWidth > layout.clientWidth + 2) {
+        throw new Error(category + ' gallery has horizontal overflow: ' + JSON.stringify(layout));
+      }
+
+      await section.locator('.remy-gallery-tile img').evaluateAll(async (images) => {
+        await Promise.all(images.map((img) => img.decode().catch(() => null)));
+      });
+      await page.waitForTimeout(350);
+
+      const file = outputDir + '/guest-gallery-' + viewport.name + '-' + category + '.png';
+      await section.screenshot({ path: file, animations: 'disabled' });
+      captures.push({ viewport: viewport.name, category, tileCount, file, columns: layout.columns });
+    }
+  } catch (error) {
+    failures.push(viewport.name + ': ' + (error?.stack || error));
+    await page.screenshot({
+      path: outputDir + '/guest-gallery-' + viewport.name + '-failure.png',
+      fullPage: true
+    }).catch(() => {});
+  } finally {
+    await context.close();
+  }
+}
+
+await browser.close();
+console.log(JSON.stringify({ baseUrl, captures, failures }, null, 2));
+if (failures.length) process.exit(1);
