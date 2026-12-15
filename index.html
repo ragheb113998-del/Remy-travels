@@ -666,6 +666,28 @@ function openBooking(id,mode='group'){const t=tours.find(x=>x[0]===id);if(!t)ret
       button.textContent=original;
       return;
     }
+    if(isCustom){
+      const previous=form.parentElement.querySelector('.service-request-confirmation');
+      if(previous)previous.remove();
+      const panel=document.createElement('section');
+      panel.className='service-request-confirmation';
+      panel.style.cssText='margin:22px 0;padding:22px;background:#f7f5ef;border:1px solid #e5e0d5;border-left:3px solid #c7a875;color:#17251e';
+      const heading=document.createElement('h3');
+      heading.textContent=lang==='ar'?'تم استلام طلبك':'Your request has been received';
+      heading.style.cssText='font:500 24px Georgia,serif;margin:0 0 8px';
+      const description=document.createElement('p');
+      description.textContent=lang==='ar'?'احتفظ بالرقم المرجعي لمتابعة حالة طلبك. الطلب غير مؤكد حتى يصدر التأكيد الرسمي.':'Keep this reference to track your request. It is not confirmed until our team issues official confirmation.';
+      description.style.cssText='font-size:13px;line-height:1.6;color:#70776f;margin:0 0 14px';
+      const code=document.createElement('strong');
+      code.textContent=result.requestCode||'';
+      code.style.cssText='display:block;font-size:16px;letter-spacing:.08em;margin-bottom:14px;overflow-wrap:anywhere';
+      const link=document.createElement('a');
+      link.href='/booking-tracking.html?reference='+encodeURIComponent(result.requestCode||'');
+      link.textContent=lang==='ar'?'متابعة حالة الطلب':'Track your request status';
+      link.style.cssText='display:inline-block;background:#123b3b;color:#fff;padding:12px 18px;text-decoration:none;font-size:13px';
+      panel.append(heading,description,code,link);
+      form.insertAdjacentElement('afterend',panel);
+    }
     button.textContent=lang==='ar'?'تم حفظ الطلب':'Request saved';
     form.reset();
   }catch(err){
