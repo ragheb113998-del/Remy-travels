@@ -3,7 +3,7 @@ const browserName=process.env.REMY_BROWSER||'chromium';
 const browserType={chromium,firefox,webkit}[browserName];
 if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserType.launch({headless:true});
-const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-CI-TEST-1234','/admin.html'];
+const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/admin.html'];
 const errors=[],results=[],failedRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();
@@ -24,8 +24,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(width===390&&exchangeRateAttempts===1){status=503;data={error:'Temporary test outage'};}
     else data={base:'EUR',quote:'EGP',rate:58.9,updatedAt:'2026-12-10',source:'CI exchange-rate mock',sourceUrl:'https://frankfurter.dev/'};
    }
-   else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-CI-TEST-1234'}}else data={bookings:[]}}
-   else if(url.pathname==='/api/booking-track')data={ok:true,booking:{reference:'RT-CI-TEST-1234',experience:'Blue Hole & Abu Galum',travelDate:'2027-01-10',travellers:2,status:'confirmed',submittedAt:'2026-12-10 10:00:00',updatedAt:'2026-12-10 10:30:00'}}
+   else if(url.pathname==='/api/bookings'){if(route.request().method()==='POST'){capturedBooking=JSON.parse(route.request().postData()||'{}');data={ok:true,bookingCode:'RT-1234567890ABCDEF1234567890ABCDEF'}}else data={bookings:[]}}
+   else if(url.pathname==='/api/booking-track')data={ok:true,booking:{reference:'RT-1234567890ABCDEF1234567890ABCDEF',experience:'Blue Hole & Abu Galum',travelDate:'2027-01-10',travellers:2,status:'confirmed',submittedAt:'2026-12-10 10:00:00',updatedAt:'2026-12-10 10:30:00'}}
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'€32',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
    else if(url.pathname==='/api/service-requests')data={requests:[]};
@@ -74,7 +74,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('.price').first().evaluate(el=>{el.textContent='Price: €33 · Duration: mutation test'});
     await page.waitForFunction(()=>document.querySelector('.price .remy-egp-equivalent')?.textContent.includes('EGP 1,944'),{timeout:3000}).catch(()=>errors.push('Tour detail EGP equivalent was not restored after the live price text changed'));
    }
-   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Booking confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-CI-TEST-1234')errors.push(width+'px tracking page did not show the requested booking reference');if(await page.locator('#langToggle').count())errors.push(width+'px tracking page must not expose a language selector');if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px tracking page must remain English-only');}
+   if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Request confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-1234567890ABCDEF1234567890ABCDEF')errors.push(width+'px tracking page did not show the requested booking reference');if(await page.locator('#langToggle').count())errors.push(width+'px tracking page must not expose a language selector');if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px tracking page must remain English-only');}
    if(path==='/'){
     const categoryTiles=page.locator('.category-grid .category-tile');
     if(await categoryTiles.count()!==7)errors.push(width+'px homepage must show exactly seven separate experience sections');
