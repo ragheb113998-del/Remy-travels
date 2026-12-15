@@ -165,14 +165,16 @@ async function ensureTourMediaColumns(db) {
   }
   // Keep legacy tours in the same seven public sections used by the new website.
   const sectionCases = {
-    "safaris": ["white","weshwash","sinai","threepools","quad","buggy","bluecanyon","wadinakb","serabit","mountcatherine"],
+    "safaris": ["white","weshwash","sinai","threepools","quad","buggy","bluecanyon","wadinakb","serabit","mountcatherine","horse"],
     "sea-trips": ["blue","combo","rasmohammed","rasroad","tiran","morningyacht","sunsetboat","snorkel","whiteisland","rasnasrani","nabaq","hurghada","marsa","nuweiba","taba"],
     "diving-water": ["diving","freedive","sub","semisub","parasailing"],
     "stays": ["hotel"],
     "transfers": ["airport"],
     "egypt-jordan": ["petra","cairo","cairotrip","luxor","aswan","alex","fayoum","siwa","whitedesert","nilecruise","private"],
-    "local-experiences": ["horse","camel","bedouinnight","tawilat","lagunabbq","sharmcity","farsha","dahabcity","stcatherine"]
+    "local-experiences": ["camel","bedouinnight","tawilat","lagunabbq","sharmcity","farsha","dahabcity","stcatherine"]
   };
+  // Horse riding belongs in the safari category; correct rows previously assigned to local experiences.
+  await db.prepare("UPDATE tours SET section='safaris' WHERE slug='horse' AND (section IS NULL OR section!='safaris')").run();
   for (const [section, slugs] of Object.entries(sectionCases)) {
     const placeholders = slugs.map(() => "?").join(",");
     await db.prepare(`UPDATE tours SET section=? WHERE (section IS NULL OR section='') AND slug IN (${placeholders})`).bind(section, ...slugs).run();
