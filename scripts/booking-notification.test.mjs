@@ -32,3 +32,18 @@ test("documentation makes clear that sending is optional and booking remains pen
   assert.match(docs, /booking remains a request pending review/i);
   assert.match(docs, /No Meta access token/i);
 });
+
+
+test("unified tracking supports secure RT and RS references without exposing personal data", () => {
+  const tracking = api.slice(api.indexOf('if (path === "booking-track"'), api.indexOf('if (path === "login"'));
+  assert.match(tracking, /RT-\\[A-F0-9\\]\\{32\\}/);
+  assert.match(tracking, /RS-\\[A-F0-9\\]\\{32\\}/);
+  assert.match(tracking, /json_extract\\(details, '\\$\\.requestReference'\\)/);
+  assert.doesNotMatch(tracking, /customer_name|contact|nationality|SELECT \\*/);
+  assert.match(api, /crypto\\.randomUUID\\(\\)\\.replace\\(\\/-\\/g, ""\\)/);
+});
+
+test("customer tracking page accepts both new reference types", async () => {
+  const trackingPage = await readFile(new URL("../booking-tracking.html", import.meta.url), "utf8");
+  assert.match(trackingPage, /RT-\\[A-Fa-f0-9\\]\\{32\\}\\|RS-\\[A-Fa-f0-9\\]\\{32\\}/);
+});
