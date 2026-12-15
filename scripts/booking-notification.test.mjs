@@ -57,3 +57,9 @@ test("service request confirmation displays its reference and unified tracking l
   assert.match(homepage, /booking-tracking\.html\?reference=/);
   assert.match(homepage, /not confirmed until our team issues official confirmation/i);
 });
+
+
+test("service request details stay valid JSON for reference lookup when oversized", () => {
+  assert.match(api, /const serializedDetails = JSON\.stringify\(detailsData\)/);
+  assert.match(api, /JSON\.stringify\(\{ requestReference: requestCode, note:/);
+});
