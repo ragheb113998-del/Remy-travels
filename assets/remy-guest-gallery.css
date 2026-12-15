@@ -94,3 +94,21 @@
 @media(prefers-reduced-motion:reduce){
  .remy-home-galleries .remy-gallery-tile img{transition:none}
 }
+
+
+/* Avoid empty editorial space when a gallery contains only one item. */
+.remy-home-galleries .remy-gallery-grid:has(.remy-gallery-tile) .remy-gallery-loading{display:none!important}
+.remy-home-galleries .remy-guest-gallery-review .remy-gallery-grid:has(.remy-gallery-tile:only-child){
+ grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto;
+}
+.remy-home-galleries .remy-guest-gallery-review .remy-gallery-grid:has(.remy-gallery-tile:only-child) .remy-gallery-tile:first-child{
+ grid-column:auto;grid-row:auto;aspect-ratio:16/9;min-height:0;
+}
+@media(max-width:760px){
+ .remy-home-galleries .remy-guest-gallery-review .remy-gallery-grid:has(.remy-gallery-tile:only-child){
+  grid-template-columns:minmax(0,1fr);max-width:none;
+ }
+ .remy-home-galleries .remy-guest-gallery-review .remy-gallery-grid:has(.remy-gallery-tile:only-child) .remy-gallery-tile:first-child{
+  grid-column:auto;aspect-ratio:16/9;min-height:190px;
+ }
+}
