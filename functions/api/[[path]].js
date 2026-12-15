@@ -591,7 +591,7 @@ export async function onRequest({ request, env }) {
       return json({ error: "Please enter a WhatsApp number in international format, including the + country code." }, 400);
     }
     // Random 128-bit public reference; legacy timestamp-based RS references remain admin-only.\n    const requestCode = "RS-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
-    const detailsData = data.details && typeof data.details === "object" ? { ...data.details } : {};
+    const detailsData = { requestReference: requestCode, ...(data.details && typeof data.details === "object" ? data.details : {}) };
     detailsData.requestReference = requestCode;
     const details = JSON.stringify(detailsData);
     const result = await env.DB.prepare("INSERT INTO service_requests (request_type, customer_name, contact, details) VALUES (?, ?, ?, ?)")
