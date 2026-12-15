@@ -34,16 +34,17 @@ test("documentation makes clear that sending is optional and booking remains pen
 });
 
 
+
 test("unified tracking supports secure RT and RS references without exposing personal data", () => {
   const tracking = api.slice(api.indexOf('if (path === "booking-track"'), api.indexOf('if (path === "login"'));
-  assert.match(tracking, /RT-\\[A-F0-9\\]\\{32\\}/);
-  assert.match(tracking, /RS-\\[A-F0-9\\]\\{32\\}/);
-  assert.match(tracking, /json_extract\\(details, '\\$\\.requestReference'\\)/);
-  assert.doesNotMatch(tracking, /customer_name|contact|nationality|SELECT \\*/);
-  assert.match(api, /crypto\\.randomUUID\\(\\)\\.replace\\(\\/-\\/g, ""\\)/);
+  assert.ok(tracking.includes("if (/^RT-[A-F0-9]{32}$/.test(reference))"));
+  assert.ok(tracking.includes("if (/^RS-[A-F0-9]{32}$/.test(reference))"));
+  assert.ok(tracking.includes("json_extract(details, '$.requestReference')"));
+  assert.doesNotMatch(tracking, /customer_name|contact|nationality|SELECT \*/);
+  assert.ok(api.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'));
 });
 
 test("customer tracking page accepts both new reference types", async () => {
   const trackingPage = await readFile(new URL("../booking-tracking.html", import.meta.url), "utf8");
-  assert.match(trackingPage, /RT-\\[A-Fa-f0-9\\]\\{32\\}\\|RS-\\[A-Fa-f0-9\\]\\{32\\}/);
+  assert.ok(trackingPage.includes('pattern="(?:RT-[A-Fa-f0-9]{32}|RS-[A-Fa-f0-9]{32})"'));
 });
