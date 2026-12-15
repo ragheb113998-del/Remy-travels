@@ -255,6 +255,14 @@ footer{background:#101914}
 </style><link rel="stylesheet" href="/assets/remy-identity.css?v=20261211-relaunch"><link rel="stylesheet" href="/assets/remy-luxury-sinai.css?v=5"><link rel="stylesheet" href="/assets/remy-tour-discovery.css?v=1"><link rel="stylesheet" href="/assets/remy-reference-inspired.css?v=1"><link rel="stylesheet" href="/assets/remy-mobile-instagram-fixes.css?v=20261211-2">
 <script defer src="/assets/remy-currency.js?v=2"></script>
 <link rel="stylesheet" href="/assets/remy-responsive-layout-fix.css?v=20261212-1">
+
+<style id="remy-home-video-portrait-responsive">
+#remy-home-video-player{display:flex;justify-content:center;align-items:center;width:100%;min-width:0;margin-inline:auto}
+#remy-home-video-player video{display:block;width:min(100%,420px)!important;height:auto!important;max-height:78svh;aspect-ratio:9/16;object-fit:contain;margin-inline:auto;background:#101714}
+@supports not (height:1svh){#remy-home-video-player video{max-height:78vh}}
+@media(max-width:480px){#remy-home-video-player video{width:min(100%,calc(100vw - 40px))!important;max-height:72svh}}
+@media(min-width:900px){#remy-home-video-player video{width:min(100%,460px)!important;max-height:78vh}}
+</style>
 </head><body>
 <div class="top"><div class="wrap"><span>DAHAB · SOUTH SINAI · EGYPT</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#destinations">Destinations</a><a href="/tours/">Explore sections</a><a href="/tours/egypt-jordan/">Egypt & Jordan</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
@@ -751,13 +759,14 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('loop','');
           video.setAttribute('controlsList','nodownload');
           video.setAttribute('aria-label','Watch the REMY TRAVELS featured video');
-          video.style.cssText='display:block;width:100%;height:100%;max-height:78vh;object-fit:contain;margin:0 auto;border:0;border-radius:14px;background:#101714';
+          video.style.cssText='display:block;width:min(100%,420px);height:auto;max-height:78svh;aspect-ratio:9 / 16;object-fit:contain;margin:0 auto;border:0;border-radius:14px;background:#101714';
           // Match the player frame to the uploaded media orientation. Portrait clips
           // should not be letterboxed inside a wide 16:9 frame on mobile.
           video.addEventListener('loadedmetadata',()=>{
-            const portrait=video.videoHeight>video.videoWidth;
-            videoPlayer.classList.toggle('is-portrait',portrait);
-            video.style.aspectRatio=portrait?'9 / 16':'16 / 9';
+            // The homepage feature player is intentionally portrait (9:16).
+            // Keep the frame consistent across phones, tablets and desktop screens.
+            videoPlayer.classList.add('is-portrait');
+            video.style.aspectRatio='9 / 16';
           },{once:true});
           video.addEventListener('error',()=>{
             videoPlayer.classList.remove('is-portrait');
