@@ -325,6 +325,13 @@ async function body(request) {
   try { return await request.json(); } catch { return null; }
 }
 
+function validTravelDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return false;
+  return value >= new Date().toISOString().slice(0, 10);
+}
+
 
 async function loadEurEgpRate(env) {
   if (env.CURRENCY_API_KEY) {
@@ -548,8 +555,15 @@ export async function onRequest({ request, env }) {
   if (path === "bookings" && method === "POST") {
     if (!(await allowRequest(env.DB,request,"booking",8))) return json({error:"Too many requests. Please wait one minute and try again."},429,{"Retry-After":"60"});
     const data = await body(request);
-    if (!data || !String(data.name || "").trim() || !String(data.contact || "").trim() || !String(data.service || "").trim() || !String(data.nationality || "").trim() || !String(data.date || "").trim()) {
-      return json({ error: "Name, contact, nationality, travel date and requested service are required." }, 400);
+    if (!data || typeof data !== "object" || Array.isArray(data) ||
+        !String(data.name || "").trim() || !String(data.contact || "").trim() ||
+        !String(data.service || "").trim() || !String(data.nationality || "").trim() ||
+        !validTravelDate(data.date)) {
+      return json({ error: "Enter a valid future travel date and provide name, contact, nationality and requested service." }, 400);
+    }
+    if (String(data.name).trim().length > 120 || String(data.contact).trim().length > 160 ||
+        String(data.service).trim().length > 180 || String(data.nationality).trim().length > 80) {
+      return json({ error: "One or more booking fields exceed the allowed length." }, 400);
     }
     const guests = Number(data.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > 20) return json({ error: "Choose between 1 and 20 travellers." }, 400);
@@ -583,8 +597,16 @@ export async function onRequest({ request, env }) {
     const data = await body(request);
     const allowedTypes = ["hotel", "transfer", "airport", "custom_trip"];
     const requestType = String(data?.requestType || "custom_trip");
-    if (!data || !allowedTypes.includes(requestType) || !String(data.name || "").trim() || !String(data.contact || "").trim()) {
+    if (!data || typeof data !== "object" || Array.isArray(data) ||
+        !allowedTypes.includes(requestType) || !String(data.name || "").trim() ||
+        !String(data.contact || "").trim()) {
       return json({ error: "A valid request type, name and contact are required." }, 400);
+    }
+    if (String(data.name).trim().length > 120 || String(data.contact).trim().length > 160) {
+      return json({ error: "Name or contact exceeds the allowed length." }, 400);
+    }
+    if (data.details !== undefined && (data.details === null || typeof data.details !== "object" || Array.isArray(data.details))) {
+      return json({ error: "Request details must be an object." }, 400);
     }
     const normalizedContact = String(data.contact || "").replace(/[\s().-]/g, "");
     if (requestType === "hotel" && ! /^\+[1-9]\d{7,14}$/.test(normalizedContact)) {
@@ -1007,8 +1029,9 @@ export async function onRequest({ request, env }) {
     const data = await body(request);
     const allowed = ["new", "pending", "confirmed", "cancelled", "completed"];
     if (!data || !allowed.includes(data.status)) return json({ error: "Invalid booking status." }, 400);
-    await env.DB.prepare("UPDATE bookings SET status = ?, updated_at = datetime('now') WHERE id = ?")
+    const result = await env.DB.prepare("UPDATE bookings SET status = ?, updated_at = datetime('now') WHERE id = ?")
       .bind(data.status, Number(bookingMatch[1])).run();
+    if (!Number(result.meta?.changes || 0)) return json({ error: "Booking not found." }, 404);
     return json({ ok: true });
   }
 
@@ -1137,7 +1160,8 @@ if (path === "tours/import" && method === "POST") {
     const data = await body(request);
     const allowed = ["new","pending","confirmed","cancelled","completed"];
     if (!data || !allowed.includes(data.status)) return json({error:"Invalid request status."},400);
-    await env.DB.prepare("UPDATE service_requests SET status=?, updated_at=datetime('now') WHERE id=?").bind(data.status,Number(serviceMatch[1])).run();
+    const result = await env.DB.prepare("UPDATE service_requests SET status=?, updated_at=datetime('now') WHERE id=?").bind(data.status,Number(serviceMatch[1])).run();
+    if (!Number(result.meta?.changes || 0)) return json({error:"Service request not found."},404);
     return json({ok:true});
   }
 
