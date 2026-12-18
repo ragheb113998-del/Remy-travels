@@ -3,6 +3,7 @@ import { readJsonBody as body, validTravelDate } from "../_shared/request-valida
 import { createBooking, createServiceRequest, listBookings, updateBookingStatus } from "../_shared/booking-routes.js";
 import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admin-service-request-routes.js";
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
+import { inspectMediaFile, parseMediaByteRange } from "../_shared/media-validation.js";
 
 const corsHeaders = {};
 const encoder = new TextEncoder();
@@ -354,27 +355,17 @@ export async function onRequest({ request, env }) {
       return json({ error: "Invalid media path." }, 400, { "Cache-Control": "no-store" });
     }
     const rangeHeader = request.headers.get("Range");
-    let range;
-    if (rangeHeader) {
-      const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
-      if (!match || (!match[1] && !match[2])) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
-      const start = match[1] ? Number(match[1]) : null;
-      const end = match[2] ? Number(match[2]) : null;
-      if (start === null) range = { suffix: end };
-      else range = { offset: start, ...(end !== null ? { length: Math.max(0, end - start + 1) } : {}) };
-      if ((start !== null && (!Number.isSafeInteger(start) || start < 0)) || (end !== null && (!Number.isSafeInteger(end) || end < 0)) || (start === null && (!Number.isSafeInteger(end) || end <= 0))) {
-        return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
-      }
-    }
+    let parsedRange = null;
     let object;
     try {
-      if (range?.suffix) {
+      if (rangeHeader) {
         const head = await mediaBucket.head(key);
         if (!head) return json({ error: "Media not found." }, 404, { "Cache-Control": "no-store" });
-        const length = Math.min(range.suffix, head.size);
-        object = await mediaBucket.get(key, { range: { offset: head.size - length, length } });
+        parsedRange = parseMediaByteRange(rangeHeader, head.size);
+        if (!parsedRange) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${head.size}`, "Accept-Ranges": "bytes" } });
+        object = await mediaBucket.get(key, { range: { offset: parsedRange.offset, length: parsedRange.length } });
       } else {
-        object = await mediaBucket.get(key, range ? { range } : undefined);
+        object = await mediaBucket.get(key);
       }
     } catch (error) {
       console.error("REMY media read failed:", error?.name || "Error");
@@ -389,10 +380,10 @@ export async function onRequest({ request, env }) {
     if (object.httpEtag) headers.set("ETag", object.httpEtag);
     const partial = Boolean(rangeHeader);
     if (partial) {
-      const offset = object.range?.offset ?? range?.offset ?? 0;
-      const length = object.range?.length ?? object.size;
-      headers.set("Content-Range", `bytes ${offset}-${offset + length - 1}/${object.size}`);
-      headers.set("Content-Length", String(length));
+      // Use the validated request range and original object size from R2 HEAD.
+      // R2 range responses may expose only the selected body length.
+      headers.set("Content-Range", `bytes ${parsedRange.offset}-${parsedRange.end}/${parsedRange.size}`);
+      headers.set("Content-Length", String(parsedRange.length));
     } else {
       headers.set("Content-Length", String(object.size));
     }
@@ -922,27 +913,20 @@ if (path === "media/upload" && method === "POST") {
  if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
  const bytes=new Uint8Array(await file.arrayBuffer());
  if(video){
-  const isMp4=type==="video/mp4"||type==="video/x-m4v";
-  const isWebm=type==="video/webm";
-  const signature=isMp4?String.fromCharCode(...bytes.slice(4,8))==="ftyp":isWebm?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:false;
-  if(!signature)return json({error:"The file contents do not match the selected video type."},415);
-  const extension=isWebm?"webm":"mp4";
+  const inspected = inspectMediaFile(bytes, type);
+  if (!inspected || inspected.kind !== "video") return json({error:"The file contents do not match the selected video type."},415);
+  const extension = inspected.extension;
   const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
-  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:isWebm?"video/webm":"video/mp4",cacheControl:"public, max-age=31536000, immutable"}});
+  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:inspected.contentType,cacheControl:"public, max-age=31536000, immutable"}});
   const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
   return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
  }
- const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
- const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
-  type==="image/png"?bytes[0]===0x89&&ascii(1,4)==="PNG":
-  type==="image/gif"?ascii(0,3)==="GIF":
-  type==="image/webp"?ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP":
-  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):false;
- if(!valid)return json({error:"The file contents do not match the selected photo type."},415);
+ const inspected = inspectMediaFile(bytes, type);
+ if (!inspected || inspected.kind !== "image") return json({error:"The file contents do not match the selected photo type."},415);
 
  // Store photos in first-party storage; video is linked externally through Instagram.
  if (mediaBucket) {
-  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif"})[type] || "bin";
+  const extension = inspected.extension;
   const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
   await mediaBucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");

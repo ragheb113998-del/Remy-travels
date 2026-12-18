@@ -34,6 +34,7 @@ const jsFiles=['assets/remy-live-tour-sync.js','assets/remy-currency.js','assets
 for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(rel+': missing');continue}try{new vm.Script(read(path.join(root,rel)),{filename:rel})}catch(e){failures.push(rel+': JavaScript syntax: '+e.message)}}
 const apiSource=read(path.join(root,'functions/api/[[path]].js'));
 const authSource=read(path.join(root,'functions/_shared/admin-auth.js'));
+const mediaValidationSource=read(path.join(root,'functions/_shared/media-validation.js'));
 const authGate=apiSource.indexOf('if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET)))');
 const mediaUpload=apiSource.indexOf('if (path === "media/upload" && method === "POST")');
 const bookingRoutes=read(path.join(root,'functions/_shared/booking-routes.js'));
@@ -42,7 +43,7 @@ if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behi
 if(!apiSource.includes('Cross-origin request rejected.')||!apiSource.includes('new URL(origin).origin !== new URL(request.url).origin'))failures.push('state-changing API requests must reject cross-origin browser origins');
 if(!authSource.includes('try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }'))failures.push('malformed session cookies must fail closed without crashing API requests');
 if(bookingPost<0||!bookingRoutes.slice(bookingPost,bookingPost+1200).includes('allowRequest(env.DB, request, "booking", 8)'))failures.push('public booking endpoint must retain rate limiting');
-if(mediaUpload<0||!apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload)).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
+if(mediaUpload<0||!apiSource.includes('inspectMediaFile(bytes, type)')||!mediaValidationSource.includes('export function inspectMediaFile'))failures.push('media upload must validate actual file signatures through the shared validator');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
 for(const file of publicPages){
  const html=read(file).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
