@@ -1,6 +1,7 @@
 import { createTourTranslationDrafts } from "../_shared/tour-translations.js";
 import { readJsonBody as body, validTravelDate } from "../_shared/request-validation.js";
 import { createBooking, createServiceRequest, listBookings, updateBookingStatus } from "../_shared/booking-routes.js";
+import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admin-service-request-routes.js";
 
 const corsHeaders = {};
 
@@ -1066,18 +1067,12 @@ if (path === "tours/import" && method === "POST") {
 
   if (path === "service-requests" && method === "GET") {
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
-    const rows = await env.DB.prepare("SELECT * FROM service_requests ORDER BY created_at DESC LIMIT 500").all();
-    return json({ requests: rows.results || [] });
+    return listServiceRequests({ env, json });
   }
   const serviceMatch = path.match(/^service-requests\/(\d+)$/);
   if (serviceMatch && method === "PATCH") {
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
-    const data = await body(request);
-    const allowed = ["new","pending","confirmed","cancelled","completed"];
-    if (!data || !allowed.includes(data.status)) return json({error:"Invalid request status."},400);
-    const result = await env.DB.prepare("UPDATE service_requests SET status=?, updated_at=datetime('now') WHERE id=?").bind(data.status,Number(serviceMatch[1])).run();
-    if (!Number(result.meta?.changes || 0)) return json({error:"Service request not found."},404);
-    return json({ok:true});
+    return updateServiceRequestStatus({ request, env, json, body, requestId: serviceMatch[1] });
   }
 
 
