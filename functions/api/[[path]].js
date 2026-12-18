@@ -927,7 +927,7 @@ if (path === "media/upload" && method === "POST") {
   if (!inspected || inspected.kind !== "video") return json({error:"The file contents do not match the selected video type."},415);
   const extension = inspected.extension;
   const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
-  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:isWebm?"video/webm":"video/mp4",cacheControl:"public, max-age=31536000, immutable"}});
+  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:inspected.contentType,cacheControl:"public, max-age=31536000, immutable"}});
   const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
   return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
  }
