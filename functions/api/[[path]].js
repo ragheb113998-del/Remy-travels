@@ -2,60 +2,16 @@ import { createTourTranslationDrafts } from "../_shared/tour-translations.js";
 import { readJsonBody as body, validTravelDate } from "../_shared/request-validation.js";
 import { createBooking, createServiceRequest, listBookings, updateBookingStatus } from "../_shared/booking-routes.js";
 import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admin-service-request-routes.js";
+import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
 
 const corsHeaders = {};
+const encoder = new TextEncoder();
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders, ...extra },
   });
-
-const cookieName = "remy_admin_session";
-const encoder = new TextEncoder();
-
-function cookieValue(request, name) {
-  const header = request.headers.get("Cookie") || "";
-  const part = header.split(";").map(x => x.trim()).find(x => x.startsWith(name + "="));
-  if (!part) return "";
-  try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }
-}
-
-function toBase64Url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-}
-
-function fromBase64Url(value) {
-  const base = value.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base + "=".repeat((4 - base.length % 4) % 4));
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
-}
-
-async function sign(value, secret) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return toBase64Url(new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value))));
-}
-
-async function makeSession(secret) {
-  const payload = toBase64Url(encoder.encode(JSON.stringify({ exp: Date.now() + 8 * 60 * 60 * 1000 })));
-  return payload + "." + await sign(payload, secret);
-}
-
-async function validSession(request, secret) {
-  const token = cookieValue(request, cookieName);
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature || (await sign(payload, secret)) !== signature) return false;
-  try {
-    const data = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
-    return data.exp > Date.now();
-  } catch { return false; }
-}
-
-function sessionCookie(value, maxAge = 28800) {
-  return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
-}
 
 async function allowRequest(db, request, scope, limit) {
  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
