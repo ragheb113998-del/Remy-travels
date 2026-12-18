@@ -35,11 +35,12 @@ for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(
 const apiSource=read(path.join(root,'functions/api/[[path]].js'));
 const authGate=apiSource.indexOf('if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET)))');
 const mediaUpload=apiSource.indexOf('if (path === "media/upload" && method === "POST")');
-const bookingPost=apiSource.indexOf('if (path === "bookings" && method === "POST")');
+const bookingRoutes=read(path.join(root,'functions/_shared/booking-routes.js'));
+const bookingPost=bookingRoutes.indexOf('export async function createBooking');
 if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behind admin session authentication');
 if(!apiSource.includes('Cross-origin request rejected.')||!apiSource.includes('new URL(origin).origin !== new URL(request.url).origin'))failures.push('state-changing API requests must reject cross-origin browser origins');
 if(!apiSource.includes('try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }'))failures.push('malformed session cookies must fail closed without crashing API requests');
-if(bookingPost<0||!apiSource.slice(bookingPost,bookingPost+500).includes('allowRequest(env.DB,request,"booking"'))failures.push('public booking endpoint must retain rate limiting');
+if(bookingPost<0||!bookingRoutes.slice(bookingPost,bookingPost+1200).includes('allowRequest(env.DB, request, "booking", 8)'))failures.push('public booking endpoint must retain rate limiting');
 if(mediaUpload<0||!apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload)).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
 for(const file of publicPages){
@@ -153,7 +154,7 @@ if(!apiSource.includes('ensureBookingNationalityColumn')||!apiSource.includes('A
 if(!adminSource.includes('esc(b.nationality||'))failures.push('Booking management must display guest nationality');
 const trackingPage=read(path.join(root,'booking-tracking.html'));
 if(!apiSource.includes('path === "booking-track" && method === "GET"')||!apiSource.includes('SELECT booking_code, service_name, travel_date, guests, status, created_at, updated_at FROM bookings'))failures.push('Public booking tracking API must return only reference, trip details and status');
-if(!apiSource.includes('allowRequest(env.DB, request, "booking-track", 5)')||!apiSource.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'))failures.push('Booking tracking must be rate-limited and new references must use high-entropy random IDs');
+if(!apiSource.includes('allowRequest(env.DB, request, "booking-track", 5)')||!bookingRoutes.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'))failures.push('Booking tracking must be rate-limited and new references must use high-entropy random IDs');
 if(!trackingPage.includes('/api/booking-track?reference=')||!trackingPage.includes('id="statusPill"')||!trackingPage.includes('id="updatedAt"'))failures.push('Customer tracking page must look up a reference and show status and last update');
 if(!homepage.includes('booking-tracking.html?reference=')||!homepage.includes('Track your booking'))failures.push('Booking confirmation and website navigation must link to customer tracking');
 const trackingScriptStart=trackingPage.indexOf('<script>')+8;

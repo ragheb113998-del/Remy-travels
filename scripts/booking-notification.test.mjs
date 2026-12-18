@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const api = await readFile(new URL("../functions/api/[[path]].js", import.meta.url), "utf8");
+const bookingRoutes = await readFile(new URL("../functions/_shared/booking-routes.js", import.meta.url), "utf8");
 const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const admin = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const docs = await readFile(new URL("../docs/WHATSAPP-BOOKING-NOTIFICATIONS.md", import.meta.url), "utf8");
 
 test("booking API stores requests without Meta WhatsApp delivery dependencies", () => {
   assert.doesNotMatch(api, /sendWhatsAppBookingTemplate|WHATSAPP_ACCESS_TOKEN|WHATSAPP_PHONE_NUMBER_ID|whatsapp-webhook|verifyWhatsAppSignature|buildWhatsAppConsentRecord|consent\.whatsapp/);
-  assert.match(api, /return json\(\{ ok: true, bookingCode: booking\.reference, id: result\.meta\.last_row_id \}, 201\)/);
+  assert.match(bookingRoutes, /return json\(\{ ok: true, bookingCode: booking\.reference, id: result\.meta\.last_row_id \}, 201\)/);
 });
 
 test("booking form saves first and provides a customer-initiated WhatsApp link", () => {
@@ -41,7 +42,7 @@ test("unified tracking supports secure RT and RS references without exposing per
   assert.ok(tracking.includes("if (/^RS-[A-F0-9]{32}$/.test(reference))"));
   assert.ok(tracking.includes("json_extract(details, '$.requestReference')"));
   assert.doesNotMatch(tracking, /customer_name|contact|nationality|SELECT \*/);
-  assert.ok(api.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'));
+  assert.ok(bookingRoutes.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'));
 });
 
 test("customer tracking page accepts both new reference types", async () => {
@@ -60,6 +61,6 @@ test("service request confirmation displays its reference and unified tracking l
 
 
 test("service request details stay valid JSON for reference lookup when oversized", () => {
-  assert.match(api, /const serializedDetails = JSON\.stringify\(detailsData\)/);
-  assert.match(api, /JSON\.stringify\(\{ requestReference: requestCode, note:/);
+  assert.match(bookingRoutes, /const serializedDetails = JSON\.stringify\(detailsData\)/);
+  assert.match(bookingRoutes, /JSON\.stringify\(\{ requestReference: requestCode, note:/);
 });
