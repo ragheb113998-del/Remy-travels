@@ -42,7 +42,7 @@ test("unified tracking supports secure RT and RS references without exposing per
   assert.ok(tracking.includes("if (/^RS-[A-F0-9]{32}$/.test(reference))"));
   assert.ok(tracking.includes("json_extract(details, '$.requestReference')"));
   assert.doesNotMatch(tracking, /customer_name|contact|nationality|SELECT \*/);
-  assert.ok(api.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'));
+  assert.ok(bookingRoutes.includes('crypto.randomUUID().replace(/-/g, "").toUpperCase()'));
 });
 
 test("customer tracking page accepts both new reference types", async () => {
