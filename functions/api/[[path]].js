@@ -3,7 +3,7 @@ import { readJsonBody as body, validTravelDate } from "../_shared/request-valida
 import { createBooking, createServiceRequest, listBookings, updateBookingStatus } from "../_shared/booking-routes.js";
 import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admin-service-request-routes.js";
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
-import { inspectMediaFile } from "../_shared/media-validation.js";
+import { inspectMediaFile, parseMediaByteRange } from "../_shared/media-validation.js";
 
 const corsHeaders = {};
 const encoder = new TextEncoder();
@@ -355,27 +355,17 @@ export async function onRequest({ request, env }) {
       return json({ error: "Invalid media path." }, 400, { "Cache-Control": "no-store" });
     }
     const rangeHeader = request.headers.get("Range");
-    let range;
-    if (rangeHeader) {
-      const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
-      if (!match || (!match[1] && !match[2])) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
-      const start = match[1] ? Number(match[1]) : null;
-      const end = match[2] ? Number(match[2]) : null;
-      if (start === null) range = { suffix: end };
-      else range = { offset: start, ...(end !== null ? { length: Math.max(0, end - start + 1) } : {}) };
-      if ((start !== null && (!Number.isSafeInteger(start) || start < 0)) || (end !== null && (!Number.isSafeInteger(end) || end < 0)) || (start === null && (!Number.isSafeInteger(end) || end <= 0))) {
-        return new Response(null, { status: 416, headers: { "Content-Range": "bytes */*", "Accept-Ranges": "bytes" } });
-      }
-    }
+    let parsedRange = null;
     let object;
     try {
-      if (range?.suffix) {
+      if (rangeHeader) {
         const head = await mediaBucket.head(key);
         if (!head) return json({ error: "Media not found." }, 404, { "Cache-Control": "no-store" });
-        const length = Math.min(range.suffix, head.size);
-        object = await mediaBucket.get(key, { range: { offset: head.size - length, length } });
+        parsedRange = parseMediaByteRange(rangeHeader, head.size);
+        if (!parsedRange) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${head.size}`, "Accept-Ranges": "bytes" } });
+        object = await mediaBucket.get(key, { range: { offset: parsedRange.offset, length: parsedRange.length } });
       } else {
-        object = await mediaBucket.get(key, range ? { range } : undefined);
+        object = await mediaBucket.get(key);
       }
     } catch (error) {
       console.error("REMY media read failed:", error?.name || "Error");
