@@ -33,6 +33,7 @@ for(const file of publicPages){
 const jsFiles=['assets/remy-live-tour-sync.js','assets/remy-currency.js','assets/remy-public-settings.js','assets/remy-i18n.js','tour-content.js'];
 for(const rel of jsFiles){if(!fs.existsSync(path.join(root,rel))){failures.push(rel+': missing');continue}try{new vm.Script(read(path.join(root,rel)),{filename:rel})}catch(e){failures.push(rel+': JavaScript syntax: '+e.message)}}
 const apiSource=read(path.join(root,'functions/api/[[path]].js'));
+const cmsContentSource=read(path.join(root,'functions/_shared/cms-content-routes.js'));
 const authSource=read(path.join(root,'functions/_shared/admin-auth.js'));
 const mediaValidationSource=read(path.join(root,'functions/_shared/media-validation.js'));
 const authGate=apiSource.indexOf('if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET)))');
@@ -45,6 +46,8 @@ if(!authSource.includes('try { return decodeURIComponent(part.slice(name.length 
 if(bookingPost<0||!bookingRoutes.slice(bookingPost,bookingPost+1200).includes('allowRequest(env.DB, request, "booking", 8)'))failures.push('public booking endpoint must retain rate limiting');
 if(mediaUpload<0||!apiSource.includes('inspectMediaFile(bytes, type)')||!mediaValidationSource.includes('export function inspectMediaFile'))failures.push('media upload must validate actual file signatures through the shared validator');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
+if(!['getPublishedPage','listManagedPages','saveManagedPage'].every(name=>cmsContentSource.includes('export async function '+name)))failures.push('CMS page handlers must remain in the shared content routes module');
+if(!apiSource.includes('return getPublishedPage({ request, env, json, prepareCmsStorage, validPageKey })')||!apiSource.includes('return listManagedPages({ env, json, prepareCmsStorage, ensureTourTranslationMeta })')||!apiSource.includes('return saveManagedPage({ request, env, json, body, prepareCmsStorage, validPageKey })'))failures.push('CMS page route dispatcher must call the shared content handlers');
 for(const file of publicPages){
  const html=read(file).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
  for(const match of html.matchAll(/\bhref=["']([^"']+)["']/gi)){
