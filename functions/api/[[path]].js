@@ -380,10 +380,10 @@ export async function onRequest({ request, env }) {
     if (object.httpEtag) headers.set("ETag", object.httpEtag);
     const partial = Boolean(rangeHeader);
     if (partial) {
-      const offset = object.range?.offset ?? range?.offset ?? 0;
-      const length = object.range?.length ?? object.size;
-      headers.set("Content-Range", `bytes ${offset}-${offset + length - 1}/${object.size}`);
-      headers.set("Content-Length", String(length));
+      // Use the validated request range and original object size from R2 HEAD.
+      // R2 range responses may expose only the selected body length.
+      headers.set("Content-Range", `bytes ${parsedRange.offset}-${parsedRange.end}/${parsedRange.size}`);
+      headers.set("Content-Length", String(parsedRange.length));
     } else {
       headers.set("Content-Length", String(object.size));
     }
