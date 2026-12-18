@@ -42,7 +42,7 @@ if(authGate<0||mediaUpload<authGate)failures.push('media upload must remain behi
 if(!apiSource.includes('Cross-origin request rejected.')||!apiSource.includes('new URL(origin).origin !== new URL(request.url).origin'))failures.push('state-changing API requests must reject cross-origin browser origins');
 if(!authSource.includes('try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ""; }'))failures.push('malformed session cookies must fail closed without crashing API requests');
 if(bookingPost<0||!bookingRoutes.slice(bookingPost,bookingPost+1200).includes('allowRequest(env.DB, request, "booking", 8)'))failures.push('public booking endpoint must retain rate limiting');
-if(mediaUpload<0||!apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload)).includes('if(!valid)'))failures.push('media upload must validate actual file signatures');
+if(mediaUpload<0||!apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload)).includes('inspectMediaFile(bytes, type)'))failures.push('media upload must validate actual file signatures');
 if(!apiSource.includes('path === "pages/manage" && method === "PUT"'))failures.push('authenticated page CMS update endpoint missing');
 for(const file of publicPages){
  const html=read(file).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
