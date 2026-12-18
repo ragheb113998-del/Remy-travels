@@ -65,8 +65,8 @@ export async function createServiceRequest({ request, env, json, body, allowRequ
   if (data.details !== undefined && (data.details === null || typeof data.details !== "object" || Array.isArray(data.details))) {
     return json({ error: "Request details must be an object." }, 400);
   }
-  const normalizedContact = String(data.contact || "").replace(/[\\s().-]/g, "");
-  if (requestType === "hotel" && !/^\\+[1-9]\\d{7,14}$/.test(normalizedContact)) {
+  const normalizedContact = String(data.contact || "").replace(/[\s().-]/g, "");
+  if (requestType === "hotel" && !/^\+[1-9]\d{7,14}$/.test(normalizedContact)) {
     return json({ error: "Please enter a WhatsApp number in international format, including the + country code." }, 400);
   }
   // Random 128-bit public reference; legacy timestamp-based RS references remain admin-only.
