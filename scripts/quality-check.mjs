@@ -171,7 +171,7 @@ if(!i18nSource.includes('full tour description is not yet available'))failures.p
 if(!i18nSource.includes('homepage translation is incomplete'))failures.push('Homepage translation must disclose when its localized body is missing');
 const publicPagesRoute=apiSource.indexOf('if (path === "pages" && method === "GET")');
 const pagesManageRoute=apiSource.indexOf('if (path === "pages/manage" && method === "GET")');
-if(publicPagesRoute<0||!apiSource.slice(publicPagesRoute,publicPagesRoute+1000).includes("status='published'"))failures.push('Public page API must expose published content only');
+if(publicPagesRoute<0||!cmsContentSource.includes("status='published'")||!apiSource.includes("return getPublishedPage({ request, env, json, prepareCmsStorage, validPageKey })"))failures.push('Public page API must expose published content only');
 if(pagesManageRoute<authGate)failures.push('Page CMS management endpoints must remain behind admin authentication');
 
 
@@ -184,13 +184,13 @@ const guides=publicPages.filter(f=>f.includes(path.sep+'guides'+path.sep));
 const localeList=['en'];
 if(tours.length!==52)failures.push('Expected exactly 52 tour landing pages; found '+tours.length);
 if(guides.length!==4)failures.push('Expected the guide hub plus three guide articles; found '+guides.length);
-if(!apiSource.includes('if (status === "published" && !pageBody)'))failures.push('CMS must reject publishing a translation without its full body');
+if(!cmsContentSource.includes('if (status === "published" && !pageBody)'))failures.push('CMS must reject publishing a translation without its full body');
 if(!apiSource.includes('path === "pages/coverage" && method === "GET"'))failures.push('Public translation coverage endpoint is missing');
 if(!apiSource.includes('expected_cell_count: pages.length')||!apiSource.includes('coverage_status')||!apiSource.includes('translation_mode'))failures.push('Translation coverage must return the complete page × locale matrix with explicit source and translation states');
 if(!apiSource.includes('expected_page_count: pageKeys.length')||!apiSource.includes('"tour-white"'))failures.push('Translation coverage must include all 52 tour pages, four guides and homepage');
 if(!apiSource.includes('cms_record_count: (rows.results || []).length'))failures.push('Translation coverage must report the number of stored CMS records');
 if(!localeList.every(locale=>apiSource.includes('"'+locale+'"')))failures.push('API must retain English as the active language');
-if(!apiSource.includes('const languages = ["en"];')||!apiSource.includes('language !== "en"'))failures.push('Public coverage and CMS write APIs must be English-only');
+if(!apiSource.includes('const languages = ["en"];')||!cmsContentSource.includes('language !== "en"'))failures.push('Public coverage and CMS write APIs must be English-only');
 for(const file of tours){const slug=path.basename(path.dirname(file)),url='https://remytravels.com/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing '+url)}
 if(categoryPages.length!==7)failures.push('Expected exactly 7 category landing pages; found '+categoryPages.length);
 for(const file of categoryPages){const slug=path.basename(path.dirname(file)),url='https://remytravels.com/tours/'+slug+'/';if(!urls.includes(url))failures.push('sitemap missing category '+url)}
