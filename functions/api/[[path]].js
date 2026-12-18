@@ -5,6 +5,7 @@ import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admi
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
 
 const corsHeaders = {};
+const encoder = new TextEncoder();
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
