@@ -5,7 +5,9 @@ export async function getPublicSiteSettings({ env, json, prepareCmsStorage }) {
   const placeholders = safeKeys.map(() => "?").join(",");
   const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
   const settings = {};
+  const allowedKeys = new Set(safeKeys);
   for (const row of rows.results || []) {
+    if (!allowedKeys.has(row.setting_key)) continue;
     try { settings[row.setting_key] = JSON.parse(row.setting_value); }
     catch { settings[row.setting_key] = row.setting_value; }
   }
