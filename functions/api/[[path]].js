@@ -3,6 +3,7 @@ import { readJsonBody as body, validTravelDate } from "../_shared/request-valida
 import { createBooking, createServiceRequest, listBookings, updateBookingStatus } from "../_shared/booking-routes.js";
 import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admin-service-request-routes.js";
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
+import { inspectMediaFile } from "../_shared/media-validation.js";
 
 const corsHeaders = {};
 const encoder = new TextEncoder();
@@ -922,27 +923,20 @@ if (path === "media/upload" && method === "POST") {
  if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
  const bytes=new Uint8Array(await file.arrayBuffer());
  if(video){
-  const isMp4=type==="video/mp4"||type==="video/x-m4v";
-  const isWebm=type==="video/webm";
-  const signature=isMp4?String.fromCharCode(...bytes.slice(4,8))==="ftyp":isWebm?bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3:false;
-  if(!signature)return json({error:"The file contents do not match the selected video type."},415);
-  const extension=isWebm?"webm":"mp4";
+  const inspected = inspectMediaFile(bytes, type);
+  if (!inspected || inspected.kind !== "video") return json({error:"The file contents do not match the selected video type."},415);
+  const extension = inspected.extension;
   const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
   await mediaBucket.put(key,bytes,{httpMetadata:{contentType:isWebm?"video/webm":"video/mp4",cacheControl:"public, max-age=31536000, immutable"}});
   const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
   return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
  }
- const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
- const valid=type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
-  type==="image/png"?bytes[0]===0x89&&ascii(1,4)==="PNG":
-  type==="image/gif"?ascii(0,3)==="GIF":
-  type==="image/webp"?ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP":
-  type==="image/avif"?ascii(4,8)==="ftyp"&&/avif|avis/.test(ascii(8,16)):false;
- if(!valid)return json({error:"The file contents do not match the selected photo type."},415);
+ const inspected = inspectMediaFile(bytes, type);
+ if (!inspected || inspected.kind !== "image") return json({error:"The file contents do not match the selected photo type."},415);
 
  // Store photos in first-party storage; video is linked externally through Instagram.
  if (mediaBucket) {
-  const extension = ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif"})[type] || "bin";
+  const extension = inspected.extension;
   const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
   await mediaBucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
