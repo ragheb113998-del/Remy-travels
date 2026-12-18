@@ -1,4 +1,5 @@
 import { createTourTranslationDrafts } from "../_shared/tour-translations.js";
+import { readJsonBody as body, validTravelDate } from "../_shared/request-validation.js";
 
 const corsHeaders = {};
 
@@ -320,18 +321,6 @@ function validPageKey(value) {
   return ["home","guides","guide-blue-hole-abu-galum","guide-mount-sinai-from-dahab","guide-sinai-canyon-safari"].includes(value) || /^tour-[a-z0-9-]{1,80}$/.test(value);
 }
 function validLanguage(value) { return ["en","ar","ru","pl","fr","es","de"].includes(value); }
-
-async function body(request) {
-  try { return await request.json(); } catch { return null; }
-}
-
-function validTravelDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(value + "T00:00:00.000Z");
-  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return false;
-  return value >= new Date().toISOString().slice(0, 10);
-}
-
 
 async function loadEurEgpRate(env) {
   if (env.CURRENCY_API_KEY) {
