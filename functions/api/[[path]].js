@@ -625,35 +625,6 @@ export async function onRequest({ request, env }) {
     const items = rows.results || [];
     return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
   }
-  if (path === "gallery/manage" && method === "GET") {
-    await ensureHomeGallery(env.DB);
-    const url = new URL(request.url);
-    const category = String(url.searchParams.get("category") || "");
-    if (category && !["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
-    const rows = category
-      ? await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery WHERE category=? ORDER BY created_at DESC,id DESC").bind(category).all()
-      : await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery ORDER BY created_at DESC,id DESC").all();
-    return json({items:rows.results||[]});
-  }
-  if (path === "gallery/manage" && method === "POST") {
-    await ensureHomeGallery(env.DB);
-    const data = await body(request);
-    const mediaUrl = String(data?.url||"").trim();
-    const category = String(data?.category||"memory");
-    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
-    if (!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
-    const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
-    return json({ok:true,id,url:mediaUrl,category},201);
-  }
-  const galleryDeleteMatch = path.match(/^gallery\/manage\/([0-9a-f-]{36})$/i);
-  if (galleryDeleteMatch && method === "DELETE") {
-    await ensureHomeGallery(env.DB);
-    const result = await env.DB.prepare("DELETE FROM home_gallery WHERE id=?").bind(galleryDeleteMatch[1]).run();
-    if (!result.meta.changes) return json({error:"Gallery photo not found."},404);
-    return json({ok:true});
-  }
-
   if (path === "site-settings/public" && method === "GET") {
     return getPublicSiteSettings({ env, json, prepareCmsStorage });
   }
@@ -713,6 +684,36 @@ export async function onRequest({ request, env }) {
   if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
     return json({ error: "Authentication required." }, 401);
   }
+
+  if (path === "gallery/manage" && method === "GET") {
+    await ensureHomeGallery(env.DB);
+    const url = new URL(request.url);
+    const category = String(url.searchParams.get("category") || "");
+    if (category && !["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const rows = category
+      ? await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery WHERE category=? ORDER BY created_at DESC,id DESC").bind(category).all()
+      : await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery ORDER BY created_at DESC,id DESC").all();
+    return json({items:rows.results||[]});
+  }
+  if (path === "gallery/manage" && method === "POST") {
+    await ensureHomeGallery(env.DB);
+    const data = await body(request);
+    const mediaUrl = String(data?.url||"").trim();
+    const category = String(data?.category||"memory");
+    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
+    if (!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
+    return json({ok:true,id,url:mediaUrl,category},201);
+  }
+  const galleryDeleteMatch = path.match(/^gallery\/manage\/([0-9a-f-]{36})$/i);
+  if (galleryDeleteMatch && method === "DELETE") {
+    await ensureHomeGallery(env.DB);
+    const result = await env.DB.prepare("DELETE FROM home_gallery WHERE id=?").bind(galleryDeleteMatch[1]).run();
+    if (!result.meta.changes) return json({error:"Gallery photo not found."},404);
+    return json({ok:true});
+  }
+
 
   if (path === "translations/tour" && method === "POST") {
     if (!(await allowRequest(env.DB, request, "tour-translation", 10))) {
