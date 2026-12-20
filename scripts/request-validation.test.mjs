@@ -33,3 +33,21 @@ test("returns null for malformed JSON request bodies", async () => {
   });
   assert.equal(await readJsonBody(request), null);
 });
+
+test("rejects JSON bodies above the configured byte limit", async () => {
+  const request = new Request("https://example.test/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "x".repeat(40) })
+  });
+  assert.equal(await readJsonBody(request, 32), null);
+});
+
+test("rejects oversized declared content length before parsing", async () => {
+  const request = new Request("https://example.test/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Content-Length": "9999" },
+    body: JSON.stringify({ name: "Guest" })
+  });
+  assert.equal(await readJsonBody(request, 64), null);
+});

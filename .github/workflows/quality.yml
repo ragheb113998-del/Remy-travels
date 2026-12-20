@@ -20,6 +20,7 @@ jobs:
         run: |
           node --check 'functions/api/[[path]].js'
           node --check functions/_shared/request-validation.js
+          node --check functions/_shared/tour-translations.js
           node --check functions/_shared/booking-routes.js
           node --check functions/_shared/admin-service-request-routes.js
           node --check functions/_shared/admin-auth.js

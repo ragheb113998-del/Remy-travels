@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTourTranslationDrafts } from "../functions/_shared/tour-translations.js";
+import { createTourTranslationDrafts, validateTourTranslationSource } from "../functions/_shared/tour-translations.js";
 
 const languages = ["ar","ru","pl","fr","es","de"];
 const source = {
@@ -208,4 +208,14 @@ test("compare-and-swap preserves a human edit made while AI generation is runnin
   assert.equal(result.generated, 5);
   assert.equal(result.skipped_concurrent, 1);
   assert.ok(!result.languages.includes("de"));
+});
+
+test("validates translation source field lengths and total input size", () => {
+  assert.equal(validateTourTranslationSource(source).title, source.name);
+  assert.throws(() => validateTourTranslationSource({ ...source, name: "x".repeat(181) }), /name exceeds/);
+  assert.throws(() => validateTourTranslationSource({ ...source, description: "x".repeat(6001) }), /description exceeds/);
+  assert.throws(() => validateTourTranslationSource({ ...source, price: "€".repeat(81) }), /price exceeds/);
+  assert.throws(() => validateTourTranslationSource({ ...source, duration: "x".repeat(121) }), /duration exceeds/);
+  assert.throws(() => validateTourTranslationSource({ ...source, category: "x".repeat(81) }), /category exceeds/);
+  assert.throws(() => validateTourTranslationSource(null), /must be an object/);
 });
