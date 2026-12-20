@@ -3,9 +3,15 @@
  * Keep these helpers runtime-neutral so they can be covered by Node tests.
  */
 
-export async function readJsonBody(request) {
+export const MAX_JSON_BODY_BYTES = 256 * 1024;
+
+export async function readJsonBody(request, maxBytes = MAX_JSON_BODY_BYTES) {
   try {
-    return await request.json();
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > maxBytes) return null;
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > maxBytes) return null;
+    return JSON.parse(raw);
   } catch {
     return null;
   }
