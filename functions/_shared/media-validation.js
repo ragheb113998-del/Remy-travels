@@ -27,6 +27,72 @@ export function inspectMediaFile(bytes, type) {
   return null;
 }
 
+
+
+// Validate only the file signature, then return a replayable stream for R2.
+// This avoids creating a second full-size ArrayBuffer for large uploads.
+export async function prepareMediaUploadStream(stream, type) {
+  if (!stream || typeof stream.getReader !== "function") return null;
+  const reader = stream.getReader();
+  const initialChunks = [];
+  let prefixLength = 0;
+  try {
+    while (prefixLength < 16) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!(value instanceof Uint8Array)) {
+        await reader.cancel();
+        return null;
+      }
+      initialChunks.push(value);
+      prefixLength += value.byteLength;
+    }
+    const prefix = new Uint8Array(Math.min(prefixLength, 16));
+    let offset = 0;
+    for (const chunk of initialChunks) {
+      const take = Math.min(chunk.byteLength, prefix.byteLength - offset);
+      if (take > 0) prefix.set(chunk.subarray(0, take), offset);
+      offset += take;
+      if (offset >= prefix.byteLength) break;
+    }
+    const inspected = inspectMediaFile(prefix, type);
+    if (!inspected) {
+      await reader.cancel();
+      return null;
+    }
+    let chunkIndex = 0;
+    let finished = false;
+    const body = new ReadableStream({
+      async pull(controller) {
+        if (chunkIndex < initialChunks.length) {
+          controller.enqueue(initialChunks[chunkIndex++]);
+          return;
+        }
+        if (finished) return controller.close();
+        try {
+          const { value, done } = await reader.read();
+          if (done) {
+            finished = true;
+            controller.close();
+          } else {
+            controller.enqueue(value);
+          }
+        } catch (error) {
+          controller.error(error);
+        }
+      },
+      async cancel(reason) {
+        finished = true;
+        await reader.cancel(reason);
+      }
+    });
+    return { inspected, body };
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return null;
+  }
+}
+
 // Parse a single RFC 7233 byte range. Returns null for malformed or unsatisfiable ranges.
 export function parseMediaByteRange(header, size) {
   if (typeof header !== "string" || !Number.isSafeInteger(size) || size < 0) return null;
