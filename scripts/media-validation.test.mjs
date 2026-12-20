@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectMediaFile, parseMediaByteRange } from "../functions/_shared/media-validation.js";
+import { inspectMediaFile, parseMediaByteRange, prepareMediaUploadStream } from "../functions/_shared/media-validation.js";
 
 test("accepts supported image signatures and rejects mismatches", () => {
   assert.equal(inspectMediaFile(Uint8Array.from([0xff,0xd8,0xff,0]), "image/jpeg").extension, "jpg");
@@ -24,4 +24,45 @@ test("rejects malformed and unsatisfiable byte ranges", () => {
     assert.equal(parseMediaByteRange(value, 10), null, value);
   }
   assert.equal(parseMediaByteRange("bytes=0-", 0), null);
+});
+
+
+test("prepares a valid media stream without buffering the full file", async () => {
+  const source = Uint8Array.from([0xff,0xd8,0xff,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]);
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(source.subarray(0, 2));
+      controller.enqueue(source.subarray(2, 9));
+      controller.enqueue(source.subarray(9));
+      controller.close();
+    }
+  });
+  const prepared = await prepareMediaUploadStream(stream, "image/jpeg");
+  assert.equal(prepared.inspected.extension, "jpg");
+  const output = new Uint8Array(await new Response(prepared.body).arrayBuffer());
+  assert.deepEqual(output, source);
+});
+
+test("rejects invalid media signatures and cancels their source stream", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(20)); },
+    cancel() { cancelled = true; }
+  });
+  assert.equal(await prepareMediaUploadStream(stream, "image/png"), null);
+  assert.equal(cancelled, true);
+});
+
+test("supports a valid short signature split across stream chunks", async () => {
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(Uint8Array.from([0,0,0]));
+      controller.enqueue(Uint8Array.from([0,0x66,0x74,0x79,0x70,0x61,0x76,0x69,0x66]));
+      controller.close();
+    }
+  });
+  const prepared = await prepareMediaUploadStream(stream, "image/avif");
+  assert.equal(prepared.inspected.kind, "image");
+  const output = new Uint8Array(await new Response(prepared.body).arrayBuffer());
+  assert.equal(output.length, 12);
 });
