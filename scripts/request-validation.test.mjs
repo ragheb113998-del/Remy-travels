@@ -30,6 +30,7 @@ test("reads UTF-8 JSON split across stream chunks", async () => {
   const split = 9;
   const request = new Request("https://example.test/api", {
     method: "POST",
+    duplex: "half",
     body: new ReadableStream({
       start(controller) {
         controller.enqueue(bytes.slice(0, split));
@@ -63,6 +64,7 @@ test("stops reading an oversized streamed body without Content-Length", async ()
   let cancelled = false;
   const request = new Request("https://example.test/api", {
     method: "POST",
+    duplex: "half",
     body: new ReadableStream({
       start(controller) {
         controller.enqueue(new TextEncoder().encode('{"name":"' + "x".repeat(40)));
