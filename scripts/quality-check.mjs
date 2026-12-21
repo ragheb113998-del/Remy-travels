@@ -201,6 +201,11 @@ for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').
 
 
 const tourSyncSource=read(path.join(root,'assets/remy-live-tour-sync.js'));
+if(!tourSyncSource.includes("url.protocol!=='https:'&&!localMedia"))failures.push('Tour video URLs must use HTTPS except same-origin media streaming');
+if(!tourSyncSource.includes("host==='youtube.com'||host.endsWith('.youtube.com')||host==='youtu.be'"))failures.push('YouTube embeds must validate the exact allowed host family');
+if(!tourSyncSource.includes("host==='vimeo.com'||host.endsWith('.vimeo.com')"))failures.push('Vimeo embeds must validate the exact allowed host family');
+if(!tourSyncSource.includes('if(youtubeHost){')||!tourSyncSource.includes('else if(vimeoHost){'))failures.push('Video embed routing must use the validated YouTube/Vimeo host checks');
+
 const tourContentSource=read(path.join(root,'tour-content.js'));
 if(!tourSyncSource.includes('function buildTourEditorialGuide(tour)')||!tourSyncSource.includes('await loadEditorialContent()'))failures.push('Tour pages must build the editorial guide from approved tour content');
 if(!tourSyncSource.includes('remy-tour-editorial-faq-schema')||!tourSyncSource.includes('tour-editorial-faq-item'))failures.push('Tour editorial FAQ content and structured data are required');
