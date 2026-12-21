@@ -224,7 +224,7 @@
    const intro=document.querySelector('.hero>p');if(intro&&tour.description)intro.textContent=tour.description;
    const images=safeImages(tour.image_urls).filter(src=>typeof src==='string'&&(/^https?:\/\//i.test(src)||src.startsWith('/api/media/'))).slice(0,12);
    const heroImage=document.querySelector('.hero img.photo');
-   if(heroImage&&images[0]){heroImage.src=optimizedImage(images[0],1100);heroImage.alt=(tour.name||'REMY TRAVELS experience')+' in South Sinai, Egypt';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';heroImage.width=1100;heroImage.height=720;}
+   if(heroImage&&images[0]){heroImage.src=optimizedImage(images[0],1100);heroImage.alt=(tour.name||'REMY TRAVELS experience')+'';heroImage.loading='eager';heroImage.fetchPriority='high';heroImage.decoding='async';heroImage.width=1100;heroImage.height=720;}
    const photoHost=(()=>{try{return new URL(images[0]).hostname}catch{return ''}})();
    const isReferencePhoto=/pexels\.com$|wikimedia\.org$|unsplash\.com$/i.test(photoHost);
    const oldNote=document.querySelector('.remy-photo-note');if(oldNote)oldNote.remove();
