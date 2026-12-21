@@ -6,6 +6,7 @@ import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.
 import { getPublishedPage, listManagedPages, saveManagedPage } from "../_shared/cms-content-routes.js";
 import { getPublicSiteSettings, getManagedSiteSettings, saveManagedSiteSettings } from "../_shared/site-settings-routes.js";
 import { inspectMediaFile, parseMediaByteRange } from "../_shared/media-validation.js";
+import { shouldCleanupRequestLimits } from "../_shared/request-rate-limit.js";
 
 const corsHeaders = {};
 const encoder = new TextEncoder();
@@ -22,7 +23,7 @@ async function allowRequest(db, request, scope, limit) {
  const key=scope+":"+ip.slice(0,80)+":"+bucket;
  await db.prepare("CREATE TABLE IF NOT EXISTS request_limits (key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 0)").run();
  const result=await db.prepare("INSERT INTO request_limits (key,bucket,hits) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits").bind(key,bucket).first();
- if(bucket%10===0) await db.prepare("DELETE FROM request_limits WHERE bucket < ?").bind(bucket-2).run();
+ if(shouldCleanupRequestLimits(bucket)) await db.prepare("DELETE FROM request_limits WHERE bucket < ?").bind(bucket-2).run();
  return Number(result?.hits||0)<=limit;
 }
 
