@@ -80,13 +80,18 @@
   const old=document.querySelector('.remy-tour-video');if(old)old.remove();
   const raw=String(tour.video_url||'').trim();if(!raw)return;
   let url;try{url=new URL(raw,location.origin)}catch{return}
+  const localMedia=url.origin===location.origin&&url.pathname.startsWith('/api/media/');
+  if(url.protocol!=='https:'&&!localMedia)return;
+  const host=url.hostname.toLowerCase();
+  const youtubeHost=host==='youtube.com'||host.endsWith('.youtube.com')||host==='youtu.be';
+  const vimeoHost=host==='vimeo.com'||host.endsWith('.vimeo.com');
   const section=document.createElement('section');section.className='remy-tour-video';section.style.cssText='max-width:1100px;margin:34px auto;padding:0 20px';
   const title=document.createElement('h2');title.textContent='A closer look';title.style.cssText='font:500 clamp(24px,3vw,36px) Georgia,serif;color:inherit;margin:0 0 14px';
   const frame=document.createElement('div');frame.style.cssText='position:relative;overflow:hidden;background:#17231d;aspect-ratio:16/9;border-radius:8px';
   if(/(^|\.)youtube\.com$|youtu\.be$/.test(url.hostname)){
    let id=url.hostname==='youtu.be'?url.pathname.slice(1):url.searchParams.get('v');if(url.pathname.startsWith('/embed/'))id=url.pathname.split('/')[2];
    if(!id)return;const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
-  }else if(url.hostname.endsWith('vimeo.com')){
+  }else if(vimeoHost){
    const id=url.pathname.split('/').filter(Boolean).pop();if(!/^\d+$/.test(id||''))return;const iframe=document.createElement('iframe');iframe.src='https://player.vimeo.com/video/'+id;iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='autoplay; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
   }else if(url.pathname.startsWith('/api/media/')||/\.(mp4|webm|mov)(\?|$)/i.test(url.href)){
    const video=document.createElement('video');video.src=url.href;video.controls=true;video.playsInline=true;video.preload='metadata';video.style.cssText='width:100%;height:100%;object-fit:contain';if(images[0])video.poster=optimizedImage(images[0],1100);frame.append(video);
