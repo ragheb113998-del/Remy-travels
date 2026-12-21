@@ -10,7 +10,7 @@ export function inspectMediaFile(bytes, type) {
   if (IMAGE_TYPES.has(type)) {
     const valid = type === "image/jpeg" ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
       : type === "image/png" ? bytes[0] === 0x89 && ascii(bytes, 1, 4) === "PNG"
-      : type === "image/gif" ? ascii(bytes, 0, 3) === "GIF"
+      : type === "image/gif" ? (ascii(bytes, 0, 6) === "GIF87a" || ascii(bytes, 0, 6) === "GIF89a")
       : type === "image/webp" ? ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 12) === "WEBP"
       : ascii(bytes, 4, 8) === "ftyp" && /avif|avis/.test(ascii(bytes, 8, 16));
     if (!valid) return null;
@@ -50,7 +50,7 @@ export function parseMediaByteRange(header, size) {
 
 
 // Validate and forward a raw request-body stream with a strict byte ceiling.
-// Only a small signature prefix is retained; the remaining bytes flow to storage.
+// Initial source chunks are retained only until signature validation, then replayed to storage without copying the full file.
 export async function prepareBoundedMediaUploadStream(stream, type, maxBytes, minBytes = 16) {
   if (!stream || typeof stream.getReader !== "function" ||
       !Number.isSafeInteger(maxBytes) || maxBytes < 1 ||
