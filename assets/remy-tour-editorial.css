@@ -45,6 +45,8 @@ body:has(main .crumb) .hero h1{order:0;font-size:clamp(38px,10.5vw,56px);margin:
 body:has(main .crumb) .hero>p{order:1;font-size:14px;margin:0}
 body:has(main .crumb) .hero .photo{order:3;width:100%;height:auto;aspect-ratio:1.25;max-height:360px;border-radius:5px 55px 5px 5px;margin:12px 0 0}
 body:has(main .crumb) .price{order:2;margin:8px 0 0;font-size:18px}
+body:has(main .crumb) .booking-options{order:4}
+body:has(main .crumb) .hero>p:last-child{order:5}
 body:has(main .crumb) .booking-options{grid-template-columns:1fr;margin:14px 0 28px}
 body:has(main .crumb) .booking-choice{padding:21px}
 body:has(main .crumb) .content{grid-template-columns:1fr;padding:5px 0 20px}
