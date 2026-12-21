@@ -78,7 +78,7 @@
  }
  function buildVideo(tour,images){
   const old=document.querySelector('.remy-tour-video');if(old)old.remove();
-  const raw=String(tour.video_url||'').trim();if(!raw)return;
+  const raw=String(tour.video_url||'').trim();if(!raw||Number(tour.video_enabled)===0)return;
   let url;try{url=new URL(raw,location.origin)}catch{return}
   const localMedia=url.origin===location.origin&&url.pathname.startsWith('/api/media/');
   if(url.protocol!=='https:'&&!localMedia)return;
