@@ -10,7 +10,7 @@ export function inspectMediaFile(bytes, type) {
   if (IMAGE_TYPES.has(type)) {
     const valid = type === "image/jpeg" ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
       : type === "image/png" ? bytes[0] === 0x89 && ascii(bytes, 1, 4) === "PNG"
-      : type === "image/gif" ? ascii(bytes, 0, 3) === "GIF"
+      : type === "image/gif" ? (ascii(bytes, 0, 6) === "GIF87a" || ascii(bytes, 0, 6) === "GIF89a")
       : type === "image/webp" ? ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 12) === "WEBP"
       : ascii(bytes, 4, 8) === "ftyp" && /avif|avis/.test(ascii(bytes, 8, 16));
     if (!valid) return null;
@@ -46,4 +46,105 @@ export function parseMediaByteRange(header, size) {
     end = Math.min(end, size - 1);
   }
   return { offset: start, length: end - start + 1, end, size };
+}
+
+
+// Validate and forward a raw request-body stream with a strict byte ceiling.
+// Initial source chunks are retained only until signature validation, then replayed to storage without copying the full file.
+export async function prepareBoundedMediaUploadStream(stream, type, maxBytes, minBytes = 16) {
+  if (!stream || typeof stream.getReader !== "function" ||
+      !Number.isSafeInteger(maxBytes) || maxBytes < 1 ||
+      !Number.isSafeInteger(minBytes) || minBytes < 16 || minBytes > maxBytes) {
+    return { error: "invalid_limits" };
+  }
+  const reader = stream.getReader();
+  const initialChunks = [];
+  let totalBytes = 0;
+  let prefixLength = 0;
+  let doneReading = false;
+  try {
+    while (prefixLength < minBytes) {
+      const part = await reader.read();
+      if (part.done) {
+        doneReading = true;
+        break;
+      }
+      if (!(part.value instanceof Uint8Array)) {
+        await reader.cancel();
+        return { error: "invalid_stream" };
+      }
+      totalBytes += part.value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { error: "too_large" };
+      }
+      initialChunks.push(part.value);
+      prefixLength += part.value.byteLength;
+    }
+    if (prefixLength < minBytes) {
+      await reader.cancel();
+      return { error: "too_small" };
+    }
+    const prefix = new Uint8Array(Math.min(prefixLength, 16));
+    let offset = 0;
+    for (const chunk of initialChunks) {
+      const take = Math.min(chunk.byteLength, prefix.byteLength - offset);
+      if (take > 0) prefix.set(chunk.subarray(0, take), offset);
+      offset += take;
+      if (offset >= prefix.byteLength) break;
+    }
+    const inspected = inspectMediaFile(prefix, type);
+    if (!inspected) {
+      await reader.cancel();
+      return { error: "invalid_signature" };
+    }
+    let chunkIndex = 0;
+    let finished = doneReading;
+    let exceeded = false;
+    const body = new ReadableStream({
+      async pull(controller) {
+        if (chunkIndex < initialChunks.length) {
+          controller.enqueue(initialChunks[chunkIndex++]);
+          return;
+        }
+        if (finished) {
+          controller.close();
+          return;
+        }
+        try {
+          const part = await reader.read();
+          if (part.done) {
+            finished = true;
+            controller.close();
+            return;
+          }
+          if (!(part.value instanceof Uint8Array)) {
+            await reader.cancel();
+            controller.error(new TypeError("Invalid upload stream chunk."));
+            return;
+          }
+          totalBytes += part.value.byteLength;
+          if (totalBytes > maxBytes) {
+            finished = true;
+            exceeded = true;
+            await reader.cancel();
+            controller.error(new RangeError("MEDIA_UPLOAD_TOO_LARGE"));
+            return;
+          }
+          controller.enqueue(part.value);
+        } catch (error) {
+          finished = true;
+          controller.error(error);
+        }
+      },
+      async cancel(reason) {
+        finished = true;
+        await reader.cancel(reason);
+      }
+    });
+    return { inspected, body, get size() { return totalBytes; }, get exceeded() { return exceeded; } };
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { error: "stream_read_failed" };
+  }
 }
