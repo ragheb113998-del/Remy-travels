@@ -47,3 +47,102 @@ export function parseMediaByteRange(header, size) {
   }
   return { offset: start, length: end - start + 1, end, size };
 }
+
+
+// Validate and forward a raw request-body stream with a strict byte ceiling.
+// Only a small signature prefix is retained; the remaining bytes flow to storage.
+export async function prepareBoundedMediaUploadStream(stream, type, maxBytes, minBytes = 16) {
+  if (!stream || typeof stream.getReader !== "function" ||
+      !Number.isSafeInteger(maxBytes) || maxBytes < 1 ||
+      !Number.isSafeInteger(minBytes) || minBytes < 16 || minBytes > maxBytes) {
+    return { error: "invalid_limits" };
+  }
+  const reader = stream.getReader();
+  const initialChunks = [];
+  let totalBytes = 0;
+  let prefixLength = 0;
+  let doneReading = false;
+  try {
+    while (prefixLength < minBytes) {
+      const part = await reader.read();
+      if (part.done) {
+        doneReading = true;
+        break;
+      }
+      if (!(part.value instanceof Uint8Array)) {
+        await reader.cancel();
+        return { error: "invalid_stream" };
+      }
+      totalBytes += part.value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { error: "too_large" };
+      }
+      initialChunks.push(part.value);
+      prefixLength += part.value.byteLength;
+    }
+    if (prefixLength < minBytes) {
+      await reader.cancel();
+      return { error: "too_small" };
+    }
+    const prefix = new Uint8Array(Math.min(prefixLength, 16));
+    let offset = 0;
+    for (const chunk of initialChunks) {
+      const take = Math.min(chunk.byteLength, prefix.byteLength - offset);
+      if (take > 0) prefix.set(chunk.subarray(0, take), offset);
+      offset += take;
+      if (offset >= prefix.byteLength) break;
+    }
+    const inspected = inspectMediaFile(prefix, type);
+    if (!inspected) {
+      await reader.cancel();
+      return { error: "invalid_signature" };
+    }
+    let chunkIndex = 0;
+    let finished = doneReading;
+    const body = new ReadableStream({
+      async pull(controller) {
+        if (chunkIndex < initialChunks.length) {
+          controller.enqueue(initialChunks[chunkIndex++]);
+          return;
+        }
+        if (finished) {
+          controller.close();
+          return;
+        }
+        try {
+          const part = await reader.read();
+          if (part.done) {
+            finished = true;
+            controller.close();
+            return;
+          }
+          if (!(part.value instanceof Uint8Array)) {
+            await reader.cancel();
+            controller.error(new TypeError("Invalid upload stream chunk."));
+            return;
+          }
+          totalBytes += part.value.byteLength;
+          if (totalBytes > maxBytes) {
+            finished = true;
+            await reader.cancel();
+            controller.error(new RangeError("MEDIA_UPLOAD_TOO_LARGE"));
+            return;
+          }
+          controller.enqueue(part.value);
+        } catch (error) {
+          finished = true;
+          controller.error(error);
+        }
+      },
+      async cancel(reason) {
+        finished = true;
+        await reader.cancel(reason);
+      }
+    });
+    return { inspected, body, get size() { return totalBytes; } };
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { error: "stream_read_failed" };
+  }
+}
