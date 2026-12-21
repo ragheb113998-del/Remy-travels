@@ -40,11 +40,11 @@ body:has(main .crumb) .tour-mobile-actions .private-action{border-color:#d5b778;
 body:has(main .crumb) main.wrap{width:calc(100% - 34px)}
 body:has(main .crumb) .brand-logo{width:165px}
 body:has(main .crumb) .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:28px 0 24px;gap:12px}
-body:has(main .crumb) .hero .eyebrow{order:0}
-body:has(main .crumb) .hero h1{order:1;font-size:clamp(38px,10.5vw,56px);margin:8px 0}
-body:has(main .crumb) .hero>p{order:2;font-size:14px;margin:0}
+body:has(main .crumb) .hero .eyebrow{display:none}
+body:has(main .crumb) .hero h1{order:0;font-size:clamp(38px,10.5vw,56px);margin:8px 0}
+body:has(main .crumb) .hero>p{order:1;font-size:14px;margin:0}
 body:has(main .crumb) .hero .photo{order:3;width:100%;height:auto;aspect-ratio:1.25;max-height:360px;border-radius:5px 55px 5px 5px;margin:12px 0 0}
-body:has(main .crumb) .price{order:4;margin:8px 0 0;font-size:18px}
+body:has(main .crumb) .price{order:2;margin:8px 0 0;font-size:18px}
 body:has(main .crumb) .booking-options{grid-template-columns:1fr;margin:14px 0 28px}
 body:has(main .crumb) .booking-choice{padding:21px}
 body:has(main .crumb) .content{grid-template-columns:1fr;padding:5px 0 20px}
