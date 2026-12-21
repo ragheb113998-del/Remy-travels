@@ -64,6 +64,11 @@ for(const file of publicPages){
   if(!target.startsWith(root)||!fs.existsSync(target))failures.push(path.relative(root,file)+': broken internal link '+href);
  }
 }
+const sectionReconciliation=apiSource.slice(apiSource.indexOf('const sectionCases = {'),apiSource.indexOf('async function ensureMediaAssets'));
+if(!sectionReconciliation.includes('section != ?')||!sectionReconciliation.includes('.bind(section, ...slugs, section).run()'))failures.push('Known tour slugs must be reconciled to their canonical public sections even when a stale non-empty section exists');
+const safariSlugs=['white','weshwash','sinai','threepools','quad','buggy','bluecanyon','wadinakb','serabit','mountcatherine','horse'];
+if(!safariSlugs.every(slug=>sectionReconciliation.includes('"'+slug+'"')))failures.push('Safari section reconciliation must cover all 11 canonical safari tour slugs');
+
 const adminSource=read(path.join(root,'admin.html'));
 const homeSource=read(path.join(root,'index.html'));
 if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.includes('path.startsWith("media/d1/")')||!apiSource.includes('provider:"cloudflare-d1"'))failures.push('First-party D1 photo storage and public media delivery must be available');

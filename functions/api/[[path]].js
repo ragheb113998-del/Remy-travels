@@ -140,7 +140,9 @@ async function ensureTourMediaColumns(db) {
   await db.prepare("UPDATE tours SET section='safaris' WHERE slug='horse' AND (section IS NULL OR section!='safaris')").run();
   for (const [section, slugs] of Object.entries(sectionCases)) {
     const placeholders = slugs.map(() => "?").join(",");
-    await db.prepare(`UPDATE tours SET section=? WHERE (section IS NULL OR section='') AND slug IN (${placeholders})`).bind(section, ...slugs).run();
+    // Reconcile every known legacy tour to its canonical section, including rows
+    // that already have a stale but non-empty section from an earlier release.
+    await db.prepare(`UPDATE tours SET section=? WHERE slug IN (${placeholders}) AND (section IS NULL OR section != ?)`).bind(section, ...slugs, section).run();
   }
 }
 
