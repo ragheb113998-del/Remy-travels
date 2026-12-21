@@ -5,7 +5,7 @@ import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admi
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
 import { getPublishedPage, listManagedPages, saveManagedPage } from "../_shared/cms-content-routes.js";
 import { getPublicSiteSettings, getManagedSiteSettings, saveManagedSiteSettings } from "../_shared/site-settings-routes.js";
-import { inspectMediaFile, parseMediaByteRange, prepareBoundedMediaUploadStream } from "../_shared/media-validation.js";
+import { parseMediaByteRange, prepareBoundedMediaUploadStream } from "../_shared/media-validation.js";
 import { shouldCleanupRequestLimits } from "../_shared/request-rate-limit.js";
 
 const corsHeaders = {};
@@ -836,7 +836,7 @@ if (path === "media/upload" && method === "POST") {
   try {
    await mediaBucket.put(key,uploadBody,{httpMetadata:{contentType:inspected.contentType||type,cacheControl:"public, max-age=31536000, immutable"}});
   } catch (error) {
-   if (String(error?.message||error).includes("MEDIA_UPLOAD_TOO_LARGE")) return json({error:"Upload exceeds the allowed file size."},413);
+   if (prepared.exceeded || String(error?.message||error).includes("MEDIA_UPLOAD_TOO_LARGE")) return json({error:"Upload exceeds the allowed file size."},413);
    throw error;
   }
   const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
