@@ -809,6 +809,7 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
+ if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({error:"Administrator sign-in required."},401,{ "Cache-Control":"no-store" });
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
  let form;
  try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
