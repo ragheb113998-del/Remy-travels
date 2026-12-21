@@ -5,7 +5,7 @@ import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admi
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
 import { getPublishedPage, listManagedPages, saveManagedPage } from "../_shared/cms-content-routes.js";
 import { getPublicSiteSettings, getManagedSiteSettings, saveManagedSiteSettings } from "../_shared/site-settings-routes.js";
-import { inspectMediaFile, parseMediaByteRange } from "../_shared/media-validation.js";
+import { parseMediaByteRange, prepareBoundedMediaUploadStream } from "../_shared/media-validation.js";
 import { shouldCleanupRequestLimits } from "../_shared/request-rate-limit.js";
 
 const corsHeaders = {};
@@ -809,57 +809,50 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
- if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({error:"Administrator sign-in required."},401,{ "Cache-Control":"no-store" });
+ if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({error:"Administrator sign-in required."},401,{"Cache-Control":"no-store"});
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
- let form;
- try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
- const file=form.get("file");
- if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose an image file."},400);
- const type=file.type||"";
+ const type=(request.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
  const video=["video/mp4","video/webm","video/x-m4v"].includes(type);
- if (!img && !video) return json({error:"Upload a supported image or MP4/WebM video file. For best compatibility use MP4 (H.264)."},415);
- if(video && (!mediaBucket || file.size>100*1024*1024)) return json({error:!mediaBucket?"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first.":"Video is too large (maximum 100 MB)."},video?(!mediaBucket?503:413):415);
- if(img && (file.size<16 || file.size>26214400)) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
- if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
- const bytes=new Uint8Array(await file.arrayBuffer());
- if(video){
-  const inspected = inspectMediaFile(bytes, type);
-  if (!inspected || inspected.kind !== "video") return json({error:"The file contents do not match the selected video type."},415);
-  const extension = inspected.extension;
-  const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
-  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:inspected.contentType,cacheControl:"public, max-age=31536000, immutable"}});
-  const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
+ if (!img && !video) return json({error:"Send a raw supported image or MP4/WebM video file. Refresh the admin page if you are using an older uploader."},415);
+ if (video && !mediaBucket) return json({error:"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first."},503);
+ const maxBytes=video?95_000_000:(mediaBucket?25*1024*1024:1_400_000);
+ const minBytes=video?1024:16;
+ const declaredLength=request.headers.get("Content-Length");
+ if (declaredLength!==null) {
+  const declared=Number(declaredLength);
+  if (!Number.isSafeInteger(declared)||declared<0) return json({error:"Invalid upload size."},400);
+  if (declared>maxBytes) return json({error:video?"Video exceeds the 95 MB upload limit.":"Photo exceeds the 25 MB upload limit."},413);
  }
- const inspected = inspectMediaFile(bytes, type);
- if (!inspected || inspected.kind !== "image") return json({error:"The file contents do not match the selected photo type."},415);
-
- // Store photos in first-party storage; video is linked externally through Instagram.
+ if (!request.body) return json({error:"Choose a file to upload."},400);
+ const prepared=await prepareBoundedMediaUploadStream(request.body,type,maxBytes,minBytes);
+ if (prepared.error==="too_large") return json({error:video?"Video exceeds the 95 MB upload limit.":"Photo exceeds the upload size limit."},413);
+ if (prepared.error==="too_small") return json({error:video?"Video file is empty or invalid.":"Photo is empty or invalid."},400);
+ if (prepared.error) return json({error:"The file contents do not match the selected media type."},415);
+ const {inspected,body:uploadBody}=prepared;
+ if (inspected.kind!==(video?"video":"image")) return json({error:"The file contents do not match the selected media type."},415);
  if (mediaBucket) {
-  const extension = inspected.extension;
-  const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
-  await mediaBucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
-  const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-r2"},201);
- }
-
- if (img) {
-  // D1 limits each row/value to 2 MB. Keep a safety margin and cap total media at 120 MB.
-  if (file.size > 1400000) return json({error:"Photo is too large for database storage. Please choose a smaller image or compress it before upload."},413);
-  await ensureMediaAssets(env.DB);
-  const usage = await env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM media_assets").first();
-  if (Number(usage?.total || 0) + file.size > 120 * 1024 * 1024) {
-    return json({error:"Built-in photo storage reached its 120 MB limit. Use public HTTPS image links or connect object storage."},507);
+  const folder=video?"videos":"tours";
+  const key="remy-travels/"+folder+"/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+inspected.extension;
+  try {
+   await mediaBucket.put(key,uploadBody,{httpMetadata:{contentType:inspected.contentType||type,cacheControl:"public, max-age=31536000, immutable"}});
+  } catch (error) {
+   if (prepared.exceeded || String(error?.message||error).includes("MEDIA_UPLOAD_TOO_LARGE")) return json({error:"Upload exceeds the allowed file size."},413);
+   throw error;
   }
-  const id = crypto.randomUUID();
-  const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  await env.DB.prepare("INSERT INTO media_assets (id,content_type,data,size) VALUES (?,?,?,?)").bind(id,type,data,file.size).run();
-  const publicUrl = new URL(request.url).origin + "/api/media/d1/" + id;
-  return json({ok:true,key:id,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-d1"},201);
+  const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:prepared.size,resource_type:video?"video":"image",provider:"cloudflare-r2"},201);
  }
-
- return json({error:"Photo storage is not configured."},503);
+ // D1 fallback is deliberately limited to small images and buffers at most 1.4 MB.
+ const bytes=new Uint8Array(await new Response(uploadBody).arrayBuffer());
+ await ensureMediaAssets(env.DB);
+ const usage=await env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM media_assets").first();
+ if (Number(usage?.total||0)+bytes.byteLength>120*1024*1024) return json({error:"Built-in photo storage reached its 120 MB limit. Use public HTTPS image links or connect object storage."},507);
+ const id=crypto.randomUUID();
+ const data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+ await env.DB.prepare("INSERT INTO media_assets (id,content_type,data,size) VALUES (?,?,?,?)").bind(id,type,data,bytes.byteLength).run();
+ const publicUrl=new URL(request.url).origin+"/api/media/d1/"+id;
+ return json({ok:true,key:id,url:publicUrl,secure_url:publicUrl,bytes:bytes.byteLength,resource_type:"image",provider:"cloudflare-d1"},201);
 }
 if (path === "tours/import" && method === "POST") {
     const data = await body(request);
