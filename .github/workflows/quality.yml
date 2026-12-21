@@ -33,6 +33,7 @@ jobs:
           node --check scripts/admin-gallery-auth.test.mjs
           node --check scripts/cms-content-routes.test.mjs
           node --check scripts/media-validation.test.mjs
+          node --check scripts/media-r2-route.integration.test.mjs
           node --check scripts/admin-auth.test.mjs
           node --check scripts/admin-service-request-routes.test.mjs
           node --check scripts/request-validation.test.mjs
@@ -45,7 +46,7 @@ jobs:
           node --check scripts/performance-audit.mjs
           node --check scripts/guest-gallery-visual-review.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
-        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs
+        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
       - name: Install browser system dependencies and browsers
