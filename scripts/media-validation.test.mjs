@@ -6,6 +6,8 @@ test("accepts supported image signatures and rejects mismatches", () => {
   assert.equal(inspectMediaFile(Uint8Array.from([0xff,0xd8,0xff,0]), "image/jpeg").extension, "jpg");
   assert.equal(inspectMediaFile(Uint8Array.from([0,0,0,0,0x66,0x74,0x79,0x70,0x61,0x76,0x69,0x66]), "image/avif").kind, "image");
   assert.equal(inspectMediaFile(Uint8Array.from([0,0,0,0]), "image/png"), null);
+  assert.equal(inspectMediaFile(new TextEncoder().encode("GIF89a"), "image/gif").extension, "gif");
+  assert.equal(inspectMediaFile(new TextEncoder().encode("GIFBAD"), "image/gif"), null);
 });
 test("accepts MP4 and WebM signatures only for matching video MIME types", () => {
   assert.equal(inspectMediaFile(Uint8Array.from([0,0,0,0,0x66,0x74,0x79,0x70]), "video/mp4").extension, "mp4");
