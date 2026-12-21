@@ -100,6 +100,7 @@ export async function prepareBoundedMediaUploadStream(stream, type, maxBytes, mi
     }
     let chunkIndex = 0;
     let finished = doneReading;
+    let exceeded = false;
     const body = new ReadableStream({
       async pull(controller) {
         if (chunkIndex < initialChunks.length) {
@@ -125,6 +126,7 @@ export async function prepareBoundedMediaUploadStream(stream, type, maxBytes, mi
           totalBytes += part.value.byteLength;
           if (totalBytes > maxBytes) {
             finished = true;
+            exceeded = true;
             await reader.cancel();
             controller.error(new RangeError("MEDIA_UPLOAD_TOO_LARGE"));
             return;
@@ -140,7 +142,7 @@ export async function prepareBoundedMediaUploadStream(stream, type, maxBytes, mi
         await reader.cancel(reason);
       }
     });
-    return { inspected, body, get size() { return totalBytes; } };
+    return { inspected, body, get size() { return totalBytes; }, get exceeded() { return exceeded; } };
   } catch {
     try { await reader.cancel(); } catch {}
     return { error: "stream_read_failed" };
