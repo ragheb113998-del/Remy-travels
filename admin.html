@@ -275,8 +275,7 @@ async function optimizeTourImage(file){
 }
 async function uploadTourImage(file){
  const optimized=await optimizeTourImage(file);
- const form=new FormData();form.append('file',optimized,optimized.name);
- const stored=await api('media/upload',{method:'POST',body:form});
+ const stored=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});
  if(!stored.url)throw Error('REMY storage did not return a photo URL.');
  return stored.url;
 }
@@ -292,7 +291,7 @@ async function loadServices(){try{const d=await api('service-requests');services
 window.setServiceStatus=async(id,status)=>{try{await api('service-requests/'+id,{method:'PATCH',body:JSON.stringify({status})});toast('Request status updated.');await loadServices()}catch(e){toast(e.message);loadServices()}};
 async function loadSeeBreezePhotos(){const grid=$('seeBreezePhotoGrid');if(!grid)return;try{const d=await api('hotels/see-breeze/media');grid.innerHTML=(d.items||[]).map(x=>'<div class="media-tile"><img src="'+esc(x.url)+'" alt="See Breeze photo"><button type="button" onclick="deleteSeeBreezePhoto(\''+esc(x.id)+'\')">Remove</button></div>').join('')||'<div class="empty">No hotel photos uploaded yet.</div>'}catch(e){grid.textContent=e.message}}
 window.deleteSeeBreezePhoto=async id=>{if(!confirm('Remove this photo from the See Breeze gallery?'))return;try{await api('hotels/see-breeze/media/'+encodeURIComponent(id),{method:'DELETE'});loadSeeBreezePhotos();toast('Hotel photo removed.')}catch(e){toast(e.message)}};
-$('seeBreezeUpload')?.addEventListener('click',async()=>{const input=$('seeBreezePhotos'),files=Array.from(input.files||[]),btn=$('seeBreezeUpload'),label=$('seeBreezeUploadStatus');if(!files.length){label.textContent='Choose photos first.';return}btn.disabled=true;let added=0;try{for(let i=0;i<files.length;i++){label.textContent='Uploading '+(i+1)+' of '+files.length+'…';const optimized=await optimizeTourImage(files[i]),fd=new FormData();fd.append('file',optimized,optimized.name);const stored=await api('media/upload',{method:'POST',body:fd});await api('hotels/see-breeze/media',{method:'POST',body:JSON.stringify({url:stored.url})});added++}input.value='';label.textContent=added+' photo(s) added to See Breeze.';await loadSeeBreezePhotos()}catch(e){label.textContent='Uploaded '+added+' photo(s). '+e.message}finally{btn.disabled=false}});
+$('seeBreezeUpload')?.addEventListener('click',async()=>{const input=$('seeBreezePhotos'),files=Array.from(input.files||[]),btn=$('seeBreezeUpload'),label=$('seeBreezeUploadStatus');if(!files.length){label.textContent='Choose photos first.';return}btn.disabled=true;let added=0;try{for(let i=0;i<files.length;i++){label.textContent='Uploading '+(i+1)+' of '+files.length+'…';const optimized=await optimizeTourImage(files[i]);const stored=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});await api('hotels/see-breeze/media',{method:'POST',body:JSON.stringify({url:stored.url})});added++}input.value='';label.textContent=added+' photo(s) added to See Breeze.';await loadSeeBreezePhotos()}catch(e){label.textContent='Uploaded '+added+' photo(s). '+e.message}finally{btn.disabled=false}});
 const remyGalleryItems={review:[],memory:[]};
 async function loadGalleryAdmin(category){
  const grid=$('galleryAdminGrid-'+category);if(!grid)return;
@@ -312,9 +311,8 @@ async function uploadGalleryCategory(category){
  for(let i=0;i<files.length;i++){
   const file=files[i];status.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
   if(file.size>25*1024*1024){failed.push(file.name+' (over 25 MB)');continue}
-  const form=new FormData();form.append('file',file);
   try{
-   const uploaded=await api('media/upload',{method:'POST',body:form});
+   const uploaded=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});
    if(uploaded.resource_type!=='image'||!uploaded.url)throw Error('Invalid media response');
    const u=new URL(uploaded.url,location.origin);
    if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/'))throw Error('Invalid REMY media URL');
