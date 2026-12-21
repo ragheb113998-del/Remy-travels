@@ -21,5 +21,5 @@ jobs:
           npx playwright install chromium
       - name: Verify actual production EGP display in a mobile browser
         env:
-          REMY_PRODUCTION_URL: https://remy-travels.pages.dev
+          REMY_PRODUCTION_URL: https://remytravels.com
         run: node scripts/production-currency-smoke.mjs
