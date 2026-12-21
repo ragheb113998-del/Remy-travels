@@ -809,6 +809,15 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
+ // Reject oversized multipart uploads before formData() parses and buffers the body.
+ // The 101 MiB request ceiling accommodates a 100 MiB video plus multipart overhead.
+ const declaredLength = request.headers.get("Content-Length");
+ if (declaredLength !== null) {
+  const requestBytes = Number(declaredLength);
+  if (!Number.isSafeInteger(requestBytes) || requestBytes < 0 || requestBytes > 101 * 1024 * 1024) {
+   return json({error:"Upload request is too large (maximum 100 MB file size)."},413);
+  }
+ }
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
  let form;
  try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
