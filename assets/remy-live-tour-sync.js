@@ -88,7 +88,7 @@
   const section=document.createElement('section');section.className='remy-tour-video';section.style.cssText='max-width:1100px;margin:34px auto;padding:0 20px';
   const title=document.createElement('h2');title.textContent='A closer look';title.style.cssText='font:500 clamp(24px,3vw,36px) Georgia,serif;color:inherit;margin:0 0 14px';
   const frame=document.createElement('div');frame.style.cssText='position:relative;overflow:hidden;background:#17231d;aspect-ratio:16/9;border-radius:8px';
-  if(/(^|\.)youtube\.com$|youtu\.be$/.test(url.hostname)){
+  if(youtubeHost){
    let id=url.hostname==='youtu.be'?url.pathname.slice(1):url.searchParams.get('v');if(url.pathname.startsWith('/embed/'))id=url.pathname.split('/')[2];
    if(!id)return;const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
   }else if(vimeoHost){
