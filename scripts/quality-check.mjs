@@ -65,11 +65,10 @@ for(const file of publicPages){
  }
 }
 const adminSource=read(path.join(root,'admin.html'));
-const tourVideoQueries=[...apiSource.matchAll(/SELECT[\\s\\S]{0,500}?video_url[\\s\\S]{0,120}?FROM tours/gi)].map(match=>match[0]);
+const tourVideoQueries=[...apiSource.matchAll(/SELECT[\s\S]{0,500}?video_url[\s\S]{0,120}?FROM tours/gi)].map(match=>match[0]);
 if(!tourVideoQueries.length||tourVideoQueries.some(query=>!/video_enabled/i.test(query)))failures.push('Every tour query that returns video_url must also return video_enabled');
 if(!apiSource.includes('["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"]'))failures.push('Tour video visibility must have a safe default for existing experiences');
 if(!apiSource.includes('video_enabled === false ? 0 : 1'))failures.push('Tour create/update must persist the video visibility setting');
-if(!tourSyncSource.includes('Number(tour.video_enabled)===0'))failures.push('Hidden tour videos must not render on public experience pages');
 if(!apiSource.includes('pathname.replace(/^\\/api\\/?/, "").replace(/\\/$/, "")')||!apiSource.includes('new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/")'))failures.push('Uploaded R2 video URLs must map to the public media streaming route');
 const homeSource=read(path.join(root,'index.html'));
 if(!apiSource.includes('CREATE TABLE IF NOT EXISTS media_assets')||!apiSource.includes('path.startsWith("media/d1/")')||!apiSource.includes('provider:"cloudflare-d1"'))failures.push('First-party D1 photo storage and public media delivery must be available');
@@ -208,6 +207,7 @@ for(const file of guides){const rel=path.relative(root,file).replace(/\\/g,'/').
 
 
 const tourSyncSource=read(path.join(root,'assets/remy-live-tour-sync.js'));
+if(!tourSyncSource.includes('Number(tour.video_enabled)===0'))failures.push('Hidden tour videos must not render on public experience pages');
 if(!tourSyncSource.includes("url.protocol!=='https:'&&!localMedia"))failures.push('Tour video URLs must use HTTPS except same-origin media streaming');
 if(!tourSyncSource.includes("host==='youtube.com'||host.endsWith('.youtube.com')||host==='youtu.be'"))failures.push('YouTube embeds must validate the exact allowed host family');
 if(!tourSyncSource.includes("host==='vimeo.com'||host.endsWith('.vimeo.com')"))failures.push('Vimeo embeds must validate the exact allowed host family');
