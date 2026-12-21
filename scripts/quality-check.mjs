@@ -72,6 +72,14 @@ if(adminSource.includes('upload.imagekit.io')||adminSource.includes('uploadToIma
 if(!adminSource.includes('id="homeVideoFile" type="file" accept="video/mp4,video/webm"')||!adminSource.includes('name="homeVideoUrl"'))failures.push('Admin featured video management must upload video files to the first-party media library');
 if(!adminSource.includes('name="homeVideoEnabled"'))failures.push('Admin featured video controls must retain the visibility toggle');
 const mediaUploadRoute=apiSource.slice(mediaUpload,apiSource.indexOf('if (path === "tours/import"',mediaUpload));
+
+const tourVideoQueries=[...apiSource.matchAll(/SELECT[\\s\\S]{0,500}?video_url[\\s\\S]{0,120}?FROM tours/gi)].map(match=>match[0]);
+if(!tourVideoQueries.length||tourVideoQueries.some(query=>!/video_enabled/i.test(query)))failures.push('Every tour query that returns video_url must also return video_enabled');
+if(!apiSource.includes('["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"]'))failures.push('Tour video visibility must have a safe default for existing experiences');
+if(!apiSource.includes('video_enabled === false ? 0 : 1'))failures.push('Tour create/update must persist the video visibility setting');
+if(!tourSyncSource.includes('Number(tour.video_enabled)===0'))failures.push('Hidden tour videos must not render on public experience pages');
+if(!apiSource.includes('pathname.replace(/^\\/api\\/?/, "").replace(/\\/$/, "")')||!apiSource.includes('new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/")'))failures.push('Uploaded R2 video URLs must map to the public media streaming route');
+
 if(!mediaUploadRoute.includes('"video/mp4"')||!mediaUploadRoute.includes('mediaBucket.put(key,uploadBody')||!mediaUploadRoute.includes('The file contents do not match the selected media type')||!apiSource.includes('env.FEATURED_MEDIA || env.MEDIA'))failures.push('Media uploads must validate file signatures, enforce streamed byte limits and store objects in the configured R2 binding');
 if(!apiSource.includes('Accept-Ranges')||!apiSource.includes('Content-Range'))failures.push('Hosted video delivery must support byte-range requests for seeking and progressive playback');
 if(!homeSource.includes("document.createElement('video')")||!homeSource.includes('video.controls=true')||!homeSource.includes('s.homeVideoUrl'))failures.push('Homepage featured video must use a native HTML5 video player with controls');
