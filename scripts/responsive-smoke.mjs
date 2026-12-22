@@ -132,7 +132,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm [name="nationality"]').selectOption('British');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-10');
     const policyConsent=page.locator('#bookingForm [name="policyConsent"]');
-    if(await policyConsent.count()!==1||!(await policyConsent.isRequired()))errors.push('Booking form must require acknowledgement of the published policies');
+    if(await policyConsent.count()!==1||!(await policyConsent.evaluate(el=>el.required)))errors.push('Booking form must require acknowledgement of the published policies');
     await policyConsent.check();
     await page.locator('#bookingForm button[type="submit"]').click();
     await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
