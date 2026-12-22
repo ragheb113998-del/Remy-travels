@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const root=process.cwd(),files=[];
 function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){if(item.name.startsWith('.git')||item.name==='node_modules')continue;const full=path.join(dir,item.name);if(item.isDirectory())walk(full);else if(item.isFile()&&item.name.endsWith('.html'))files.push(full)}}
 walk(root);
-const publicPages=files.filter(f=>f===path.join(root,'index.html')||f.includes(path.sep+'tours'+path.sep)||f.includes(path.sep+'guides'+path.sep));
+const publicPages=files.filter(f=>f===path.join(root,'index.html')||f.includes(path.sep+'tours'+path.sep)||f.includes(path.sep+'guides'+path.sep)||['booking-policy','cancellation-refund-policy','privacy-policy'].some(dir=>f.includes(path.sep+dir+path.sep)));
 const failures=[],warnings=[];
 const read=f=>fs.readFileSync(f,'utf8');
 for(const file of publicPages){
