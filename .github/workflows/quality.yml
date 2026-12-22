@@ -52,7 +52,6 @@ jobs:
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
       - name: Install browser system dependencies and browsers
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'integration/remy-complete-2026-12-22'
         run: |
           # Remove only the optional Microsoft package source, which can intermittently return 403 on hosted runners.
           for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
@@ -64,8 +63,7 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server and test mobile and desktop layouts
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'integration/remy-complete-2026-12-22'
-        timeout-minutes: 30
+            timeout-minutes: 30
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
@@ -78,7 +76,7 @@ jobs:
           echo "Running all-pages performance budgets in Chromium"
           node scripts/performance-audit.mjs
       - name: Upload responsive screenshots for visual review
-        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'integration/remy-complete-2026-12-22')
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: remy-responsive-screenshots
