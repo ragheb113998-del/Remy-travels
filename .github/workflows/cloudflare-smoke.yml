@@ -314,11 +314,18 @@ jobs:
             throw new Error("Production safari category API did not return a tours array.");
           }
           const safariSlugs = safariData.tours.map(tour => String(tour.slug || "").trim()).filter(Boolean);
-          if (safariSlugs.length !== 11 || !safariSlugs.includes("horse")) {
-            throw new Error("Production safari category should return exactly 11 tours including horse; received " +
-              safariSlugs.length + ": " + JSON.stringify(safariSlugs));
+          const requiredActiveSafariSlugs = ["white","weshwash","horse","sinai","threepools","quad","bluecanyon","wadinakb","serabit"];
+          const intentionallyHiddenSafariSlugs = ["buggy","mountcatherine"];
+          const missingActiveSafariSlugs = requiredActiveSafariSlugs.filter(slug => !safariSlugs.includes(slug));
+          const unexpectedlyVisibleSafariSlugs = intentionallyHiddenSafariSlugs.filter(slug => safariSlugs.includes(slug));
+          if (new Set(safariSlugs).size !== safariSlugs.length ||
+              missingActiveSafariSlugs.length ||
+              unexpectedlyVisibleSafariSlugs.length) {
+            throw new Error("Production safari category active/hidden tour visibility mismatch: " +
+              JSON.stringify({ received: safariSlugs, missingActiveSafariSlugs, unexpectedlyVisibleSafariSlugs }));
           }
-          console.log("Production safari category API: 11 tours verified, including horse riding.");
+          console.log("Production safari category API: " + safariSlugs.length +
+            " active tours verified; the two intentionally hidden tours remain excluded.");
 
           // Verify the exchange-rate payload independently of the tour catalogue.
           const fxResponse = await get("/api/exchange-rate");
