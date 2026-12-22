@@ -8,9 +8,12 @@ const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8
 const admin = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const docs = await readFile(new URL("../docs/WHATSAPP-BOOKING-NOTIFICATIONS.md", import.meta.url), "utf8");
 
-test("booking API stores requests without Meta WhatsApp delivery dependencies", () => {
-  assert.doesNotMatch(api, /sendWhatsAppBookingTemplate|WHATSAPP_ACCESS_TOKEN|WHATSAPP_PHONE_NUMBER_ID|whatsapp-webhook|verifyWhatsAppSignature|buildWhatsAppConsentRecord|consent\.whatsapp/);
-  assert.match(bookingRoutes, /return json\(\{ ok: true, bookingCode: booking\.reference, id: result\.meta\.last_row_id \}, 201\)/);
+test("booking API sends an owner-only best-effort Meta template after saving", () => {
+  assert.match(bookingRoutes, /sendWhatsAppBookingTemplate/);
+  assert.match(bookingRoutes, /WHATSAPP_BOOKING_ALERT_TO/);
+  assert.match(bookingRoutes, /audience, message_id, status/);
+  assert.match(bookingRoutes, /return json\\(\\{ ok: true, bookingCode: booking\\.reference, id: result\\.meta\\.last_row_id \\}, 201\\)/);
+  assert.doesNotMatch(api, /WHATSAPP_ACCESS_TOKEN|WHATSAPP_PHONE_NUMBER_ID/);
 });
 
 test("booking form saves first and provides a customer-initiated WhatsApp link", () => {
@@ -33,7 +36,7 @@ test("documentation distinguishes automatic owner alerts from customer-initiated
   assert.match(docs, /customer must review and send/i);
   assert.match(docs, /booking remains a request pending review/i);
   assert.match(docs, /WHATSAPP_BOOKING_ALERT_TO/);
-  assert.match(docs, /No Meta access token.*browser/i);
+  assert.match(docs, /browser does not call Meta or receive the access token/i);
 });
 
 
