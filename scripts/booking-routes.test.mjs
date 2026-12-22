@@ -57,9 +57,12 @@ test("creates a booking and preserves the RT reference response contract", async
   assert.equal(payload.ok, true);
   assert.match(payload.bookingCode, /^RT-[A-F0-9]{32}$/);
   assert.equal(payload.id, 42);
-  assert.equal(DB.calls.length, 1);
+  assert.equal(DB.calls.length, 2);
   assert.match(DB.calls[0].sql, /INSERT INTO bookings/);
   assert.equal(DB.calls[0].values[3], "British");
+  assert.match(DB.calls[1].sql, /INSERT INTO whatsapp_message_statuses/);
+  assert.equal(DB.calls[1].values[0], 42);
+  assert.equal(DB.calls[1].values[2], "not_requested");
 });
 
 test("rejects invalid booking dates before writing to D1", async () => {
@@ -131,4 +134,56 @@ test("rejects unsupported booking status without writing to D1", async () => {
   const response = await updateBookingStatus({ request, env: { DB }, json, body, bookingId: "7" });
   assert.equal(response.status, 400);
   assert.equal(DB.calls.length, 0);
+});
+
+
+test("sends an owner alert to the configured WhatsApp destination after the booking is saved", async () => {
+  const DB = mockDb();
+  let sentBody;
+  const response = await createBooking({
+    request: postRequest({
+      name: "Guest", contact: "guest@example.com", service: "White Canyon",
+      nationality: "British", date: "2027-01-10", guests: 2, language: "en"
+    }),
+    env: {
+      DB,
+      WHATSAPP_BOOKING_ALERT_TO: "+201280988388",
+      WHATSAPP_ACCESS_TOKEN: "test-token",
+      WHATSAPP_PHONE_NUMBER_ID: "test-phone-id",
+      WHATSAPP_BOOKING_TEMPLATE: "remy_new_booking"
+    },
+    json, body, allowRequest, validTravelDate,
+    fetchImpl: async (url, options) => {
+      sentBody = JSON.parse(options.body);
+      return { ok: true, json: async () => ({ messages: [{ id: "wamid.test" }] }) };
+    }
+  });
+  assert.equal(response.status, 201);
+  assert.equal(sentBody.to, "201280988388");
+  assert.equal(sentBody.template.name, "remy_new_booking");
+  assert.equal(sentBody.template.components[0].parameters.length, 6);
+  assert.equal(DB.calls[1].values[1], "wamid.test");
+  assert.equal(DB.calls[1].values[2], "accepted_by_meta");
+});
+
+test("a WhatsApp provider failure never prevents a booking from being saved", async () => {
+  const DB = mockDb();
+  const response = await createBooking({
+    request: postRequest({
+      name: "Guest", contact: "guest@example.com", service: "White Canyon",
+      nationality: "British", date: "2027-01-10", guests: 2
+    }),
+    env: {
+      DB,
+      WHATSAPP_BOOKING_ALERT_TO: "+201280988388",
+      WHATSAPP_ACCESS_TOKEN: "test-token",
+      WHATSAPP_PHONE_NUMBER_ID: "test-phone-id",
+      WHATSAPP_BOOKING_TEMPLATE: "remy_new_booking"
+    },
+    json, body, allowRequest, validTravelDate,
+    fetchImpl: async () => ({ ok: false, status: 500, text: async () => "provider error" })
+  });
+  assert.equal(response.status, 201);
+  assert.equal(DB.calls.length, 2);
+  assert.equal(DB.calls[1].values[2], "failed");
 });
