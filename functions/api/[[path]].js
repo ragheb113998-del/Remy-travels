@@ -823,31 +823,26 @@ if (path === "media/upload" && method === "POST") {
  if(video && (!mediaBucket || file.size>100*1024*1024)) return json({error:!mediaBucket?"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first.":"Video is too large (maximum 100 MB)."},video?(!mediaBucket?503:413):415);
  if(img && (file.size<16 || file.size>26214400)) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
  if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
- const bytes=new Uint8Array(await file.arrayBuffer());
- if(video){
-  const inspected = inspectMediaFile(bytes, type);
-  if (!inspected || inspected.kind !== "video") return json({error:"The file contents do not match the selected video type."},415);
-  const extension = inspected.extension;
-  const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
-  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:inspected.contentType,cacheControl:"public, max-age=31536000, immutable"}});
-  const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
- }
- const inspected = inspectMediaFile(bytes, type);
- if (!inspected || inspected.kind !== "image") return json({error:"The file contents do not match the selected photo type."},415);
-
- // Store photos in first-party storage; video is linked externally through Instagram.
  if (mediaBucket) {
+  const prepared = await prepareMediaUploadStream(file.stream(), type);
+  if (!prepared || prepared.inspected.kind !== (video ? "video" : "image")) {
+   return json({error:video?"The file contents do not match the selected video type.":"The file contents do not match the selected photo type."},415);
+  }
+  const { inspected, body: uploadBody } = prepared;
   const extension = inspected.extension;
-  const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
-  await mediaBucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
+  const folder = video ? "videos" : "tours";
+  const key = "remy-travels/" + folder + "/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
+  await mediaBucket.put(key, uploadBody, { httpMetadata: { contentType: inspected.contentType || type, cacheControl: "public, max-age=31536000, immutable" } });
   const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-r2"},201);
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:video?"video":"image",provider:"cloudflare-r2"},201);
  }
 
+ // D1 is retained as a small-image fallback only; keep its bounded buffer path.
  if (img) {
-  // D1 limits each row/value to 2 MB. Keep a safety margin and cap total media at 120 MB.
   if (file.size > 1400000) return json({error:"Photo is too large for database storage. Please choose a smaller image or compress it before upload."},413);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const inspected = inspectMediaFile(bytes, type);
+  if (!inspected || inspected.kind !== "image") return json({error:"The file contents do not match the selected photo type."},415);
   await ensureMediaAssets(env.DB);
   const usage = await env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM media_assets").first();
   if (Number(usage?.total || 0) + file.size > 120 * 1024 * 1024) {
