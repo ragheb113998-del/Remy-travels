@@ -838,8 +838,24 @@ if (path === "media/upload" && method === "POST") {
   const folder=video?"videos":"tours";
   const key="remy-travels/"+folder+"/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+inspected.extension;
   try {
-   await mediaBucket.put(key,uploadBody,{httpMetadata:{contentType:inspected.contentType||type,cacheControl:"public, max-age=31536000, immutable"}});
+   let r2Body=uploadBody;
+   let streamPipe=null;
+   if (typeof FixedLengthStream === "function") {
+    if (declaredLength===null) return json({error:"This upload requires a known Content-Length. Please retry using the current REMY admin uploader."},411);
+    const fixed=new FixedLengthStream(Number(declaredLength));
+    streamPipe=uploadBody.pipeTo(fixed.writable);
+    r2Body=fixed.readable;
+   }
+   const putPromise=mediaBucket.put(key,r2Body,{httpMetadata:{contentType:inspected.contentType||type,cacheControl:"public, max-age=31536000, immutable"}});
+   if (streamPipe) {
+    const [putResult,pipeResult]=await Promise.allSettled([putPromise,streamPipe]);
+    if (putResult.status==="rejected") throw putResult.reason;
+    if (pipeResult.status==="rejected") throw pipeResult.reason;
+   } else {
+    await putPromise;
+   }
   } catch (error) {
+   console.error("REMY R2 media upload failed", { kind: inspected.kind, bytes: prepared.size, message: String(error?.message||error).slice(0,500) });
    if (prepared.exceeded || String(error?.message||error).includes("MEDIA_UPLOAD_TOO_LARGE")) return json({error:"Upload exceeds the allowed file size."},413);
    throw error;
   }
