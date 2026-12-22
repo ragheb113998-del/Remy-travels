@@ -28,10 +28,12 @@ test("admin does not display automated WhatsApp delivery statuses", () => {
   assert.match(admin, /Open tracking/);
 });
 
-test("documentation makes clear that sending is optional and booking remains pending review", () => {
-  assert.match(docs, /must press Send themselves/i);
+test("documentation distinguishes automatic owner alerts from customer-initiated messages", () => {
+  assert.match(docs, /owner-only automated alert/i);
+  assert.match(docs, /customer must review and send/i);
   assert.match(docs, /booking remains a request pending review/i);
-  assert.match(docs, /No Meta access token/i);
+  assert.match(docs, /WHATSAPP_BOOKING_ALERT_TO/);
+  assert.match(docs, /No Meta access token.*browser/i);
 });
 
 
