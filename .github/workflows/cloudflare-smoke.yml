@@ -525,7 +525,7 @@ jobs:
         env:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
-          REMY_SKIP_RESPONSIVE_CHECKS: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/remy-complete-2026-12-22' && '1' || '0' }}
+          REMY_SKIP_RESPONSIVE_CHECKS: 0
         run: node scripts/staging-e2e-smoke.mjs
       - name: Test admin CRUD, media upload and English-only AI controls on isolated staging
         env:
