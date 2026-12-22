@@ -12,7 +12,7 @@ test("booking API sends an owner-only best-effort Meta template after saving", (
   assert.match(bookingRoutes, /sendWhatsAppBookingTemplate/);
   assert.match(bookingRoutes, /WHATSAPP_BOOKING_ALERT_TO/);
   assert.match(bookingRoutes, /audience, message_id, status/);
-  assert.match(bookingRoutes, /return json\\(\\{ ok: true, bookingCode: booking\\.reference, id: result\\.meta\\.last_row_id \\}, 201\\)/);
+  assert.ok(bookingRoutes.includes("return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id }, 201)"));
   assert.doesNotMatch(api, /WHATSAPP_ACCESS_TOKEN|WHATSAPP_PHONE_NUMBER_ID/);
 });
 
@@ -33,7 +33,7 @@ test("admin does not display automated WhatsApp delivery statuses", () => {
 
 test("documentation distinguishes automatic owner alerts from customer-initiated messages", () => {
   assert.match(docs, /owner-only automated alert/i);
-  assert.match(docs, /customer must review and send/i);
+  assert.match(docs, /customer must review the message and press Send themselves/i);
   assert.match(docs, /booking remains a request pending review/i);
   assert.match(docs, /WHATSAPP_BOOKING_ALERT_TO/);
   assert.match(docs, /browser does not call Meta or receive the access token/i);
