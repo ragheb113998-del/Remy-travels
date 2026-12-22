@@ -64,7 +64,7 @@ try{
   const videoRead=await api("site-settings/public");
   if(videoRead.status!==200||videoRead.data.settings?.homeVideoUrl!=="/api/media/remy-travels/videos/staging-test.mp4"||videoRead.data.settings?.homeVideoTitle!=="REMY staging video control test"||videoRead.data.settings?.homeVideoEnabled!==true)throw new Error("Homepage video settings were not returned correctly by the public settings endpoint.");
   const videoHide=await api("site-settings","PUT",{settings:{homeVideoEnabled:false}});
-  if(videoHide.status!==200)throw new Error("Hiding the homepage video failed.");
+  if(videoHide.status!==200)throw new Error("Hiding the homepage video failed: HTTP "+videoHide.status+" "+JSON.stringify(videoHide.data));
   const hiddenRead=await api("site-settings/public");
   if(hiddenRead.data.settings?.homeVideoEnabled!==false||hiddenRead.data.settings?.homeVideoUrl!=="/api/media/remy-travels/videos/staging-test.mp4")throw new Error("Hiding the homepage video should preserve its saved URL.");
   const invalidVideo=await api("site-settings","PUT",{settings:{homeVideoUrl:"javascript:alert(1)"}});
