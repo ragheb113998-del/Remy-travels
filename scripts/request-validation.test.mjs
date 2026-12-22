@@ -25,6 +25,23 @@ test("reads valid JSON request bodies", async () => {
   assert.deepEqual(await readJsonBody(request), { name: "Guest" });
 });
 
+test("reads UTF-8 JSON split across stream chunks", async () => {
+  const bytes = new TextEncoder().encode(JSON.stringify({ name: "رحّالة" }));
+  const split = 9;
+  const request = new Request("https://example.test/api", {
+    method: "POST",
+    duplex: "half",
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes.slice(0, split));
+        controller.enqueue(bytes.slice(split));
+        controller.close();
+      }
+    })
+  });
+  assert.deepEqual(await readJsonBody(request), { name: "رحّالة" });
+});
+
 test("returns null for malformed JSON request bodies", async () => {
   const request = new Request("https://example.test/api", {
     method: "POST",
@@ -43,6 +60,24 @@ test("rejects JSON bodies above the configured byte limit", async () => {
   assert.equal(await readJsonBody(request, 32), null);
 });
 
+test("stops reading an oversized streamed body without Content-Length", async () => {
+  let cancelled = false;
+  const request = new Request("https://example.test/api", {
+    method: "POST",
+    duplex: "half",
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"name":"' + "x".repeat(40)));
+      },
+      cancel() {
+        cancelled = true;
+      }
+    })
+  });
+  assert.equal(await readJsonBody(request, 32), null);
+  assert.equal(cancelled, true);
+});
+
 test("rejects oversized declared content length before parsing", async () => {
   const request = new Request("https://example.test/api", {
     method: "POST",
@@ -50,4 +85,13 @@ test("rejects oversized declared content length before parsing", async () => {
     body: JSON.stringify({ name: "Guest" })
   });
   assert.equal(await readJsonBody(request, 64), null);
+});
+
+test("rejects invalid byte limits", async () => {
+  const request = new Request("https://example.test/api", {
+    method: "POST",
+    body: "{}"
+  });
+  assert.equal(await readJsonBody(request, -1), null);
+  assert.equal(await readJsonBody(request, 1.5), null);
 });
