@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   live-currency:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'integration/remy-complete-2026-12-22'
+    if: github.ref != 'refs/heads/integration/remy-complete-2026-12-22' && (github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'integration/remy-complete-2026-12-22')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
