@@ -7,6 +7,7 @@ import { getPublishedPage, listManagedPages, saveManagedPage } from "../_shared/
 import { getPublicSiteSettings, getManagedSiteSettings, saveManagedSiteSettings } from "../_shared/site-settings-routes.js";
 import { parseMediaByteRange, prepareBoundedMediaUploadStream } from "../_shared/media-validation.js";
 import { shouldCleanupRequestLimits } from "../_shared/request-rate-limit.js";
+import { videoEnabledPatchValue } from "../_shared/tour-video-state.js";
 
 const corsHeaders = {};
 const encoder = new TextEncoder();
@@ -811,6 +812,7 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
+ if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({error:"Administrator sign-in required."},401,{"Cache-Control":"no-store"});
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
  const type=(request.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
@@ -898,13 +900,13 @@ if (path === "tours/import" && method === "POST") {
     if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
+    const videoEnabledPatch = videoEnabledPatchValue(data);
     await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
         String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1,
         Number(data.sort_order) || 0, JSON.stringify(media.images), media.video,
-        Object.prototype.hasOwnProperty.call(data, "video_enabled") ? (data.video_enabled === false ? 0 : 1) : null,
-        Object.prototype.hasOwnProperty.call(data, "video_enabled") ? (data.video_enabled === false ? 0 : 1) : null,
+        videoEnabledPatch, videoEnabledPatch,
         JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
     return json({ ok: true });
   }
