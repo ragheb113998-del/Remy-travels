@@ -115,12 +115,14 @@ try{
  if(anonymousUpload.status()!==401)throw new Error("Unauthenticated media upload should return 401; received "+anonymousUpload.status());
  await anonymousContext.close();
  const upload=await page.context().request.post(base+"/api/media/upload",{data:png,headers:{"Content-Type":"image/png"}});
- const uploadData=await upload.json().catch(()=>({}));
- if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+JSON.stringify(uploadData));
+ const uploadText=await upload.text();
+ let uploadData={};try{uploadData=JSON.parse(uploadText)}catch{}
+ if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+uploadText.slice(0,800));
  const mp4=Buffer.alloc(2048);mp4.write("ftyp",4,"ascii");
  const videoUpload=await page.context().request.post(base+"/api/media/upload",{data:mp4,headers:{"Content-Type":"video/mp4"}});
- const videoUploadData=await videoUpload.json().catch(()=>({}));
- if(videoUpload.status()!==201||videoUploadData.resource_type!=="video"||!videoUploadData.url)throw new Error("R2 video upload failed: HTTP "+videoUpload.status()+" "+JSON.stringify(videoUploadData));
+ const videoUploadText=await videoUpload.text();
+ let videoUploadData={};try{videoUploadData=JSON.parse(videoUploadText)}catch{}
+ if(videoUpload.status()!==201||videoUploadData.resource_type!=="video"||!videoUploadData.url)throw new Error("R2 video upload failed: HTTP "+videoUpload.status()+" "+videoUploadText.slice(0,800));
  const videoRead=await page.context().request.get(videoUploadData.url,{headers:{Range:"bytes=0-15"}});
  if(videoRead.status()!==206||!String(videoRead.headers()["content-type"]||"").includes("video/mp4"))throw new Error("Uploaded video did not support byte-range playback: HTTP "+videoRead.status());
  const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
