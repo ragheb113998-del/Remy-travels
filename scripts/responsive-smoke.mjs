@@ -131,6 +131,9 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#bookingForm [name="contact"]').fill('ci-test@example.com');
     await page.locator('#bookingForm [name="nationality"]').selectOption('British');
     await page.locator('#bookingForm [name="date"]').fill('2027-01-10');
+    const policyConsent=page.locator('#bookingForm [name="policyConsent"]');
+    if(await policyConsent.count()!==1||!(await policyConsent.isRequired()))errors.push('Booking form must require acknowledgement of the published policies');
+    await policyConsent.check();
     await page.locator('#bookingForm button[type="submit"]').click();
     await page.waitForFunction(()=>!document.querySelector('#bookingConfirmation').hidden&&!!document.querySelector('#bookingConfirmationCode').textContent);
     const wa=await page.evaluate(()=>window.__testWhatsAppUrl||'');
