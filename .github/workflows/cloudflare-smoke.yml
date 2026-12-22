@@ -314,11 +314,15 @@ jobs:
             throw new Error("Production safari category API did not return a tours array.");
           }
           const safariSlugs = safariData.tours.map(tour => String(tour.slug || "").trim()).filter(Boolean);
-          if (safariSlugs.length !== 11 || !safariSlugs.includes("horse")) {
-            throw new Error("Production safari category should return exactly 11 tours including horse; received " +
-              safariSlugs.length + ": " + JSON.stringify(safariSlugs));
+          const requiredActiveSafariSlugs = ["white","weshwash","horse","sinai","threepools","quad","bluecanyon","wadinakb","serabit"];
+          const missingActiveSafariSlugs = requiredActiveSafariSlugs.filter(slug => !safariSlugs.includes(slug));
+          if (new Set(safariSlugs).size !== safariSlugs.length ||
+              safariSlugs.length !== requiredActiveSafariSlugs.length ||
+              missingActiveSafariSlugs.length) {
+            throw new Error("Production safari category active-tour visibility mismatch: " +
+              JSON.stringify({ received: safariSlugs, missingActiveSafariSlugs }));
           }
-          console.log("Production safari category API: 11 tours verified, including horse riding.");
+          console.log("Production safari category API: the nine expected active tours verified; hidden tours are not counted.");
 
           // Verify the exchange-rate payload independently of the tour catalogue.
           const fxResponse = await get("/api/exchange-rate");
@@ -389,8 +393,8 @@ jobs:
   deploy-staging:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'feat/english-only-public-and-admin' || github.event.pull_request.head.ref == 'feat/admin-homepage-hero-image')) ||
-      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul"]'), github.ref))
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'feat/english-only-public-and-admin' || github.event.pull_request.head.ref == 'feat/admin-homepage-hero-image' || github.event.pull_request.head.ref == 'integration/remy-complete-2026-12-22')) ||
+      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul","refs/heads/security/raw-stream-media-uploads"]'), github.ref))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -521,6 +525,7 @@ jobs:
         env:
           REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
+          REMY_SKIP_RESPONSIVE_CHECKS: 0
         run: node scripts/staging-e2e-smoke.mjs
       - name: Test admin CRUD, media upload and English-only AI controls on isolated staging
         env:

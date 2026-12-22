@@ -20,6 +20,8 @@ jobs:
         run: |
           node --check 'functions/api/[[path]].js'
           node --check functions/_shared/request-validation.js
+          node --check functions/_shared/tour-video-state.js
+          node --check scripts/tour-video-management.test.mjs
           node --check functions/_shared/request-rate-limit.js
           node --check scripts/request-rate-limit.test.mjs
           node --check functions/_shared/tour-translations.js
@@ -33,6 +35,7 @@ jobs:
           node --check scripts/admin-gallery-auth.test.mjs
           node --check scripts/cms-content-routes.test.mjs
           node --check scripts/media-validation.test.mjs
+          node --check scripts/media-r2-route.integration.test.mjs
           node --check scripts/admin-auth.test.mjs
           node --check scripts/admin-service-request-routes.test.mjs
           node --check scripts/request-validation.test.mjs
@@ -45,7 +48,7 @@ jobs:
           node --check scripts/performance-audit.mjs
           node --check scripts/guest-gallery-visual-review.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
-        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs
+        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
       - name: Install browser system dependencies and browsers
@@ -60,7 +63,7 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server and test mobile and desktop layouts
-        timeout-minutes: 30
+    timeout-minutes: 30
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2

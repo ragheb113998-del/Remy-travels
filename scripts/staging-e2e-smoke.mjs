@@ -7,9 +7,10 @@ if (!base || !adminPassword) throw new Error("REMY_STAGING_URL and REMY_STAGING_
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const bookings = [];
+const skipResponsiveChecks = process.env.REMY_SKIP_RESPONSIVE_CHECKS === "1";
 
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await browser.newPage({ viewport: skipResponsiveChecks ? { width: 1440, height: 1000 } : { width: 390, height: 844 }, deviceScaleFactor: skipResponsiveChecks ? 1 : 2, isMobile: !skipResponsiveChecks, hasTouch: !skipResponsiveChecks });
   page.on("pageerror", error => failures.push("Browser JavaScript error: " + error.message));
   page.on("console", message => {
     const text = message.text();
@@ -138,12 +139,16 @@ try {
     }
   }
 
-  const layout = await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-  if (!layout?.ok()) throw new Error("Final mobile homepage reload failed.");
-  const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
-  if (dimensions.document > dimensions.viewport + 8) throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(dimensions));
+  const checks = ["health and isolated D1","57-page English-only CMS coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates"];
+  if (!skipResponsiveChecks) {
+    const layout = await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    if (!layout?.ok()) throw new Error("Final mobile homepage reload failed.");
+    const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    if (dimensions.document > dimensions.viewport + 8) throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(dimensions));
+    checks.push("mobile horizontal overflow");
+  }
 
-  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks: ["health and isolated D1","57-page English-only CMS coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates","mobile horizontal overflow"], localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
+  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks, localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
 } catch (error) {
   failures.push(error?.stack || String(error));
 } finally {

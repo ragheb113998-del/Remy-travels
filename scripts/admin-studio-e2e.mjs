@@ -7,6 +7,7 @@ if(!base||!password)throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PAS
 const browser=await chromium.launch({headless:true});
 const failures=[];
 let tempTourId=null;
+let tempImportedTourId=null;
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  page.on("pageerror",e=>failures.push("Browser error: "+e.message));
@@ -63,7 +64,7 @@ try{
   const videoRead=await api("site-settings/public");
   if(videoRead.status!==200||videoRead.data.settings?.homeVideoUrl!=="/api/media/remy-travels/videos/staging-test.mp4"||videoRead.data.settings?.homeVideoTitle!=="REMY staging video control test"||videoRead.data.settings?.homeVideoEnabled!==true)throw new Error("Homepage video settings were not returned correctly by the public settings endpoint.");
   const videoHide=await api("site-settings","PUT",{settings:{homeVideoEnabled:false}});
-  if(videoHide.status!==200)throw new Error("Hiding the homepage video failed.");
+  if(videoHide.status!==200)throw new Error("Hiding the homepage video failed: HTTP "+videoHide.status+" "+JSON.stringify(videoHide.data));
   const hiddenRead=await api("site-settings/public");
   if(hiddenRead.data.settings?.homeVideoEnabled!==false||hiddenRead.data.settings?.homeVideoUrl!=="/api/media/remy-travels/videos/staging-test.mp4")throw new Error("Hiding the homepage video should preserve its saved URL.");
   const invalidVideo=await api("site-settings","PUT",{settings:{homeVideoUrl:"javascript:alert(1)"}});
@@ -74,35 +75,79 @@ try{
  }
 
  const slug="studio-e2e-"+Date.now().toString(36);
- const created=await api("tours","POST",{slug,name:"REMY Studio Automated Test",description:"Temporary isolated staging test experience for admin CRUD validation.",price:"€1 / person",duration:"Test only",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
+ const created=await api("tours","POST",{slug,name:"REMY Studio Automated Test",description:"Temporary isolated staging test experience for admin CRUD validation.",price:"€1 / person",duration:"Test only",category:"quality-test",section:"safaris",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",video_enabled:false,private_pricing:[]});
  if(created.status!==201||!created.data.id)throw new Error("Tour create test failed: HTTP "+created.status+" "+JSON.stringify(created.data));
  tempTourId=created.data.id;
 
  const updated=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
  if(updated.status!==200)throw new Error("Tour update test failed: HTTP "+updated.status);
  const listed=await api("tours/manage");
- const testTour=listed.data.tours?.find(t=>t.id===tempTourId);
- if(!testTour||testTour.name!=="REMY Studio Automated Test Updated")throw new Error("Updated tour was not returned by management list.");
+ let testTour=listed.data.tours?.find(t=>t.id===tempTourId);
+ if(!testTour||testTour.name!=="REMY Studio Automated Test Updated"||Number(testTour.video_enabled)!==0)throw new Error("Updated tour was not returned with its deliberately disabled video state.");
+ const omittedVideoPatch=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",private_pricing:[]});
+ if(omittedVideoPatch.status!==200)throw new Error("Tour PATCH without video_enabled failed.");
+ testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
+ if(Number(testTour?.video_enabled)!==0)throw new Error("PATCH without video_enabled unexpectedly re-enabled a hidden video.");
+ for(const [flag,expected] of [[true,1],[false,0]]){
+  const state=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",video_enabled:flag,private_pricing:[]});
+  if(state.status!==200)throw new Error("Tour video_enabled PATCH failed for "+flag+".");
+  testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
+  if(Number(testTour?.video_enabled)!==expected)throw new Error("Tour video_enabled state did not persist for "+flag+".");
+ }
+ const importExisting=await api("tours/import","POST",{tours:[{slug,name:"Import must preserve existing video",description:"",price:"",duration:"",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/SHOULD-NOT-REPLACE/",video_enabled:true}]});
+ if(importExisting.status!==200)throw new Error("Existing tour import-preservation test failed.");
+ testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
+ if(testTour?.video_url!=="https://www.instagram.com/reel/REMY-OLD-VIDEO/"||Number(testTour?.video_enabled)!==0)throw new Error("Catalogue import overwrote an existing tour video URL or visibility state.");
+ const newImportSlug="studio-import-"+Date.now().toString(36);
+ const importNew=await api("tours/import","POST",{tours:[{slug:newImportSlug,name:"REMY Imported Video Default Test",description:"",price:"",duration:"",category:"quality-test",active:false,sort_order:9998,image_urls:[],video_url:"https://www.instagram.com/reel/NEW-IMPORT-VIDEO/"}]});
+ if(importNew.status!==200||Number(importNew.data.imported)!==1)throw new Error("New catalogue import did not create exactly one test tour.");
+ const importedList=(await api("tours/manage")).data.tours||[];
+ const importedTour=importedList.find(t=>t.slug===newImportSlug);
+ if(!importedTour||Number(importedTour.video_enabled)!==1)throw new Error("Newly imported tour did not use the enabled-by-default video policy.");
+ tempImportedTourId=importedTour.id;
 
  const visibility=await api("tours/"+tempTourId+"/visibility","PATCH",{active:true});
  if(visibility.status!==200||visibility.data.active!==true)throw new Error("Tour visibility toggle test failed.");
 
  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j9ioAAAAASUVORK5CYII=","base64");
- const upload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-studio-smoke.png",mimeType:"image/png",buffer:png}}});
- const uploadData=await upload.json().catch(()=>({}));
- if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+JSON.stringify(uploadData));
+ const anonymousContext=await browser.newContext();
+ const anonymousUpload=await anonymousContext.request.post(base+"/api/media/upload",{data:png,headers:{"Content-Type":"image/png"}});
+ if(anonymousUpload.status()!==401)throw new Error("Unauthenticated media upload should return 401; received "+anonymousUpload.status());
+ await anonymousContext.close();
+ const upload=await page.context().request.post(base+"/api/media/upload",{data:png,headers:{"Content-Type":"image/png"}});
+ const uploadText=await upload.text();
+ let uploadData={};try{uploadData=JSON.parse(uploadText)}catch{}
+ if(upload.status()!==201||!uploadData.url)throw new Error("Successful media upload test failed: HTTP "+upload.status()+" "+uploadText.slice(0,800));
  const mp4=Buffer.alloc(2048);mp4.write("ftyp",4,"ascii");
- const videoUpload=await page.context().request.post(base+"/api/media/upload",{multipart:{file:{name:"remy-video-smoke.mp4",mimeType:"video/mp4",buffer:mp4}}});
- const videoUploadData=await videoUpload.json().catch(()=>({}));
- if(videoUpload.status()!==201||videoUploadData.resource_type!=="video"||!videoUploadData.url)throw new Error("R2 video upload failed: HTTP "+videoUpload.status()+" "+JSON.stringify(videoUploadData));
+ const videoUpload=await page.context().request.post(base+"/api/media/upload",{data:mp4,headers:{"Content-Type":"video/mp4"}});
+ const videoUploadText=await videoUpload.text();
+ let videoUploadData={};try{videoUploadData=JSON.parse(videoUploadText)}catch{}
+ if(videoUpload.status()!==201||videoUploadData.resource_type!=="video"||!videoUploadData.url)throw new Error("R2 video upload failed: HTTP "+videoUpload.status()+" "+videoUploadText.slice(0,800));
  const videoRead=await page.context().request.get(videoUploadData.url,{headers:{Range:"bytes=0-15"}});
  if(videoRead.status()!==206||!String(videoRead.headers()["content-type"]||"").includes("video/mp4"))throw new Error("Uploaded video did not support byte-range playback: HTTP "+videoRead.status());
  const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
- const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:instagramUrl,private_pricing:[]});
+ const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:videoUploadData.url,video_enabled:false,private_pricing:[]});
  if(withMedia.status!==200)throw new Error("Attaching uploaded media to a tour failed.");
  const mediaList=await api("tours/manage");
  const savedMediaTour=mediaList.data.tours?.find(t=>t.id===tempTourId);
- if(savedMediaTour?.video_url!==instagramUrl)throw new Error("Instagram video link was not saved and returned exactly.");
+ if(savedMediaTour?.video_url!==videoUploadData.url||Number(savedMediaTour?.video_enabled)!==0)throw new Error("Uploaded video URL or hidden state was not persisted.");
+ const publicTours=await api("tours/public?section=safaris");
+ const publicVideoTour=publicTours.data.tours?.find(t=>t.id===tempTourId);
+ if(!publicVideoTour||Number(publicVideoTour.video_enabled)!==0)throw new Error("Public tour API did not expose the saved video visibility flag.");
+ const replacementBytes=Buffer.alloc(2048);replacementBytes.write("ftyp",4,"ascii");
+ const replacementUpload=await page.context().request.post(base+"/api/media/upload",{data:replacementBytes,headers:{"Content-Type":"video/mp4"}});
+ const replacementData=await replacementUpload.json().catch(()=>({}));
+ if(replacementUpload.status()!==201||!replacementData.url)throw new Error("Replacement R2 video upload failed.");
+ const replaceLink=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:replacementData.url,video_enabled:true,private_pricing:[]});
+ if(replaceLink.status!==200)throw new Error("Saving replacement video link failed.");
+ const oldVideoStillStored=await page.context().request.get(videoUploadData.url,{headers:{Range:"bytes=0-15"}});
+ if(oldVideoStillStored.status()!==206)throw new Error("Replacing the video link deleted the previous R2 object too early.");
+ const removeLink=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:"",video_enabled:false,private_pricing:[]});
+ if(removeLink.status!==200)throw new Error("Removing the tour video link failed.");
+ const removedState=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
+ if(removedState?.video_url!==""||Number(removedState?.video_enabled)!==0)throw new Error("Removing video should clear the D1 link and preserve the disabled state.");
+ const replacementStillStored=await page.context().request.get(replacementData.url,{headers:{Range:"bytes=0-15"}});
+ if(replacementStillStored.status()!==206)throw new Error("Removing the D1 video link unexpectedly deleted the R2 object.");
  const mediaRead=await page.context().request.get(uploadData.url);
  if(!mediaRead.ok())throw new Error("Uploaded media URL did not return a successful response: HTTP "+mediaRead.status());
 
@@ -118,13 +163,16 @@ try{
   "Dashboard theme preset and reset",
   "Tour create, update, list, visibility and delete",
   "Real image upload, URL delivery and tour media attachment",
-  "R2 MP4 upload, byte-range playback and Instagram Reel tour media persistence",
+  "R2 MP4 upload, byte-range playback, video visibility, omitted-field preservation, replacement and safe link removal",
   "English-only public website and management studio; fixed English CMS and site settings"
  ],mediaProvider:uploadData.provider},null,2));
 }catch(error){failures.push(error?.stack||String(error))}
 finally{
  if(tempTourId!==null){
   try{await pageCleanup(tempTourId)}catch(error){failures.push("Temporary test tour cleanup failed: "+error.message)}
+ }
+ if(tempImportedTourId!==null){
+  try{await pageCleanup(tempImportedTourId)}catch(error){failures.push("Temporary imported tour cleanup failed: "+error.message)}
  }
  await browser.close();
 }

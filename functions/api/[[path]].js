@@ -5,8 +5,9 @@ import { listServiceRequests, updateServiceRequestStatus } from "../_shared/admi
 import { makeSession, validSession, sessionCookie } from "../_shared/admin-auth.js";
 import { getPublishedPage, listManagedPages, saveManagedPage } from "../_shared/cms-content-routes.js";
 import { getPublicSiteSettings, getManagedSiteSettings, saveManagedSiteSettings } from "../_shared/site-settings-routes.js";
-import { inspectMediaFile, parseMediaByteRange } from "../_shared/media-validation.js";
+import { parseMediaByteRange, prepareBoundedMediaUploadStream } from "../_shared/media-validation.js";
 import { shouldCleanupRequestLimits } from "../_shared/request-rate-limit.js";
+import { videoEnabledPatchValue } from "../_shared/tour-video-state.js";
 
 const corsHeaders = {};
 const encoder = new TextEncoder();
@@ -105,6 +106,7 @@ async function ensureTourMediaColumns(db) {
   const requiredColumns = [
     ["image_urls", "ALTER TABLE tours ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]'"],
     ["video_url", "ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"],
+    ["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"],
     ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"],
     ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"]
   ];
@@ -451,8 +453,8 @@ export async function onRequest({ request, env }) {
     const allowedSections = new Set(["safaris","sea-trips","diving-water","stays","transfers","egypt-jordan","local-experiences"]);
     if (section && !allowedSections.has(section)) return json({ error: "Unknown website section." }, 400);
     const query = section
-      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url FROM tours WHERE active=1 AND section=? ORDER BY sort_order,name").bind(section)
-      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url FROM tours WHERE active=1 ORDER BY section,sort_order,name");
+      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 AND section=? ORDER BY sort_order,name").bind(section)
+      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 ORDER BY section,sort_order,name");
     const rows = await query.all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
@@ -505,7 +507,7 @@ export async function onRequest({ request, env }) {
 
   // Public catalogue: explicitly allowlist fields so internal pricing metadata never leaves this route.
   if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, video_enabled FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
     return json({ tours: (rows.results || []).map(t => ({
       id: t.id,
       slug: t.slug,
@@ -515,7 +517,8 @@ export async function onRequest({ request, env }) {
       duration: t.duration,
       category: t.category,
       image_urls: t.image_urls,
-      video_url: t.video_url
+      video_url: t.video_url,
+      video_enabled: t.video_enabled
     })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
 
@@ -789,7 +792,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "tours/manage" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,private_pricing FROM tours ORDER BY section,sort_order,name").all();
+    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled,private_pricing FROM tours ORDER BY section,sort_order,name").all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
@@ -811,56 +814,66 @@ export async function onRequest({ request, env }) {
   }
 
 if (path === "media/upload" && method === "POST") {
+ if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({error:"Administrator sign-in required."},401,{"Cache-Control":"no-store"});
  if (!(await allowRequest(env.DB,request,"media-upload",15))) return json({error:"Upload limit reached. Please wait one minute."},429,{"Retry-After":"60"});
- let form;
- try { form=await request.formData(); } catch { return json({error:"Could not read uploaded file."},400); }
- const file=form.get("file");
- if (!file || typeof file.arrayBuffer!=="function") return json({error:"Choose an image file."},400);
- const type=file.type||"";
+ const type=(request.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
  const img=["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(type);
  const video=["video/mp4","video/webm","video/x-m4v"].includes(type);
- if (!img && !video) return json({error:"Upload a supported image or MP4/WebM video file. For best compatibility use MP4 (H.264)."},415);
- if(video && (!mediaBucket || file.size>100*1024*1024)) return json({error:!mediaBucket?"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first.":"Video is too large (maximum 100 MB)."},video?(!mediaBucket?503:413):415);
- if(img && (file.size<16 || file.size>26214400)) return json({error:"Photo is empty or too large (maximum 25 MB)."},413);
- if(video && file.size<1024) return json({error:"Video file is empty or invalid."},400);
- const bytes=new Uint8Array(await file.arrayBuffer());
- if(video){
-  const inspected = inspectMediaFile(bytes, type);
-  if (!inspected || inspected.kind !== "video") return json({error:"The file contents do not match the selected video type."},415);
-  const extension = inspected.extension;
-  const key="remy-travels/videos/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+extension;
-  await mediaBucket.put(key,bytes,{httpMetadata:{contentType:inspected.contentType,cacheControl:"public, max-age=31536000, immutable"}});
-  const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"video",provider:"cloudflare-r2"},201);
+ if (!img && !video) return json({error:"Send a raw supported image or MP4/WebM video file. Refresh the admin page if you are using an older uploader."},415);
+ if (video && !mediaBucket) return json({error:"Video storage is not configured. Connect the Cloudflare R2 MEDIA bucket first."},503);
+ const maxBytes=video?95_000_000:(mediaBucket?25*1024*1024:1_400_000);
+ const minBytes=video?1024:16;
+ const declaredLength=request.headers.get("Content-Length");
+ if (declaredLength!==null) {
+  const declared=Number(declaredLength);
+  if (!Number.isSafeInteger(declared)||declared<0) return json({error:"Invalid upload size."},400);
+  if (declared>maxBytes) return json({error:video?"Video exceeds the 95 MB upload limit.":"Photo exceeds the 25 MB upload limit."},413);
  }
- const inspected = inspectMediaFile(bytes, type);
- if (!inspected || inspected.kind !== "image") return json({error:"The file contents do not match the selected photo type."},415);
-
- // Store photos in first-party storage; video is linked externally through Instagram.
+ if (!request.body) return json({error:"Choose a file to upload."},400);
+ const prepared=await prepareBoundedMediaUploadStream(request.body,type,maxBytes,minBytes);
+ if (prepared.error==="too_large") return json({error:video?"Video exceeds the 95 MB upload limit.":"Photo exceeds the upload size limit."},413);
+ if (prepared.error==="too_small") return json({error:video?"Video file is empty or invalid.":"Photo is empty or invalid."},400);
+ if (prepared.error) return json({error:"The file contents do not match the selected media type."},415);
+ const {inspected,body:uploadBody}=prepared;
+ if (inspected.kind!==(video?"video":"image")) return json({error:"The file contents do not match the selected media type."},415);
  if (mediaBucket) {
-  const extension = inspected.extension;
-  const key = "remy-travels/tours/" + Date.now().toString(36) + "-" + crypto.randomUUID() + "." + extension;
-  await mediaBucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
-  const publicUrl = new URL(request.url).origin + "/api/media/" + key.split("/").map(encodeURIComponent).join("/");
-  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-r2"},201);
- }
-
- if (img) {
-  // D1 limits each row/value to 2 MB. Keep a safety margin and cap total media at 120 MB.
-  if (file.size > 1400000) return json({error:"Photo is too large for database storage. Please choose a smaller image or compress it before upload."},413);
-  await ensureMediaAssets(env.DB);
-  const usage = await env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM media_assets").first();
-  if (Number(usage?.total || 0) + file.size > 120 * 1024 * 1024) {
-    return json({error:"Built-in photo storage reached its 120 MB limit. Use public HTTPS image links or connect object storage."},507);
+  const folder=video?"videos":"tours";
+  const key="remy-travels/"+folder+"/"+Date.now().toString(36)+"-"+crypto.randomUUID()+"."+inspected.extension;
+  try {
+   let r2Body=uploadBody;
+   let streamPipe=null;
+   if (typeof FixedLengthStream === "function") {
+    if (declaredLength===null) return json({error:"This upload requires a known Content-Length. Please retry using the current REMY admin uploader."},411);
+    const fixed=new FixedLengthStream(Number(declaredLength));
+    streamPipe=uploadBody.pipeTo(fixed.writable);
+    r2Body=fixed.readable;
+   }
+   const putPromise=mediaBucket.put(key,r2Body,{httpMetadata:{contentType:inspected.contentType||type,cacheControl:"public, max-age=31536000, immutable"}});
+   if (streamPipe) {
+    const [putResult,pipeResult]=await Promise.allSettled([putPromise,streamPipe]);
+    if (putResult.status==="rejected") throw putResult.reason;
+    if (pipeResult.status==="rejected") throw pipeResult.reason;
+   } else {
+    await putPromise;
+   }
+  } catch (error) {
+   console.error("REMY R2 media upload failed", { kind: inspected.kind, bytes: prepared.size, message: String(error?.message||error).slice(0,500) });
+   if (prepared.exceeded || String(error?.message||error).includes("MEDIA_UPLOAD_TOO_LARGE")) return json({error:"Upload exceeds the allowed file size."},413);
+   throw error;
   }
-  const id = crypto.randomUUID();
-  const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  await env.DB.prepare("INSERT INTO media_assets (id,content_type,data,size) VALUES (?,?,?,?)").bind(id,type,data,file.size).run();
-  const publicUrl = new URL(request.url).origin + "/api/media/d1/" + id;
-  return json({ok:true,key:id,url:publicUrl,secure_url:publicUrl,bytes:file.size,resource_type:"image",provider:"cloudflare-d1"},201);
+  const publicUrl=new URL(request.url).origin+"/api/media/"+key.split("/").map(encodeURIComponent).join("/");
+  return json({ok:true,key,url:publicUrl,secure_url:publicUrl,bytes:prepared.size,resource_type:video?"video":"image",provider:"cloudflare-r2"},201);
  }
-
- return json({error:"Photo storage is not configured."},503);
+ // D1 fallback is deliberately limited to small images and buffers at most 1.4 MB.
+ const bytes=new Uint8Array(await new Response(uploadBody).arrayBuffer());
+ await ensureMediaAssets(env.DB);
+ const usage=await env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM media_assets").first();
+ if (Number(usage?.total||0)+bytes.byteLength>120*1024*1024) return json({error:"Built-in photo storage reached its 120 MB limit. Use public HTTPS image links or connect object storage."},507);
+ const id=crypto.randomUUID();
+ const data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+ await env.DB.prepare("INSERT INTO media_assets (id,content_type,data,size) VALUES (?,?,?,?)").bind(id,type,data,bytes.byteLength).run();
+ const publicUrl=new URL(request.url).origin+"/api/media/d1/"+id;
+ return json({ok:true,key:id,url:publicUrl,secure_url:publicUrl,bytes:bytes.byteLength,resource_type:"image",provider:"cloudflare-d1"},201);
 }
 if (path === "tours/import" && method === "POST") {
     const data = await body(request);
@@ -890,10 +903,10 @@ if (path === "tours/import" && method === "POST") {
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
     try {
-      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers)).run();
+          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -905,11 +918,14 @@ if (path === "tours/import" && method === "POST") {
     if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
-    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, active=?, sort_order=?, image_urls=?, video_url=?, private_pricing=?, updated_at=datetime('now') WHERE id=?")
+    const videoEnabledPatch = videoEnabledPatchValue(data);
+    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
         String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1,
-        Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
+        Number(data.sort_order) || 0, JSON.stringify(media.images), media.video,
+        videoEnabledPatch, videoEnabledPatch,
+        JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
     return json({ ok: true });
   }
   if (tourMatch && method === "DELETE") {

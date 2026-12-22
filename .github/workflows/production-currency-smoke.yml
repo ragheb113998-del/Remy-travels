@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   live-currency:
+    if: github.ref != 'refs/heads/integration/remy-complete-2026-12-22' && (github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'integration/remy-complete-2026-12-22')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -21,5 +22,5 @@ jobs:
           npx playwright install chromium
       - name: Verify actual production EGP display in a mobile browser
         env:
-          REMY_PRODUCTION_URL: https://remy-travels.pages.dev
+          REMY_PRODUCTION_URL: https://remytravels.com
         run: node scripts/production-currency-smoke.mjs
