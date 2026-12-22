@@ -7,6 +7,7 @@ if(!base||!password)throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PAS
 const browser=await chromium.launch({headless:true});
 const failures=[];
 let tempTourId=null;
+let tempImportedTourId=null;
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  page.on("pageerror",e=>failures.push("Browser error: "+e.message));
@@ -93,6 +94,17 @@ try{
   testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
   if(Number(testTour?.video_enabled)!==expected)throw new Error("Tour video_enabled state did not persist for "+flag+".");
  }
+ const importExisting=await api("tours/import","POST",{tours:[{slug,name:"Import must preserve existing video",description:"",price:"",duration:"",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/SHOULD-NOT-REPLACE/",video_enabled:true}]});
+ if(importExisting.status!==200)throw new Error("Existing tour import-preservation test failed.");
+ testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
+ if(testTour?.video_url!=="https://www.instagram.com/reel/REMY-OLD-VIDEO/"||Number(testTour?.video_enabled)!==0)throw new Error("Catalogue import overwrote an existing tour video URL or visibility state.");
+ const newImportSlug="studio-import-"+Date.now().toString(36);
+ const importNew=await api("tours/import","POST",{tours:[{slug:newImportSlug,name:"REMY Imported Video Default Test",description:"",price:"",duration:"",category:"quality-test",active:false,sort_order:9998,image_urls:[],video_url:"https://www.instagram.com/reel/NEW-IMPORT-VIDEO/"}]});
+ if(importNew.status!==200||Number(importNew.data.imported)!==1)throw new Error("New catalogue import did not create exactly one test tour.");
+ const importedList=(await api("tours/manage")).data.tours||[];
+ const importedTour=importedList.find(t=>t.slug===newImportSlug);
+ if(!importedTour||Number(importedTour.video_enabled)!==1)throw new Error("Newly imported tour did not use the enabled-by-default video policy.");
+ tempImportedTourId=importedTour.id;
 
  const visibility=await api("tours/"+tempTourId+"/visibility","PATCH",{active:true});
  if(visibility.status!==200||visibility.data.active!==true)throw new Error("Tour visibility toggle test failed.");
@@ -156,6 +168,9 @@ try{
 finally{
  if(tempTourId!==null){
   try{await pageCleanup(tempTourId)}catch(error){failures.push("Temporary test tour cleanup failed: "+error.message)}
+ }
+ if(tempImportedTourId!==null){
+  try{await pageCleanup(tempImportedTourId)}catch(error){failures.push("Temporary imported tour cleanup failed: "+error.message)}
  }
  await browser.close();
 }
