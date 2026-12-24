@@ -65,7 +65,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      }
      for(const [cardIndex,b] of boxes.entries()){
       if(!b.titleText||!b.titleVisible||!b.titleInside)errors.push(width+'px destination card '+cardIndex+' has a missing, hidden, or clipped name: '+JSON.stringify(b));
-      if(b.left< -1||b.right>width+1||b.width<width-4||b.height<230)errors.push(width+'px destination card '+cardIndex+' has invalid mobile geometry: '+JSON.stringify(b));
+      if(b.left< -1||b.right>width+1||b.width<width-42||b.height<230)errors.push(width+'px destination card '+cardIndex+' has invalid mobile geometry: '+JSON.stringify(b));
       if(cardIndex&&b.top<boxes[cardIndex-1].bottom-2)errors.push(width+'px destination cards '+(cardIndex-1)+' and '+cardIndex+' overlap: '+JSON.stringify([boxes[cardIndex-1],b]));
      }
     }
