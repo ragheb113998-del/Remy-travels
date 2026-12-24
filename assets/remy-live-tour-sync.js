@@ -33,7 +33,7 @@
   if(document.getElementById('remy-tour-gallery-styles'))return;
   const style=document.createElement('style');style.id='remy-tour-gallery-styles';
   style.textContent=`
-   .remy-photo-note{margin:8px 0 14px;color:#777367;font:11px/1.5 Arial,sans-serif;letter-spacing:.02em}.remy-gallery{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-auto-rows:clamp(130px,18vw,220px);gap:10px;margin:12px 0 34px}
+   .remy-photo-note{margin:8px 0 14px;color:#777367;font:11px/1.5 Arial,sans-serif;letter-spacing:.02em}.remy-gallery{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-template-rows:auto repeat(2,clamp(130px,18vw,220px));grid-auto-rows:clamp(130px,18vw,220px);gap:10px;margin:12px 0 34px}.remy-gallery-heading{grid-column:1/-1;min-width:0;padding:12px 0 8px}.remy-gallery-kicker{margin:0 0 7px;color:#a17a3a;font:700 9px/1.4 Arial,sans-serif;letter-spacing:.2em}.remy-gallery-heading h2{margin:0 0 7px;color:#123b3b;font:500 clamp(26px,3.2vw,38px)/1.15 Georgia,serif;letter-spacing:-.025em}.remy-gallery-heading>p:last-child{margin:0;color:#68736c;font:13px/1.7 Arial,sans-serif;max-width:580px}.remy-gallery button:first-of-type{grid-row:span 2}
    .remy-gallery button{display:block;position:relative;width:100%;height:100%;min-height:0;padding:0;border:0;overflow:hidden;background:#ded6c7;cursor:zoom-in}
    .remy-gallery button:first-child{grid-row:span 2}
    .remy-gallery img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
@@ -51,7 +51,7 @@
    .remy-gallery-dialog .remy-gallery-count-label{min-width:66px;text-align:center;font:11px/1.3 Arial,sans-serif;color:#e8dfcf;font-variant-numeric:tabular-nums}
    .remy-gallery-dialog p{margin:8px 0 0;text-align:center;font:12px/1.5 Arial,sans-serif;color:#e8dfcf}
    @media(max-width:520px){.remy-gallery-dialog{padding:8px}.remy-gallery-dialog .remy-gallery-close{gap:6px}.remy-gallery-dialog button{padding:9px 10px}.remy-gallery-dialog .remy-gallery-count-label{min-width:48px}}
-   @media(max-width:650px){.remy-gallery{grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:7px}.remy-gallery button:first-child{grid-row:span 2}.remy-gallery button:nth-child(n+6){display:none}}
+   @media(max-width:650px){.remy-gallery{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(2,150px);grid-auto-rows:150px;gap:7px}.remy-gallery-heading{padding:8px 0 5px}.remy-gallery-heading h2{font-size:27px}.remy-gallery-heading>p:last-child{font-size:12px}.remy-gallery button:first-of-type{grid-row:span 2}.remy-gallery button:nth-of-type(n+6){display:none}}
    @media(prefers-reduced-motion:reduce){.remy-gallery img{transition:none}}
   `;
   document.head.append(style);
