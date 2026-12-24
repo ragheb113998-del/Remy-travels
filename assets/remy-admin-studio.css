@@ -275,3 +275,8 @@
 .booking-date-filter .search{width:100%;min-width:0;color:#eee8dc;color-scheme:dark}
 .booking-result-count{padding:0 2px 12px;color:#a9a18f;font-size:12px}
 @media(max-width:560px){.booking-filter-toolbar>*{flex:1 1 100%;max-width:none!important}.booking-date-filter{min-width:100%}}
+
+/* Service request filtering */
+#page-services .service-filter-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#page-services .service-filter-toolbar .search:first-child{flex:1 1 260px;min-width:200px}
+#page-services .service-filter-toolbar select{flex:0 1 180px}
