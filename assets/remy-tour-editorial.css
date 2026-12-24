@@ -354,3 +354,31 @@ body:has(main .crumb) .remy-booking-confirmation-note p{
     max-width:100%;
   }
 }
+
+
+/* Unified booking card: let its primary action and supporting link wrap cleanly. */
+@supports selector(body:has(main .crumb)){
+  body:has(main .crumb) .booking-options-unified{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    min-width:0;
+    width:100%;
+  }
+  body:has(main .crumb) .booking-options-unified>*{
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  body:has(main .crumb) .booking-options-unified>p:last-child{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px 16px;
+  }
+  body:has(main .crumb) .booking-options-unified .btn,
+  body:has(main .crumb) .booking-options-unified .details-link{
+    min-width:0;
+    max-width:100%;
+    white-space:normal;
+  }
+}
