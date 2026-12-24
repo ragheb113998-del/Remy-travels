@@ -295,6 +295,20 @@ footer{background:#101914}
 .trip-mode-actions a:hover{background:#f5f1e8;border-color:#f5f1e8;color:#183d3a}
 @media(max-width:650px){.trip-mode-shortcut .wrap{grid-template-columns:1fr}.trip-mode-actions{display:grid;grid-template-columns:1fr 1fr}.trip-mode-actions a{padding:0 9px;text-align:center;font-size:9px}}
 </style>
+<style id="remy-featured-experiences">
+.featured-experiences{background:#f2eee5;padding-top:82px;padding-bottom:82px}
+.featured-experiences .sectionhead{margin-bottom:26px}
+.featured-experiences-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.featured-experiences-grid .card{min-width:0}
+.featured-experiences-grid .photo{min-height:0;aspect-ratio:1.45}
+.featured-experiences-grid .cardbody{padding:17px}
+.featured-experiences-grid .card h3{font-size:21px}
+.featured-experiences-grid .card p{font-size:12px}
+.featured-experiences-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.featured-experiences-foot p{margin:0;color:var(--muted);font-size:12px}
+@media(max-width:950px){.featured-experiences-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.featured-experiences{padding-top:62px;padding-bottom:62px}.featured-experiences-grid{grid-template-columns:1fr}.featured-experiences-foot{align-items:flex-start;flex-direction:column}}
+</style>
 </head><body>
 <div class="top"><div class="wrap"><span>DAHAB · SOUTH SINAI · EGYPT</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#tours">Group tours</a><a href="#private-tours">Private tours</a><a href="/tours/">Explore sections</a><a href="/tours/egypt-jordan/">Egypt & Jordan</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
@@ -353,6 +367,13 @@ footer{background:#101914}
    <a class="destination-card destination-mountain" href="/tours/sinai/"><img src="https://images.pexels.com/photos/1366919/pexels-photo-1366919.jpeg?auto=compress&cs=tinysrgb&w=1000&q=80" width="1000" height="700" alt="Mountain landscape at sunrise" loading="lazy"><span class="destination-index">03 / THE MOUNTAINS</span><span class="destination-title">Trails &amp; sacred peaks</span><span class="destination-cta">Explore mountain trips ↗</span></a>
    <a class="destination-card destination-egypt" href="/tours/cairo/"><img src="https://images.pexels.com/photos/71241/pexels-photo-71241.jpeg?auto=compress&cs=tinysrgb&w=1000&q=80" width="1000" height="700" alt="The Pyramids of Giza in Egypt" loading="lazy"><span class="destination-index">04 / BEYOND SINAI</span><span class="destination-title">Ancient Egypt &amp; beyond</span><span class="destination-cta">Explore Egypt journeys ↗</span></a>
   </div>
+ </div>
+</section>
+<section class="section featured-experiences" id="featured-experiences" aria-labelledby="featured-experiences-title">
+ <div class="wrap">
+  <div class="sectionhead"><div><div class="kicker">A GOOD PLACE TO BEGIN</div><h2 id="featured-experiences-title">A few ways to<br>discover Sinai.</h2></div><p>Not sure where to start? Explore a small selection of signature experiences, then browse the full collection to find the right journey for you.</p></div>
+  <div class="featured-experiences-grid" id="featuredExperiencesGrid" aria-live="polite"></div>
+  <div class="featured-experiences-foot"><p>Every experience can be requested as a group or private trip, subject to availability.</p><a class="details-link" href="#tours">Browse all experiences ↗</a></div>
  </div>
 </section>
 <section class="section tour-catalog" id="tours" aria-labelledby="group-tours-title">
@@ -610,6 +631,12 @@ function applyTourFilters(){
   quick.innerHTML='<button type="button" data-tour-category="" aria-pressed="'+(!selected)+'">All experiences</button>'+categories.map(value=>'<button type="button" data-tour-category="'+escAttr(value)+'" aria-pressed="'+(value===selected)+'">'+escAttr(value)+'</button>').join('');
  }
 
+ const featured=document.getElementById('featuredExperiencesGrid');
+ if(featured){
+  const signatureSlugs=['white','blue','weshwash','sinai'];
+  const signature=signatureSlugs.map(slug=>tours.find(t=>t[0]===slug)).filter(Boolean);
+  featured.innerHTML=signature.map(t=>renderTourCard(t,false)).join('');
+ }
  const grouped=new Map();
  filtered.forEach(t=>{const region=getTourRegion(t);if(!grouped.has(region))grouped.set(region,[]);grouped.get(region).push(t)});
  const renderRegionGroups=(target,privateMode)=>{if(!target)return;target.innerHTML=tourRegionOrder.filter(region=>grouped.has(region)).map(region=>{
