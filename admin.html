@@ -1359,3 +1359,12 @@ check();
 /* Destination setup readiness indicator */
 .destination-readiness{display:block;margin-top:7px;padding:7px 9px;border-left:2px solid #b7955e;border-radius:0 5px 5px 0;background:#0c2025;color:#d9c49d;font-size:12px;line-height:1.5}
 .destination-readiness[data-state="ready"]{border-left-color:#82ad91;color:#b9d8c1}
+
+
+/* Keep the sign-in panel and REMY wordmark inside narrow mobile viewports. */
+@media(max-width:420px){
+  .loginwrap{width:100%;min-width:0;padding:16px;overflow-x:clip}
+  .loginbox{width:100%;max-width:100%;min-width:0;padding:28px 20px}
+  .loginbox .logo{min-width:0;max-width:100%;padding-left:0;padding-right:0;gap:8px}
+  .loginbox .logo img{width:min(225px,100%);max-width:100%;min-width:0}
+}
