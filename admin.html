@@ -405,7 +405,7 @@ $('seeBreezeUpload')?.addEventListener('click',async()=>{
  });
 const remyGalleryItems={review:[],memory:[]};
 const deletingGalleryItems=new Set();
-async function loadGalleryAdmin(category){
+async async function loadGalleryAdmin(category){
  const grid=$('galleryAdminGrid-'+category);if(!grid)return;
  grid.setAttribute('aria-live','polite');grid.setAttribute('aria-busy','true');
  grid.textContent='Loading '+(category==='review'?'guest review':'trip memory')+' photos…';
