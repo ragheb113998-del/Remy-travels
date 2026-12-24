@@ -221,7 +221,16 @@ async function ensureMediaAssets(db) {
 }
 
 async function ensureHomeGallery(db) {
-  await db.prepare("CREATE TABLE IF NOT EXISTS home_gallery (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, category TEXT NOT NULL CHECK(category IN ('review','memory')), created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS home_gallery (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, category TEXT NOT NULL CHECK(category IN ('review','memory')), created_at TEXT NOT NULL DEFAULT (datetime('now')), sort_order INTEGER NOT NULL DEFAULT 0)").run();
+  const columns = await db.prepare("PRAGMA table_info(home_gallery)").all();
+  if (!(columns.results || []).some(column => column.name === "sort_order")) {
+    try {
+      await db.prepare("ALTER TABLE home_gallery ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0").run();
+    } catch (error) {
+      const refreshed = await db.prepare("PRAGMA table_info(home_gallery)").all();
+      if (!(refreshed.results || []).some(column => column.name === "sort_order")) throw error;
+    }
+  }
 }
 async function ensureSiteSettings(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))").run();
@@ -691,14 +700,14 @@ export async function onRequest({ request, env }) {
     const filterSql = category ? " WHERE category=?" : "";
     const [rows,total] = await Promise.all([
       category
-        ? env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery"+filterSql+" ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(category,limit,offset).all()
-        : env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all(),
+        ? env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery"+filterSql+" ORDER BY sort_order ASC,created_at DESC,id DESC LIMIT ? OFFSET ?").bind(category,limit,offset).all()
+        : env.DB.prepare("SELECT id,media_url AS url,category FROM home_gallery ORDER BY sort_order ASC,created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all(),
       category
         ? env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery"+filterSql).bind(category).first()
         : env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery").first()
     ]);
     const items = rows.results || [];
-    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
+    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=0, must-revalidate"});
   }
   if (path === "site-settings/public" && method === "GET") {
     return getPublicSiteSettings({ env, json, prepareCmsStorage });
@@ -766,8 +775,8 @@ export async function onRequest({ request, env }) {
     const category = String(url.searchParams.get("category") || "");
     if (category && !["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
     const rows = category
-      ? await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery WHERE category=? ORDER BY created_at DESC,id DESC").bind(category).all()
-      : await env.DB.prepare("SELECT id,media_url AS url,category,created_at FROM home_gallery ORDER BY created_at DESC,id DESC").all();
+      ? await env.DB.prepare("SELECT id,media_url AS url,category,created_at,sort_order FROM home_gallery WHERE category=? ORDER BY sort_order ASC,created_at DESC,id DESC").bind(category).all()
+      : await env.DB.prepare("SELECT id,media_url AS url,category,created_at,sort_order FROM home_gallery ORDER BY sort_order ASC,created_at DESC,id DESC").all();
     return json({items:rows.results||[]});
   }
   if (path === "gallery/manage" && method === "POST") {
@@ -780,8 +789,20 @@ export async function onRequest({ request, env }) {
     const existing = await env.DB.prepare("SELECT id FROM home_gallery WHERE media_url=? AND category=? ORDER BY created_at DESC,id DESC LIMIT 1").bind(mediaUrl,category).first();
     if (existing?.id) return json({ok:true,id:existing.id,url:mediaUrl,category,duplicate:true},200);
     const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
+    const nextOrder = await env.DB.prepare("SELECT COALESCE(MAX(sort_order),-1)+1 AS next_order FROM home_gallery WHERE category=?").bind(category).first();
+    await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category,sort_order) VALUES (?,?,?,?)").bind(id,mediaUrl,category,Number(nextOrder?.next_order||0)).run();
     return json({ok:true,id,url:mediaUrl,category,duplicate:false},201);
+  }
+  if (path === "gallery/manage/order" && method === "PATCH") {
+    await ensureHomeGallery(env.DB);
+    const data=await body(request),category=String(data?.category||""),ids=Array.isArray(data?.ids)?data.ids:[];
+    if(!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    if(ids.length>500||ids.some(id=>typeof id!=="string"||!/^[0-9a-f-]{36}$/i.test(id))||new Set(ids).size!==ids.length) return json({error:"Provide a valid ordered list of gallery photo IDs."},400);
+    const existing=await env.DB.prepare("SELECT id FROM home_gallery WHERE category=?").bind(category).all();
+    const existingIds=(existing.results||[]).map(row=>String(row.id));
+    if(ids.length!==existingIds.length||ids.some(id=>!existingIds.includes(id))) return json({error:"This gallery changed. Refresh it and try again."},409);
+    for(let index=0;index<ids.length;index++) await env.DB.prepare("UPDATE home_gallery SET sort_order=? WHERE id=? AND category=?").bind(index,ids[index],category).run();
+    return json({ok:true,category,ordered:ids.length});
   }
   const galleryDeleteMatch = path.match(/^gallery\/manage\/([0-9a-f-]{36})$/i);
   if (galleryDeleteMatch && method === "DELETE") {
