@@ -161,3 +161,6 @@
 .tour-media-toolbar .mini{border-color:#9d8357;color:#e8d6b2}
 .tour-media-toolbar .mini:hover{background:#b7955e20;border-color:#d5b778}
 .tour-media-library-notice{margin:10px 0;padding:12px 15px;border:1px solid #b7955e88;border-left:3px solid #d5b778;border-radius:9px;background:linear-gradient(110deg,#263d3b,#1b3034);color:#eadfc8;font-size:12px;line-height:1.65}
+
+/* Explain the scope of edits when one stored file is reused in multiple places. */
+.media-safety-note{display:block;margin-top:4px;padding:7px 9px;border-left:2px solid #b7955e;border-radius:0 6px 6px 0;background:#b7955e12;color:#d9c9aa;font-size:10px;line-height:1.55}
