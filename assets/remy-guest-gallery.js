@@ -24,7 +24,8 @@ document.querySelectorAll('[data-remy-gallery]').forEach(root=>{
   finally{loading=false;more.disabled=false}
  }
  function open(i,trigger){current=i;lastTrigger=trigger;previousBodyOverflow=document.body.style.overflow;updateLightbox();box.hidden=false;document.body.style.overflow='hidden';closeButton.focus()}
- function updateLightbox(){const item=items[current];if(!item)return;large.src=item.url;large.alt=label+' photo '+(current+1)+' of '+items.length+' shared with REMY TRAVELS';caption.textContent=label+' · '+(current+1)+' / '+items.length}
+ large.addEventListener('error',()=>box.classList.add('has-image-error'));
+ function updateLightbox(){const item=items[current];if(!item)return;box.classList.remove('has-image-error');large.removeAttribute('src');large.alt=label+' photo '+(current+1)+' of '+items.length+' shared with REMY TRAVELS';caption.textContent=label+' · '+(current+1)+' / '+items.length;large.src=item.url}
  function close(){box.hidden=true;document.body.style.overflow=previousBodyOverflow;if(lastTrigger?.isConnected)lastTrigger.focus();lastTrigger=null}
  function move(step){if(!items.length)return;current=(current+step+items.length)%items.length;updateLightbox()}
  closeButton.addEventListener('click',close);previousButton.addEventListener('click',()=>move(-1));nextButton.addEventListener('click',()=>move(1));
