@@ -1003,13 +1003,17 @@ if (path === "tours/import" && method === "POST") {
     let url;
     try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(rawUrl.includes("\\") || parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\")) throw new Error(); url=parsed.pathname+parsed.search; }
     catch { return json({error:"Choose a photo uploaded to REMY media storage."},400); }
-    const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url},201);
+    const existing=await env.DB.prepare("SELECT id FROM hotel_media WHERE media_url=? ORDER BY created_at DESC,id DESC LIMIT 1").bind(url).first();
+    if(existing?.id)return json({ok:true,id:existing.id,url,duplicate:true},200);
+    const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url,duplicate:false},201);
   }
   const hotelMediaDelete=path.match(/^hotels\/see-breeze\/media\/([0-9a-f-]{36})$/i);
   if(hotelMediaDelete&&method==="DELETE"){
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
-    await env.DB.prepare("DELETE FROM hotel_media WHERE id=?").bind(hotelMediaDelete[1]).run();return json({ok:true});
+    const removed=await env.DB.prepare("DELETE FROM hotel_media WHERE id=?").bind(hotelMediaDelete[1]).run();
+    if(!removed.meta.changes)return json({error:"Hotel photo not found."},404);
+    return json({ok:true,removedFromGallery:true,mediaRetained:true});
   }
   return json({ error: "Not found." }, 404);
 }
