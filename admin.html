@@ -616,7 +616,8 @@ async function loadMedia(){
   $('mediaTourCount').textContent=new Set(mediaItems.map(x=>x.source)).size;
   renderMedia();
   if(failures.length){const note=document.createElement('p');note.className='muted';note.setAttribute('role','status');note.textContent='Some inventory sources could not be loaded: '+failures.join(' · ');grid.prepend(note)}
- }catch(e){if(grid)grid.textContent='Could not load media inventory: '+e.message}
+  return failures.length===0;
+ }catch(e){if(grid)grid.textContent='Could not load media inventory: '+e.message;return false}
  finally{if(grid)grid.setAttribute('aria-busy','false')}
 }
 function mediaAssetIdentity(item){
@@ -695,7 +696,7 @@ function renderMedia(){
  $('mediaGrid').querySelectorAll('img[data-media-preview]').forEach(img=>img.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='empty';fallback.setAttribute('role','img');fallback.setAttribute('aria-label','Image preview unavailable');fallback.textContent='Preview unavailable';img.replaceWith(fallback)},{once:true}));
  $('mediaGrid').querySelectorAll('video[data-media-video]').forEach(video=>video.addEventListener('error',()=>{video.pause();video.removeAttribute('src');video.replaceChildren();video.load();const fallback=document.createElement('div');fallback.className='empty';fallback.setAttribute('role','status');fallback.setAttribute('aria-live','polite');fallback.textContent='Video preview unavailable. The stored media URL is still listed below.';video.replaceWith(fallback)},{once:true}));
 }
-$('refreshMediaInventory')?.addEventListener('click',async()=>{const button=$('refreshMediaInventory');button.disabled=true;button.textContent='Refreshing…';try{await loadMedia();toast('Media inventory refreshed.')}finally{button.disabled=false;button.textContent='Refresh inventory'}});
+$('refreshMediaInventory')?.addEventListener('click',async()=>{const button=$('refreshMediaInventory');button.disabled=true;button.textContent='Refreshing…';try{const refreshed=await loadMedia();toast(refreshed?'Media inventory refreshed.':'Media inventory refreshed with some sources unavailable. Check the status message.')}finally{button.disabled=false;button.textContent='Refresh inventory'}});
 $('mediaSearch')?.addEventListener('input',renderMedia);
 $('mediaTypeFilter')?.addEventListener('change',renderMedia);
 $('mediaSourceFilter')?.addEventListener('change',renderMedia);
