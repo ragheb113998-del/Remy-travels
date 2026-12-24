@@ -484,6 +484,20 @@ footer{background:#101914}
   .hero-banner .hero-banner-actions .actions{width:100%!important;display:grid!important;grid-template-columns:1fr!important}
   .hero-banner .hero-banner-actions .actions .btn{width:100%!important;min-height:48px!important;text-align:center!important}
 }
+
+<style id="remy-hero-position-specificity-fix">
+/* Override legacy hero positioning rules with a section-scoped, higher-specificity layout. */
+html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:static!important;inset:auto!important;top:auto!important;right:auto!important;
+  bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
+  display:block!important;order:2!important;align-self:center!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:static!important;inset:auto!important;top:auto!important;right:auto!important;
+  bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
+  order:3!important;align-self:stretch!important;
+}
+</style>
 </style>
 </head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
