@@ -329,3 +329,6 @@
 /* Destination-to-experience workflow */
 .destination-view-assigned{margin-top:10px;display:inline-flex;align-items:center;gap:7px;border-color:rgba(196,163,109,.35);color:var(--gold,#c4a36d)}
 .destination-view-assigned:hover{border-color:var(--gold,#c4a36d);background:rgba(196,163,109,.08)}
+
+/* Destination catalogue health summary */
+.destination-content-health{color:var(--muted,#8f9b98);font-size:11px;letter-spacing:.015em;line-height:1.5}
