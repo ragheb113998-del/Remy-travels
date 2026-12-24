@@ -56,6 +56,13 @@
   `;
   document.head.append(style);
  }
+ function addBookingConfirmationNote(){
+  const booking=document.querySelector('main .booking-options');if(!booking||booking.nextElementSibling?.classList.contains('remy-booking-confirmation-note'))return;
+  const note=document.createElement('aside');note.className='remy-booking-confirmation-note';note.setAttribute('aria-label','Booking request confirmation information');
+  const title=document.createElement('strong');title.textContent='A request is not a confirmed booking';
+  const copy=document.createElement('p');copy.textContent='Our team will check your chosen date, availability, pickup details and final inclusions, then contact you with confirmation. Please wait for our confirmation before making travel arrangements.';
+  note.append(title,copy);booking.insertAdjacentElement('afterend',note);
+ }
  function buildDetailNavigation(){
   const main=document.querySelector('main');const crumb=main?.querySelector('.crumb');if(!main||!crumb)return;
   main.querySelector('.remy-detail-nav')?.remove();
@@ -367,6 +374,7 @@
    updateStructuredData(tour,images);
    buildTourEditorialGuide(tour);
    buildDetailNavigation();
+   addBookingConfirmationNote();
   }catch(error){console.warn('REMY live tour sync unavailable',error)}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
