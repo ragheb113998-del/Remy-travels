@@ -1059,6 +1059,21 @@ if (path === "tours/import" && method === "POST") {
     await env.DB.prepare("INSERT INTO hotel_media (id,media_url,sort_order) VALUES (?,?,?)").bind(id,url,Number(nextOrder?.next_order||0)).run();
     return json({ok:true,id,url,duplicate:false},201);
   }
+  const hotelMediaReplace=path.match(/^hotels\/see-breeze\/media\/([0-9a-f-]{36})$/i);
+  if(hotelMediaReplace&&method==="PATCH"){
+    if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
+    await ensureHotelMediaTable(env.DB);
+    const data=await body(request),rawUrl=String(data?.url||"").trim();
+    let url;
+    try { const parsed=new URL(rawUrl,new URL(request.url).origin); if(rawUrl.includes("\\") || parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\")) throw new Error(); url=parsed.pathname+parsed.search; }
+    catch { return json({error:"Choose a photo uploaded to REMY media storage."},400); }
+    const current=await env.DB.prepare("SELECT id FROM hotel_media WHERE id=?").bind(hotelMediaReplace[1]).first();
+    if(!current)return json({error:"Hotel photo not found."},404);
+    const duplicate=await env.DB.prepare("SELECT id FROM hotel_media WHERE media_url=? AND id<>? LIMIT 1").bind(url,hotelMediaReplace[1]).first();
+    if(duplicate)return json({error:"This photo is already present in the See Breeze gallery. Choose another image."},409);
+    await env.DB.prepare("UPDATE hotel_media SET media_url=? WHERE id=?").bind(url,hotelMediaReplace[1]).run();
+    return json({ok:true,replaced:true,id:hotelMediaReplace[1],url});
+  }
   if (path === "hotels/see-breeze/media/order" && method === "PATCH") {
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
     await ensureHotelMediaTable(env.DB);
