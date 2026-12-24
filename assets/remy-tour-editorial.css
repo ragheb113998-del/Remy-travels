@@ -157,9 +157,8 @@ body:has(main .crumb) .tour-editorial-disclaimer{margin:16px 0;padding:16px 20px
  @media(max-width:760px){
   body:has(main .crumb) .remy-detail-nav{top:66px;display:block;margin:0 -2px 8px;padding:9px 10px}
   body:has(main .crumb) .remy-detail-nav-label{display:block;margin:0 0 6px;font-size:7px}
-  body:has(main .crumb) .remy-detail-nav-links{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-  body:has(main .crumb) .remy-detail-nav-links::-webkit-scrollbar{display:none}
-  body:has(main .crumb) .remy-detail-nav a{min-height:32px;padding:6px 11px;font-size:9px}
+  body:has(main .crumb) .remy-detail-nav-links{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;overflow:visible;max-width:100%;padding-bottom:1px}
+  body:has(main .crumb) .remy-detail-nav a{min-height:32px;max-width:100%;min-width:0;padding:6px 9px;font-size:9px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
   body:has(main .crumb) :where(#remy-detail-overview,#remy-detail-booking,#remy-detail-experience,#remy-detail-gallery,#remy-detail-plan,#remy-detail-guide){scroll-margin-top:125px}
  }
 }
