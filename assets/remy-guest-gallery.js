@@ -41,6 +41,19 @@ document.querySelectorAll('[data-remy-gallery]').forEach(root=>{
    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
   }
  });
- more.addEventListener('click',loadMore);loadMore();
+ more.addEventListener('click',loadMore);
+ // Do not fetch gallery records or create thumbnail nodes during the initial
+ // page load. Start loading shortly before each gallery approaches the viewport.
+ if('IntersectionObserver' in window){
+  const galleryObserver=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting)){
+    galleryObserver.disconnect();
+    loadMore();
+   }
+  },{rootMargin:'600px 0px'});
+  galleryObserver.observe(root);
+ }else{
+  loadMore();
+ }
 });
 })();
