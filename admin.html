@@ -671,7 +671,7 @@ function renderMedia(){
   try{
    const linked=await api('gallery/manage',{method:'POST',body:JSON.stringify({url:new URL(url,location.origin).pathname+new URL(url,location.origin).search,category})});
    if(!linked?.ok||!linked.id)throw Error('The photo could not be added to the selected gallery.');
-   await loadGalleryAdmin(category);await loadMediaLibrary();
+   await loadGalleryAdmin(category);await loadMedia();
    toast(category==='review'?'Photo added to Guest reviews gallery.':'Photo added to Photos with clients gallery.');
   }catch(error){toast(error.message);button.disabled=false}
  }));
