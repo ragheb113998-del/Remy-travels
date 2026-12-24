@@ -747,7 +747,7 @@ export async function onRequest({ request, env }) {
     const data = await body(request);
     const mediaUrl = String(data?.url||"").trim();
     const category = String(data?.category||"memory");
-    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
+    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
     if (!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
@@ -999,7 +999,7 @@ if (path === "tours/import" && method === "POST") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
     const data=await body(request),rawUrl=String(data?.url||"").trim();
     let url;
-    try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\\\")) throw new Error(); url=parsed.pathname+parsed.search; }
+    try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\")) throw new Error(); url=parsed.pathname+parsed.search; }
     catch { return json({error:"Choose a photo uploaded to REMY media storage."},400); }
     const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url},201);
   }
