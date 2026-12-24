@@ -910,7 +910,8 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       {slug:'north-coast',name:'North Coast',description:'Mediterranean beaches and summer escapes.',imageUrl:'',active:true,sortOrder:6},
       {slug:'jordan',name:'Jordan',description:'Petra, Wadi Rum and journeys across Jordan.',imageUrl:'',active:true,sortOrder:7},
       {slug:'jerusalem',name:'Jerusalem',description:'Historic and cultural journeys, subject to travel requirements.',imageUrl:'',active:true,sortOrder:8},
-      {slug:'lebanon',name:'Lebanon',description:'Discover Lebanon’s cities, coast and mountain landscapes.',imageUrl:'',active:true,sortOrder:9}
+      {slug:'lebanon',name:'Lebanon',description:'Discover Lebanon’s cities, coast and mountain landscapes.',imageUrl:'',active:true,sortOrder:9},
+      {slug:'tour-packages',name:'Tour Packages',description:'Curated multi-day and combined travel packages across destinations.',imageUrl:'',active:true,sortOrder:10}
     ];
     const destinationList=(Array.isArray(s.destinations)&&s.destinations.length?s.destinations:destinationDefaults).filter(d=>d&&d.active!==false).slice(0,10).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
     window.REMY_DESTINATIONS=destinationList;
@@ -918,7 +919,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const destinationGrid=document.querySelector('.category-hub .category-grid');
     if(destinationGrid){
       destinationGrid.className='destination-grid';
-      destinationGrid.innerHTML=destinationList.map((d,index)=>'<a class="destination-card" data-destination="'+String(d.slug).replace(/[^a-z0-9-]/gi,'')+'" href="/?destination='+encodeURIComponent(d.slug)+'#tours">'+(d.imageUrl?'<img src="'+String(d.imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+String(d.name).replace(/</g,'&lt;')+'" loading="lazy">':'')+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / DESTINATION</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+String(d.description||'Explore experiences in '+d.name).replace(/</g,'&lt;')+'</span><span class="destination-cta">Explore destination ↗</span></a>').join('');
+      destinationGrid.innerHTML=destinationList.map((d,index)=>'<a class="destination-card" data-destination="'+String(d.slug).replace(/[^a-z0-9-]/gi,'')+'" href="/?destination='+encodeURIComponent(d.slug)+'#tours">'+(d.imageUrl?'<img src="'+String(d.imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+String(d.name).replace(/</g,'&lt;')+'" loading="lazy">':'')+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / DESTINATION</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+String(d.description||'Explore experiences in '+d.name).replace(/</g,'&lt;')+'</span><span class="destination-cta">'+(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗')+'</span></a>').join('');
     }
 
     const savedLanguage=(()=>{try{return localStorage.getItem('remy-language')}catch{return null}})();
