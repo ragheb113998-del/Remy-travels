@@ -43,9 +43,14 @@
    .remy-gallery-dialog{width:min(1100px,94vw);max-width:none;max-height:92vh;padding:12px;border:1px solid #b9955e;background:#17231d;color:#fff}
    .remy-gallery-dialog::backdrop{background:#101611e8}
    .remy-gallery-dialog img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;margin:auto;object-fit:contain}
-   .remy-gallery-dialog .remy-gallery-close{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:10px}
-   .remy-gallery-dialog button{border:1px solid #b9955e;background:transparent;color:#fff;padding:8px 13px;cursor:pointer}
+   .remy-gallery-dialog .remy-gallery-close{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+   .remy-gallery-dialog .remy-gallery-controls{display:flex;align-items:center;gap:7px}
+   .remy-gallery-dialog button{border:1px solid #b9955e;background:transparent;color:#fff;padding:9px 13px;cursor:pointer;font:600 11px Arial,sans-serif}
+   .remy-gallery-dialog button:hover,.remy-gallery-dialog button:focus-visible{background:#b9955e;color:#17231d;outline:2px solid #f2dfbd;outline-offset:2px}
+   .remy-gallery-dialog button:disabled{opacity:.35;cursor:not-allowed}
+   .remy-gallery-dialog .remy-gallery-count-label{min-width:66px;text-align:center;font:11px/1.3 Arial,sans-serif;color:#e8dfcf;font-variant-numeric:tabular-nums}
    .remy-gallery-dialog p{margin:8px 0 0;text-align:center;font:12px/1.5 Arial,sans-serif;color:#e8dfcf}
+   @media(max-width:520px){.remy-gallery-dialog{padding:8px}.remy-gallery-dialog .remy-gallery-close{gap:6px}.remy-gallery-dialog button{padding:9px 10px}.remy-gallery-dialog .remy-gallery-count-label{min-width:48px}}
    @media(max-width:650px){.remy-gallery{grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:7px}.remy-gallery button:first-child{grid-row:span 2}.remy-gallery button:nth-child(n+6){display:none}}
    @media(prefers-reduced-motion:reduce){.remy-gallery img{transition:none}}
   `;
@@ -81,20 +86,47 @@
   addGalleryStyles();
   const hero=document.querySelector('main .hero');
   const gallery=document.createElement('section');gallery.className='remy-gallery';gallery.setAttribute('aria-label',(tour.name||'Tour')+' photo gallery');
-  const dialog=document.createElement('dialog');dialog.className='remy-gallery-dialog';
+  const galleryImages=images.slice(1,12);
+  const dialog=document.createElement('dialog');dialog.className='remy-gallery-dialog';dialog.setAttribute('aria-label','Tour photo viewer');
   const top=document.createElement('div');top.className='remy-gallery-close';
   const counter=document.createElement('span');counter.textContent='REMY TRAVELS · PHOTO GALLERY';
+  const controls=document.createElement('div');controls.className='remy-gallery-controls';
+  const previous=document.createElement('button');previous.type='button';previous.textContent='←';previous.setAttribute('aria-label','Previous photo');
+  const countLabel=document.createElement('span');countLabel.className='remy-gallery-count-label';countLabel.setAttribute('aria-live','polite');
+  const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next photo');
   const close=document.createElement('button');close.type='button';close.textContent='Close';close.addEventListener('click',()=>dialog.close());
-  top.append(counter,close);
+  controls.append(previous,countLabel,next,close);top.append(counter,controls);
   const full=document.createElement('img');full.alt='';full.decoding='async';
   const caption=document.createElement('p');caption.textContent='';
   dialog.append(top,full,caption);document.body.append(dialog);
-  images.slice(1,12).forEach((src,index)=>{
+  let activeIndex=0,lastTrigger=null;
+  function showPhoto(index){
+   if(!galleryImages.length)return;
+   activeIndex=(index+galleryImages.length)%galleryImages.length;
+   const src=galleryImages[activeIndex];full.src=optimizedImage(src,1600);full.alt=(tour.name||'REMY TRAVELS tour')+' — photo '+(activeIndex+2);
+   full.loading='eager';full.decoding='async';caption.textContent='';countLabel.textContent=(activeIndex+2)+' / '+images.length;
+   previous.disabled=galleryImages.length<2;next.disabled=galleryImages.length<2;
+  }
+  function openPhoto(index,trigger){
+   lastTrigger=trigger||null;showPhoto(index);
+   if(typeof dialog.showModal==='function')dialog.showModal();else window.open(galleryImages[activeIndex],'_blank','noopener');
+  }
+  previous.addEventListener('click',()=>showPhoto(activeIndex-1));
+  next.addEventListener('click',()=>showPhoto(activeIndex+1));
+  dialog.addEventListener('keydown',event=>{
+   if(event.key==='ArrowLeft'){event.preventDefault();showPhoto(activeIndex-1)}
+   if(event.key==='ArrowRight'){event.preventDefault();showPhoto(activeIndex+1)}
+  });
+  dialog.addEventListener('close',()=>{if(lastTrigger&&lastTrigger.isConnected)lastTrigger.focus();lastTrigger=null});
+  let touchStartX=0;
+  full.addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0]?.clientX||0},{passive:true});
+  full.addEventListener('touchend',event=>{const delta=(event.changedTouches[0]?.clientX||0)-touchStartX;if(Math.abs(delta)>48)showPhoto(activeIndex+(delta<0?1:-1))},{passive:true});
+  galleryImages.forEach((src,index)=>{
    const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Open photo '+(index+2)+' of '+images.length);
    const img=document.createElement('img');img.src=optimizedImage(src,640);img.alt=(tour.name||'REMY TRAVELS tour')+' — gallery photo '+(index+2);img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.width=640;img.height=420;
    button.append(img);
    if(index===3){const count=document.createElement('span');count.className='remy-gallery-count';count.textContent='VIEW ALL '+images.length+' PHOTOS';button.append(count)}
-   button.addEventListener('click',()=>{full.src=optimizedImage(src,1600);full.alt=img.alt;full.loading='eager';full.decoding='async';caption.textContent='Photo '+(index+2)+' of '+images.length;if(typeof dialog.showModal==='function')dialog.showModal();else window.open(src,'_blank','noopener')});
+   button.addEventListener('click',()=>openPhoto(index,button));
    gallery.append(button);
   });
   if(hero)hero.insertAdjacentElement('afterend',gallery);else document.querySelector('main')?.append(gallery);
