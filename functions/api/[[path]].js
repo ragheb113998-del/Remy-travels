@@ -139,20 +139,25 @@ async function ensureTourMediaColumns(db) {
     "egypt-jordan": ["petra","cairo","cairotrip","luxor","aswan","alex","fayoum","siwa","whitedesert","nilecruise","private"],
     "local-experiences": ["camel","bedouinnight","tawilat","lagunabbq","sharmcity","farsha","dahabcity","stcatherine"]
   };
-  // Assign existing tours to destination hubs. Unmatched Sinai experiences remain in Dahab until edited in admin.
-  const destinationCases = {
-    cairo: ["cairo","cairotrip"],
-    sharm: ["sharmcity","farsha","rasmohammed","rasnasrani","tiran","nabaq","parasailing"],
-    hurghada: ["hurghada","marsa"],
-    "st-catherine": ["sinai","mountcatherine","stcatherine","serabit"],
-    jordan: ["petra"],
-    "north-coast": ["alex"]
-  };
-  for (const [destination, slugs] of Object.entries(destinationCases)) {
-    const placeholders = slugs.map(() => "?").join(",");
-    await db.prepare(`UPDATE tours SET destination=? WHERE slug IN (${placeholders}) AND (destination IS NULL OR destination='' OR destination='dahab')`).bind(destination, ...slugs).run();
+  // Assign legacy tour rows once; after this seed, the admin's destination choices remain authoritative.
+  await ensureSiteSettings(db);
+  const destinationSeed = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='tour_destination_seed_v1'").first();
+  if (!destinationSeed) {
+    const destinationCases = {
+      cairo: ["cairo","cairotrip"],
+      sharm: ["sharmcity","farsha","rasmohammed","rasnasrani","tiran","nabaq","parasailing"],
+      hurghada: ["hurghada","marsa"],
+      "st-catherine": ["sinai","mountcatherine","stcatherine","serabit"],
+      jordan: ["petra"],
+      "north-coast": ["alex"]
+    };
+    for (const [destination, slugs] of Object.entries(destinationCases)) {
+      const placeholders = slugs.map(() => "?").join(",");
+      await db.prepare(`UPDATE tours SET destination=? WHERE slug IN (${placeholders})`).bind(destination, ...slugs).run();
+    }
+    await db.prepare("UPDATE tours SET destination='dahab' WHERE destination IS NULL OR destination=''").run();
+    await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value) VALUES ('tour_destination_seed_v1','true')").run();
   }
-  await db.prepare("UPDATE tours SET destination='dahab' WHERE destination IS NULL OR destination=''").run();
 
   // Horse riding belongs in the safari category; correct rows previously assigned to local experiences.
   await db.prepare("UPDATE tours SET section='safaris' WHERE slug='horse' AND (section IS NULL OR section!='safaris')").run();
