@@ -351,7 +351,7 @@ footer{background:#101914}
 <style id="remy-tour-empty-state">
 .tour-empty-state{margin:20px 0;padding:30px;border:1px solid var(--line);background:rgba(255,255,255,.035);text-align:center}.tour-empty-state strong{display:block;color:var(--ink);font-family:var(--serif,Georgia,serif);font-size:clamp(20px,3vw,28px);font-weight:500}.tour-empty-state p{max-width:520px;margin:10px auto 16px;color:var(--muted);font-size:13px;line-height:1.7}.tour-empty-state a{display:inline-flex;padding:11px 15px;border:1px solid var(--line);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 </style>
-</head><body>
+<style id="remy-destination-empty-state">.destination-empty-state{grid-column:1/-1;padding:34px;border:1px solid var(--line);background:rgba(255,255,255,.035);text-align:center}.destination-empty-state strong{display:block;color:var(--ink);font:500 clamp(20px,3vw,28px) var(--serif,Georgia,serif)}.destination-empty-state p{color:var(--muted);font-size:13px}.destination-empty-state a{display:inline-block;margin-top:8px;padding:10px 14px;border:1px solid var(--line);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}</style></head><body>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#discover-categories">Choose destination</a><a href="#tours">Group tours</a><a href="#private-tours">Private tours</a><a href="/tours/">All destinations</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
 <button class="language-current" id="languageToggle" type="button" aria-label="Choose language" aria-expanded="false" aria-controls="languageMenu"><span class="language-flag" id="currentLanguageFlag">🇬🇧</span><span class="language-code" id="currentLanguageCode">EN</span><span class="language-caret" aria-hidden="true">⌄</span></button>
@@ -928,7 +928,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       {slug:'lebanon',name:'Lebanon',description:'Discover Lebanon’s cities, coast and mountain landscapes.',imageUrl:'',active:true,sortOrder:9},
       {slug:'tour-packages',name:'Tour Packages',description:'Curated multi-day and combined travel packages across destinations.',imageUrl:'',active:true,sortOrder:10}
     ];
-    const destinationList=(Array.isArray(s.destinations)&&s.destinations.length?s.destinations:destinationDefaults).filter(d=>d&&d.active!==false).slice(0,10).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    const destinationList=(Array.isArray(s.destinations)?s.destinations:destinationDefaults).filter(d=>d&&d.active!==false).slice(0,10).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
     window.REMY_DESTINATIONS=destinationList;
     if(typeof applyTourFilters==='function')applyTourFilters();
     const destinationGrid=document.querySelector('.category-hub .category-grid');
@@ -936,12 +936,12 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       // Preserve the locally authored fallback photos when no admin photo has been uploaded yet.
       const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>[card.dataset.destination||new URL(card.href,location.origin).searchParams.get('destination'),card.querySelector('img')?.getAttribute('src')||'']).filter(([slug,url])=>slug&&url));
       destinationGrid.className='destination-grid';
-      destinationGrid.innerHTML=destinationList.map((d,index)=>{
+      destinationGrid.innerHTML=destinationList.length?destinationList.map((d,index)=>{
         const slug=String(d.slug||'').replace(/[^a-z0-9-]/gi,'');
         const imageUrl=typeof d.imageUrl==='string'&&d.imageUrl.trim()?d.imageUrl:fallbackPhotos[slug]||'';
         const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+'" loading="lazy">':'';
         return '<a class="destination-card" data-destination="'+slug+'" href="/?destination='+encodeURIComponent(d.slug)+'#tours">'+image+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / '+(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION')+'</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+escAttr(d.description||'Explore experiences in '+d.name)+'</span><span class="destination-cta">'+(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗')+'</span></a>';
-      }).join('');
+      }).join(''):'<div class="destination-empty-state"><strong>No destination sections are currently available.</strong><p>Contact our team and we will help plan your journey.</p><a href="#contact">Contact REMY ↗</a></div>';
     }
 
     const savedLanguage=(()=>{try{return localStorage.getItem('remy-language')}catch{return null}})();
