@@ -306,3 +306,11 @@
 #page-services .service-filter-toolbar .booking-date-filter{min-width:145px;flex:0 1 165px}
 #page-services .service-filter-toolbar .booking-date-filter .search{width:100%;min-width:0;color-scheme:dark}
 @media(max-width:560px){#page-services .service-filter-toolbar .booking-date-filter{min-width:100%;flex:1 1 100%}}
+
+
+/* Experience editor save-state feedback */
+.tour-editor-save-state{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:6px 10px;border:1px solid #d8e3dc;border-radius:999px;background:#edf5ef;color:#315f49;font-size:10px;font-weight:700;letter-spacing:.035em;white-space:nowrap}
+.tour-editor-save-state::before{content:"";width:6px;height:6px;border-radius:50%;background:#568b69}
+.tour-editor-save-state.is-dirty{border-color:#e8d5ad;background:#fbf2df;color:#805d22}
+.tour-editor-save-state.is-dirty::before{background:#c28a32}
+@media(max-width:600px){.tour-editor-save-state{margin:8px 0 0;white-space:normal}}
