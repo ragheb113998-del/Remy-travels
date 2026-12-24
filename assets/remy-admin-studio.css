@@ -172,3 +172,7 @@
 .media-summary-chip b{font-size:15px;color:var(--studio-accent,#d5b778);font-variant-numeric:tabular-nums}
 .media-summary-chip small{font-size:11px;opacity:.78}
 @media(prefers-reduced-motion:no-preference){.media-summary-chip{transition:border-color .2s ease,background .2s ease}.media-summary-chip:hover{border-color:rgba(213,183,120,.55);background:rgba(255,255,255,.06)}}
+
+
+/* Media image resolution metadata */
+.media-dimensions{display:block;padding:5px 10px;color:#cbbd9d;font-size:10px;letter-spacing:.035em;font-variant-numeric:tabular-nums}
