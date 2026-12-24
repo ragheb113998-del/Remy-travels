@@ -656,7 +656,7 @@ function getFilteredServiceRequests(){
 function exportServiceRequests(){
  const selected=getFilteredServiceRequests();
  const headers=['Request type','Reference','Guest','Contact','Email','Property','Check-in','Check-out','Room type','Rate per night','Currency','Guests','Status','Request details','Notes'];
- const rows=selected.map(x=>{let d={};try{d=JSON.parse(x.details||'{}')}catch{}return[x.request_type,d.requestReference,x.customer_name,x.contact,d.email,d.property,d.checkin,d.checkout,d.roomType,d.ratePerNight,d.currency,d.guests,x.status,x.notes?String(x.details||''):x.details,d.notes]});
+ const rows=selected.map(x=>{let d={};try{d=JSON.parse(x.details||'{}')}catch{}const requestDetails=d.requestDetails||d.details||(Object.keys(d).length?'':x.details);return[x.request_type,d.requestReference,x.customer_name,x.contact,d.email,d.property,d.checkin,d.checkout,d.roomType,d.ratePerNight,d.currency,d.guests,x.status,requestDetails,d.notes]});
  const csv=[headers,...rows].map(row=>row.map(csvEscapeCell).join(',')).join('\\r\\n');
  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='remy-service-requests-'+new Date().toISOString().slice(0,10)+'.csv';link.click();URL.revokeObjectURL(url);toast(selected.length+' service request(s) exported.');
