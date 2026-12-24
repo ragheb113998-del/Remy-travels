@@ -1,0 +1,104 @@
+/* REMY TRAVELS — public experience system
+   Shared editorial finish for the homepage, destination directory, tour details and hotel pages.
+   Lightweight CSS enhancement; existing content, booking flows and CMS data remain authoritative. */
+:root{
+ --remy-public-ink:#172d2b;--remy-public-deep:#103735;--remy-public-sea:#4f9994;
+ --remy-public-gold:#d5b778;--remy-public-paper:#f5f1e8;--remy-public-white:#fffdf8;
+ --remy-public-line:rgba(23,45,43,.13);--remy-public-ease:cubic-bezier(.2,.72,.18,1)
+}
+html{scroll-padding-top:104px}
+body{accent-color:var(--remy-public-sea)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--remy-public-gold);outline-offset:4px}
+:where(.section,.directory,.content,.hotel-section){position:relative}
+:where(.sectionhead,.section-head,.sectionhead h2,.section-head h2){text-wrap:balance}
+:where(.kicker,.eyebrow,.section-kicker){font-weight:700}
+:where(.sectionhead,.section-head){gap:clamp(20px,4vw,56px)}
+:where(.sectionhead h2,.section-head h2){max-width:850px}
+:where(.sectionhead p,.section-head p){max-width:490px}
+:where(.btn,.request,.submit,.plan-link){transition:transform .3s var(--remy-public-ease),background-color .3s,border-color .3s,box-shadow .3s}
+:where(.btn,.request,.submit,.plan-link):hover{transform:translateY(-2px)}
+/* Homepage: refined section rhythm and destination discovery */
+body:not(:has(main .crumb)) .section:not(.hero){scroll-margin-top:100px}
+body:not(:has(main .crumb)) .sectionhead{position:relative}
+body:not(:has(main .crumb)) .sectionhead:after{content:"";display:block;width:clamp(34px,5vw,58px);height:1px;background:linear-gradient(90deg,var(--remy-public-gold),transparent);position:absolute;left:0;bottom:-17px}
+body:not(:has(main .crumb)) .category-hub .destination-card,
+body:not(:has(main .crumb)) .featured-experience-card,
+body:not(:has(main .crumb)) #tours .card,
+body:not(:has(main .crumb)) #private-tours .card{border:1px solid rgba(18,59,59,.11)}
+body:not(:has(main .crumb)) .category-hub .destination-card{border-radius:7px}
+body:not(:has(main .crumb)) .category-hub .destination-card .card-content{padding:clamp(20px,2.8vw,34px)}
+body:not(:has(main .crumb)) .category-hub .destination-card .card-meta{letter-spacing:.19em}
+body:not(:has(main .crumb)) .featured-experiences{background:linear-gradient(180deg,#f7f4ec,#ecefe8)}
+body:not(:has(main .crumb)) .featured-experiences .experience-card{overflow:hidden;border-radius:8px;background:var(--remy-public-white);box-shadow:0 14px 42px rgba(16,49,45,.08)}
+body:not(:has(main .crumb)) .featured-experiences .experience-card img{transition:transform 1s var(--remy-public-ease)}
+body:not(:has(main .crumb)) .featured-experiences .experience-card:hover img{transform:scale(1.045)}
+body:not(:has(main .crumb)) #tours .tour-tools{backdrop-filter:blur(12px)}
+body:not(:has(main .crumb)) #tours .card{transition:transform .45s var(--remy-public-ease),box-shadow .45s var(--remy-public-ease)}
+body:not(:has(main .crumb)) #tours .card:hover{transform:translateY(-5px);box-shadow:0 22px 52px rgba(16,49,45,.14)}
+body:not(:has(main .crumb)) .steps .step{background:rgba(255,253,248,.48);transition:background .3s,border-color .3s,transform .3s}
+body:not(:has(main .crumb)) .steps .step:hover{background:var(--remy-public-white);border-color:#d5b778;transform:translateY(-3px)}
+body:not(:has(main .crumb)) .faq details{transition:border-color .25s,background .25s}
+body:not(:has(main .crumb)) .faq details[open]{background:rgba(255,253,248,.55);border-color:#d5b778}
+/* Destination directory: cinematic depth without heavy 3D dependencies */
+body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined){overflow:hidden}
+body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined) .hero-inner{position:relative;z-index:2}
+body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined):before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:linear-gradient(135deg,transparent 40%,rgba(213,183,120,.1)),repeating-linear-gradient(125deg,transparent 0 68px,rgba(255,255,255,.018) 69px 70px)}
+body:not(:has(main .crumb)) .destination-card{border-radius:7px}
+body:not(:has(main .crumb)) .destination-card .card-content{position:relative}
+body:not(:has(main .crumb)) .destination-card .card-foot{min-height:42px}
+body:not(:has(main .crumb)) .destination-card .arrow{flex:0 0 34px}
+body:not(:has(main .crumb)) .plan-banner{border-radius:7px;box-shadow:0 16px 42px rgba(16,43,44,.06)}
+/* Individual experience pages: stronger editorial hierarchy and consistent media rhythm */
+@supports selector(body:has(main .crumb)){
+ body:has(main .crumb) main .crumb{padding:22px 0 8px;color:#7b8177;font-size:10px;letter-spacing:.04em}
+ body:has(main .crumb) main .crumb a{color:#477b71;text-decoration:none}
+ body:has(main .crumb) main .crumb a:hover{color:#9b7846}
+ body:has(main .crumb) main>.hero{padding:clamp(30px,5vw,68px) clamp(20px,3vw,38px);margin:10px 0 28px;background:linear-gradient(135deg,#fffdf8 0%,#f0eee4 72%,#e8eee7 100%);border:1px solid rgba(18,59,59,.1);border-radius:7px;box-shadow:0 18px 52px rgba(18,59,59,.07);overflow:hidden}
+ body:has(main .crumb) main>.hero:before{content:"";position:absolute;right:-8%;top:-55%;width:min(54vw,620px);aspect-ratio:1;border:1px solid rgba(185,154,98,.2);border-radius:50%;box-shadow:0 0 0 36px rgba(185,154,98,.045),0 0 0 76px rgba(185,154,98,.025);pointer-events:none}
+ body:has(main .crumb) main>.hero>*{position:relative;z-index:1}
+ body:has(main .crumb) main>.hero .eyebrow{color:#987847}
+ body:has(main .crumb) main>.hero h1{max-width:1050px;color:#123b3b;font-size:clamp(38px,5.8vw,76px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+ body:has(main .crumb) main>.hero>p{max-width:760px;color:#65716a;font-size:clamp(13px,1.25vw,16px);line-height:1.95}
+ body:has(main .crumb) main>.hero .price{display:inline-flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding:12px 17px;background:#123b3b;color:#f5f1e8;border-left:3px solid #d5b778;border-radius:3px;font-size:13px}
+ body:has(main .crumb) .booking-options{gap:16px}
+ body:has(main .crumb) .booking-choice{border:1px solid #dcd7ca;border-radius:6px;box-shadow:0 12px 34px rgba(18,59,59,.06);transition:transform .35s var(--remy-public-ease),box-shadow .35s}
+ body:has(main .crumb) .booking-choice:hover{transform:translateY(-3px);box-shadow:0 20px 45px rgba(18,59,59,.1)}
+ body:has(main .crumb) .content{align-items:start}
+ body:has(main .crumb) .panel{border-radius:6px}
+ body:has(main .crumb) .panel h2{line-height:1.16;text-wrap:balance}
+ body:has(main .crumb) .panel h3{margin-top:24px}
+ body:has(main .crumb) .panel p{line-height:1.95}
+ body:has(main .crumb) .panel li{padding-inline-start:3px;line-height:1.85}
+ body:has(main .crumb) .media-gallery{gap:12px}
+ body:has(main .crumb) .media-gallery img{border-radius:5px;box-shadow:0 12px 32px rgba(18,59,59,.1)}
+ body:has(main .crumb) .remy-tour-video{border-radius:8px}
+ body:has(main .crumb) .tour-mobile-actions{backdrop-filter:blur(16px)}
+}
+/* Hotel pages share the same visual language through the identity stylesheet. */
+body:has(#hotelForm) .nav{backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(18,59,59,.06)}
+body:has(#hotelForm) .hero{position:relative;overflow:hidden;padding:clamp(34px,5vw,64px);background:linear-gradient(135deg,#fffdf8,#e8eee7);border:1px solid var(--remy-public-line);border-radius:7px}
+body:has(#hotelForm) .hero:after{content:"";position:absolute;right:-9%;top:-40%;width:min(52vw,540px);aspect-ratio:1;border:1px solid rgba(185,154,98,.2);border-radius:50%;box-shadow:0 0 0 35px rgba(185,154,98,.045),0 0 0 72px rgba(185,154,98,.025);pointer-events:none}
+body:has(#hotelForm) .hero>*{position:relative;z-index:1}
+body:has(#hotelForm) .hero h1{color:#123b3b;text-wrap:balance}
+body:has(#hotelForm) .hero p{line-height:1.95}
+body:has(#hotelForm) .gallery img{border-radius:5px;box-shadow:0 12px 30px rgba(18,59,59,.1)}
+body:has(#hotelForm) .rate{border-radius:5px;transition:transform .3s var(--remy-public-ease),box-shadow .3s}
+body:has(#hotelForm) .rate:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(18,59,59,.09)}
+body:has(#hotelForm) .booking-info,body:has(#hotelForm) .formpanel{border-radius:6px;box-shadow:0 14px 38px rgba(18,59,59,.06)}
+@media(max-width:760px){
+ body:not(:has(main .crumb)) .sectionhead:after{bottom:-12px}
+ body:not(:has(main .crumb)) .category-hub .destination-card .card-content{padding:17px}
+ body:not(:has(main .crumb)) .destination-card .card-foot{min-height:36px}
+ @supports selector(body:has(main .crumb)){
+  body:has(main .crumb) main>.hero{padding:26px 20px;margin:6px 0 22px}
+  body:has(main .crumb) main>.hero:before{right:-30%;top:-25%;width:90vw}
+  body:has(main .crumb) main>.hero h1{font-size:clamp(34px,9vw,52px)}
+  body:has(main .crumb) .content{grid-template-columns:1fr;gap:14px}
+ }
+ body:has(#hotelForm) .hero{padding:26px 20px}
+ body:has(#hotelForm) .gallery{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
