@@ -603,7 +603,7 @@ async function loadMedia(){
   });
   const settings=settingsData?.settings||{};
   mediaDestinations=Array.isArray(settings.destinations)?settings.destinations.map(section=>({...section})):[];
-  mediaDestinations.forEach(section=>add('photo',section.imageUrl,'Section: '+(section.name||section.slug)));
+  mediaDestinations.forEach(section=>{add('photo',section.imageUrl,'Section: '+(section.name||section.slug));inventory[inventory.length-1].slug=section.slug});
   add('photo',settings.homeHeroImageUrl,'Homepage hero');
   add('video',settings.homeVideoUrl,'Homepage featured video');
   (galleryData?.items||[]).forEach((item,index)=>add('photo',item.url,item.category==='review'?'Guest Reviews gallery':'Trips With Our Guests gallery',index));
