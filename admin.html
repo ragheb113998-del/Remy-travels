@@ -422,7 +422,7 @@ function updateTourEditorSaveState(){
  state.classList.toggle('is-dirty',dirty);state.classList.toggle('is-clean',!dirty);
 }
 function generateUniqueTourSlug(name){
- const base=String(name||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/g,'');
+ const base=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/g,'');
  if(!base)return '';
  const currentId=String($('tourId').value||'');
  const used=new Set(tours.filter(item=>String(item.id)!==currentId).map(item=>String(item.slug||'').trim().toLowerCase()));
