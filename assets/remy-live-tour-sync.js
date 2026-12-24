@@ -4,6 +4,29 @@
 
  const slug=location.pathname.split('/').filter(Boolean).pop();
  if(!slug)return;
+ let activeTour=null;
+ const fallbackDestinationNames={cairo:'Cairo',sharm:'Sharm El Sheikh',dahab:'Dahab',hurghada:'Hurghada','st-catherine':'St. Catherine','north-coast':'North Coast',jordan:'Jordan',jerusalem:'Jerusalem',lebanon:'Lebanon','tour-packages':'Tour Packages'};
+ function renderTourBreadcrumb(tour){
+  const crumb=document.querySelector('.crumb');if(!crumb||!tour)return;
+  const destinationSlug=String(tour.destination||'dahab');
+  const configured=Array.isArray(window.REMY_DESTINATIONS)?window.REMY_DESTINATIONS.find(item=>String(item.slug)===destinationSlug):null;
+  const destinationName=String(configured?.name||fallbackDestinationNames[destinationSlug]||'Explore experiences');
+  const destinationUrl=new URL('/',location.origin);destinationUrl.searchParams.set('destination',destinationSlug);destinationUrl.hash='tours';
+  const home=document.createElement('a');home.href='/';home.textContent='Home';
+  const destination=document.createElement('a');destination.href=destinationUrl.pathname+destinationUrl.search+destinationUrl.hash;destination.textContent=destinationName;
+  crumb.setAttribute('aria-label','Breadcrumb');crumb.replaceChildren(home,document.createTextNode(' / '),destination,document.createTextNode(' / '+String(tour.name||'Experience')));
+  document.querySelectorAll('script[type="application/ld+json"]').forEach(node=>{
+   try{
+    const data=JSON.parse(node.textContent);const graph=Array.isArray(data['@graph'])?data['@graph']:[data];
+    const breadcrumb=graph.find(item=>item&&item['@type']==='BreadcrumbList'&&Array.isArray(item.itemListElement));
+    if(!breadcrumb)return;
+    const items=breadcrumb.itemListElement;
+    if(items[1]){items[1].name=destinationName;items[1].item=destinationUrl.href}
+    if(items[2]){items[2].name=String(tour.name||'Experience');items[2].item=location.href.split('#')[0]}
+    node.textContent=JSON.stringify(data);
+   }catch(error){console.warn('REMY breadcrumb structured data update skipped',error)}
+  });
+ }
  const safeImages=value=>{try{return Array.isArray(value)?value:JSON.parse(value||'[]')}catch{return []}};
  const absolute=url=>{try{return new URL(url,location.origin).href}catch{return ''}};
  function addGalleryStyles(){
@@ -211,7 +234,7 @@
   if(settings.announcement){let bar=document.querySelector('.remy-live-announcement');if(!bar){bar=document.createElement('div');bar.className='remy-live-announcement';bar.style.cssText='padding:9px 16px;text-align:center;background:#17231d;color:#f1ede3;font:600 11px/1.5 Arial,sans-serif;letter-spacing:.04em';document.body.prepend(bar)}bar.textContent=String(settings.announcement).slice(0,240)}
  }
  async function loadPublicSettings(){
-  try{const response=await fetch('/api/site-settings/public',{cache:'no-store'});if(!response.ok)return;const data=await response.json();applyPublicSettings(data.settings||{})}catch(error){console.warn('REMY public settings unavailable',error)}
+  try{const response=await fetch('/api/site-settings/public',{cache:'no-store'});if(!response.ok)return;const data=await response.json();const settings=data.settings||{};window.REMY_DESTINATIONS=Array.isArray(settings.destinations)?settings.destinations:[];applyPublicSettings(settings);if(activeTour)renderTourBreadcrumb(activeTour)}catch(error){console.warn('REMY public settings unavailable',error)}
  }
  loadPublicSettings();
  async function sync(){
@@ -224,6 +247,7 @@
     document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#17231d;color:#f7f3e9;padding:28px;font:16px/1.6 Arial,sans-serif;text-align:center"><div><p style="letter-spacing:.2em;color:#c1a16b;font-size:12px">REMY TRAVELS · DAHAB</p><h1 style="font:500 38px Georgia,serif">This experience is not currently available.</h1><p>Please explore our other South Sinai experiences or contact our team for a private arrangement.</p><a style="display:inline-block;margin-top:16px;padding:12px 20px;background:#c1a16b;color:#17231d;text-decoration:none" href="/">Explore available experiences</a></div></main>';
     return;
    }
+   activeTour=tour;renderTourBreadcrumb(tour);
    const title=document.querySelector('.hero h1');
    if(title&&tour.name){title.textContent=tour.name;document.title=tour.name+' | REMY TRAVELS';}
    const intro=document.querySelector('.hero>p');if(intro&&tour.description)intro.textContent=tour.description;
