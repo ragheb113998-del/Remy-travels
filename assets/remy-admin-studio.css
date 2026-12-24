@@ -164,3 +164,11 @@
 
 /* Explain the scope of edits when one stored file is reused in multiple places. */
 .media-safety-note{display:block;margin-top:4px;padding:7px 9px;border-left:2px solid #b7955e;border-radius:0 6px 6px 0;background:#b7955e12;color:#d9c9aa;font-size:10px;line-height:1.55}
+
+
+/* REMY Media Library inventory overview */
+.media-inventory-summary{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 16px}
+.media-summary-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(213,183,120,.25);border-radius:10px;background:rgba(255,255,255,.035);color:var(--studio-text,#e8e5dc)}
+.media-summary-chip b{font-size:15px;color:var(--studio-accent,#d5b778);font-variant-numeric:tabular-nums}
+.media-summary-chip small{font-size:11px;opacity:.78}
+@media(prefers-reduced-motion:no-preference){.media-summary-chip{transition:border-color .2s ease,background .2s ease}.media-summary-chip:hover{border-color:rgba(213,183,120,.55);background:rgba(255,255,255,.06)}}
