@@ -388,4 +388,4 @@ body:has(main .crumb) .remy-booking-confirmation-note p{
 
 
 /* Prevent decorative shadows or reveal layers from widening the tour page. */
-.hero{overflow-x:clip}
+body:has(main .crumb) .hero{overflow:hidden!important}
