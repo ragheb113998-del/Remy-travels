@@ -164,3 +164,37 @@ body:has(main .crumb) .tour-editorial-disclaimer{margin:16px 0;padding:16px 20px
  }
 }
 @media(prefers-reduced-motion:reduce){body:has(main .crumb) .remy-detail-nav a{transition:none!important}}
+
+/* Turn the day plan into a clear, editorial route timeline. */
+@supports selector(body:has(main .crumb)){
+ body:has(main .crumb) .editorial-field-notes ol{
+  position:relative;display:grid;gap:0;list-style:none;counter-reset:remy-stop;
+  margin:22px 0 28px;padding:0 0 0 38px
+ }
+ body:has(main .crumb) .editorial-field-notes ol::before{
+  content:"";position:absolute;left:13px;top:15px;bottom:15px;width:1px;
+  background:linear-gradient(180deg,#d5b778,#c9d2c8 82%,transparent)
+ }
+ body:has(main .crumb) .editorial-field-notes ol>li{
+  position:relative;counter-increment:remy-stop;min-height:54px;
+  padding:0 0 24px 18px;color:#647068;font-size:13px;line-height:1.9
+ }
+ body:has(main .crumb) .editorial-field-notes ol>li:last-child{padding-bottom:4px}
+ body:has(main .crumb) .editorial-field-notes ol>li::before{
+  content:counter(remy-stop,decimal-leading-zero);position:absolute;left:-38px;top:0;
+  display:grid;place-items:center;width:27px;height:27px;border:1px solid #c5a66e;
+  border-radius:50%;background:#fffdf8;color:#8d6d39;font-size:9px;font-weight:800;
+  letter-spacing:.03em;box-shadow:0 3px 10px rgba(18,59,59,.08)
+ }
+ body:has(main .crumb) .editorial-field-notes ol>li strong{
+  color:#123b3b;font-weight:700;text-decoration:underline;
+  text-decoration-color:rgba(185,149,94,.55);text-decoration-thickness:1px;text-underline-offset:3px
+ }
+ body:has(main .crumb) .editorial-field-notes ol>li::marker{content:""}
+ @media(max-width:760px){
+  body:has(main .crumb) .editorial-field-notes ol{padding-left:34px;margin:18px 0 22px}
+  body:has(main .crumb) .editorial-field-notes ol::before{left:12px}
+  body:has(main .crumb) .editorial-field-notes ol>li{padding-left:14px;padding-bottom:20px;font-size:12px}
+  body:has(main .crumb) .editorial-field-notes ol>li::before{left:-34px;width:25px;height:25px}
+ }
+}
