@@ -279,6 +279,39 @@ footer{background:#101914}
  .category-grid .destination-desc{font-size:11px;line-height:1.45}
 }
 @media(prefers-reduced-motion:reduce){.category-grid .destination-card,.category-grid .destination-card img{transition:none!important}}
+
+/* REMY signature experiences and tour discovery editorial finish */
+.featured-experiences{position:relative;overflow:hidden;background:linear-gradient(180deg,#f2eee5 0%,#e9e2d5 100%)}
+.featured-experiences:before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,#b7955e88,transparent)}
+.featured-experiences .sectionhead{align-items:end;margin-bottom:34px}
+.featured-experiences .sectionhead .kicker{color:#9a8054}
+.featured-experiences-grid{gap:18px;align-items:stretch}
+.featured-experiences-grid>.card{display:flex;flex-direction:column;height:100%;border:1px solid #d9d0bf;background:#fbf9f3;box-shadow:0 8px 24px rgba(36,42,34,.055);transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.featured-experiences-grid>.card:hover{transform:translateY(-5px);border-color:#b7955e;box-shadow:0 18px 34px rgba(36,42,34,.12)}
+.featured-experiences-grid .photo{width:100%;aspect-ratio:1.38;overflow:hidden;background:#d8d0c1}
+.featured-experiences-grid .photo img{transition:transform .65s ease}
+.featured-experiences-grid>.card:hover .photo img{transform:scale(1.045)}
+.featured-experiences-grid .cardbody{display:flex;flex:1;flex-direction:column;padding:19px}
+.featured-experiences-grid .tour-card-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}
+.featured-experiences-grid .tour-card-category{color:#92764a;font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+.featured-experiences-grid .tour-card-duration{color:#77776d;font-size:10px}
+.featured-experiences-grid .card h3{font-size:clamp(19px,1.8vw,23px);line-height:1.18;margin:0 0 9px}
+.featured-experiences-grid .cardbody>p{color:#686c63;font-size:12px;line-height:1.7}
+.featured-experiences-grid .cardfoot{margin-top:auto;padding-top:15px}
+.featured-experiences-foot{border-color:#cfc5b3}
+.featured-experiences-foot .details-link{color:#80643c}
+.tour-catalog{background:#f8f6f0}
+.tour-catalog .tour-discovery-tools{padding:16px;border:1px solid #e1d9ca;background:#efebe1}
+.tour-catalog .tour-search-field input,.tour-catalog .tour-category-field select{border-color:#d5ccbb;background:#fffdf8}
+.tour-catalog .tour-count{padding:0 4px;color:#746b5c;font-variant-numeric:tabular-nums}
+.tour-catalog .tour-quick-categories button{border-color:#d4cbbb;background:#fbf9f3}
+.tour-catalog .tour-quick-categories button[aria-pressed="true"]{background:#203b32;border-color:#203b32;color:#f6f0e3}
+.tour-catalog .tour-region-group{padding-top:8px}
+.tour-catalog .tour-region-heading{padding-bottom:13px;border-bottom:1px solid #ddd4c4}
+.tour-catalog .tour-region-eyebrow{font-weight:700}
+@media(max-width:950px){.featured-experiences-grid{gap:14px}}
+@media(max-width:560px){.featured-experiences .sectionhead{margin-bottom:24px}.featured-experiences-grid>.card:hover{transform:none}.tour-catalog .tour-discovery-tools{padding:11px}}
+@media(prefers-reduced-motion:reduce){.featured-experiences-grid>.card,.featured-experiences-grid .photo img{transition:none!important}}
 </style><link rel="stylesheet" href="/assets/remy-identity.css?v=20261211-relaunch"><link rel="stylesheet" href="/assets/remy-luxury-sinai.css?v=5"><link rel="stylesheet" href="/assets/remy-tour-discovery.css?v=1"><link rel="stylesheet" href="/assets/remy-reference-inspired.css?v=1"><link rel="stylesheet" href="/assets/remy-mobile-instagram-fixes.css?v=20261211-2">
 <script defer src="/assets/remy-currency.js?v=2"></script>
 <link rel="stylesheet" href="/assets/remy-responsive-layout-fix.css?v=20261212-1">
