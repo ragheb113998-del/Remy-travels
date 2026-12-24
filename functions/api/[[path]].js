@@ -463,7 +463,7 @@ export async function onRequest({ request, env }) {
     // immutable caching only to UUID-versioned keys; older or manually managed
     // keys retain a short cache lifetime so replacements are not hidden by browsers.
     const storedCacheControl = String(object.httpMetadata?.cacheControl || "").trim();
-    if (!storedCacheControl || !/\\bimmutable\\b/i.test(storedCacheControl)) {
+    if (!storedCacheControl || !/\bimmutable\b/i.test(storedCacheControl)) {
       headers.set("Cache-Control", "public, max-age=86400");
     }
     headers.set("X-Content-Type-Options", "nosniff");
