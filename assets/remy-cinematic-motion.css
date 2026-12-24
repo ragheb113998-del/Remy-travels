@@ -2,7 +2,7 @@
 :root{--remy-motion-ease:cubic-bezier(.2,.72,.18,1)}
 html{scroll-behavior:smooth}
 #remy-motion-progress{position:fixed;z-index:9999;inset:0 auto auto 0;height:2px;width:100%;pointer-events:none;background:transparent}
-#remy-motion-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b99a62,#ead8b4);box-shadow:0 0 12px #d2b47a88;transform-origin:left}
+#remy-motion-progress span{display:block;height:100%;width:100%;transform:scaleX(0);background:linear-gradient(90deg,#b99a62,#ead8b4);box-shadow:0 0 12px #d2b47a88;transform-origin:left}
 .remy-motion-reveal{opacity:0;translate:0 24px;transition:opacity .8s var(--remy-motion-ease),translate .8s var(--remy-motion-ease);transition-delay:var(--remy-motion-delay,0ms)}
 .remy-motion-reveal.remy-motion-visible{opacity:1;translate:0 0}
 .remy-motion-image{overflow:hidden}
