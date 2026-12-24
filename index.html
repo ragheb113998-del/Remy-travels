@@ -651,9 +651,13 @@ function renderTourCard(t,privateMode=false){
 }
 function applyTourFilters(){
  const q=(document.getElementById('tourSearch')?.value||'').trim().toLocaleLowerCase();
- const cat=document.getElementById('tourCategory')?.value||'';
+ let cat=document.getElementById('tourCategory')?.value||'';
  const selectedDestination=new URLSearchParams(window.location.search).get('destination')||'';
  const destinationTours=tours.filter(t=>!selectedDestination||String(t[18]||'dahab')===selectedDestination);
+ const categoryOptions=Array.from(new Set(destinationTours.map(t=>String(t[1]||'')).filter(Boolean))).sort();
+ if(cat&&!categoryOptions.includes(cat))cat='';
+ const categorySelect=document.getElementById('tourCategory');
+ if(categorySelect){categorySelect.innerHTML='<option value="">'+(lang==='ar'?'كل الرحلات':'All experiences')+'</option>'+categoryOptions.map(value=>'<option value="'+escAttr(value)+'">'+escAttr(value)+'</option>').join('');categorySelect.value=cat}
  const filtered=destinationTours.filter(t=>(!cat||t[1]===cat)&&(!q||[t[1],t[titleIndex[lang]],t[10],t[11],(tourRegionMeta[getTourRegion(t)]||{}).en,(tourRegionMeta[getTourRegion(t)]||{}).ar].join(' ').toLocaleLowerCase().includes(q)));
  const destinationNotice=document.getElementById('selectedDestinationNotice');
  const destinationMeta=(window.REMY_DESTINATIONS||[]).find(d=>d.slug===selectedDestination);
@@ -662,7 +666,7 @@ function applyTourFilters(){
  if(count)count.textContent=lang==='ar'?'عرض '+filtered.length+' من '+destinationTours.length+' رحلة':filtered.length+' / '+destinationTours.length+' journeys';
  const quick=document.getElementById('tourQuickCategories');
  if(quick){
-  const categories=Array.from(new Set(destinationTours.map(t=>String(t[1]||'')).filter(Boolean))).sort();
+  const categories=categoryOptions;
   if(!quick.dataset.bound){
    quick.addEventListener('click',e=>{const button=e.target.closest('[data-tour-category]');if(!button)return;const select=document.getElementById('tourCategory');if(select){select.value=button.dataset.tourCategory;applyTourFilters()}});
    quick.dataset.bound='true';
