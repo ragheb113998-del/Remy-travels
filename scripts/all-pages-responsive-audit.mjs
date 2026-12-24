@@ -105,12 +105,16 @@ for (const width of viewports) {
       if(state.cardOverlaps.length) issue('overlapping-cards',JSON.stringify(state.cardOverlaps.slice(0,5)));
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
-        const sections = await page.locator('.category-tile').count();
-        const hiddenPrivate = await page.locator('#private-tours').evaluate(el => el.hidden || getComputedStyle(el).display === 'none');
-        if (sections !== 7) issue('homepage-section-count',`Expected 7 separate category sections, received ${sections}`);
-        if (!hiddenPrivate) issue('private-catalogue-visible','Legacy private-tour catalogue must remain hidden on the homepage');
+        const sections = await page.locator('.destination-grid .destination-card').count();
+        const sharedCatalogue = await page.locator('#cards').count() === 1;
+        const duplicatePrivateCatalogue = await page.locator('#privateCards, #private-tours').count() > 0;
+        const bookingMode = page.locator('#bookingModeChoice');
+        const privateOption = await bookingMode.locator('option[value="private"]').count();
+        if (sections !== 10) issue('homepage-section-count',`Expected nine destinations plus Tour Packages (10 tiles), received ${sections}`);
+        if (!sharedCatalogue || duplicatePrivateCatalogue) issue('catalogue-structure','Homepage must use one shared live tour catalogue, not a duplicate private list');
+        if (await bookingMode.count() !== 1 || privateOption !== 1 || await page.locator('#privateBookingBanner').count() !== 1) issue('private-booking-flow','Group/private choice and tailored quote must remain in the shared booking form');
         totals.renderedGroupCards = Math.max(totals.renderedGroupCards, sections);
-        totals.renderedPrivateCards = Math.max(totals.renderedPrivateCards, hiddenPrivate ? 0 : 1);
+        totals.renderedPrivateCards = 0;
         if ([390,768,1440].includes(width)) {
           await page.screenshot({ path:join(root,'artifacts','responsive',`home-${browserName}-${width}.png`), fullPage:false, animations:'disabled' });
         }
