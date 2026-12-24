@@ -68,11 +68,11 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    }
    if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Request confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-1234567890ABCDEF1234567890ABCDEF')errors.push(width+'px tracking page did not show the requested booking reference');if(await page.locator('#langToggle').count())errors.push(width+'px tracking page must not expose a language selector');if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px tracking page must remain English-only');}
    if(path==='/'){
-    const categoryTiles=page.locator('.category-grid .category-tile');
+    const categoryTiles=page.locator('.destination-grid .destination-card');
     if(await categoryTiles.count()!==10)errors.push(width+'px homepage must show nine destinations plus the curated Tour Packages section');
     if(await page.locator('#cards [data-tour-slug], #privateCards [data-tour-slug]').filter({visible:true}).count())errors.push(width+'px homepage must not show visible tour cards inside the section directory');
     const sectionHrefs=await categoryTiles.evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-    const expectedSections=['/tours/safaris/','/tours/sea-trips/','/tours/diving-water/','/tours/stays/','/tours/transfers/','/tours/egypt-jordan/','/tours/local-experiences/'];
+    const expectedSections=['/?destination=cairo#tours','/?destination=sharm#tours','/?destination=dahab#tours','/?destination=hurghada#tours','/?destination=st-catherine#tours','/?destination=north-coast#tours','/?destination=jordan#tours','/?destination=jerusalem#tours','/?destination=lebanon#tours','/?destination=tour-packages#tours'];
     if(expectedSections.some(href=>!sectionHrefs.includes(href)))errors.push(width+'px homepage is missing one or more dedicated experience section links');
     if(width===390&&exchangeRateAttempts<1)errors.push('Homepage currency script did not request the EUR/EGP exchange rate');
     if(width<=700){
