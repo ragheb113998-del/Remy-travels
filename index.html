@@ -1028,6 +1028,9 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           const loadFeaturedVideo=()=>{
             if(source.parentNode===video)return;
             video.append(source);
+            // Respect visitors who request reduced motion: keep the video available
+            // with native controls, but require an intentional play action.
+            if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
             const autoplayAttempt=video.play();
             if(autoplayAttempt&&typeof autoplayAttempt.catch==='function'){
               autoplayAttempt.catch(()=>{video.dataset.autoplayBlocked='true';});
