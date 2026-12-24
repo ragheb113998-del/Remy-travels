@@ -311,3 +311,46 @@ body:has(main .crumb) .remy-booking-confirmation-note p{
 @media(max-width:560px){
  body:has(main .crumb) .remy-booking-confirmation-note{grid-template-columns:1fr;gap:5px;margin:-18px 0 24px;padding:13px 14px}
 }
+
+
+/* Keep the editorial tour hero inside tablet and mobile viewports. */
+@supports selector(body:has(main .crumb)){
+  body:has(main .crumb) .hero{
+    min-width:0;
+    grid-template-columns:minmax(0,1fr) minmax(0,.92fr);
+  }
+  body:has(main .crumb) .hero>*{
+    min-width:0;
+    max-width:100%;
+  }
+  body:has(main .crumb) .hero .photo{
+    min-width:0;
+    max-width:100%;
+  }
+  body:has(main .crumb) .price{
+    min-width:0;
+    max-width:100%;
+    flex-wrap:wrap;
+    white-space:normal;
+  }
+  body:has(main .crumb) .remy-detail-nav,
+  body:has(main .crumb) .remy-detail-nav-links{
+    min-width:0;
+    max-width:100%;
+  }
+}
+@media(max-width:760px){
+  body:has(main .crumb) .hero>*{
+    min-width:0;
+    max-width:100%;
+  }
+  body:has(main .crumb) .hero .photo{
+    width:100%;
+    min-width:0;
+  }
+  body:has(main .crumb) .price{
+    align-self:flex-start;
+    width:max-content;
+    max-width:100%;
+  }
+}
