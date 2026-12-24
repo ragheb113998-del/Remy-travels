@@ -1016,7 +1016,7 @@ if (path === "tours/import" && method === "POST") {
 
   if (path === "hotels/see-breeze/media" && method === "GET") {
     await ensureHotelMediaTable(env.DB);
-    const rows=await env.DB.prepare("SELECT id,media_url AS url,sort_order FROM hotel_media ORDER BY sort_order ASC,created_at ASC,id ASC").all();
+    const rows=await env.DB.prepare("SELECT id,media_url AS url,sort_order FROM hotel_media ORDER BY sort_order ASC,created_at DESC,id DESC").all();
     return json({items:rows.results||[]},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
   }
   if (path === "hotels/see-breeze/media" && method === "POST") {
