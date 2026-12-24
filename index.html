@@ -387,24 +387,7 @@ footer{background:#101914}
  </div>
 </section></div></div></section>
 
-<section class="section discover" id="destinations" aria-labelledby="discover-title">
- <div class="wrap">
-  <div class="sectionhead"><div><div class="kicker">Explore REMY experiences</div><h2 id="discover-title">Find your kind<br>of journey.</h2></div><p>From Red Sea escapes and desert trails to historic cities and multi-destination journeys, start with the experience that inspires you.</p></div>
-  <div class="destination-grid">
-   <a class="destination-card destination-desert" href="/tours/white/"><img src="https://images.pexels.com/photos/35749881/pexels-photo-35749881/free-photo-of-hiker-exploring-rugged-sinai-mountains.jpeg?auto=compress&cs=tinysrgb&w=1000&q=80" width="1000" height="700" alt="Hiker exploring the rugged Sinai mountains" loading="lazy"><span class="destination-index">01 / THE DESERT</span><span class="destination-title">Canyons &amp; hidden oases</span><span class="destination-cta">Explore desert journeys ↗</span></a>
-   <a class="destination-card destination-sea" href="/tours/blue/"><img src="https://images.pexels.com/photos/1001682/pexels-photo-1001682.jpeg?auto=compress&cs=tinysrgb&w=1000&q=80" width="1000" height="700" alt="Clear turquoise Red Sea water" loading="lazy"><span class="destination-index">02 / THE RED SEA</span><span class="destination-title">Reefs &amp; blue lagoons</span><span class="destination-cta">Explore sea experiences ↗</span></a>
-   <a class="destination-card destination-mountain" href="/tours/sinai/"><img src="https://images.pexels.com/photos/1366919/pexels-photo-1366919.jpeg?auto=compress&cs=tinysrgb&w=1000&q=80" width="1000" height="700" alt="Mountain landscape at sunrise" loading="lazy"><span class="destination-index">03 / THE MOUNTAINS</span><span class="destination-title">Trails &amp; sacred peaks</span><span class="destination-cta">Explore mountain trips ↗</span></a>
-   <a class="destination-card destination-egypt" href="/tours/cairo/"><img src="https://images.pexels.com/photos/71241/pexels-photo-71241.jpeg?auto=compress&cs=tinysrgb&w=1000&q=80" width="1000" height="700" alt="The Pyramids of Giza in Egypt" loading="lazy"><span class="destination-index">04 / BEYOND SINAI</span><span class="destination-title">Ancient Egypt &amp; beyond</span><span class="destination-cta">Explore Egypt journeys ↗</span></a>
-  </div>
- </div>
-</section>
-<section class="section featured-experiences" id="featured-experiences" aria-labelledby="featured-experiences-title">
- <div class="wrap">
-  <div class="sectionhead"><div><div class="kicker">A GOOD PLACE TO BEGIN</div><h2 id="featured-experiences-title">A few ways to<br>discover Sinai.</h2></div><p>Not sure where to start? Explore a small selection of signature experiences, then browse the full collection to find the right journey for you.</p></div>
-  <div class="featured-experiences-grid" id="featuredExperiencesGrid" aria-live="polite"></div>
-  <div class="featured-experiences-foot"><p>Every experience can be requested as a group or private trip, subject to availability.</p><a class="details-link" href="#tours">Browse all experiences ↗</a></div>
- </div>
-</section>
+
 <!-- Section-first navigation -->
 <section class="section category-hub" id="discover-categories"><div class="wrap"><div class="sectionhead"><div><div class="kicker">EXPLORE REMY TRAVELS</div><h2>Choose your destination.<br>Find your journey.</h2></div><p>Start with the place you want to discover. Each destination has its own collection of group and private experiences, with clear details and direct booking requests.</p></div><div class="destination-grid category-grid" aria-label="Choose a destination">
 <a class="destination-card" href="/?destination=cairo#tours"><img src="https://images.pexels.com/photos/71241/pexels-photo-71241.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Pyramids of Giza" loading="lazy"><span class="destination-index">01 / DESTINATION</span><span class="destination-title">Cairo</span><span class="destination-desc">Pyramids, museums and the capital’s historic landmarks.</span><span class="destination-cta">Explore destination ↗</span></a>
@@ -418,6 +401,13 @@ footer{background:#101914}
 <a class="destination-card" href="/?destination=lebanon#tours"><span class="destination-index">09 / DESTINATION</span><span class="destination-title">Lebanon</span><span class="destination-desc">Discover Lebanon’s cities, coast and mountain landscapes.</span><span class="destination-cta">Explore destination ↗</span></a>
 <a class="destination-card" href="/?destination=tour-packages#tours"><span class="destination-index">10 / CURATED PACKAGES</span><span class="destination-title">Tour Packages</span><span class="destination-desc">Curated multi-day and combined travel packages across destinations.</span><span class="destination-cta">Explore packages ↗</span></a>
 </div></div></section>
+<section class="section featured-experiences" id="featured-experiences" aria-labelledby="featured-experiences-title">
+ <div class="wrap">
+  <div class="sectionhead"><div><div class="kicker">A GOOD PLACE TO BEGIN</div><h2 id="featured-experiences-title">A few ways to<br>discover Sinai.</h2></div><p>Not sure where to start? Explore a small selection of signature experiences, then browse the full collection to find the right journey for you.</p></div>
+  <div class="featured-experiences-grid" id="featuredExperiencesGrid" aria-live="polite"></div>
+  <div class="featured-experiences-foot"><p>Every experience can be requested as a group or private trip, subject to availability.</p><a class="details-link" href="#tours">Browse all experiences ↗</a></div>
+ </div>
+</section>
 <section class="section tour-catalog" id="tours" aria-labelledby="group-tours-title">
  <div class="wrap">
   <div class="sectionhead"><div><div class="kicker">EXPLORE AND BOOK</div><h2 id="group-tours-title">Group tours.<br>Shared discoveries.</h2></div><p>Explore the experiences available across REMY destinations. Search by name or activity, then send your request directly on the REMY website. Your booking is confirmed by our team.</p></div>
@@ -890,7 +880,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
  const hero=document.querySelector('.hero');
  if(hero){
   const orbit=document.createElement('div');orbit.id='remy-premium-orbit';orbit.setAttribute('aria-hidden','true');orbit.innerHTML='<span>EXPLORE<b>SINAI · EG</b></span>';hero.appendChild(orbit);
-  const cue=document.createElement('a');cue.id='remy-scroll-cue';cue.href='#destinations';cue.textContent='SCROLL TO DISCOVER';hero.appendChild(cue);
+  const cue=document.createElement('a');cue.id='remy-scroll-cue';cue.href='#discover-categories';cue.textContent='SCROLL TO DISCOVER';hero.appendChild(cue);
  }
  const nav=document.querySelector('.nav');
  const onScroll=()=>{if(nav)nav.classList.toggle('scrolled',window.scrollY>24)};
