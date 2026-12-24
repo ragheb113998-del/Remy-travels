@@ -242,3 +242,12 @@
 @media(prefers-reduced-motion:reduce){
  .remy-home-galleries .remy-gallery-tile img{transition:none!important}
 }
+
+/* Guest gallery image-failure and keyboard-accessibility states. */
+.remy-gallery-tile{isolation:isolate}
+.remy-gallery-image-fallback{display:none;position:absolute;inset:0;z-index:1;place-items:center;padding:18px;text-align:center;background:linear-gradient(145deg,#193a3a,#142331);color:#f1eadb;font-size:11px;letter-spacing:.04em}
+.remy-gallery-tile.is-image-unavailable .remy-gallery-image-fallback{display:grid}
+.remy-gallery-tile.is-image-unavailable img{visibility:hidden}
+.remy-gallery-lightbox img{background:#142b2b}
+.remy-gallery-close:focus-visible,.remy-gallery-prev:focus-visible,.remy-gallery-next:focus-visible{outline:3px solid #d5b77f;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.remy-gallery-tile img{transition:none!important}}
