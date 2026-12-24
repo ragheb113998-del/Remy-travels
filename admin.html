@@ -1258,6 +1258,7 @@ function renderMedia(){
    if(blob.size<16||blob.size>25*1024*1024)throw Error('The selected photo must be between 16 bytes and 25 MB to optimize it.');
    const type=blob.type||'';
    if(!['image/jpeg','image/png','image/webp','image/avif','image/gif'].includes(type))throw Error('The selected media is not a supported image format.');
+   if(type==='image/gif')throw Error('Animated GIFs are preserved unchanged to protect their animation. Choose a still JPG, PNG, WebP or AVIF photo for WebP optimization.');
    const filename=(sourceUrl.pathname.split('/').pop()||'remy-homepage-photo').replace(/[^a-z0-9._-]/gi,'-');
    const sourceFile=new File([blob],filename,{type});
    const optimized=await optimizeHomepageHeroImage(sourceFile);
