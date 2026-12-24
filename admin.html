@@ -632,7 +632,7 @@ $('mediaSourceFilter')?.addEventListener('change',renderMedia);
 $('mediaClearFilters')?.addEventListener('click',()=>{$('mediaSearch').value='';$('mediaTypeFilter').value='all';$('mediaSourceFilter').value='all';renderMedia();$('mediaSearch').focus()});
 function updateLibraryUploadPreview(){
  const input=$('libraryUpload'),preview=$('libraryUploadPreview'),type=$('libraryUploadType').value;
- preview.replaceChildren();const file=input.files?.[0];if(!file)return;
+ releaseMediaPreviewUrls(preview);preview.replaceChildren();const file=input.files?.[0];if(!file)return;
  const media=type==='video'?document.createElement('video'):document.createElement('img');
  if(type==='video'){media.controls=true;media.playsInline=true;media.preload='metadata'}else media.alt='Selected upload preview';
  media.src=URL.createObjectURL(file);media.className='library-upload-preview-media';preview.append(media);
@@ -641,7 +641,7 @@ function updateLibraryUploadPreview(){
 $('libraryUploadType')?.addEventListener('change',()=>{
  const video=$('libraryUploadType').value==='video';
  $('libraryUpload').accept=video?'video/mp4,video/webm':'image/jpeg,image/png,image/webp,image/avif,image/gif';
- $('libraryUpload').value='';$('libraryUploadPreview').replaceChildren();
+ $('libraryUpload').value='';releaseMediaPreviewUrls($('libraryUploadPreview'));$('libraryUploadPreview').replaceChildren();
  $('libraryUploadStatus').textContent=video?'Choose an MP4 or WebM video up to 95 MB.':'Choose a photo up to 25 MB; it will be optimized before upload.';
 });
 $('libraryUpload')?.addEventListener('change',updateLibraryUploadPreview);
@@ -674,7 +674,7 @@ $('libraryUploadBtn')?.addEventListener('click',async()=>{
   mediaItems.unshift({type:isVideo?'video':'photo',url,tour:'New upload (not attached)',slug:'new-upload',index:0,source:'Unassigned upload'});
   renderMedia();
   try{await navigator.clipboard.writeText(stored.url);$('libraryUploadStatus').textContent+=' URL copied to clipboard.'}catch{}
-  input.value='';$('libraryUploadPreview').replaceChildren();
+  input.value='';releaseMediaPreviewUrls($('libraryUploadPreview'));$('libraryUploadPreview').replaceChildren();
  }catch(error){$('libraryUploadStatus').textContent='Upload failed: '+error.message}
  finally{button.disabled=false;input.disabled=false}
 });
