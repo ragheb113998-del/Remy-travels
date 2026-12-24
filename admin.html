@@ -567,7 +567,7 @@ async function loadMedia(){
   (galleryData?.items||[]).forEach((item,index)=>add('photo',item.url,item.category==='review'?'Guest Reviews gallery':'Trips With Our Guests gallery',index));
   (hotelData?.items||[]).forEach((item,index)=>add('photo',item.url,'See Breeze hotel gallery',index));
   const seen=new Set();
-  mediaItems=inventory.filter(item=>{const key=item.type+'|'+item.url+'|'+item.source;if(seen.has(key))return false;seen.add(key);return true});
+  mediaItems=inventory.filter(item=>{const key=mediaAssetIdentity(item)+'|'+item.source;if(seen.has(key))return false;seen.add(key);return true});
   $('mediaPhotoCount').textContent=mediaItems.filter(x=>x.type==='photo').length;
   $('mediaVideoCount').textContent=mediaItems.filter(x=>x.type==='video').length;
   $('mediaTourCount').textContent=new Set(mediaItems.map(x=>x.source)).size;
@@ -576,15 +576,24 @@ async function loadMedia(){
  }catch(e){if(grid)grid.textContent='Could not load media inventory: '+e.message}
  finally{if(grid)grid.setAttribute('aria-busy','false')}
 }
+function mediaAssetIdentity(item){
+ const type=String(item.type||'');
+ const raw=String(item.url||'').trim();
+ try{
+  const parsed=new URL(raw,location.origin);
+  if(parsed.origin===location.origin&&parsed.pathname.startsWith('/api/media/'))return type+'|'+parsed.origin+parsed.pathname;
+ }catch{}
+ return type+'|'+raw;
+}
 function renderMedia(){
  const q=($('mediaSearch')?.value||'').trim().toLowerCase();
  const type=$('mediaTypeFilter')?.value||'all';
  const source=$('mediaSourceFilter')?.value||'all';
  const sourceType=x=>x.source.startsWith('Experience:')?'experience':x.source.startsWith('Section:')?'section':x.source.startsWith('Homepage')?'homepage':x.source.startsWith('See Breeze')?'hotel':x.source.includes('gallery')?'gallery':'other';
  const list=mediaItems.filter(x=>(type==='all'||x.type===type)&&(source==='all'||sourceType(x)===source)&&(!q||(x.tour+' '+x.url+' '+x.slug).toLowerCase().includes(q)));
- const usageCounts=new Map();mediaItems.forEach(item=>{const key=item.type+'|'+item.url;usageCounts.set(key,(usageCounts.get(key)||0)+1)});
+ const usageCounts=new Map();mediaItems.forEach(item=>{const key=mediaAssetIdentity(item);usageCounts.set(key,(usageCounts.get(key)||0)+1)});
  const counter=$('mediaResultsCount');if(counter)counter.textContent='Showing '+list.length+' of '+mediaItems.length+' assets';
- $('mediaGrid').innerHTML=list.length?list.map(x=>{const usage=usageCounts.get(x.type+'|'+x.url)||1;return '<article class="media-library-card">'+(x.type==='photo'?'<img loading="lazy" src="'+esc(x.url)+'" alt="'+esc(x.tour)+'" data-media-preview onerror="this.hidden=true">':'<video controls playsinline preload="none" data-media-video aria-label="Preview video for '+esc(x.tour)+'" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#090d0d;border-radius:9px"><source src="'+esc(x.url)+'"></video>')+'<div class="media-library-meta"><b>'+esc(x.tour)+'</b><small>'+esc(x.type.toUpperCase())+' · '+(x.index+1)+'</small>'+(usage>1?'<small class="media-role">Shared asset · referenced in '+usage+' site locations</small>':'')+(x.source.startsWith('Experience:')&&x.type==='photo'?'<small class="media-role">'+(x.index===0?'Current card cover':'Additional tour photo')+'</small>':'')+'<div class="media-card-actions"><button class="mini" type="button" data-copy-media="'+esc(x.url)+'" aria-label="Copy URL for '+esc(x.tour)+'">Copy URL</button><a class="mini" href="'+esc(x.url)+'" target="_blank" rel="noopener" aria-label="Open media asset for '+esc(x.tour)+' in a new tab">Open</a>'+(x.tourId?'<button class="mini" type="button" data-edit-media-tour="'+Number(x.tourId)+'">Edit experience</button>':'')+'</div></div></article>'}).join(''):'<div class="empty">No media assets match this search.</div>';
+ $('mediaGrid').innerHTML=list.length?list.map(x=>{const usage=usageCounts.get(mediaAssetIdentity(x))||1;return '<article class="media-library-card">'+(x.type==='photo'?'<img loading="lazy" src="'+esc(x.url)+'" alt="'+esc(x.tour)+'" data-media-preview onerror="this.hidden=true">':'<video controls playsinline preload="none" data-media-video aria-label="Preview video for '+esc(x.tour)+'" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#090d0d;border-radius:9px"><source src="'+esc(x.url)+'"></video>')+'<div class="media-library-meta"><b>'+esc(x.tour)+'</b><small>'+esc(x.type.toUpperCase())+' · '+(x.index+1)+'</small>'+(usage>1?'<small class="media-role">Shared asset · referenced in '+usage+' site locations</small>':'')+(x.source.startsWith('Experience:')&&x.type==='photo'?'<small class="media-role">'+(x.index===0?'Current card cover':'Additional tour photo')+'</small>':'')+'<div class="media-card-actions"><button class="mini" type="button" data-copy-media="'+esc(x.url)+'" aria-label="Copy URL for '+esc(x.tour)+'">Copy URL</button><a class="mini" href="'+esc(x.url)+'" target="_blank" rel="noopener" aria-label="Open media asset for '+esc(x.tour)+' in a new tab">Open</a>'+(x.tourId?'<button class="mini" type="button" data-edit-media-tour="'+Number(x.tourId)+'">Edit experience</button>':'')+'</div></div></article>'}).join(''):'<div class="empty">No media assets match this search.</div>';
  $('mediaGrid').querySelectorAll('[data-copy-media]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyMedia);toast('Media URL copied.')}catch{toast('Clipboard access is unavailable in this browser.')}}));
  $('mediaGrid').querySelectorAll('[data-edit-media-tour]').forEach(button=>button.addEventListener('click',()=>{go('tours');window.editTour(Number(button.dataset.editMediaTour))}));
  $('mediaGrid').querySelectorAll('img[data-media-preview]').forEach(img=>img.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='empty';fallback.setAttribute('role','img');fallback.setAttribute('aria-label','Image preview unavailable');fallback.textContent='Preview unavailable';img.replaceWith(fallback)},{once:true}));
