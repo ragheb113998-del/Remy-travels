@@ -27,3 +27,38 @@
  body:has(main .crumb) .remy-cinematic-reveal{opacity:1!important;transform:none!important;transition:none!important}
  body:has(main .crumb) .remy-tour-video *,body:has(main .crumb) .remy-gallery *{animation:none!important;transition:none!important}
 }
+
+/* Cinematic destination framing for every individual tour page. */
+@supports selector(.hero:has(.photo)){
+ body:has(main .crumb) .hero:has(.photo){position:relative;isolation:isolate;overflow:visible}
+ body:has(main .crumb) .hero:has(.photo)::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;right:-8%;top:16%;width:min(54vw,610px);aspect-ratio:1;border:1px solid rgba(185,149,94,.18);border-radius:50%;
+  box-shadow:0 0 0 34px rgba(185,149,94,.045),0 0 0 72px rgba(185,149,94,.028),0 0 0 112px rgba(185,149,94,.018);
+ }
+ body:has(main .crumb) .hero:has(.photo)::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;left:-8vw;bottom:8%;width:36vw;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(185,149,94,.36),transparent);
+ }
+ body:has(main .crumb) .hero .photo{
+  display:block;position:relative;z-index:0;width:100%;border:1px solid rgba(185,149,94,.32);
+  box-shadow:0 24px 65px rgba(23,35,29,.16),0 0 0 7px rgba(255,255,255,.42);
+  animation:remyTourImageArrival .9s cubic-bezier(.2,.72,.18,1) both;
+ }
+ body:has(main .crumb) .hero .photo:hover{filter:saturate(1.06) contrast(1.015)}
+ body:has(main .crumb) .media-gallery img{
+  border:1px solid rgba(185,149,94,.2);box-shadow:0 8px 24px rgba(23,35,29,.08);
+  transition:transform .75s cubic-bezier(.2,.72,.18,1),box-shadow .75s ease,filter .75s ease;
+ }
+ @media(hover:hover) and (pointer:fine){
+  body:has(main .crumb) .media-gallery img:hover{transform:translateY(-3px) scale(1.012);box-shadow:0 18px 34px rgba(23,35,29,.15);filter:saturate(1.07)}
+ }
+ @keyframes remyTourImageArrival{from{opacity:.45;transform:translateY(12px) scale(.992);filter:saturate(.8)}to{opacity:1;transform:none;filter:none}}
+}
+@media(max-width:650px){
+ body:has(main .crumb) .hero:has(.photo)::before{right:-24%;top:20%;width:82vw;opacity:.7}
+ body:has(main .crumb) .hero .photo{box-shadow:0 15px 34px rgba(23,35,29,.13),0 0 0 4px rgba(255,255,255,.38)}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(main .crumb) .hero .photo{animation:none!important}
+ body:has(main .crumb) .media-gallery img{transition:none!important}
+}
