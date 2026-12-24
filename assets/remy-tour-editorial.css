@@ -259,3 +259,39 @@ body:has(main .crumb) .booking-choice.private-choice .btn:hover{background:#f0d6
  }
 }
 
+/* Turn related experiences into a clear, browsable discovery grid. */
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] ul{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+ gap:10px;padding:0;margin:18px 0 22px;list-style:none;
+}
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] li{
+ min-width:0;margin:0;padding:0;
+}
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a{
+ position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:64px;height:100%;padding:14px 16px;
+ border:1px solid #dce3d9;border-radius:7px;background:#f7f8f3;
+ color:#24463f;font-size:12px;font-weight:700;line-height:1.55;text-decoration:none;
+ transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a::after{
+ content:"↗";flex:0 0 auto;color:#a98750;font-size:15px;font-weight:500;
+}
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a:hover,
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a:focus-visible{
+ border-color:#b9955e;background:#f1eee4;color:#123b3b;outline:2px solid transparent;
+ box-shadow:0 8px 22px #123b3b0d;
+}
+body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a:focus-visible{
+ outline:2px solid #a98750;outline-offset:3px;
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a:hover{transform:translateY(-2px)}
+}
+@media(max-width:560px){
+ body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] ul{grid-template-columns:1fr;gap:8px}
+ body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a{min-height:56px;padding:12px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(main .crumb) .content section[aria-labelledby="more-experiences"] nav[aria-label="Related tours"] a{transition:none}
+}
