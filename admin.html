@@ -485,7 +485,16 @@ async function loadGalleryAdmin(category){
 function renderGalleryAdmin(category){
  const grid=$('galleryAdminGrid-'+category);if(!grid)return;
  const items=remyGalleryItems[category]||[];
- grid.innerHTML=items.length?items.map((item,index)=>'<article class="remy-gallery-admin-card"><img loading="lazy" src="'+esc(item.url)+'" alt="'+(category==='review'?'Guest review':'Trip memory')+' photo '+(index+1)+'"><div><b>'+(category==='review'?'Guest review':'Trip memory')+' photo '+(index+1)+'</b><button class="mini" type="button" data-gallery-delete="'+esc(item.id)+'" aria-label="Remove '+(category==='review'?'guest review':'trip memory')+' photo '+(index+1)+'">Remove</button></div></article>').join(''):'<div class="empty">No '+(category==='review'?'reviews':'trip photos')+' yet. Upload the first item above.</div>';
+ grid.innerHTML=items.length?items.map((item,index)=>'<article class="remy-gallery-admin-card">'+(index===0?'<span class="gallery-cover-label">Cover photo</span>':'')+'<img loading="lazy" src="'+esc(item.url)+'" alt="'+(category==='review'?'Guest review':'Trip memory')+' photo '+(index+1)+'"><div><b>'+(category==='review'?'Guest review':'Trip memory')+' photo '+(index+1)+'</b><button class="mini" type="button" data-gallery-delete="'+esc(item.id)+'" aria-label="Remove '+(category==='review'?'guest review':'trip memory')+' photo '+(index+1)+'">Remove</button></div><div class="gallery-admin-order"><button class="mini" type="button" data-gallery-move="up" data-gallery-id="'+esc(item.id)+'" '+(index===0?'disabled':'')+' aria-label="Move photo earlier">↑</button><button class="mini" type="button" data-gallery-move="down" data-gallery-id="'+esc(item.id)+'" '+(index===items.length-1?'disabled':'')+' aria-label="Move photo later">↓</button><button class="mini" type="button" data-gallery-cover="'+esc(item.id)+'" '+(index===0?'disabled':'')+'>Set as cover</button></div></article>').join(''):'<div class="empty">No '+(category==='review'?'reviews':'trip photos')+' yet. Upload the first item above.</div>';
+ grid.querySelectorAll('[data-gallery-move],[data-gallery-cover]').forEach(button=>button.addEventListener('click',async()=>{
+  const id=button.dataset.galleryId||button.dataset.galleryCover,index=items.findIndex(item=>String(item.id)===String(id));
+  if(index<0)return;
+  const next=[...items],target=button.hasAttribute('data-gallery-cover')?0:index+(button.dataset.galleryMove==='up'?-1:1);
+  if(target<0||target>=next.length||target===index)return;
+  const [item]=next.splice(index,1);next.splice(target,0,item);button.disabled=true;
+  try{const result=await api('gallery/manage/order',{method:'PATCH',body:JSON.stringify({category,ids:next.map(entry=>entry.id)})});if(!result?.ok)throw Error('Gallery order could not be saved.');remyGalleryItems[category]=next;renderGalleryAdmin(category);toast('Gallery order saved. The first photo is now the cover.')}
+  catch(error){toast(error.message);renderGalleryAdmin(category)}
+ }));
  grid.querySelectorAll('[data-gallery-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=String(btn.dataset.galleryDelete),key=category+':'+id;
   if(deletingGalleryItems.has(key)||!confirm('Remove this item from the '+(category==='review'?'reviews':'trip memories')+' gallery?'))return;
