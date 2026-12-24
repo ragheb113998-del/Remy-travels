@@ -210,7 +210,7 @@
    const s=document.createElement('script');s.src='/tour-content.js?v=20261211-editorial';s.defer=true;s.onload=resolve;s.onerror=resolve;document.head.append(s);
   });
  }
- function editorialTextForHeading(pattern){
+ function editorialItemsForHeading(pattern){
   for(const panel of document.querySelectorAll('main .panel')){
    const heads=[...panel.querySelectorAll('h2,h3,h4')];
    for(const h of heads){
@@ -221,12 +221,13 @@
      else if(n.matches('p'))parts.push(n.textContent.trim());
      n=n.nextElementSibling;
     }
-    const value=parts.filter(Boolean).join(' ');
-    if(value&&!/contact us for confirmed|details are confirmed/i.test(value))return value;
+    const value=parts.filter(Boolean).filter(x=>!/contact us for confirmed|details are confirmed/i.test(x));
+    if(value.length)return value;
    }
   }
-  return '';
+  return [];
  }
+ function editorialTextForHeading(pattern){return editorialItemsForHeading(pattern).join(' ');}
  function buildTourEditorialGuide(tour){
   const old=document.getElementById('remy-tour-editorial-guide');if(old)old.remove();
   const main=document.querySelector('main');if(!main)return;
@@ -246,8 +247,10 @@
   }
   const placeGuide=highlights.map(item=>{const c=classifyHighlight(item);return item+' — '+c[0]+'. '+c[1]});
 
-  const included=editorialTextForHeading(/what is included|included in/i);
-  const excluded=editorialTextForHeading(/not included|excluded/i);
+  const includedItems=editorialItemsForHeading(/what is included|included in/i);
+  const excludedItems=editorialItemsForHeading(/not included|excluded/i);
+  const included=includedItems.join(' ');
+  const excluded=excludedItems.join(' ');
   const planning=editorialTextForHeading(/planning\b|itinerary\b/i);
   const price=String(tour.price||'On request'),duration=String(tour.duration||'To be confirmed');
   const why=({
@@ -287,8 +290,8 @@
   card('05 · PLACE-BY-PLACE GUIDE','What each highlight represents',placeGuide.length?placeGuide:['The named locations are confirmed in the booking itinerary.'],true);
   card('06 · ITINERARY & DURATION','How the experience is organised','Published duration: '+duration+'. '+(planning||'The exact pickup time, stop sequence, time at each location and return estimate are confirmed in writing for your date. Weather, sea state, permits, opening hours or provider operations may affect the final plan.'),true);
   card('07 · PRICE TRANSPARENCY','Price and final booking total','Published price: '+price+'. The final offer confirms the price basis (per person, vehicle, room or starting rate), availability, mandatory fees and the total for your group. No optional extra is assumed included unless listed in writing.');
-  card('08 · INCLUDED','What is included',included||'The public summary is shown in the experience overview. Every included service will be itemised in your written booking confirmation; no unlisted service is assumed.');
-  card('09 · EXCLUDED','What is not included',excluded||'Anything not expressly listed as included in your written booking confirmation is excluded. Optional activities, extra hours, personal purchases, tips, meals, entry fees or transport are not assumed covered.');
+  card('08 · INCLUDED','What is included',includedItems.length?includedItems:'The public summary is shown in the experience overview. Every included service will be itemised in your written booking confirmation; no unlisted service is assumed.');
+  card('09 · EXCLUDED','What is not included',excludedItems.length?excludedItems:'Anything not expressly listed as included in your written booking confirmation is excluded. Optional activities, extra hours, personal purchases, tips, meals, entry fees or transport are not assumed covered.');
   card('10 · BEFORE YOU BOOK','Your confirmation checklist',['Date, guest count and exact pickup point','Price basis and final total for your group','Stop-by-stop itinerary and expected return','Written inclusions, exclusions and optional extras','Activity suitability and access requirements','Payment, cancellation and weather-change terms'],true);
   guide.append(grid);
   const faqBox=make('section','tour-editorial-faq');faqBox.append(make('p','tour-editorial-kicker','CLEAR ANSWERS BEFORE YOU BOOK'),make('h3','','Frequently asked questions'));
