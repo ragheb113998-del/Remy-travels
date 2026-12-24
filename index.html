@@ -819,9 +819,9 @@ document.getElementById('bookingForm').onsubmit=e=>{
  e.preventDefault();
  const form=e.currentTarget,contact=form.querySelector('[name="contact"]');
  const value=String(contact.value||'').trim();
- const email=/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(value);
+ const email=/^[^\s@]+@[^\s@]+[.][^\s@]+$/.test(value);
  const digits=value.replace(/\D/g,'');
- const phone=/^\\+?[0-9().\s-]+$/.test(value)&&digits.length>=7&&digits.length<=15;
+ const phone=/^[+]?[0-9().\s-]+$/.test(value)&&digits.length>=7&&digits.length<=15;
  contact.value=value;
  contact.setCustomValidity(email||phone?'':'Please enter a valid email address or phone number with country code.');
  if(!email&&!phone){contact.reportValidity();contact.focus();return}
