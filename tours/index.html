@@ -38,7 +38,7 @@ footer{background:var(--deep);color:#d1d8d1;padding:34px 0 28px}.footer-top{disp
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"REMY TRAVELS destinations and curated tour packages","itemListElement":[{"@type":"ListItem","position":1,"name":"Cairo","url":"https://remytravels.com/?destination=cairo#tours"},{"@type":"ListItem","position":2,"name":"Sharm El Sheikh","url":"https://remytravels.com/?destination=sharm#tours"},{"@type":"ListItem","position":3,"name":"Dahab","url":"https://remytravels.com/?destination=dahab#tours"},{"@type":"ListItem","position":4,"name":"Hurghada","url":"https://remytravels.com/?destination=hurghada#tours"},{"@type":"ListItem","position":5,"name":"St. Catherine","url":"https://remytravels.com/?destination=st-catherine#tours"},{"@type":"ListItem","position":6,"name":"North Coast","url":"https://remytravels.com/?destination=north-coast#tours"},{"@type":"ListItem","position":7,"name":"Jordan","url":"https://remytravels.com/?destination=jordan#tours"},{"@type":"ListItem","position":8,"name":"Jerusalem","url":"https://remytravels.com/?destination=jerusalem#tours"},{"@type":"ListItem","position":9,"name":"Lebanon","url":"https://remytravels.com/?destination=lebanon#tours"},{"@type":"ListItem","position":10,"name":"Tour Packages","url":"https://remytravels.com/?destination=tour-packages#tours"}]}</script>
-</head>
+<link rel="stylesheet" href="/assets/remy-cinematic-motion.css?v=1"></head>
 <body>
 <div class="announcement"><div class="wrap"><span>Egypt · South Sinai · Selected international destinations</span><strong>Journeys, thoughtfully arranged</strong></div></div>
 <header class="site-header"><div class="wrap nav"><a href="/" aria-label="REMY TRAVELS home"><img class="logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS"></a><nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/#contact">Contact</a></nav></div></header>
@@ -81,5 +81,5 @@ document.getElementById('year').textContent=String(new Date().getFullYear());
 fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.settings?.destinations))render(d.settings.destinations)}).catch(()=>{});
 })();
 </script>
-</body>
+<script src="/assets/remy-cinematic-motion.js?v=1" defer></script></body>
 </html>
