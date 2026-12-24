@@ -687,7 +687,10 @@ export async function onRequest({ request, env }) {
     }
     headers.set("Content-Type",object.httpMetadata?.contentType||"application/octet-stream");
     headers.set("Accept-Ranges","bytes");
-    headers.set("Cache-Control","public, max-age=31536000, immutable");
+    // Versioned uploads carry immutable cache metadata; keep legacy or manually
+    // managed objects on a short TTL so replacing them is visible promptly.
+    const storedCacheControl=String(object.httpMetadata?.cacheControl||"").trim();
+    headers.set("Cache-Control",storedCacheControl&&/\\bimmutable\\b/i.test(storedCacheControl)?storedCacheControl:"public, max-age=86400");
     headers.set("X-Content-Type-Options","nosniff");
     return new Response(object.body,{status,headers});
   }
