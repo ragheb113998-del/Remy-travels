@@ -251,3 +251,8 @@
 .remy-gallery-lightbox img{background:#142b2b}
 .remy-gallery-close:focus-visible,.remy-gallery-prev:focus-visible,.remy-gallery-next:focus-visible{outline:3px solid #d5b77f;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.remy-gallery-tile img{transition:none!important}}
+
+/* Full-size lightbox fallback when an image cannot be loaded. */
+.remy-gallery-lightbox-fallback{display:none;max-width:min(100%,760px);padding:42px 30px;border:1px solid #c3a16d88;background:linear-gradient(145deg,#193a3a,#142331);color:#f1eadb;text-align:center;font:italic 20px/1.5 Georgia,serif}
+.remy-gallery-lightbox.has-image-error [data-gallery-large]{display:none}
+.remy-gallery-lightbox.has-image-error .remy-gallery-lightbox-fallback{display:block}
