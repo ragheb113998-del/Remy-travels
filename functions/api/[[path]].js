@@ -34,12 +34,14 @@ function cleanMediaLinks(data) {
     const raw = value.trim();
     // REMY uploads are stored as same-origin relative media paths; keep them relative.
     if (raw.startsWith("/api/media/")) {
-      if (raw.includes("\\\\")) return null;
       try {
+        const rawPath = raw.split(/[?#]/, 1)[0];
+        const decodedRawPath = decodeURIComponent(rawPath);
+        if (decodedRawPath.includes(String.fromCharCode(92)) || decodedRawPath.split("/").some(part => part === "." || part === "..")) return null;
         const url = new URL(raw, "https://remy.invalid");
         if (url.origin !== "https://remy.invalid" || !url.pathname.startsWith("/api/media/")) return null;
         const decoded = decodeURIComponent(url.pathname);
-        if (decoded.split("/").some(part => part === "." || part === "..") || decoded.includes("\\\\")) return null;
+        if (decoded.includes(String.fromCharCode(92)) || decoded.split("/").some(part => part === "." || part === "..")) return null;
         return url.pathname + url.search;
       } catch { return null; }
     }
