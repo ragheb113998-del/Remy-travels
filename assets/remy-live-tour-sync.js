@@ -111,6 +111,11 @@
   addGalleryStyles();
   const hero=document.querySelector('main .hero');
   const gallery=document.createElement('section');gallery.className='remy-gallery';gallery.setAttribute('aria-label',(tour.name||'Tour')+' photo gallery');
+  const galleryHeading=document.createElement('header');galleryHeading.className='remy-gallery-heading';
+  const galleryKicker=document.createElement('p');galleryKicker.className='remy-gallery-kicker';galleryKicker.textContent='THE JOURNEY IN PICTURES';
+  const galleryTitle=document.createElement('h2');galleryTitle.textContent='A closer look at the experience';
+  const galleryIntro=document.createElement('p');galleryIntro.textContent='Explore the scenery and moments captured across this REMY TRAVELS experience.';
+  galleryHeading.append(galleryKicker,galleryTitle,galleryIntro);gallery.append(galleryHeading);
   const viewerImages=images.slice(0,12);
   const galleryImages=viewerImages.slice(1);
   const dialog=document.createElement('dialog');dialog.className='remy-gallery-dialog';dialog.setAttribute('aria-label','Tour photo viewer');
