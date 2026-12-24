@@ -314,3 +314,8 @@
 .tour-editor-save-state.is-dirty{border-color:#e8d5ad;background:#fbf2df;color:#805d22}
 .tour-editor-save-state.is-dirty::before{background:#c28a32}
 @media(max-width:600px){.tour-editor-save-state{margin:8px 0 0;white-space:normal}}
+
+
+/* Experience catalogue media filters */
+.tour-result-count{margin-left:auto;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.tour-result-count{width:100%;margin:0}}
