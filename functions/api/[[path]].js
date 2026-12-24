@@ -698,7 +698,7 @@ export async function onRequest({ request, env }) {
         : env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery").first()
     ]);
     const items = rows.results || [];
-    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=0, must-revalidate"});
+    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
   }
   if (path === "site-settings/public" && method === "GET") {
     return getPublicSiteSettings({ env, json, prepareCmsStorage });
@@ -1022,7 +1022,7 @@ if (path === "tours/import" && method === "POST") {
   if (path === "hotels/see-breeze/media" && method === "GET") {
     await ensureHotelMediaTable(env.DB);
     const rows=await env.DB.prepare("SELECT id,media_url AS url,sort_order FROM hotel_media ORDER BY sort_order ASC,created_at DESC,id DESC").all();
-    return json({items:rows.results||[]},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
+    return json({items:rows.results||[]},200,{"Cache-Control":"public, max-age=0, must-revalidate"});
   }
   if (path === "hotels/see-breeze/media" && method === "POST") {
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
