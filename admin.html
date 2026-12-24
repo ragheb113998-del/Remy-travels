@@ -656,7 +656,7 @@ function renderMedia(){
   const card=button.closest('.media-library-card'),select=card?.querySelector('[data-attach-section]'),slug=select?.value;
   if(!slug){toast('Choose a destination or package section first.');select?.focus();return}
   const item=mediaItems.find(x=>x.url===button.dataset.attachSectionUrl&&x.type==='photo');
-  if(!item){toast('This unassigned photo is no longer available in this session.');return}
+  if(!item){toast('This photo is no longer available in the current media inventory.');return}
   const section=mediaDestinations.find(d=>d.slug===slug);
   if(!section){toast('Section not found. Refresh the media library and try again.');return}
   section.imageUrl=item.url;
