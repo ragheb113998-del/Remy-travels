@@ -325,3 +325,7 @@
 .destination-slug-tools input{min-width:0}
 [data-destination-slug-hint][data-state="valid"]{color:#4d9275}
 [data-destination-slug-hint][data-state="duplicate"],[data-destination-slug-hint][data-state="invalid"]{color:#d18a66}
+
+/* Destination-to-experience workflow */
+.destination-view-assigned{margin-top:10px;display:inline-flex;align-items:center;gap:7px;border-color:rgba(196,163,109,.35);color:var(--gold,#c4a36d)}
+.destination-view-assigned:hover{border-color:var(--gold,#c4a36d);background:rgba(196,163,109,.08)}
