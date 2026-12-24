@@ -55,6 +55,6 @@
    }
   }
  }
- fetch('/api/site-settings/public',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(data){var settings=data&&data.settings?data.settings:{};if(settings.nativeSinaiSceneEnabled!==false)mountNativeSinaiScene();if(data&&data.settings)configure(settings)}).catch(function(){mountNativeSinaiScene()});
+ (window.REMY_PUBLIC_SETTINGS_PROMISE||fetch('/api/site-settings/public',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})).then(function(data){var settings=data&&data.settings?data.settings:{};if(settings.nativeSinaiSceneEnabled!==false)mountNativeSinaiScene();if(data&&data.settings)configure(settings)}).catch(function(){mountNativeSinaiScene()});
  window.REMYImmersive={configure:configure};
 })();
