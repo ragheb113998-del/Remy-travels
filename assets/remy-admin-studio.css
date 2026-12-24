@@ -150,3 +150,8 @@
  .media-library-card{transition:none!important}
  .media-library-card:hover{transform:none}
 }
+
+/* Guided media assignment from destination and package editors */
+.media-target-notice{margin:0 0 14px;padding:13px 16px;border:1px solid #b7955e88;border-left:3px solid #d5b778;border-radius:9px;background:linear-gradient(110deg,#263d3b,#1b3034);color:#eadfc8;font-size:12px;line-height:1.65;box-shadow:0 8px 22px #07131d2b}
+.destination-editor-card [data-dest-browse-media]{margin:8px 0 0 7px;border-color:#9d8357;color:#e5d1a8}
+.destination-editor-card [data-dest-browse-media]:hover{background:#b7955e20;border-color:#d5b778}
