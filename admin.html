@@ -265,8 +265,8 @@ tbody tr:hover{background:#29434a!important}
 <div class="notice">English is the single active language for the public website and management studio. Existing legacy translation records are preserved in storage but are not selectable, editable or published through this control panel.</div>
 <div class="panel"><div class="formgrid"><div class="field"><label for="cmsPage">Page</label><select id="cmsPage"><option value="home">Homepage</option><option value="guides">Travel guides index</option><option value="guide-blue-hole-abu-galum">Blue Hole & Abu Galum guide</option><option value="guide-mount-sinai-from-dahab">Mount Sinai guide</option><option value="guide-sinai-canyon-safari">Sinai canyon guide</option></select></div><div class="field"><label>Active language</label><input value="English" readonly aria-readonly="true"><input id="cmsLanguage" type="hidden" value="en"></div></div><div id="cmsTranslationStatus" class="toolbar muted">Loading English page content…</div><div id="cmsEditorStatus" class="cms-editor-status" role="status" aria-live="polite"><span class="cms-editor-status-dot"></span><span>Loading page editor…</span></div></div>
 <div class="panel"><form id="pageContentForm"><div class="formgrid">
-<div class="field wide"><label for="cmsTitle">Page title / H1</label><input id="cmsTitle" maxlength="180" required></div>
-<div class="field wide"><label for="cmsDescription">SEO description (max 320 characters)</label><textarea id="cmsDescription" maxlength="320" rows="2" required></textarea></div>
+<div class="field wide"><label for="cmsTitle">Page title / H1 <span id="cmsTitleCount" class="cms-character-count">0 / 180 · search title guidance: around 50–60</span></label><input id="cmsTitle" maxlength="180" required></div>
+<div class="field wide"><label for="cmsDescription">SEO description <span id="cmsDescriptionCount" class="cms-character-count">0 / 320 · search snippet guidance: around 150–160</span></label><textarea id="cmsDescription" maxlength="320" rows="2" required></textarea></div>
 <div class="field wide"><label for="cmsIntro">Introduction / lead paragraph</label><textarea id="cmsIntro" maxlength="1200" rows="3" required></textarea></div>
 <div class="field wide"><label for="cmsBody">Main content (English)</label><textarea id="cmsBody" maxlength="12000" rows="12" placeholder="Write one paragraph per line. No HTML required."></textarea></div>
 <div class="field"><label for="cmsStatus">Publication</label><select id="cmsStatus"><option value="draft">Draft — private</option><option value="published">Published — public</option></select></div>
@@ -610,6 +610,10 @@ function loadPageEditor(){
  cmsLoadedPageKey=key;cmsSavedSnapshot=cmsSnapshot();updateCmsPreview();updateCmsEditorStatus();
 }
 function updateCmsPreview(){
+ const titleLength=$('cmsTitle').value.length,descriptionLength=$('cmsDescription').value.length;
+ const titleCount=$('cmsTitleCount'),descriptionCount=$('cmsDescriptionCount');
+ if(titleCount){titleCount.textContent=titleLength+' / 180 · '+(titleLength>=50&&titleLength<=60?'within typical search-title range':titleLength>60?'longer than typical search titles':'aim for around 50–60');titleCount.classList.toggle('is-guidance',titleLength<50||titleLength>60)}
+ if(descriptionCount){descriptionCount.textContent=descriptionLength+' / 320 · '+(descriptionLength>=150&&descriptionLength<=160?'within typical search-snippet range':descriptionLength>160?'longer than typical search snippets':'aim for around 150–160');descriptionCount.classList.toggle('is-guidance',descriptionLength<150||descriptionLength>160)}
  $('cmsPreview').dir='ltr';$('cmsPreview').lang='en';
  $('cmsPreviewTitle').textContent=$('cmsTitle').value||'Page title preview';
  $('cmsPreviewIntro').textContent=$('cmsIntro').value||'Your introduction will appear here.';
