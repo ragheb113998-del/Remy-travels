@@ -1,0 +1,139 @@
+/* REMY TRAVELS — editorial system for experience category directories.
+   Scoped to pages explicitly marked as category; catalogue data and booking flows stay untouched. */
+html:has(meta[name="remy-page-type"][content="category"]) body{
+  --category-ink:#173532;--category-deep:#0d302f;--category-paper:#f5f1e8;
+  --category-white:#fffdf8;--category-gold:#d5b778;--category-muted:#68766f;
+  background:var(--category-paper);color:var(--category-ink)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .top{
+  background:var(--category-deep);color:#e1e5dc;letter-spacing:.19em
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .nav{
+  background:rgba(245,241,232,.95);border-color:rgba(23,53,50,.12);
+  backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(16,49,45,.045)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .navlinks a{
+  transition:color .2s ease
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .navlinks a:hover{
+  color:#987744
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(66px,8vw,112px) 0 clamp(56px,7vw,86px);
+  color:#f8f4e9;background:linear-gradient(118deg,#0d302f 0%,#164542 58%,#1b4d49 100%)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .hero:after{
+  content:"";position:absolute;z-index:-1;width:clamp(260px,42vw,610px);aspect-ratio:1;
+  right:-8%;top:-48%;border:1px solid rgba(213,183,120,.25);border-radius:50%;
+  box-shadow:0 0 0 34px rgba(213,183,120,.045),0 0 0 78px rgba(213,183,120,.025);
+  pointer-events:none
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .hero .wrap{position:relative;z-index:1}
+html:has(meta[name="remy-page-type"][content="category"]) body .kicker{
+  color:var(--category-gold);font-size:9px;letter-spacing:.23em
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .hero h1{
+  max-width:900px;margin:18px 0 20px;color:#fffaf0;
+  font:500 clamp(42px,6.3vw,82px)/1.02 'Playfair Display',Georgia,serif;
+  letter-spacing:-.045em;text-wrap:balance
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .hero p{
+  max-width:660px;color:#d0ddd4;font-size:14px;line-height:1.9
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .back{
+  display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:11px 15px;
+  border:1px solid rgba(232,218,187,.35);border-radius:3px;color:#f0dfbb;
+  font-size:9px;letter-spacing:.13em;transition:background .2s,border-color .2s
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .back:hover{
+  background:rgba(255,255,255,.08);border-color:var(--category-gold)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover,
+html:has(meta[name="remy-page-type"][content="category"]) body .sea-guide,
+html:has(meta[name="remy-page-type"][content="category"]) body .stay-guide{
+  background:#f8f5ed;border-color:rgba(23,53,50,.12)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover h2,
+html:has(meta[name="remy-page-type"][content="category"]) body .guide-copy h2,
+html:has(meta[name="remy-page-type"][content="category"]) body .stay-guide h2{
+  color:var(--category-ink);text-wrap:balance
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover p,
+html:has(meta[name="remy-page-type"][content="category"]) body .guide-copy p,
+html:has(meta[name="remy-page-type"][content="category"]) body .guide-copy li,
+html:has(meta[name="remy-page-type"][content="category"]) body .stay-guide p{
+  color:#65736c;line-height:1.9
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover-links{
+  gap:9px;margin:20px 0
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover-links a,
+html:has(meta[name="remy-page-type"][content="category"]) body .related-guides a,
+html:has(meta[name="remy-page-type"][content="category"]) body .guide-copy a{
+  display:inline-flex;color:#80643a;text-decoration:none;
+  text-underline-offset:4px;transition:color .2s,border-color .2s
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover-links a{
+  padding:8px 12px;border:1px solid #ddd5c5;border-radius:3px;background:#fffdf8
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .discover-links a:hover,
+html:has(meta[name="remy-page-type"][content="category"]) body .related-guides a:hover,
+html:has(meta[name="remy-page-type"][content="category"]) body .guide-copy a:hover{
+  color:#173532;text-decoration:underline;text-decoration-color:var(--category-gold)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .content{
+  background:linear-gradient(180deg,#f1ede3 0%,#f5f1e8 100%)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .count{
+  color:#8a744f;font-weight:700;letter-spacing:.17em
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .cards{gap:24px}
+html:has(meta[name="remy-page-type"][content="category"]) body .card{
+  overflow:hidden;border:1px solid rgba(23,53,50,.12);border-radius:5px;
+  background:var(--category-white);box-shadow:0 12px 36px rgba(16,49,45,.055);
+  transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .card:hover{
+  transform:translateY(-4px);border-color:rgba(185,154,98,.55);
+  box-shadow:0 20px 48px rgba(16,49,45,.1)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .card>img{
+  aspect-ratio:1.85;transition:transform .8s cubic-bezier(.2,.72,.18,1)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .card:hover>img{transform:scale(1.035)}
+html:has(meta[name="remy-page-type"][content="category"]) body .body{padding:clamp(20px,2.8vw,30px)}
+html:has(meta[name="remy-page-type"][content="category"]) body .meta{color:#987744;letter-spacing:.17em}
+html:has(meta[name="remy-page-type"][content="category"]) body .card h2{
+  color:var(--category-ink);font-size:clamp(24px,2.6vw,31px);text-wrap:balance
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .card p{color:#68766f;line-height:1.85}
+html:has(meta[name="remy-page-type"][content="category"]) body .foot{border-color:#e5dfd2}
+html:has(meta[name="remy-page-type"][content="category"]) body .price{color:var(--category-ink)}
+html:has(meta[name="remy-page-type"][content="category"]) body .details{
+  border-radius:3px;background:var(--category-ink);transition:background .2s,color .2s
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .details:hover{
+  background:var(--category-gold);color:var(--category-ink)
+}
+html:has(meta[name="remy-page-type"][content="category"]) body .empty{
+  border:1px dashed #c9d2c8;border-radius:4px;background:#fffdf8;color:#68766f
+}
+html:has(meta[name="remy-page-type"][content="category"]) body footer{
+  background:#0d302f;color:#d5ded5
+}
+@media(max-width:700px){
+  html:has(meta[name="remy-page-type"][content="category"]) body .hero{padding:55px 0 43px}
+  html:has(meta[name="remy-page-type"][content="category"]) body .hero h1{font-size:clamp(39px,10vw,56px)}
+  html:has(meta[name="remy-page-type"][content="category"]) body .discover,
+  html:has(meta[name="remy-page-type"][content="category"]) body .sea-guide{padding:34px 0}
+  html:has(meta[name="remy-page-type"][content="category"]) body .cards{gap:16px}
+  html:has(meta[name="remy-page-type"][content="category"]) body .body{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  html:has(meta[name="remy-page-type"][content="category"]) body *,
+  html:has(meta[name="remy-page-type"][content="category"]) body *:before,
+  html:has(meta[name="remy-page-type"][content="category"]) body *:after{
+    transition:none!important;animation:none!important;scroll-behavior:auto!important
+  }
+}
