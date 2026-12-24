@@ -385,3 +385,7 @@ body:has(main .crumb) .remy-booking-confirmation-note p{
   white-space:normal;
   overflow-wrap:anywhere;
 }
+
+
+/* Prevent decorative shadows or reveal layers from widening the tour page. */
+.hero{overflow-x:clip}
