@@ -160,8 +160,19 @@
    if(!id)return;const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
   }else if(vimeoHost){
    const id=url.pathname.split('/').filter(Boolean).pop();if(!/^\d+$/.test(id||''))return;const iframe=document.createElement('iframe');iframe.src='https://player.vimeo.com/video/'+id;iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='autoplay; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
-  }else if(url.pathname.startsWith('/api/media/')||/\.(mp4|webm|mov)(\?|$)/i.test(url.href)){
-   const video=document.createElement('video');video.src=url.href;video.controls=true;video.playsInline=true;video.preload='metadata';video.style.cssText='width:100%;height:100%;object-fit:contain';if(images[0])video.poster=optimizedImage(images[0],1100);frame.append(video);
+  }else if(url.pathname.startsWith('/api/media/')||/\\.(mp4|webm|mov)(\\?|$)/i.test(url.href)){
+   const poster=images[0]?optimizedImage(images[0],1100):'';
+   const launch=document.createElement('button');launch.type='button';launch.className='remy-video-poster';launch.setAttribute('aria-label','Play '+(tour.name||'tour')+' video');
+   if(poster)launch.style.backgroundImage='linear-gradient(180deg,transparent 38%,rgba(8,17,15,.48)),url("'+poster.replace(/["\\\\]/g,'')+'")';
+   const play=document.createElement('span');play.className='remy-video-play';play.setAttribute('aria-hidden','true');play.textContent='▶';
+   const label=document.createElement('span');label.className='remy-video-play-label';label.textContent='PLAY FILM';
+   launch.append(play,label);
+   launch.addEventListener('click',()=>{
+    const video=document.createElement('video');video.src=url.href;video.controls=true;video.playsInline=true;video.preload='metadata';if(poster)video.poster=poster;
+    video.style.cssText='width:100%;height:100%;object-fit:contain';frame.replaceChildren(video);
+    const attempt=video.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{video.controls=true});
+   },{once:true});
+   frame.append(launch);
   }else{
    const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Watch the experience video ↗';link.style.cssText='display:grid;place-items:center;width:100%;height:100%;color:#f5ead7;text-decoration:none;font:600 14px Arial,sans-serif';frame.append(link);
   }
