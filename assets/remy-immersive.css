@@ -18,3 +18,15 @@
 .remy-immersive-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:760px){.remy-immersive-layer.remy-spline-layer{opacity:.42}.remy-immersive-layer.remy-unicorn-layer{display:none}.remy-immersive-accent{right:14px;bottom:18px}.remy-immersive-accent canvas,.remy-immersive-accent dotlottie-wc{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){.remy-immersive-layer{display:none!important}.remy-immersive-accent{display:none!important}}
+
+/* Native Sinai art layer keeps the hero cinematic before external scenes are configured. */
+.hero-reimagined .hero-visual{isolation:isolate}
+.remy-sinai-art{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:.72;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent 12%,rgba(0,0,0,.18) 42%,#000 72%)}
+.remy-sinai-art .remy-sun{transform-origin:1100px 245px;animation:remySunBreath 9s ease-in-out infinite}
+.remy-sinai-art .remy-ridge{animation:remyRidgeDrift 28s ease-in-out infinite alternate}
+.remy-sinai-art .remy-water{animation:remyWaterDrift 18s ease-in-out infinite alternate}
+@keyframes remySunBreath{0%,100%{opacity:.62;transform:scale(.98)}50%{opacity:.95;transform:scale(1.035)}}
+@keyframes remyRidgeDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-10px,3px,0)}}
+@keyframes remyWaterDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-5px,0)}}
+@media(max-width:760px){.remy-sinai-art{opacity:.38;mask-image:linear-gradient(90deg,transparent 0%,#000 78%)}}
+@media(prefers-reduced-motion:reduce){.remy-sinai-art .remy-sun,.remy-sinai-art .remy-ridge,.remy-sinai-art .remy-water{animation:none!important}}
