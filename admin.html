@@ -646,7 +646,7 @@ async function loadMedia(){
   add('photo',settings.homeHeroImageUrl,'Homepage hero');
   add('video',settings.homeVideoUrl,'Homepage featured video');
   (galleryData?.items||[]).forEach((item,index)=>add('photo',item.url,item.category==='review'?'Guest Reviews gallery':'Trips With Our Guests gallery',index));
-  (hotelData?.items||[]).forEach((item,index)=>{add('photo',item.url,'See Breeze hotel gallery',index);inventory[inventory.length-1].hotelMediaId=item.id;});
+  (hotelData?.items||[]).forEach((item,index)=>{const before=inventory.length;add('photo',item.url,'See Breeze hotel gallery',index);if(inventory.length>before)inventory[inventory.length-1].hotelMediaId=item.id;});
   const referencedKeys=new Set(inventory.map(mediaAssetIdentity));
   const seen=new Set();
   mediaItems=[...inventory,...pendingUploads.filter(item=>!referencedKeys.has(mediaAssetIdentity(item)))].filter(item=>{const key=mediaAssetIdentity(item)+'|'+item.source;if(seen.has(key))return false;seen.add(key);return true});
