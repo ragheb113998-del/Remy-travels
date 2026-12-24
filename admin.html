@@ -395,16 +395,32 @@ $('seeBreezeUpload')?.addEventListener('click',async()=>{
  }finally{input.value='';btn.disabled=false}
  });
 const remyGalleryItems={review:[],memory:[]};
+const deletingGalleryItems=new Set();
 async function loadGalleryAdmin(category){
  const grid=$('galleryAdminGrid-'+category);if(!grid)return;
- try{const d=await api('gallery/manage?category='+category);remyGalleryItems[category]=d.items||[];renderGalleryAdmin(category)}
+ grid.setAttribute('aria-live','polite');grid.setAttribute('aria-busy','true');
+ grid.textContent='Loading '+(category==='review'?'guest review':'trip memory')+' photos…';
+ try{const d=await api('gallery/manage?category='+encodeURIComponent(category));remyGalleryItems[category]=d.items||[];renderGalleryAdmin(category)}
  catch(e){grid.textContent='Could not load gallery: '+e.message}
+ finally{grid.setAttribute('aria-busy','false')}
 }
 function renderGalleryAdmin(category){
  const grid=$('galleryAdminGrid-'+category);if(!grid)return;
  const items=remyGalleryItems[category]||[];
- grid.innerHTML=items.length?items.map((item,index)=>'<article class="remy-gallery-admin-card"><img loading="lazy" src="'+esc(item.url)+'" alt="'+(category==='review'?'Guest review':'Trip memory')+' '+(index+1)+'"><div><b>'+(category==='review'?'Guest review':'Trip memory')+' '+(index+1)+'</b><button class="mini" type="button" data-gallery-delete="'+esc(item.id)+'" aria-label="Remove '+(category==='review'?'guest review photo ':'trip memory photo ')+(index+1)+'">Remove</button></div></article>').join(''):'<div class="empty">No '+(category==='review'?'reviews':'trip photos')+' yet. Upload the first item above.</div>';
- grid.querySelectorAll('[data-gallery-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Remove this item from the '+(category==='review'?'reviews':'trip memories')+' gallery?'))return;btn.disabled=true;try{await api('gallery/manage/'+encodeURIComponent(btn.dataset.galleryDelete),{method:'DELETE'});remyGalleryItems[category]=items.filter(x=>String(x.id)!==btn.dataset.galleryDelete);renderGalleryAdmin(category);toast('Removed from gallery. The stored media file was kept safely.')}catch(e){toast(e.message);btn.disabled=false}}));
+ grid.innerHTML=items.length?items.map((item,index)=>'<article class="remy-gallery-admin-card"><img loading="lazy" src="'+esc(item.url)+'" alt="'+(category==='review'?'Guest review':'Trip memory')+' photo '+(index+1)+'"><div><b>'+(category==='review'?'Guest review':'Trip memory')+' photo '+(index+1)+'</b><button class="mini" type="button" data-gallery-delete="'+esc(item.id)+'" aria-label="Remove '+(category==='review'?'guest review':'trip memory')+' photo '+(index+1)+'">Remove</button></div></article>').join(''):'<div class="empty">No '+(category==='review'?'reviews':'trip photos')+' yet. Upload the first item above.</div>';
+ grid.querySelectorAll('[data-gallery-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=String(btn.dataset.galleryDelete),key=category+':'+id;
+  if(deletingGalleryItems.has(key)||!confirm('Remove this item from the '+(category==='review'?'reviews':'trip memories')+' gallery?'))return;
+  deletingGalleryItems.add(key);btn.disabled=true;
+  try{
+   await api('gallery/manage/'+encodeURIComponent(id),{method:'DELETE'});
+   remyGalleryItems[category]=(remyGalleryItems[category]||[]).filter(x=>String(x.id)!==id);
+   renderGalleryAdmin(category);
+   await loadGalleryAdmin(category);
+   toast('Removed from gallery. The stored media file was kept safely.');
+  }catch(e){toast(e.message);btn.disabled=false}
+  finally{deletingGalleryItems.delete(key)}
+ }));
 }
 async function uploadGalleryCategory(category){
  const input=$('galleryFiles-'+category),files=Array.from(input.files||[]),btn=$('galleryUploadBtn-'+category),status=$('galleryUploadStatus-'+category);
@@ -413,17 +429,17 @@ async function uploadGalleryCategory(category){
  const invalid=files.filter(file=>!supported.has(file.type)||file.size<16||file.size>25*1024*1024);
  if(files.length>12){status.textContent='Choose no more than 12 photos per upload batch.';input.value='';return}
  if(invalid.length){status.textContent='Unsupported or oversized file(s): '+invalid.map(file=>file.name).join(', ')+'. Use JPG, PNG, WebP, AVIF or GIF up to 25 MB each.';input.value='';return}
- btn.disabled=true;let added=0,failed=[];
+ btn.disabled=true;status.setAttribute('aria-live','polite');status.setAttribute('role','status');let added=0,failed=[];
  try{
   for(let i=0;i<files.length;i++){
    const file=files[i];status.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
    try{
     const uploaded=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});
     if(uploaded.resource_type!=='image'||!uploaded.url)throw Error('Invalid media response');
-    if(typeof uploaded.url!=='string'||uploaded.url.includes('\\\\'))throw Error('Invalid REMY media URL');
+    if(typeof uploaded.url!=='string'||uploaded.url.includes('\\'))throw Error('Invalid REMY media URL');
     const u=new URL(uploaded.url,location.origin);
     if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/')||u.pathname.includes('..')||u.pathname.includes(String.fromCharCode(92)))throw Error('Invalid REMY media URL');
-    const linked=await api('gallery/manage',{method:'POST',body:JSON.stringify({url:u.pathname,category})});
+    const linked=await api('gallery/manage',{method:'POST',body:JSON.stringify({url:u.pathname+u.search,category})});
     if(!linked?.ok||!linked.id)throw Error('The image was uploaded but could not be linked to this gallery.');
     added++;
    }catch(e){failed.push(file.name+' ('+e.message+')')}
