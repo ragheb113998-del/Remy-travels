@@ -160,7 +160,7 @@
    if(!id)return;const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
   }else if(vimeoHost){
    const id=url.pathname.split('/').filter(Boolean).pop();if(!/^\d+$/.test(id||''))return;const iframe=document.createElement('iframe');iframe.src='https://player.vimeo.com/video/'+id;iframe.title=(tour.name||'REMY TRAVELS')+' video';iframe.loading='lazy';iframe.allow='autoplay; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.style.cssText='width:100%;height:100%;border:0;position:absolute;inset:0';frame.append(iframe);
-  }else if(url.pathname.startsWith('/api/media/')||/\\.(mp4|webm|mov)(\\?|$)/i.test(url.href)){
+  }else if(url.pathname.startsWith('/api/media/')||/\.(mp4|webm|mov)(\?|$)/i.test(url.href)){
    const poster=images[0]?optimizedImage(images[0],1100):'';
    const launch=document.createElement('button');launch.type='button';launch.className='remy-video-poster';launch.setAttribute('aria-label','Play '+(tour.name||'tour')+' video');
    if(poster)launch.style.backgroundImage='linear-gradient(180deg,transparent 38%,rgba(8,17,15,.48)),url("'+poster.replace(/["\\\\]/g,'')+'")';
