@@ -9,7 +9,7 @@
   if(typeof value!=='string'||!value.trim())return '';
   try{var u=new URL(value.trim(),location.origin);if(u.protocol!=='https:'&&u.origin!==location.origin)return '';if(extension&&!extension.test(u.pathname))return '';if(hosts&&u.origin!==location.origin&&hosts.indexOf(u.hostname)===-1)return '';return u.href}catch(e){return ''}
  }
- function script(src,id){return new Promise(function(resolve,reject){var existing=document.getElementById(id);if(existing){if(existing.dataset.loaded==='true')return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}var s=document.createElement('script');s.id=id;s.src=src;s.async=true;s.onload=function(){s.dataset.loaded='true';resolve()};s.onerror=reject;document.head.appendChild(s)})}
+ function script(src,id,type){return new Promise(function(resolve,reject){var existing=document.getElementById(id);if(existing){if(existing.dataset.loaded==='true')return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}var s=document.createElement('script');s.id=id;s.src=src;s.async=true;if(type==='module')s.type='module';s.onload=function(){s.dataset.loaded='true';resolve()};s.onerror=reject;document.head.appendChild(s)})}
  function observe(el,fn){if(!el)return;if(!('IntersectionObserver'in window)){fn();return}var io=new IntersectionObserver(function(entries){if(entries.some(function(e){return e.isIntersecting})){io.disconnect();fn()}},{rootMargin:'180px'});io.observe(el)}
  function makeLayer(hero,cls){var el=document.createElement('div');el.className='remy-immersive-layer '+cls;el.setAttribute('aria-hidden','true');hero.prepend(el);return el}
  function configure(settings){
@@ -22,7 +22,7 @@
   if((spline||unicorn)&&!mobile){
    if(spline){
     var splineLayer=makeLayer(hero,'remy-spline-layer');
-    observe(hero,function(){if(loaded.spline)return;loaded.spline=true;script('https://cdn.spline.design/@splinetool/viewer/build/spline-viewer.js','remy-spline-viewer-sdk').then(function(){var viewer=document.createElement('spline-viewer');viewer.setAttribute('url',spline);viewer.setAttribute('loading','lazy');viewer.setAttribute('events-target','global');viewer.style.cssText='width:100%;height:100%;display:block';splineLayer.appendChild(viewer);splineLayer.classList.add('is-ready')}).catch(function(){splineLayer.remove()})});
+    observe(hero,function(){if(loaded.spline)return;loaded.spline=true;script('https://cdn.spline.design/@splinetool/viewer/build/spline-viewer.js','remy-spline-viewer-sdk','module').then(function(){var viewer=document.createElement('spline-viewer');viewer.setAttribute('url',spline);viewer.setAttribute('loading','lazy');viewer.setAttribute('events-target','global');viewer.style.cssText='width:100%;height:100%;display:block';splineLayer.appendChild(viewer);splineLayer.classList.add('is-ready')}).catch(function(){splineLayer.remove()})});
    }
    if(unicorn){
     var unicornLayer=makeLayer(hero,'remy-unicorn-layer');
@@ -37,7 +37,7 @@
     observe(accent,function(){if(loaded.rive)return;loaded.rive=true;script('https://unpkg.com/@rive-app/webgl2@2.40.1','remy-rive-sdk').then(function(){if(!window.rive||!window.rive.Rive)throw Error('Rive runtime unavailable');var instance=new window.rive.Rive({src:rive,canvas:canvas,autoplay:true,autoBind:true,onLoad:function(){instance.resizeDrawingSurfaceToCanvas()}});window.addEventListener('resize',function(){instance.resizeDrawingSurfaceToCanvas()},{passive:true})}).catch(function(){canvas.remove()})});
    }
    if(lottie){
-    observe(accent,function(){if(loaded.lottie)return;loaded.lottie=true;script('https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.1/dist/dotlottie-wc.js','remy-dotlottie-sdk').then(function(){var player=document.createElement('dotlottie-wc');player.setAttribute('src',lottie);player.setAttribute('autoplay','');player.setAttribute('loop','');player.setAttribute('mode','forward');accent.appendChild(player)}).catch(function(){})});
+    observe(accent,function(){if(loaded.lottie)return;loaded.lottie=true;script('https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.1/dist/dotlottie-wc.js','remy-dotlottie-sdk','module').then(function(){var player=document.createElement('dotlottie-wc');player.setAttribute('src',lottie);player.setAttribute('autoplay','');player.setAttribute('loop','');player.setAttribute('mode','forward');accent.appendChild(player)}).catch(function(){})});
    }
   }
  }
