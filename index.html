@@ -252,6 +252,33 @@ footer{background:#101914}
 @media(max-width:700px){.tour-mode-switch,.private-intro{align-items:stretch;flex-direction:column;padding:18px}.tour-mode-switch .btn{width:100%}.private-quote-note{white-space:normal}.private-tours-section .sectionhead{align-items:flex-start}.private-price{font-size:17px!important}}
 
 .category-hub{background:#ebe7dd}.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.category-tile{position:relative;min-height:350px;overflow:hidden;background:#24251f;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;isolation:isolate}.category-tile:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#111612ed 0%,#11161260 58%,#11161208 100%);z-index:-1}.category-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .7s}.category-tile:hover img{transform:scale(1.06)}.category-number{font-size:9px;letter-spacing:.18em;color:#d8bd88;font-weight:700}.category-name{font:500 clamp(24px,2.2vw,32px)/1.12 var(--serif);margin:12px 0 8px}.category-desc{font-size:12px;line-height:1.65;color:#e4e1d8;max-width:310px}.category-open{margin-top:17px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#d8bd88;font-weight:700}.category-tile:hover .category-open{color:#fff}@media(max-width:900px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.category-grid{grid-template-columns:1fr;gap:15px}.category-tile{min-height:285px;padding:22px}}
+
+/* REMY destination bento layout — visual implementation of the approved concept */
+.category-hub{position:relative;overflow:hidden;background:#e8e2d5}
+.category-hub:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#b7955e88,transparent)}
+.category-hub .sectionhead{position:relative;z-index:1;margin-bottom:42px}
+.category-hub .sectionhead h2{max-width:700px}
+.category-hub .sectionhead p{max-width:390px}
+.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(190px,19vw,250px);gap:14px}
+.category-grid .destination-card{padding:clamp(18px,2.1vw,30px);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 34px rgba(24,31,25,.08);transition:transform .35s,box-shadow .35s,border-color .35s}
+.category-grid .destination-card:first-child{grid-row:span 2}
+.category-grid .destination-card:nth-child(10){grid-column:span 2;background:linear-gradient(112deg,#17251e 0%,#263d32 58%,#806747 100%);border-color:#b7955e}
+.category-grid .destination-card:nth-child(10):before{content:"";position:absolute;inset:0 0 0 auto;width:48%;background:radial-gradient(ellipse at 75% 45%,rgba(220,190,137,.28),transparent 58%),linear-gradient(135deg,transparent 35%,rgba(255,255,255,.06));z-index:-1;pointer-events:none}
+.category-grid .destination-card:nth-child(10):after{background:linear-gradient(90deg,rgba(12,19,15,.08),rgba(12,19,15,.28))}
+.category-grid .destination-card:hover{transform:translateY(-4px);box-shadow:0 22px 42px rgba(24,31,25,.16);border-color:rgba(195,161,106,.8)}
+.category-grid .destination-title{font-size:clamp(24px,2.5vw,36px);text-shadow:0 2px 18px rgba(0,0,0,.2)}
+.category-grid .destination-desc{max-width:420px}
+.category-grid .destination-cta{transition:letter-spacing .25s}
+.category-grid .destination-card:hover .destination-cta{letter-spacing:.18em}
+@media(max-width:700px){
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:190px;gap:10px}
+ .category-grid .destination-card:first-child{grid-row:span 1;grid-column:span 2}
+ .category-grid .destination-card:nth-child(10){grid-column:span 2;min-height:180px}
+ .category-grid .destination-card{padding:16px}
+ .category-grid .destination-title{font-size:23px}
+ .category-grid .destination-desc{font-size:11px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){.category-grid .destination-card,.category-grid .destination-card img{transition:none!important}}
 </style><link rel="stylesheet" href="/assets/remy-identity.css?v=20261211-relaunch"><link rel="stylesheet" href="/assets/remy-luxury-sinai.css?v=5"><link rel="stylesheet" href="/assets/remy-tour-discovery.css?v=1"><link rel="stylesheet" href="/assets/remy-reference-inspired.css?v=1"><link rel="stylesheet" href="/assets/remy-mobile-instagram-fixes.css?v=20261211-2">
 <script defer src="/assets/remy-currency.js?v=2"></script>
 <link rel="stylesheet" href="/assets/remy-responsive-layout-fix.css?v=20261212-1">
