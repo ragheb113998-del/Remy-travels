@@ -200,3 +200,12 @@
 .cms-content-metrics{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:8px;color:#9caa9f;font-size:10px;line-height:1.5}
 .cms-content-metrics span{display:inline-flex;align-items:center;gap:5px}
 .cms-content-metrics span+span:before{content:"";width:3px;height:3px;border-radius:50%;background:#b99a63;display:inline-block;margin-right:3px}
+
+/* CMS Google-style search result preview */
+.cms-search-preview-panel{margin-top:16px}
+.cms-search-result{max-width:680px;padding:18px 4px 12px;font-family:Arial,sans-serif}
+.cms-search-domain{display:flex;align-items:center;gap:8px;color:#202124;font-size:13px;line-height:20px}
+.cms-search-favicon{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border:1px solid #d5c7a9;border-radius:50%;background:#173b38;color:#e5c98f;font-family:Georgia,serif;font-size:15px}
+.cms-search-url{color:#5f6368}
+.cms-search-title{margin-top:5px;color:#1a0dab;font-size:20px;line-height:1.35;font-weight:400;overflow-wrap:anywhere}
+.cms-search-description{margin-top:5px;color:#4d5156;font-size:14px;line-height:1.58;overflow-wrap:anywhere}
