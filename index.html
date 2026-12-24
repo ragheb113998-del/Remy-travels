@@ -619,6 +619,18 @@ function getTourRegion(t){
  if(/airport|hotel|chalet|transfer|private custom/.test(hay))return 'services';
  return 'dahab';
 }
+function handleTourCardImageError(img){
+ const button=img?.closest('[data-gallery-open]');
+ const card=img?.closest('.card');
+ img?.remove();
+ if(card&&!card.querySelector('.tour-thumb[data-gallery-src]')&&button){
+  button.removeAttribute('data-gallery-open');
+  button.disabled=true;
+  button.setAttribute('aria-label',lang==='ar'?'معاينة الصورة غير متاحة':'Photo preview unavailable');
+  const hint=button.querySelector('.photo-open-hint');
+  if(hint)hint.hidden=true;
+ }
+}
 function renderTourCard(t,privateMode=false){
  const gallery=Array.isArray(t[12])&&t[12].length?t[12]:[t[2]];
  const galleryButtons=gallery.map((src,index)=>'<button type="button" class="tour-thumb" data-gallery-src="'+escAttr(src)+'" data-gallery-index="'+index+'" aria-label="'+escAttr((lang==='ar'?'عرض الصورة ':'View photo ')+(index+1))+'"><img src="'+escAttr(optimizeTourImage(src,220))+'" alt="" loading="lazy" decoding="async" width="220" height="150"></button>').join('');
@@ -632,7 +644,7 @@ function renderTourCard(t,privateMode=false){
   : '<div class="price">'+escAttr(t[8])+' <small>/ '+(lang==='ar'?'للفرد':lang==='fr'?'par personne':lang==='de'?'pro Person':lang==='ru'?'за человека':'per person')+'</small></div>';
  return '<article class="card" data-tour-slug="'+escAttr(t[0])+'">'+
   '<button type="button" class="photo photo-viewer-trigger" data-gallery-open aria-label="'+escAttr(lang==='ar'?'افتح معرض صور ':'Open photo gallery for ')+escAttr(t[titleIndex[lang]])+'">'+
-   '<img src="'+escAttr(optimizeTourImage(t[2],900))+'" onerror="this.remove()" alt="'+escAttr(t[titleIndex[lang]])+'" loading="lazy" decoding="async" width="900" height="560">'+
+   '<img src="'+escAttr(optimizeTourImage(t[2],900))+'" onerror="handleTourCardImageError(this)" alt="'+escAttr(t[titleIndex[lang]])+'" loading="lazy" decoding="async" width="900" height="560">'+
    '<span class="tag">'+escAttr(t[1])+'</span>'+
    (isReferencePhotoUrl(t[2])?'<span class="photo-reference">'+(lang==='ar'?'صورة مرجعية':'REFERENCE PHOTO')+'</span>':'')+
    '<span class="photo-open-hint">'+(lang==='ar'?'استعرض الصور':'VIEW PHOTOS')+' · '+gallery.length+'</span>'+
@@ -897,8 +909,9 @@ document.getElementById('bookingForm').onsubmit=e=>{
  overlay.innerHTML='<div class="remy-gallery-shell"><header class="remy-gallery-head"><div class="remy-gallery-counter" aria-live="polite"></div><div class="remy-gallery-tools"><button type="button" data-gallery-grid-toggle>▦ <span>All photos</span></button><button type="button" class="remy-gallery-close" aria-label="Close gallery">×</button></div></header><div class="remy-gallery-stage"><button type="button" class="remy-gallery-arrow prev" aria-label="Previous photo">‹</button><img class="remy-gallery-main" alt=""><button type="button" class="remy-gallery-arrow next" aria-label="Next photo">›</button></div><div class="remy-gallery-grid" hidden></div><div class="remy-gallery-strip" aria-label="Photo thumbnails"></div></div>';
  document.body.appendChild(overlay);
  const main=overlay.querySelector('.remy-gallery-main'),counter=overlay.querySelector('.remy-gallery-counter'),grid=overlay.querySelector('.remy-gallery-grid'),strip=overlay.querySelector('.remy-gallery-strip');
+ main.addEventListener('error',()=>{if(!images.length)return;const failed=images[index];images=images.filter(src=>src!==failed);index=Math.min(index,Math.max(0,images.length-1));draw()});
  const labels=()=>{const ar=document.documentElement.lang==='ar',rtl=document.documentElement.dir==='rtl';overlay.querySelector('[data-gallery-grid-toggle] span').textContent=ar?'عرض كل الصور':'All photos';overlay.querySelector('.remy-gallery-close').setAttribute('aria-label',ar?'إغلاق المعرض':'Close gallery');overlay.querySelector('.remy-gallery-arrow.prev').setAttribute('aria-label',ar?'الصورة السابقة':'Previous photo');overlay.querySelector('.remy-gallery-arrow.next').setAttribute('aria-label',ar?'الصورة التالية':'Next photo');overlay.querySelector('.remy-gallery-arrow.prev').textContent=rtl?'›':'‹';overlay.querySelector('.remy-gallery-arrow.next').textContent=rtl?'‹':'›'};
- function draw(){if(!images.length)return;main.src=images[index];main.alt=(document.documentElement.lang==='ar'?'صورة ':'Photo ')+(index+1);counter.textContent=(index+1)+' / '+images.length;[strip,grid].forEach(container=>{container.innerHTML=images.map((src,i)=>'<button type="button" data-gallery-pick="'+i+'" class="'+(i===index?'active':'')+'" aria-label="'+(document.documentElement.lang==='ar'?'الصورة ':'Photo ')+(i+1)+'"><img src="'+escAttr(src)+'" alt="" loading="lazy"></button>').join('')});overlay.querySelector('.remy-gallery-arrow.prev').disabled=images.length<2;overlay.querySelector('.remy-gallery-arrow.next').disabled=images.length<2}
+ function draw(){if(!images.length){main.removeAttribute('src');main.alt=document.documentElement.lang==='ar'?'لا توجد صور متاحة':'No photos available';counter.textContent=document.documentElement.lang==='ar'?'لا توجد صور متاحة':'No photos available';strip.replaceChildren();grid.replaceChildren();overlay.querySelector('.remy-gallery-arrow.prev').disabled=true;overlay.querySelector('.remy-gallery-arrow.next').disabled=true;return}main.hidden=false;main.src=images[index];main.alt=(document.documentElement.lang==='ar'?'صورة ':'Photo ')+(index+1);counter.textContent=(index+1)+' / '+images.length;[strip,grid].forEach(container=>{container.innerHTML=images.map((src,i)=>'<button type="button" data-gallery-pick="'+i+'" class="'+(i===index?'active':'')+'" aria-label="'+(document.documentElement.lang==='ar'?'الصورة ':'Photo ')+(i+1)+'"><img src="'+escAttr(src)+'" alt="" loading="lazy" onerror="this.closest(\'button\')?.remove()"></button>').join('')});overlay.querySelector('.remy-gallery-arrow.prev').disabled=images.length<2;overlay.querySelector('.remy-gallery-arrow.next').disabled=images.length<2}
  function show(i){index=(i+images.length)%images.length;draw()}
  function open(from,showGrid){card=from.closest('.card');if(!card)return;const sources=[card.querySelector('.photo img')?.getAttribute('src'),...Array.from(card.querySelectorAll('.tour-thumb[data-gallery-src]'),b=>b.dataset.gallerySrc)].filter(Boolean);images=[...new Set(sources)];if(!images.length)return;const requested=Number(from.dataset.galleryIndex||0);index=Math.min(requested,images.length-1);overlay.classList.add('open');document.body.classList.add('gallery-lock');grid.hidden=!showGrid;labels();draw();overlay.querySelector('.remy-gallery-close').focus()}
  function close(){overlay.classList.remove('open');document.body.classList.remove('gallery-lock');images=[];card=null}
