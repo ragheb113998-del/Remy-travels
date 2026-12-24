@@ -662,7 +662,7 @@ function applyTourFilters(){
  if(count)count.textContent=lang==='ar'?'عرض '+filtered.length+' من '+destinationTours.length+' رحلة':filtered.length+' / '+destinationTours.length+' journeys';
  const quick=document.getElementById('tourQuickCategories');
  if(quick){
-  const categories=Array.from(new Set(tours.map(t=>String(t[1]||'')).filter(Boolean))).sort();
+  const categories=Array.from(new Set(destinationTours.map(t=>String(t[1]||'')).filter(Boolean))).sort();
   if(!quick.dataset.bound){
    quick.addEventListener('click',e=>{const button=e.target.closest('[data-tour-category]');if(!button)return;const select=document.getElementById('tourCategory');if(select){select.value=button.dataset.tourCategory;applyTourFilters()}});
    quick.dataset.bound='true';
