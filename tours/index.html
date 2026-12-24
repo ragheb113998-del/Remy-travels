@@ -92,7 +92,6 @@ return '<a class="'+classes+'" data-destination="'+esc(slug)+'" href="/?destinat
 }).join(''):'<div class="empty">Our destination collections are being updated. Please contact our team and we’ll help you plan your journey.</div>';
 document.getElementById('count').textContent=list.length+' DESTINATION & PACKAGE COLLECTIONS';
 document.getElementById('heroCount').textContent=String(list.length).padStart(2,'0');
-applyDestinationSearch();
 const ld=document.querySelector('script[type="application/ld+json"]');if(ld){try{const d=JSON.parse(ld.textContent);d.itemListElement=list.map((x,i)=>({'@type':'ListItem',position:i+1,name:String(x.name||x.slug),url:new URL('/?destination='+encodeURIComponent(x.slug)+'#tours',location.origin).href}));ld.textContent=JSON.stringify(d)}catch{}}
 applyDestinationSearch();
 }
