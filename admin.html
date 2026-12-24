@@ -414,13 +414,18 @@ async function uploadGalleryCategory(category){
    try{
     const uploaded=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});
     if(uploaded.resource_type!=='image'||!uploaded.url)throw Error('Invalid media response');
+    if(typeof uploaded.url!=='string'||uploaded.url.includes('\\\\'))throw Error('Invalid REMY media URL');
     const u=new URL(uploaded.url,location.origin);
-    if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/'))throw Error('Invalid REMY media URL');
-    await api('gallery/manage',{method:'POST',body:JSON.stringify({url:u.pathname,category})});added++;
+    if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/')||u.pathname.includes('..')||u.pathname.includes(String.fromCharCode(92)))throw Error('Invalid REMY media URL');
+    const linked=await api('gallery/manage',{method:'POST',body:JSON.stringify({url:u.pathname,category})});
+    if(!linked?.ok||!linked.id)throw Error('The image was uploaded but could not be linked to this gallery.');
+    added++;
    }catch(e){failed.push(file.name+' ('+e.message+')')}
   }
  }finally{
-  input.value='';await loadGalleryAdmin(category);btn.disabled=false;
+  input.value='';
+  try{await loadGalleryAdmin(category)}catch(error){failed.push('Gallery refresh ('+error.message+')')}
+  btn.disabled=false;
  }
  status.textContent=added+' item(s) added.'+(failed.length?' Failed: '+failed.join('; '):'');
  if(added)toast(added+' item(s) added to '+(category==='review'?'Guest reviews':'Trip memories')+'.');
