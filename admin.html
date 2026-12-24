@@ -365,7 +365,27 @@ async function loadServices(){try{const d=await api('service-requests');services
 window.setServiceStatus=async(id,status)=>{try{await api('service-requests/'+id,{method:'PATCH',body:JSON.stringify({status})});toast('Request status updated.');await loadServices()}catch(e){toast(e.message);loadServices()}};
 async function loadSeeBreezePhotos(){const grid=$('seeBreezePhotoGrid');if(!grid)return;try{const d=await api('hotels/see-breeze/media');grid.innerHTML=(d.items||[]).map(x=>'<div class="media-tile"><img src="'+esc(x.url)+'" alt="See Breeze photo"><button type="button" onclick="deleteSeeBreezePhoto(\''+esc(x.id)+'\')">Remove</button></div>').join('')||'<div class="empty">No hotel photos uploaded yet.</div>'}catch(e){grid.textContent=e.message}}
 window.deleteSeeBreezePhoto=async id=>{if(!confirm('Remove this photo from the See Breeze gallery?'))return;try{await api('hotels/see-breeze/media/'+encodeURIComponent(id),{method:'DELETE'});loadSeeBreezePhotos();toast('Hotel photo removed.')}catch(e){toast(e.message)}};
-$('seeBreezeUpload')?.addEventListener('click',async()=>{const input=$('seeBreezePhotos'),files=Array.from(input.files||[]),btn=$('seeBreezeUpload'),label=$('seeBreezeUploadStatus');if(!files.length){label.textContent='Choose photos first.';return}btn.disabled=true;let added=0;try{for(let i=0;i<files.length;i++){label.textContent='Uploading '+(i+1)+' of '+files.length+'…';const optimized=await optimizeTourImage(files[i]);const stored=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});await api('hotels/see-breeze/media',{method:'POST',body:JSON.stringify({url:stored.url})});added++}input.value='';label.textContent=added+' photo(s) added to See Breeze.';await loadSeeBreezePhotos()}catch(e){label.textContent='Uploaded '+added+' photo(s). '+e.message}finally{btn.disabled=false}});
+$('seeBreezeUpload')?.addEventListener('click',async()=>{
+ const input=$('seeBreezePhotos'),files=Array.from(input.files||[]),btn=$('seeBreezeUpload'),label=$('seeBreezeUploadStatus');
+ if(!files.length){label.textContent='Choose photos first.';return}
+ if(files.length>12){label.textContent='Choose no more than 12 hotel photos per upload batch.';input.value='';return}
+ btn.disabled=true;let added=0,failed=[];
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i];label.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
+   try{
+    const optimized=await optimizeTourImage(file);
+    const stored=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});
+    if(stored.resource_type!=='image'||!stored.url)throw Error('REMY storage did not return a valid photo.');
+    let uploadedUrl;try{uploadedUrl=new URL(stored.url,location.origin)}catch{throw Error('REMY returned an invalid photo URL.')}
+    if(uploadedUrl.origin!==location.origin||!uploadedUrl.pathname.startsWith('/api/media/')||uploadedUrl.pathname.includes('..')||uploadedUrl.pathname.includes(String.fromCharCode(92)))throw Error('The uploaded photo URL is not a valid REMY media URL.');
+    await api('hotels/see-breeze/media',{method:'POST',body:JSON.stringify({url:uploadedUrl.pathname+uploadedUrl.search})});added++;
+   }catch(error){failed.push(file.name+' ('+error.message+')')}
+  }
+  await loadSeeBreezePhotos();
+  label.textContent=added+' photo(s) added to See Breeze.'+(failed.length?' Failed: '+failed.join('; '):'');
+ }finally{input.value='';btn.disabled=false}
+ });
 const remyGalleryItems={review:[],memory:[]};
 async function loadGalleryAdmin(category){
  const grid=$('galleryAdminGrid-'+category);if(!grid)return;
