@@ -344,6 +344,14 @@ footer{background:#101914}
 @media(max-width:560px){.tour-catalog .tour-region-cards{grid-template-columns:1fr}.tour-discovery-tools{grid-template-columns:1fr}.tour-count{grid-column:auto}.tour-catalog .tour-region-heading{align-items:start;flex-direction:column}.tour-quick-categories{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.tour-quick-categories button{flex:0 0 auto}}
 </style>
 
+<style id="remy-tour-clear-filters">
+.tour-clear-filters{min-height:42px;padding:0 14px;border:1px solid #b99a62;background:transparent;color:#31463b;font:700 10px/1.2 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.tour-clear-filters:hover{background:#203b32;border-color:#203b32;color:#f5f1e8}
+.tour-clear-filters:focus-visible{outline:3px solid #b99a62;outline-offset:3px}
+.tour-clear-filters[hidden]{display:none}
+@media(max-width:850px){.tour-clear-filters{grid-column:1/-1;justify-self:start}}
+@media(max-width:560px){.tour-clear-filters{width:100%;justify-self:stretch}}
+</style>
 <style id="remy-trip-mode-shortcut">
 .trip-mode-shortcut{background:#183d3a;color:#f5f1e8;padding:22px 0}
 .trip-mode-shortcut .wrap{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
@@ -464,6 +472,7 @@ footer{background:#101914}
    <label class="tour-search-field"><span class="sr-only">Search experiences</span><input id="tourSearch" type="search" autocomplete="off" placeholder="Search trips, places and activities" aria-label="Search trips, places and activities"></label>
    <label class="tour-category-field"><span class="sr-only">Filter by category</span><select id="tourCategory" aria-label="Filter experiences by category"><option value="">All experiences</option></select></label>
    <span class="tour-count" id="tourCount" aria-live="polite"></span>
+   <button class="tour-clear-filters" id="clearTourFilters" type="button" hidden>Clear filters</button>
   </div><div id="selectedDestinationNotice" class="selected-destination-notice" hidden></div>
   <div class="tour-quick-categories" id="tourQuickCategories" aria-label="Quick experience categories"></div>
   <div class="cards" id="cards" aria-live="polite"></div>
