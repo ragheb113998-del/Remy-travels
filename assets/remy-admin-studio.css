@@ -295,3 +295,8 @@
 .service-type-chip strong{color:#d5b477}
 .service-overview .booking-recent-list{border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:700px){.service-overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Service request details dialog */
+.service-details-trigger{white-space:nowrap}
+#serviceDetailDialog .booking-detail-content{max-height:62vh;overflow:auto;padding-right:4px}
+#serviceDetailDialog .booking-detail-actions{gap:8px;flex-wrap:wrap}
