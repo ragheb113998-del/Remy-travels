@@ -191,3 +191,7 @@
 .cms-editor-status.is-dirty{border-color:#9b8053;background:#3a3428;color:#ead8b5}
 .cms-editor-status.is-dirty .cms-editor-status-dot{background:#d5b778;box-shadow:0 0 0 4px #d5b77820}
 #pageContentForm button.has-unsaved{box-shadow:0 0 0 2px #d5b77855,0 7px 22px #0002}
+
+/* CMS SEO field guidance and live character counts */
+.cms-character-count{display:inline-block;margin-left:8px;color:#9caa9f;font-size:10px;font-weight:500;letter-spacing:0}
+.cms-character-count.is-guidance{color:#d5b778}
