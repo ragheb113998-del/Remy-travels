@@ -114,6 +114,14 @@ tbody tr:hover{background:#203333}
 .destination-editor-card .destination-visibility input{accent-color:#c6a36a}
 .destination-editor-card.is-package .destination-editor-number{border-radius:8px;background:#b7955e18}
 @media(max-width:700px){.destination-editor-card{padding-left:13px;padding-right:13px}.destination-editor-card:before{margin-left:-13px;margin-right:-13px}.destination-editor-heading strong{font-size:16px}}
+
+/* Media Studio upload controls and unassigned asset state */
+.library-upload-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:11px}
+.library-upload-preview-media{display:block;width:min(100%,420px);max-height:240px;object-fit:contain;background:#0b1718;border:1px solid #405454;border-radius:9px}
+.media-library-card:has(.media-role){min-width:0}
+.media-library-card .media-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.media-library-card code{display:block;overflow-wrap:anywhere;color:#d5b778;font-size:10px}
+@media(max-width:700px){.library-upload-preview-media{max-height:190px}.media-library-card .media-card-actions>*{flex:1 1 auto;text-align:center}}
 </style><link rel="stylesheet" href="/assets/remy-identity.css?v=1"><link rel="stylesheet" href="/assets/remy-admin-studio.css?v=1">
 <style>.private-pricing-editor{padding:16px;background:#1d303d;border:1px solid #477b70;border-radius:10px;color:#d8c8aa}.private-pricing-editor textarea{font:13px/1.8 ui-monospace,monospace;background:#142331;color:#e0cba5;border:1px solid #477b70}.private-pricing-help{font-size:11px;color:#b8ad93;margin-top:7px;line-height:1.6}.private-pricing-editor label{color:#c6a36a}.private-pricing-editor input,.private-pricing-editor select{background:#142331;color:#e0cba5;border-color:#477b70}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/remy-admin-rebrand.css?v=1">
 <style id="remy-premium-sinai-dashboard">
@@ -251,8 +259,8 @@ tbody tr:hover{background:#29434a!important}
 <section id="page-media" class="section">
 <div class="pagehead"><div><div class="eyebrow">Images and video assets</div><h1>Media library</h1><div class="muted">Review images and videos referenced across experiences, homepage sections, galleries and hotel media. Upload new assets here.</div></div><button class="btn" type="button" onclick="go('tours')">Manage experiences</button></div>
 <div class="stats"><div class="stat"><div class="label">Referenced photos</div><strong id="mediaPhotoCount">—</strong><small>Across all connected website sections</small></div><div class="stat"><div class="label">Sections / records using media</div><strong id="mediaTourCount">—</strong><small>At least one photo or video</small></div><div class="stat"><div class="label">Video links</div><strong id="mediaVideoCount">—</strong><small>Saved video URLs</small></div><div class="stat"><div class="label">Upload limit</div><strong>25 MB</strong><small>Photos before optimization</small></div></div>
-<div class="panel"><div class="panelhead"><div><h2>Upload a new asset</h2><div class="muted">The uploaded photo URL is not attached to a tour until you add it in the experience editor.</div></div></div><div class="field"><label for="libraryUpload">Choose photo</label><input id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"></div><div class="toolbar"><button class="btn" id="libraryUploadBtn" type="button">Upload asset</button><span id="libraryUploadStatus" class="muted" role="status" aria-live="polite" aria-atomic="true">Photos are optimized before upload. Add an Instagram Reel link in the tour editor for video.</span></div><div id="libraryUploadResult" class="notice hidden" role="status" aria-live="polite" aria-atomic="true"></div></div>
-<div class="panel"><div class="panelhead"><div><h2>Assets in use</h2><div class="muted">Read-only inventory from experiences, site settings, guest galleries and hotel media.</div></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="mediaSearch" class="search" placeholder="Search sections, galleries or URLs" aria-label="Search media assets"><select id="mediaTypeFilter" aria-label="Filter by media type"><option value="all">All media types</option><option value="photo">Photos</option><option value="video">Videos</option></select><select id="mediaSourceFilter" aria-label="Filter by source"><option value="all">All sources</option><option value="experience">Experiences</option><option value="section">Destination and package sections</option><option value="homepage">Homepage</option><option value="gallery">Guest galleries</option><option value="hotel">See Breeze hotel</option></select><button class="mini" id="mediaClearFilters" type="button">Clear filters</button></div><small id="mediaResultsCount" class="muted" aria-live="polite"></small></div><div id="mediaGrid" class="media-library-grid"><div class="empty">Loading media inventory…</div></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Upload a new asset</h2><div class="muted">The uploaded photo URL is not attached to a tour until you add it in the experience editor.</div></div></div><div class="formgrid"><div class="field"><label for="libraryUploadType">Asset type</label><select id="libraryUploadType"><option value="photo">Photo / image</option><option value="video">Experience video</option></select></div><div class="field"><label for="libraryUpload">Choose file</label><input id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"></div></div><div id="libraryUploadPreview" class="library-upload-preview" aria-live="polite"></div><div class="toolbar"><button class="btn" id="libraryUploadBtn" type="button">Upload to REMY media</button><span id="libraryUploadStatus" class="muted" role="status" aria-live="polite" aria-atomic="true">Photos are optimized before upload. Videos are stored directly; choose MP4 or WebM up to 95 MB.</span></div><div id="libraryUploadResult" class="notice hidden" role="status" aria-live="polite" aria-atomic="true"></div><p class="muted" style="font-size:11px">Uploads here are not attached automatically. After upload, copy the URL into the relevant experience or homepage setting. Unassigned uploads remain visible in this session; the inventory below lists assets already referenced by the website.</p></div>
+<div class="panel"><div class="panelhead"><div><h2>Assets in use</h2><div class="muted">Read-only inventory from experiences, site settings, guest galleries and hotel media.</div></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="mediaSearch" class="search" placeholder="Search sections, galleries or URLs" aria-label="Search media assets"><select id="mediaTypeFilter" aria-label="Filter by media type"><option value="all">All media types</option><option value="photo">Photos</option><option value="video">Videos</option></select><select id="mediaSourceFilter" aria-label="Filter by source"><option value="all">All sources</option><option value="experience">Experiences</option><option value="section">Destination and package sections</option><option value="homepage">Homepage</option><option value="gallery">Guest galleries</option><option value="hotel">See Breeze hotel</option><option value="unassigned">New uploads (not attached)</option></select><button class="mini" id="mediaClearFilters" type="button">Clear filters</button></div><small id="mediaResultsCount" class="muted" aria-live="polite"></small></div><div id="mediaGrid" class="media-library-grid"><div class="empty">Loading media inventory…</div></div></div>
 </section>
 <section id="page-ai" class="section">
 <div class="pagehead"><div><div class="eyebrow">English-first content operations</div><h1>AI Studio</h1><div class="muted">AI diagnostics for the English-only REMY website and management studio.</div></div><button class="btn light" type="button" onclick="loadAiStatus()">↻ Refresh diagnostics</button></div>
@@ -608,7 +616,7 @@ function renderMedia(){
  const q=($('mediaSearch')?.value||'').trim().toLowerCase();
  const type=$('mediaTypeFilter')?.value||'all';
  const source=$('mediaSourceFilter')?.value||'all';
- const sourceType=x=>x.source.startsWith('Experience:')?'experience':x.source.startsWith('Section:')?'section':x.source.startsWith('Homepage')?'homepage':x.source.startsWith('See Breeze')?'hotel':x.source.includes('gallery')?'gallery':'other';
+ const sourceType=x=>x.source.startsWith('Experience:')?'experience':x.source.startsWith('Section:')?'section':x.source.startsWith('Homepage')?'homepage':x.source.startsWith('See Breeze')?'hotel':x.source.includes('gallery')?'gallery':x.source==='Unassigned upload'?'unassigned':'other';
  const list=mediaItems.filter(x=>(type==='all'||x.type===type)&&(source==='all'||sourceType(x)===source)&&(!q||(x.tour+' '+x.url+' '+x.slug).toLowerCase().includes(q)));
  const usageCounts=new Map();mediaItems.forEach(item=>{const key=mediaAssetIdentity(item);usageCounts.set(key,(usageCounts.get(key)||0)+1)});
  const counter=$('mediaResultsCount');if(counter)counter.textContent='Showing '+list.length+' of '+mediaItems.length+' assets';
@@ -622,24 +630,51 @@ $('mediaSearch')?.addEventListener('input',renderMedia);
 $('mediaTypeFilter')?.addEventListener('change',renderMedia);
 $('mediaSourceFilter')?.addEventListener('change',renderMedia);
 $('mediaClearFilters')?.addEventListener('click',()=>{$('mediaSearch').value='';$('mediaTypeFilter').value='all';$('mediaSourceFilter').value='all';renderMedia();$('mediaSearch').focus()});
+function updateLibraryUploadPreview(){
+ const input=$('libraryUpload'),preview=$('libraryUploadPreview'),type=$('libraryUploadType').value;
+ releaseMediaPreviewUrls(preview);preview.replaceChildren();const file=input.files?.[0];if(!file)return;
+ const media=type==='video'?document.createElement('video'):document.createElement('img');
+ if(type==='video'){media.controls=true;media.playsInline=true;media.preload='metadata'}else media.alt='Selected upload preview';
+ media.src=URL.createObjectURL(file);media.className='library-upload-preview-media';preview.append(media);
+ const meta=document.createElement('small');meta.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';preview.append(meta);
+}
+$('libraryUploadType')?.addEventListener('change',()=>{
+ const video=$('libraryUploadType').value==='video';
+ $('libraryUpload').accept=video?'video/mp4,video/webm':'image/jpeg,image/png,image/webp,image/avif,image/gif';
+ $('libraryUpload').value='';releaseMediaPreviewUrls($('libraryUploadPreview'));$('libraryUploadPreview').replaceChildren();
+ $('libraryUploadStatus').textContent=video?'Choose an MP4 or WebM video up to 95 MB.':'Choose a photo up to 25 MB; it will be optimized before upload.';
+});
+$('libraryUpload')?.addEventListener('change',updateLibraryUploadPreview);
 $('libraryUploadBtn')?.addEventListener('click',async()=>{
- const input=$('libraryUpload'),file=input.files?.[0],button=$('libraryUploadBtn');
+ const input=$('libraryUpload'),file=input.files?.[0],button=$('libraryUploadBtn'),type=$('libraryUploadType').value;
  if(!file){$('libraryUploadStatus').textContent='Choose a file first.';return}
- if(!['image/jpeg','image/png','image/webp','image/avif','image/gif'].includes(file.type)){ $('libraryUploadStatus').textContent='Choose a JPEG, PNG, WebP, AVIF or GIF photo.';return}
- if(file.size<16||file.size>25*1024*1024){$('libraryUploadStatus').textContent='Photo must be between 16 bytes and 25 MB.';return}
- button.disabled=true;input.disabled=true;$('libraryUploadStatus').textContent='Preparing upload…';$('libraryUploadResult').classList.add('hidden');
+ const isVideo=type==='video';
+ const allowed=isVideo?['video/mp4','video/webm']:['image/jpeg','image/png','image/webp','image/avif','image/gif'];
+ const max=isVideo?95_000_000:25*1024*1024;
+ if(!allowed.includes(file.type)){$('libraryUploadStatus').textContent=isVideo?'Choose an MP4 or WebM video.':'Choose a JPEG, PNG, WebP, AVIF or GIF photo.';return}
+ if(file.size<(isVideo?1024:16)||file.size>max){$('libraryUploadStatus').textContent=isVideo?'Video must be between 1 KB and 95 MB.':'Photo must be between 16 bytes and 25 MB.';return}
+ button.disabled=true;input.disabled=true;$('libraryUploadStatus').textContent=isVideo?'Uploading video to REMY media storage…':'Optimizing photo…';$('libraryUploadResult').classList.add('hidden');
  try{
-  let uploadFile=await optimizeTourImage(file);
+  let uploadFile=isVideo?file:await optimizeTourImage(file);
   const originalBytes=file.size,optimizedBytes=uploadFile.size;
-  const optimizationNote=file.type==='image/gif'?'Animated GIF preserved unchanged.':optimizedBytes<originalBytes?'Optimized from '+(originalBytes/1024/1024).toFixed(2)+' MB to '+(optimizedBytes/1024/1024).toFixed(2)+' MB ('+Math.round((1-optimizedBytes/originalBytes)*100)+'% smaller).':'Image prepared for upload at '+(optimizedBytes/1024/1024).toFixed(2)+' MB.';
-  $('libraryUploadStatus').textContent=optimizationNote+' Uploading…';
+  const note=isVideo?'Video uploaded without browser-side re-encoding.':file.type==='image/gif'?'Animated GIF preserved unchanged.':optimizedBytes<originalBytes?'Optimized from '+(originalBytes/1024/1024).toFixed(2)+' MB to '+(optimizedBytes/1024/1024).toFixed(2)+' MB ('+Math.round((1-optimizedBytes/originalBytes)*100)+'% smaller).':'Image prepared for upload at '+(optimizedBytes/1024/1024).toFixed(2)+' MB.';
+  $('libraryUploadStatus').textContent=note+' Uploading…';
   const stored=await api('media/upload',{method:'POST',body:uploadFile,headers:{'Content-Type':uploadFile.type}});
-  if(stored.resource_type!=='image'||!stored.url)throw Error('REMY storage did not return a valid photo URL.');
-  let uploadedUrl;try{uploadedUrl=new URL(stored.url,location.origin)}catch{throw Error('REMY returned an invalid photo URL.')}
-  if(uploadedUrl.origin!==location.origin||!uploadedUrl.pathname.startsWith('/api/media/')||uploadedUrl.pathname.includes('..')||uploadedUrl.pathname.includes(String.fromCharCode(92)))throw Error('The uploaded photo URL is not a valid REMY media URL.');
-  $('libraryUploadResult').textContent='Uploaded successfully via '+(stored.provider||'media storage')+'. URL: '+uploadedUrl.pathname+uploadedUrl.search+' — Copy it into the selected experience editor to attach it.';
-  $('libraryUploadResult').classList.remove('hidden');$('libraryUploadStatus').textContent='Upload complete. '+optimizationNote;input.value='';
-  if(stored.url)try{await navigator.clipboard.writeText(stored.url);$('libraryUploadStatus').textContent='Upload complete. URL copied to clipboard. '+optimizationNote}catch{}
+  if(stored.resource_type!==(isVideo?'video':'image')||!stored.url)throw Error('REMY storage did not return a valid '+(isVideo?'video':'photo')+' URL.');
+  let uploadedUrl;try{uploadedUrl=new URL(stored.url,location.origin)}catch{throw Error('REMY returned an invalid media URL.')}
+  if(uploadedUrl.origin!==location.origin||!uploadedUrl.pathname.startsWith('/api/media/')||uploadedUrl.pathname.includes('..')||uploadedUrl.pathname.includes(String.fromCharCode(92)))throw Error('The uploaded media URL is not a valid REMY media URL.');
+  const url=uploadedUrl.pathname+uploadedUrl.search;
+  $('libraryUploadResult').replaceChildren();
+  const message=document.createElement('span');message.textContent=(isVideo?'Video':'Photo')+' uploaded successfully. '+note+' URL: ';
+  const code=document.createElement('code');code.textContent=url;
+  const copy=document.createElement('button');copy.type='button';copy.className='mini';copy.textContent='Copy URL';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(new URL(url,location.origin).href);toast('Media URL copied.')}catch{toast('Clipboard access is unavailable in this browser.')}});
+  const destination=document.createElement('span');destination.textContent=isVideo?' Attach it in an experience editor or the homepage video setting.':' Attach it to an experience, destination section or homepage image setting.';
+  $('libraryUploadResult').append(message,code,copy,destination);$('libraryUploadResult').classList.remove('hidden');
+  $('libraryUploadStatus').textContent='Upload complete. '+note;
+  mediaItems.unshift({type:isVideo?'video':'photo',url,tour:'New upload (not attached)',slug:'new-upload',index:0,source:'Unassigned upload'});
+  renderMedia();
+  try{await navigator.clipboard.writeText(stored.url);$('libraryUploadStatus').textContent+=' URL copied to clipboard.'}catch{}
+  input.value='';releaseMediaPreviewUrls($('libraryUploadPreview'));$('libraryUploadPreview').replaceChildren();
  }catch(error){$('libraryUploadStatus').textContent='Upload failed: '+error.message}
  finally{button.disabled=false;input.disabled=false}
 });
