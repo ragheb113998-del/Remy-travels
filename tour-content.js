@@ -121,6 +121,12 @@ airport:{in:["Vehicle and driver for the agreed route","Flight monitoring or wai
 hotel:{in:["Only the property, room type, nights and meal plan on the confirmed voucher"],arIn:["فقط مكان الإقامة ونوع الغرفة وعدد الليالي ونظام الوجبات في تأكيد الحجز"],out:["Transport, meals outside selected rate, deposits, taxes and personal extras unless included"],arOut:["الانتقالات والوجبات خارج السعر المختار والتأمين والضرائب والإضافات الشخصية ما لم تكن مشمولة"]}
 };
 
+/* Load shared public editorial styling on tour detail pages. */
+(function(){
+ if(document.querySelector('link[data-remy-public-editorial]'))return;
+ var link=document.createElement('link');link.rel='stylesheet';link.href='/assets/remy-public-editorial.css?v=1';link.setAttribute('data-remy-public-editorial','');document.head.appendChild(link);
+})();
+
 /* Load the shared cinematic layer on tour detail pages (this content bundle is loaded by the tour-detail runtime). */
 (function(){
  if(document.querySelector('link[data-remy-tour-cinematic]'))return;
