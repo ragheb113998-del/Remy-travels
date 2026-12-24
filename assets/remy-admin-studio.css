@@ -184,3 +184,10 @@
 .destination-editor-status.is-dirty{border-color:#9b8053;background:#3a3428;color:#ead8b5}
 .destination-editor-status.is-dirty .destination-editor-status-dot{background:#d5b778;box-shadow:0 0 0 4px #d5b77820}
 #saveDestinations.has-unsaved{box-shadow:0 0 0 2px #d5b77855,0 7px 22px #0002}
+
+/* CMS editor saved / unsaved state */
+.cms-editor-status{display:flex;align-items:center;gap:9px;margin:12px 0 2px;padding:11px 14px;border:1px solid #3b625c;border-radius:8px;background:#173432;color:#c7d8c9;font-size:11px;line-height:1.5}
+.cms-editor-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#78b58c;box-shadow:0 0 0 4px #78b58c20}
+.cms-editor-status.is-dirty{border-color:#9b8053;background:#3a3428;color:#ead8b5}
+.cms-editor-status.is-dirty .cms-editor-status-dot{background:#d5b778;box-shadow:0 0 0 4px #d5b77820}
+#pageContentForm button.has-unsaved{box-shadow:0 0 0 2px #d5b77855,0 7px 22px #0002}
