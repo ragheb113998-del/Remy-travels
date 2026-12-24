@@ -261,9 +261,9 @@ tbody tr:hover{background:#29434a!important}
 <section id="page-bookings" class="section"><div class="pagehead"><div><div class="eyebrow">Customer management</div><h1>Booking enquiries</h1><div class="muted">Review requests and update their progress.</div></div><div class="table-actions"><button class="btn light" onclick="exportBookings()">Export CSV ↓</button><button class="btn light" onclick="loadBookings()">↻ Refresh</button></div></div><div class="panel"><div class="toolbar"><input id="bookingSearch" class="search" placeholder="Search guest, reference or experience…"><select id="bookingStatusFilter" class="search" style="max-width:180px"><option value="all">All statuses</option><option>new</option><option>pending</option><option>confirmed</option><option>cancelled</option><option>completed</option></select></div><div id="bookingList" class="tablewrap">Loading…</div></div></section>
 <section id="page-services" class="section"><div class="pagehead"><div><div class="eyebrow">Additional services</div><h1>Service requests</h1><div class="muted">Hotels, chalets, transfers, airport pickup and custom trips.</div></div><button class="btn light" onclick="loadServices()">↻ Refresh</button></div><div class="panel"><div id="serviceList" class="tablewrap">Loading…</div></div><div class="panel"><div class="panelhead"><div><h2>See Breeze Dahab photo gallery</h2><div class="muted">Upload and manage the photos shown on the public hotel page.</div></div></div><div class="field"><label for="seeBreezePhotos">Choose hotel photos</label><input id="seeBreezePhotos" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple></div><div class="toolbar"><button class="btn" id="seeBreezeUpload" type="button">Upload hotel photos</button><span id="seeBreezeUploadStatus" class="muted">Select the hotel photos and upload them to REMY media storage.</span></div><div id="seeBreezePhotoGrid" class="media-grid"></div></div></section>
 <section id="page-pages" class="section">
-<div class="pagehead"><div><div class="eyebrow">English content management</div><h1>Page content</h1><div class="muted">Edit the English source content used across the public website. The website and this control panel use English only.</div></div><button class="btn light" type="button" onclick="loadPages()">↻ Refresh</button></div>
+<div class="pagehead"><div><div class="eyebrow">English content management</div><h1>Page content</h1><div class="muted">Edit the English source content used across the public website. The website and this control panel use English only.</div></div><button class="btn light" type="button" onclick="refreshPagesSafely()">↻ Refresh</button></div>
 <div class="notice">English is the single active language for the public website and management studio. Existing legacy translation records are preserved in storage but are not selectable, editable or published through this control panel.</div>
-<div class="panel"><div class="formgrid"><div class="field"><label for="cmsPage">Page</label><select id="cmsPage"><option value="home">Homepage</option><option value="guides">Travel guides index</option><option value="guide-blue-hole-abu-galum">Blue Hole & Abu Galum guide</option><option value="guide-mount-sinai-from-dahab">Mount Sinai guide</option><option value="guide-sinai-canyon-safari">Sinai canyon guide</option></select></div><div class="field"><label>Active language</label><input value="English" readonly aria-readonly="true"><input id="cmsLanguage" type="hidden" value="en"></div></div><div id="cmsTranslationStatus" class="toolbar muted">Loading English page content…</div></div>
+<div class="panel"><div class="formgrid"><div class="field"><label for="cmsPage">Page</label><select id="cmsPage"><option value="home">Homepage</option><option value="guides">Travel guides index</option><option value="guide-blue-hole-abu-galum">Blue Hole & Abu Galum guide</option><option value="guide-mount-sinai-from-dahab">Mount Sinai guide</option><option value="guide-sinai-canyon-safari">Sinai canyon guide</option></select></div><div class="field"><label>Active language</label><input value="English" readonly aria-readonly="true"><input id="cmsLanguage" type="hidden" value="en"></div></div><div id="cmsTranslationStatus" class="toolbar muted">Loading English page content…</div><div id="cmsEditorStatus" class="cms-editor-status" role="status" aria-live="polite"><span class="cms-editor-status-dot"></span><span>Loading page editor…</span></div></div>
 <div class="panel"><form id="pageContentForm"><div class="formgrid">
 <div class="field wide"><label for="cmsTitle">Page title / H1</label><input id="cmsTitle" maxlength="180" required></div>
 <div class="field wide"><label for="cmsDescription">SEO description (max 320 characters)</label><textarea id="cmsDescription" maxlength="320" rows="2" required></textarea></div>
@@ -585,6 +585,11 @@ $('saveDestinations')?.addEventListener('click',async()=>{const button=$('saveDe
 
 const cmsLabels={home:'Homepage',guides:'Travel guides index','guide-blue-hole-abu-galum':'Blue Hole & Abu Galum guide','guide-mount-sinai-from-dahab':'Mount Sinai guide','guide-sinai-canyon-safari':'Sinai canyon guide'};
 let pageRecords=[];
+let cmsSavedSnapshot='',cmsLoadedPageKey='';
+function cmsSnapshot(){return JSON.stringify({page:$('cmsPage').value,title:$('cmsTitle').value,description:$('cmsDescription').value,intro:$('cmsIntro').value,body:$('cmsBody').value,status:$('cmsStatus').value})}
+function cmsHasUnsavedChanges(){return Boolean(cmsSavedSnapshot)&&cmsSnapshot()!==cmsSavedSnapshot}
+function updateCmsEditorStatus(){const status=$('cmsEditorStatus');if(!status)return;const dirty=cmsHasUnsavedChanges();status.classList.toggle('is-dirty',dirty);status.querySelector('span:last-child').textContent=dirty?'Unsaved edits for this page · save before switching or refreshing.':'All changes saved for this page.';const button=$('pageContentForm')?.querySelector('button[type="submit"]');if(button){button.classList.toggle('has-unsaved',dirty);button.setAttribute('aria-label',dirty?'Save unsaved page content':'Save page content')}}
+function refreshPagesSafely(){if(cmsHasUnsavedChanges()&&!confirm('This page has unsaved changes. Discard them and refresh the page list?'))return;loadPages()}
 async function loadPages(){
  try{
   const [d,t]=await Promise.all([api('pages/manage'),api('tours/manage')]);
@@ -602,7 +607,7 @@ function loadPageEditor(){
  $('cmsLanguage').value='en';
  $('cmsTitle').value=row?.title||'';$('cmsDescription').value=row?.description||'';$('cmsIntro').value=row?.intro||'';$('cmsBody').value=row?.body||'';$('cmsStatus').value=row?.status||'draft';
  $('cmsSaveMsg').textContent=row?'Loaded English source content.':'No English CMS record exists yet.';
- updateCmsPreview();
+ cmsLoadedPageKey=key;cmsSavedSnapshot=cmsSnapshot();updateCmsPreview();updateCmsEditorStatus();
 }
 function updateCmsPreview(){
  $('cmsPreview').dir='ltr';$('cmsPreview').lang='en';
@@ -618,13 +623,13 @@ function renderPageStatus(){
  const row=pageRecords.find(x=>x.page_key===$('cmsPage').value);
  $('cmsTranslationStatus').textContent=row?'English source · '+row.status+' · Last updated '+(row.updated_at||'date unavailable'):'English source · no CMS override saved; static English page content remains active.';
 }
-$('cmsPage').addEventListener('change',()=>{loadPageEditor();renderPageStatus()});
-['cmsTitle','cmsDescription','cmsIntro','cmsBody','cmsStatus'].forEach(id=>$(id).addEventListener('input',updateCmsPreview));
+$('cmsPage').addEventListener('change',()=>{if(cmsHasUnsavedChanges()&&!confirm('This page has unsaved changes. Discard them and switch pages?')){$('cmsPage').value=cmsLoadedPageKey;return}loadPageEditor();renderPageStatus()});
+['cmsTitle','cmsDescription','cmsIntro','cmsBody','cmsStatus'].forEach(id=>$(id).addEventListener('input',()=>{updateCmsPreview();updateCmsEditorStatus()}));
 $('cmsStatus').addEventListener('change',updateCmsPreview);
 $('pageContentForm').onsubmit=async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$('cmsSaveMsg').textContent='Saving English content…';
  const data={page_key:$('cmsPage').value,language:'en',title:$('cmsTitle').value,description:$('cmsDescription').value,intro:$('cmsIntro').value,body:$('cmsBody').value,status:$('cmsStatus').value};
- try{await api('pages/manage',{method:'PUT',body:JSON.stringify(data)});pageRecords=pageRecords.filter(x=>x.page_key!==data.page_key);pageRecords.push({...data,updated_at:new Date().toISOString()});$('cmsSaveMsg').textContent='English page saved successfully.';renderPageStatus();toast('English page content saved.')}
+ try{await api('pages/manage',{method:'PUT',body:JSON.stringify(data)});pageRecords=pageRecords.filter(x=>x.page_key!==data.page_key);pageRecords.push({...data,updated_at:new Date().toISOString()});cmsSavedSnapshot=cmsSnapshot();$('cmsSaveMsg').textContent='English page saved successfully.';renderPageStatus();updateCmsEditorStatus();toast('English page content saved.')}
  catch(err){$('cmsSaveMsg').textContent=err.message}
  finally{btn.disabled=false}
 };
