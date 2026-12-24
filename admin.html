@@ -647,9 +647,10 @@ function renderMedia(){
    if(images.length>=12){toast('This experience already has the maximum of 12 photos.');return}
    images.push(item.url);renderImagePreview();updateTourPreview();$('tourSaveMsg').textContent='Photo staged. Save the experience to publish it.';toast('Photo added to the editor. Save the experience to apply it.');
   }else{
+   const mediaUrl=new URL(item.url,location.origin).href;
    const current=$('tourVideoUrl').value.trim();
-   if(current&&current!==item.url&&!confirm('Replace the video currently assigned to this experience?'))return;
-   videoSaved=item.url;$('tourVideoUrl').value=item.url;$('tourVideoEnabled').checked=true;renderSavedTourVideo();
+   if(current&&current!==mediaUrl&&!confirm('Replace the video currently assigned to this experience?'))return;
+   videoSaved=mediaUrl;$('tourVideoUrl').value=mediaUrl;$('tourVideoEnabled').checked=true;renderSavedTourVideo();
    $('tourVideoUploadStatus').textContent='Existing Media Library video selected. Save the experience to publish it.';toast('Video selected. Save the experience to apply it.');
   }
   $('tourEditor').scrollIntoView({behavior:'smooth',block:'start'});
