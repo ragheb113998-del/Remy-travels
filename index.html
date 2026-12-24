@@ -330,6 +330,14 @@ footer{background:#101914}
 .booking-copy-reference{font-size:11px;padding:9px 13px;cursor:pointer}
 .booking-reference-actions .field-hint{margin:0}
 </style>
+
+<style id="remy-tour-booking-actions">
+.tour-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.tour-card-actions .details-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 12px;border:1px solid var(--line);font-size:9px;font-weight:700;letter-spacing:.08em;text-align:center}
+.tour-card-actions .request{min-height:42px;max-width:100%;white-space:normal;line-height:1.35;cursor:pointer}
+@media(max-width:700px){.cardfoot{align-items:stretch;flex-direction:column;gap:12px}.tour-card-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.tour-card-actions>*{width:100%;min-width:0}.tour-card-actions .request{padding:12px 9px;font-size:8px;letter-spacing:.06em}}
+@media(max-width:360px){.tour-card-actions{grid-template-columns:1fr}.tour-card-actions .details-link,.tour-card-actions .request{min-height:44px}}
+</style>
 </head><body>
 <div class="top"><div class="wrap"><span>DAHAB · SOUTH SINAI · EGYPT</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#tours">Group tours</a><a href="#private-tours">Private tours</a><a href="/tours/">Explore sections</a><a href="/tours/egypt-jordan/">Egypt & Jordan</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
@@ -612,7 +620,7 @@ function renderTourCard(t,privateMode=false){
  const experienceLabel=lang==='ar'?'تجربة محلية':lang==='ru'?'Местный опыт':lang==='fr'?'Expérience locale':lang==='de'?'Lokales Erlebnis':'LOCAL EXPERIENCE';
  const durationLabel=lang==='ar'?'المدة':lang==='ru'?'Продолжительность':lang==='fr'?'Durée':lang==='de'?'Dauer':'DURATION';
  const detailsLabel=lang==='ar'?'تفاصيل الرحلة':lang==='ru'?'Подробнее':lang==='fr'?'Détails':lang==='de'?'Details':'FULL DETAILS ↗';
- const enquireLabel=privateMode?(lang==='ar'?'اطلب عرض سعر خاص ↗':'GET PRIVATE QUOTE ↗'):(lang==='ar'?'اطلب رحلة جروب ↗':lang==='ru'?'ЗАПРОСИТЬ ↗':lang==='fr'?'DEMANDER ↗':lang==='de'?'ANFRAGEN ↗':'ENQUIRE ↗');
+ const enquireLabel=privateMode?(lang==='ar'?'اطلب عرض سعر خاص ↗':'REQUEST PRIVATE QUOTE ↗'):(lang==='ar'?'اطلب هذه الرحلة الجماعية ↗':lang==='ru'?'ЗАПРОСИТЬ ГРУППОВУЮ ПОЕЗДКУ ↗':lang==='fr'?'DEMANDER CETTE EXCURSION ↗':lang==='de'?'DIESE GRUPPENREISE ANFRAGEN ↗':'REQUEST THIS GROUP TOUR ↗');
  const priceMarkup=privateMode
   ? '<div class="price private-price">'+(Array.isArray(t[17])&&t[17].length&&t[17].every(x=>String(x.currency||'').toUpperCase()==='EUR')?(lang==='ar'?'يبدأ من ':'From ')+escAttr(Math.min(...t[17].map(x=>Number(x.amount))))+' '+escAttr(t[17].slice().sort((a,b)=>Number(a.amount)-Number(b.amount))[0].currency):(lang==='ar'?'سعر خاص حسب العدد':'Tailored quote'))+' <small>'+(lang==='ar'?'للمجموعة الخاصة؛ السعر النهائي حسب العدد':'per private group; final price depends on party size')+'</small></div>'
   : '<div class="price">'+escAttr(t[8])+' <small>/ '+(lang==='ar'?'للفرد':lang==='fr'?'par personne':lang==='de'?'pro Person':lang==='ru'?'за человека':'per person')+'</small></div>';
