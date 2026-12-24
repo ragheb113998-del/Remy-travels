@@ -86,7 +86,8 @@
   addGalleryStyles();
   const hero=document.querySelector('main .hero');
   const gallery=document.createElement('section');gallery.className='remy-gallery';gallery.setAttribute('aria-label',(tour.name||'Tour')+' photo gallery');
-  const galleryImages=images.slice(1,12);
+  const viewerImages=images.slice(0,12);
+  const galleryImages=viewerImages.slice(1);
   const dialog=document.createElement('dialog');dialog.className='remy-gallery-dialog';dialog.setAttribute('aria-label','Tour photo viewer');
   const top=document.createElement('div');top.className='remy-gallery-close';
   const counter=document.createElement('span');counter.textContent='REMY TRAVELS · PHOTO GALLERY';
@@ -97,19 +98,21 @@
   const close=document.createElement('button');close.type='button';close.textContent='Close';close.addEventListener('click',()=>dialog.close());
   controls.append(previous,countLabel,next,close);top.append(counter,controls);
   const full=document.createElement('img');full.alt='';full.decoding='async';
-  const caption=document.createElement('p');caption.textContent='';
+  const caption=document.createElement('p');caption.setAttribute('aria-live','polite');
   dialog.append(top,full,caption);document.body.append(dialog);
   let activeIndex=0,lastTrigger=null;
   function showPhoto(index){
-   if(!galleryImages.length)return;
-   activeIndex=(index+galleryImages.length)%galleryImages.length;
-   const src=galleryImages[activeIndex];full.src=optimizedImage(src,1600);full.alt=(tour.name||'REMY TRAVELS tour')+' — photo '+(activeIndex+2);
-   full.loading='eager';full.decoding='async';caption.textContent='';countLabel.textContent=(activeIndex+2)+' / '+images.length;
-   previous.disabled=galleryImages.length<2;next.disabled=galleryImages.length<2;
+   if(!viewerImages.length)return;
+   activeIndex=(index+viewerImages.length)%viewerImages.length;
+   const src=viewerImages[activeIndex];full.src=optimizedImage(src,1600);full.alt=(tour.name||'REMY TRAVELS tour')+' — photo '+(activeIndex+1);
+   full.loading='eager';full.decoding='async';caption.textContent='Loading photo…';countLabel.textContent=(activeIndex+1)+' / '+viewerImages.length;
+   previous.disabled=viewerImages.length<2;next.disabled=viewerImages.length<2;
   }
+  full.addEventListener('load',()=>{caption.textContent='Photo '+(activeIndex+1)+' of '+viewerImages.length});
+  full.addEventListener('error',()=>{caption.textContent='This photo is temporarily unavailable. You can continue to the next photo.'});
   function openPhoto(index,trigger){
    lastTrigger=trigger||null;showPhoto(index);
-   if(typeof dialog.showModal==='function')dialog.showModal();else window.open(galleryImages[activeIndex],'_blank','noopener');
+   if(typeof dialog.showModal==='function')dialog.showModal();else window.open(viewerImages[activeIndex],'_blank','noopener');
   }
   previous.addEventListener('click',()=>showPhoto(activeIndex-1));
   next.addEventListener('click',()=>showPhoto(activeIndex+1));
@@ -121,12 +124,21 @@
   let touchStartX=0;
   full.addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0]?.clientX||0},{passive:true});
   full.addEventListener('touchend',event=>{const delta=(event.changedTouches[0]?.clientX||0)-touchStartX;if(Math.abs(delta)>48)showPhoto(activeIndex+(delta<0?1:-1))},{passive:true});
+  const cover=hero&&hero.querySelector('.photo');
+  if(cover&&!cover.dataset.remyGalleryBound){
+   cover.dataset.remyGalleryBound='true';cover.tabIndex=0;cover.setAttribute('role','button');
+   cover.setAttribute('aria-label','Open photo gallery, photo 1 of '+viewerImages.length);
+   cover.style.cursor='zoom-in';
+   cover.addEventListener('click',()=>openPhoto(0,cover));
+   cover.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhoto(0,cover)}});
+  }
   galleryImages.forEach((src,index)=>{
-   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Open photo '+(index+2)+' of '+images.length);
-   const img=document.createElement('img');img.src=optimizedImage(src,640);img.alt=(tour.name||'REMY TRAVELS tour')+' — gallery photo '+(index+2);img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.width=640;img.height=420;
+   const photoNumber=index+2;
+   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Open photo '+photoNumber+' of '+viewerImages.length);
+   const img=document.createElement('img');img.src=optimizedImage(src,640);img.alt=(tour.name||'REMY TRAVELS tour')+' — gallery photo '+photoNumber;img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.width=640;img.height=420;
    button.append(img);
-   if(index===3){const count=document.createElement('span');count.className='remy-gallery-count';count.textContent='VIEW ALL '+images.length+' PHOTOS';button.append(count)}
-   button.addEventListener('click',()=>openPhoto(index,button));
+   if(index===3){const count=document.createElement('span');count.className='remy-gallery-count';count.textContent='VIEW ALL '+viewerImages.length+' PHOTOS';button.append(count)}
+   button.addEventListener('click',()=>openPhoto(index+1,button));
    gallery.append(button);
   });
   if(hero)hero.insertAdjacentElement('afterend',gallery);else document.querySelector('main')?.append(gallery);
