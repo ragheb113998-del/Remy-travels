@@ -997,7 +997,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           // Start automatically without sound: modern browsers generally allow muted inline autoplay.
           // Keep controls available so visitors can pause or enable sound themselves.
           video.autoplay=true;video.muted=true;video.defaultMuted=true;video.loop=true;
-          video.playsInline=true;video.preload='auto';video.controls=true;
+          video.playsInline=true;video.preload='none';video.controls=true;
           video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('loop','');
           video.setAttribute('controlsList','nodownload');
           video.setAttribute('aria-label','Watch the REMY TRAVELS featured video');
@@ -1020,16 +1020,29 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           const source=document.createElement('source');
           source.src=videoUrl.href;
           source.type=/\.webm$/i.test(videoUrl.pathname)?'video/webm':'video/mp4';
-          video.append(source);
           videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(video);
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
           videoSection.hidden=false;
-          // Explicitly request muted autoplay as soon as the configured video is mounted.
-          // Browser policies may still block playback (e.g. data saver / low-power mode),
-          // so native controls remain available as a fallback.
-          const autoplayAttempt=video.play();
-          if(autoplayAttempt&&typeof autoplayAttempt.catch==='function'){
-            autoplayAttempt.catch(()=>{video.dataset.autoplayBlocked='true';});
+          // Defer the media request until the featured video is close to the viewport.
+          // This avoids downloading a large video for visitors who never reach this section.
+          const loadFeaturedVideo=()=>{
+            if(source.parentNode===video)return;
+            video.append(source);
+            const autoplayAttempt=video.play();
+            if(autoplayAttempt&&typeof autoplayAttempt.catch==='function'){
+              autoplayAttempt.catch(()=>{video.dataset.autoplayBlocked='true';});
+            }
+          };
+          if('IntersectionObserver' in window){
+            const videoObserver=new IntersectionObserver(entries=>{
+              if(entries.some(entry=>entry.isIntersecting)){
+                videoObserver.disconnect();
+                loadFeaturedVideo();
+              }
+            },{rootMargin:'300px 0px'});
+            videoObserver.observe(videoSection);
+          }else{
+            loadFeaturedVideo();
           }
         }
       }catch(e){}
