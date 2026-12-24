@@ -17,7 +17,13 @@
    .filter(entry=>entry.score>0)
    .sort((a,b)=>b.score-a.score||String(a.item.name||'').localeCompare(String(b.item.name||'')))
    .slice(0,6);
-  if(!related.length)return;
+  if(!related.length){
+   const currentPath=location.pathname.replace(/\/+$/,'/')||'/';
+   list.querySelectorAll('a[href]').forEach(link=>{
+    try{const linkPath=new URL(link.href,location.origin).pathname.replace(/\/+$/,'/')||'/';if(linkPath===currentPath)link.closest('li')?.remove()}catch(error){/* Keep an unparseable fallback link unchanged. */}
+   });
+   return;
+  }
   const configured=Array.isArray(window.REMY_DESTINATIONS)?window.REMY_DESTINATIONS.find(item=>String(item.slug)===destination):null;
   const destinationName=String(configured?.name||fallbackDestinationNames[destination]||'your next destination');
   const heading=section.querySelector('h2');
