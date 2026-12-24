@@ -981,7 +981,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           if(heroImage){heroImage.src=heroUrl.pathname+heroUrl.search;heroImage.removeAttribute('srcset');}
           document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(meta=>meta.content=heroUrl.href);
           const preload=document.querySelector('link[rel="preload"][as="image"]');
-          if(preload)preload.href=heroUrl.pathname;
+          if(preload)preload.href=heroUrl.pathname+heroUrl.search;
         }
       }catch(e){}
     }
