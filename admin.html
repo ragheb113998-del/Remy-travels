@@ -730,7 +730,7 @@ function renderMedia(){
     const stored=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});
     if(stored.resource_type!=='image'||!stored.url)throw Error('REMY storage did not return a valid photo.');
     let uploaded;try{uploaded=new URL(stored.url,location.origin)}catch{throw Error('REMY returned an invalid photo URL.')}
-    if(typeof stored.url!=='string'||stored.url.includes('\\\\')||uploaded.origin!==location.origin||!uploaded.pathname.startsWith('/api/media/')||uploaded.pathname.includes('..')||uploaded.pathname.includes(String.fromCharCode(92)))throw Error('The uploaded photo URL is not a valid REMY media URL.');
+    if(typeof stored.url!=='string'||stored.url.includes('\\')||uploaded.origin!==location.origin||!uploaded.pathname.startsWith('/api/media/')||uploaded.pathname.includes('..')||uploaded.pathname.includes(String.fromCharCode(92)))throw Error('The uploaded photo URL is not a valid REMY media URL.');
     const replaced=await api('hotels/see-breeze/media/'+encodeURIComponent(mediaId),{method:'PATCH',body:JSON.stringify({url:uploaded.pathname+uploaded.search})});
     if(!replaced?.ok)throw Error('The hotel photo could not be replaced.');
     await loadSeeBreezePhotos();await loadMedia();
