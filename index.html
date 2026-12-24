@@ -960,7 +960,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       destinationGrid.innerHTML=destinationList.length?destinationList.map((d,index)=>{
         const slug=String(d.slug||'').replace(/[^a-z0-9-]/gi,'');
         const imageUrl=typeof d.imageUrl==='string'&&d.imageUrl.trim()?d.imageUrl:fallbackPhotos[slug]||'';
-        const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+'" loading="lazy">':'';
+        const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+' destination'+'" loading="lazy" decoding="async" onerror="this.hidden=true">':'';
         return '<a class="destination-card" data-destination="'+slug+'" href="/?destination='+encodeURIComponent(d.slug)+'#tours">'+image+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / '+(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION')+'</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+escAttr(d.description||'Explore experiences in '+d.name)+'</span><span class="destination-cta">'+(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗')+'</span></a>';
       }).join(''):'<div class="destination-empty-state"><strong>No destination sections are currently available.</strong><p>Contact our team and we will help plan your journey.</p><a href="#contact">Contact REMY ↗</a></div>';
     }
