@@ -29,24 +29,37 @@ async function allowRequest(db, request, scope, limit) {
 }
 
 function cleanMediaLinks(data) {
+  const cleanUrl = (value, maxLength) => {
+    if (typeof value !== "string" || !value.trim() || value.length > maxLength) return null;
+    const raw = value.trim();
+    // REMY uploads are stored as same-origin relative media paths; keep them relative.
+    if (raw.startsWith("/api/media/")) {
+      if (raw.includes("\\\\")) return null;
+      try {
+        const url = new URL(raw, "https://remy.invalid");
+        if (url.origin !== "https://remy.invalid" || !url.pathname.startsWith("/api/media/")) return null;
+        const decoded = decodeURIComponent(url.pathname);
+        if (decoded.split("/").some(part => part === "." || part === "..") || decoded.includes("\\\\")) return null;
+        return url.pathname + url.search;
+      } catch { return null; }
+    }
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+      return url.href;
+    } catch { return null; }
+  };
   const source = Array.isArray(data?.image_urls) ? data.image_urls : [];
   if (source.length > 12) return { error: "A maximum of 12 image URLs is allowed." };
   const images = [];
   for (const value of source) {
-    if (typeof value !== "string" || value.length > 2048) return { error: "Each image URL must be a valid HTTPS link." };
-    try {
-      const url = new URL(value);
-      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return { error: "Image URLs must use public HTTPS links." };
-      if (!images.includes(url.href)) images.push(url.href);
-    } catch { return { error: "Each image URL must be a valid HTTPS link." }; }
+    const cleaned = cleanUrl(value, 2048);
+    if (!cleaned) return { error: "Each image URL must be a valid REMY media path or public HTTPS link." };
+    if (!images.includes(cleaned)) images.push(cleaned);
   }
-  const video = String(data?.video_url || "").trim();
-  if (video) {
-    try {
-      const url = new URL(video);
-      if (url.protocol !== "https:" || !url.hostname || url.username || url.password || video.length > 500) return { error: "Video URL must be a valid HTTPS link." };
-    } catch { return { error: "Video URL must be a valid HTTPS link." }; }
-  }
+  const rawVideo = String(data?.video_url || "").trim();
+  const video = rawVideo ? cleanUrl(rawVideo, 500) : "";
+  if (rawVideo && !video) return { error: "Video URL must be a valid REMY media path or public HTTPS link." };
   return { images, video };
 }
 
