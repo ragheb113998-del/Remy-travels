@@ -597,7 +597,7 @@ $('libraryUploadBtn')?.addEventListener('click',async()=>{
  if(!file){$('libraryUploadStatus').textContent='Choose a file first.';return}
  if(!['image/jpeg','image/png','image/webp','image/avif','image/gif'].includes(file.type)){ $('libraryUploadStatus').textContent='Choose a JPEG, PNG, WebP, AVIF or GIF photo.';return}
  if(file.size<16||file.size>25*1024*1024){$('libraryUploadStatus').textContent='Photo must be between 16 bytes and 25 MB.';return}
- button.disabled=true;$('libraryUploadStatus').textContent='Preparing upload…';$('libraryUploadResult').classList.add('hidden');
+ button.disabled=true;input.disabled=true;$('libraryUploadStatus').textContent='Preparing upload…';$('libraryUploadResult').classList.add('hidden');
  try{
   let uploadFile=await optimizeTourImage(file);
   const stored=await api('media/upload',{method:'POST',body:uploadFile,headers:{'Content-Type':uploadFile.type}});
@@ -608,7 +608,7 @@ $('libraryUploadBtn')?.addEventListener('click',async()=>{
   $('libraryUploadResult').classList.remove('hidden');$('libraryUploadStatus').textContent='Upload complete.';input.value='';
   if(stored.url)try{await navigator.clipboard.writeText(stored.url);$('libraryUploadStatus').textContent='Upload complete. URL copied to clipboard.'}catch{}
  }catch(error){$('libraryUploadStatus').textContent='Upload failed: '+error.message}
- finally{button.disabled=false}
+ finally{button.disabled=false;input.disabled=false}
 });
 async function loadAiStatus(){
  try{
