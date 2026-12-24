@@ -18,6 +18,7 @@
 <meta name="twitter:image" content="https://remytravels.com/assets/remy-sinai-hero.webp">
 <title>Egypt Tours &amp; Multi-Destination Trips | REMY TRAVELS</title>
 <link rel="preload" as="image" href="/assets/remy-sinai-hero.webp" fetchpriority="high">
+<script>window.REMY_PUBLIC_SETTINGS_PROMISE=fetch('/api/site-settings/public',{cache:'no-store'}).then(response=>response.ok?response.json():null).catch(()=>null);</script>
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -1020,7 +1021,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
 </script>
 <script>
 (function(){
-  fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(result=>{
+  (window.REMY_PUBLIC_SETTINGS_PROMISE||fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(result=>{
     const s=result&&result.settings;if(!s)return;
     const destinationDefaults=[
       {slug:'cairo',name:'Cairo',description:'Pyramids, museums and the capital’s historic landmarks.',imageUrl:'',active:true,sortOrder:1},
