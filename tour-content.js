@@ -120,3 +120,10 @@ cairo:{in:["Round-trip transfers","Listed sightseeing tickets","Lunch","Nile cru
 airport:{in:["Vehicle and driver for the agreed route","Flight monitoring or waiting time only if stated in the quote"],arIn:["السيارة والسائق للمسار المتفق عليه","متابعة الرحلة أو الانتظار فقط إذا ورد في عرض السعر"],out:["Extra waiting time, additional stops, child seats, excess luggage and parking unless included"],arOut:["وقت انتظار إضافي وتوقفات ومقاعد أطفال وأمتعة زائدة ومواقف ما لم تكن مشمولة"]},
 hotel:{in:["Only the property, room type, nights and meal plan on the confirmed voucher"],arIn:["فقط مكان الإقامة ونوع الغرفة وعدد الليالي ونظام الوجبات في تأكيد الحجز"],out:["Transport, meals outside selected rate, deposits, taxes and personal extras unless included"],arOut:["الانتقالات والوجبات خارج السعر المختار والتأمين والضرائب والإضافات الشخصية ما لم تكن مشمولة"]}
 };
+
+/* Load the shared cinematic layer on tour detail pages (this content bundle is loaded by the tour-detail runtime). */
+(function(){
+ if(document.querySelector('link[data-remy-tour-cinematic]'))return;
+ var css=document.createElement('link');css.rel='stylesheet';css.href='/assets/remy-tour-cinematic.css?v=1';css.setAttribute('data-remy-tour-cinematic','');document.head.appendChild(css);
+ var script=document.createElement('script');script.src='/assets/remy-tour-cinematic.js?v=1';script.async=true;document.head.appendChild(script);
+})();
