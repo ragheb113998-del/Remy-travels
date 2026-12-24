@@ -24,3 +24,28 @@ html{scroll-behavior:smooth}
 @media(hover:hover) and (pointer:fine){.destination-card,.card{transition:box-shadow .55s var(--remy-motion-ease),border-color .4s ease}.destination-card:hover,.card:hover{box-shadow:0 26px 65px rgba(13,24,20,.16)}}
 @media(max-width:700px){.remy-motion-reveal{translate:0 16px;transition-duration:.65s}.hero-reimagined:before{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#remy-motion-progress{display:none}.remy-motion-reveal,.remy-motion-reveal.remy-motion-visible{opacity:1;translate:none;transition:none}.hero-reimagined:before{display:none;animation:none}.hero-reimagined .hero-visual img,.destination-card .photo img,.remy-motion-image img{animation:none!important;transition:none!important;transform:none!important}}
+
+
+/* Destination directory: a quiet orbital accent behind the editorial hero. */
+@supports selector(body:not(:has(main .crumb))){
+ body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined){isolation:isolate}
+ body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined)::after{
+  transform-origin:50% 50%;
+  animation:remyDestinationOrbit 54s linear infinite;
+  border-color:rgba(222,200,158,.17);
+  box-shadow:0 0 0 55px rgba(222,200,158,.035),0 0 0 110px rgba(222,200,158,.025),0 0 60px rgba(197,163,106,.06);
+ }
+ body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined) .hero-aside{position:relative}
+ body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined) .hero-aside::before{
+  content:"";position:absolute;left:27px;top:-22px;width:42px;height:42px;border:1px solid rgba(223,201,158,.34);border-radius:50%;
+  box-shadow:0 0 0 7px rgba(223,201,158,.045),inset 0 0 16px rgba(223,201,158,.08);
+  pointer-events:none;
+ }
+ body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined) .hero-aside .number{
+  position:relative;text-shadow:0 0 24px rgba(223,201,158,.16);
+ }
+ @keyframes remyDestinationOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+}
+@media(prefers-reduced-motion:reduce){
+ body:not(:has(main .crumb)) main>.hero:not(.hero-reimagined)::after{animation:none!important}
+}
