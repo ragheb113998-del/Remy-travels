@@ -185,3 +185,11 @@ body:has(.content) .cta a{background:var(--remy-copper)!important;border-radius:
  .hero-banner:before{background:linear-gradient(0deg,rgba(7,26,29,.34),transparent 60%)!important}
  .hero-banner:after{display:none!important}
 }
+
+
+/* Keep the mobile hero copy clear of the decorative orbit used on other hero layouts. */
+@media(max-width:700px){
+  .hero.hero-banner:after{display:none!important}
+  .hero.hero-banner .hero-banner-actions{position:relative!important;z-index:3!important}
+  .hero.hero-banner .hero-banner-actions .hero-overline{max-width:100%;overflow-wrap:anywhere}
+}
