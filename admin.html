@@ -424,7 +424,7 @@ $('exportToursCsv')?.addEventListener('click',()=>{
   const hasVideo=!!String(t.video_url||'').trim();
   return [t.name,t.slug,t.destination||'dahab',t.section||'Unassigned',t.category,t.price||'On request',t.duration,Number(t.active)===1?'Published':'Hidden',photos,hasVideo?'Yes':'No',hasVideo?(Number(t.video_enabled)!==0?'Visible':'Hidden'):'N/A'];
  })];
- const csv='\\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+ const csv='\\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='remy-experiences-'+new Date().toISOString().slice(0,10)+'.csv';
@@ -437,9 +437,9 @@ async function bulkSetTourVisibility(active){
  const targets=filtered.filter(t=>Number(t.active)!==(active?1:0));
  if(!targets.length)return;
  const action=active?'publish':'hide';
- const preview=targets.slice(0,5).map(t=>'• '+t.name).join('\\n');
- const remainder=targets.length>5?'\\n… and '+(targets.length-5)+' more':'';
- if(!confirm('Are you sure you want to '+action+' '+targets.length+' filtered experience(s)?\\n\\n'+preview+remainder+'\\n\\n'+(active?'They will become visible on the public website.':'They will be hidden from the public website; their data will remain saved.')))return;
+ const preview=targets.slice(0,5).map(t=>'• '+t.name).join('\n');
+ const remainder=targets.length>5?'\n… and '+(targets.length-5)+' more':'';
+ if(!confirm('Are you sure you want to '+action+' '+targets.length+' filtered experience(s)?\n\n'+preview+remainder+'\n\n'+(active?'They will become visible on the public website.':'They will be hidden from the public website; their data will remain saved.')))return;
  const publishButton=$('bulkPublishTours'),hideButton=$('bulkHideTours');
  if(publishButton)publishButton.disabled=true;if(hideButton)hideButton.disabled=true;
  let changed=0,failures=[];
@@ -612,7 +612,7 @@ function renderBookings(){const rows=getFilteredBookings();
 }
 
 ['bookingSearch','bookingStatusFilter','bookingDateFrom','bookingDateTo','bookingSort'].forEach(id=>$(id)?.addEventListener(id==='bookingSearch'?'input':'change',renderBookings));$('resetBookingFilters')?.addEventListener('click',()=>{['bookingSearch','bookingDateFrom','bookingDateTo'].forEach(id=>{if($(id))$(id).value=''});$('bookingStatusFilter').value='all';$('bookingSort').value='created-desc';renderBookings()});
-function exportBookings(){const selected=getFilteredBookings();const headers=['Reference','Created','Guest','Contact','Email','Nationality','Experience','Type','Travel date','Guests','Pickup','Status','Notes'];const rows=selected.map(b=>[b.booking_code,b.created_at,b.customer_name,b.contact,b.email,b.nationality,b.service_name,b.service_type,b.travel_date,b.guests,b.pickup_location,b.status,b.notes]);const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='remy-bookings-filtered-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);toast(selected.length+' filtered booking(s) exported.')}
+function exportBookings(){const selected=getFilteredBookings();const headers=['Reference','Created','Guest','Contact','Email','Nationality','Experience','Type','Travel date','Guests','Pickup','Status','Notes'];const rows=selected.map(b=>[b.booking_code,b.created_at,b.customer_name,b.contact,b.email,b.nationality,b.service_name,b.service_type,b.travel_date,b.guests,b.pickup_location,b.status,b.notes]);const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='remy-bookings-filtered-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);toast(selected.length+' filtered booking(s) exported.')}
 window.openBookingDetails=id=>{const booking=bookings.find(item=>Number(item.id)===Number(id));if(!booking)return;const root=$('bookingDetailContent');const fields=[['Reference',booking.booking_code],['Submitted',booking.created_at],['Last updated',booking.updated_at],['Guest name',booking.customer_name],['Contact',booking.contact],['Email',booking.email],['Nationality',booking.nationality],['Preferred language',(booking.language||'en').toUpperCase()],['Experience',booking.service_name],['Experience type',booking.service_type],['Travel date',booking.travel_date||'Flexible'],['Travellers',booking.guests],['Pickup location',booking.pickup_location],['Current status',booking.status],['Guest notes',booking.notes]];root.replaceChildren();fields.forEach(([label,value])=>{if(value===undefined||value===null||String(value).trim()==='')return;const item=document.createElement('div');item.className='booking-detail-field';const name=document.createElement('span');name.textContent=label;const content=document.createElement('strong');content.textContent=String(value);item.append(name,content);root.append(item)});const actions=document.createElement('div');actions.className='booking-detail-actions';const track=document.createElement('a');track.className='btn light';track.href='/booking-tracking.html?reference='+encodeURIComponent(booking.booking_code||'');track.target='_blank';track.rel='noopener';track.textContent='Open customer tracking ↗';actions.append(track);root.append(actions);$('bookingDetailDialog').showModal()};window.closeBookingDetails=()=>{$('bookingDetailDialog').close()};$('bookingDetailDialog')?.addEventListener('click',event=>{if(event.target===$('bookingDetailDialog'))closeBookingDetails()});window.setStatus=async(id,status)=>{try{await api('bookings/'+id,{method:'PATCH',body:JSON.stringify({status})});toast('Booking status updated. Customer tracking is now refreshed.');await Promise.all([loadBookings(),loadOverview()])}catch(e){toast(e.message);loadBookings()}};
 async function loadServices(){try{const d=await api('service-requests');services=d.requests||[];$('statServices').textContent=services.length;renderServiceRequests()}catch(e){$('serviceList').textContent=e.message}}
 function getFilteredServiceRequests(){
@@ -626,7 +626,7 @@ function exportServiceRequests(){
  const selected=getFilteredServiceRequests();
  const headers=['Request type','Reference','Guest','Contact','Email','Property','Check-in','Check-out','Room type','Rate per night','Currency','Guests','Status','Request details','Notes'];
  const rows=selected.map(x=>{let d={};try{d=JSON.parse(x.details||'{}')}catch{}return[x.request_type,d.requestReference,x.customer_name,x.contact,d.email,d.property,d.checkin,d.checkout,d.roomType,d.ratePerNight,d.currency,d.guests,x.status,x.notes?String(x.details||''):x.details,d.notes]});
- const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\\r\n');
  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='remy-service-requests-'+new Date().toISOString().slice(0,10)+'.csv';link.click();URL.revokeObjectURL(url);toast(selected.length+' service request(s) exported.');
 }
@@ -881,7 +881,7 @@ function updateCmsPreview(){
  if(descriptionCount){descriptionCount.textContent=descriptionLength+' / 320 · '+(descriptionLength>=150&&descriptionLength<=160?'within typical search-snippet range':descriptionLength>160?'longer than typical search snippets':'aim for around 150–160');descriptionCount.classList.toggle('is-guidance',descriptionLength<150||descriptionLength>160)}
  const content=($('cmsIntro').value+' '+$('cmsBody').value).trim();
  const words=content?content.split(/\\s+/).filter(Boolean).length:0;
- const paragraphs=$('cmsBody').value.split(/\\n+/).map(x=>x.trim()).filter(Boolean).length+($('cmsIntro').value.trim()?1:0);
+ const paragraphs=$('cmsBody').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).length+($('cmsIntro').value.trim()?1:0);
  const minutes=Math.max(1,Math.ceil(words/200));
  const metrics=$('cmsContentMetrics');
  if(metrics)metrics.innerHTML='<span>'+words+' words</span><span>'+paragraphs+' paragraphs</span><span>About '+minutes+' min read</span>';
@@ -920,7 +920,7 @@ function updateCmsPreview(){
  if(titleNode)titleNode.textContent=(searchTitle.length>60?searchTitle.slice(0,57).trimEnd()+'…':searchTitle)+' | REMY TRAVELS';
  if(descriptionNode)descriptionNode.textContent=searchDescription.length>160?searchDescription.slice(0,157).trimEnd()+'…':searchDescription;
  const body=$('cmsPreviewBody');body.replaceChildren();
- $('cmsBody').value.split(/\\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const p=document.createElement('p');p.textContent=line;body.append(p)});
+ $('cmsBody').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const p=document.createElement('p');p.textContent=line;body.append(p)});
  $('cmsPreviewState').textContent=$('cmsStatus').value==='published'?'Published preview':'Draft preview';
  $('cmsPreviewState').className='pill '+($('cmsStatus').value==='published'?'on':'off');
 }
