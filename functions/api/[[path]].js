@@ -9,6 +9,14 @@ import { parseMediaByteRange, prepareBoundedMediaUploadStream } from "../_shared
 import { shouldCleanupRequestLimits } from "../_shared/request-rate-limit.js";
 import { videoEnabledPatchValue } from "../_shared/tour-video-state.js";
 
+async function ensureHotelMediaTable(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), sort_order INTEGER NOT NULL DEFAULT 0)").run();
+  const columns = await db.prepare("PRAGMA table_info(hotel_media)").all();
+  if (!(columns.results || []).some(column => column.name === "sort_order")) {
+    await db.prepare("ALTER TABLE hotel_media ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0").run();
+  }
+}
+
 const corsHeaders = {};
 const encoder = new TextEncoder();
 
@@ -1007,25 +1015,39 @@ if (path === "tours/import" && method === "POST") {
 
 
   if (path === "hotels/see-breeze/media" && method === "GET") {
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
-    const rows=await env.DB.prepare("SELECT id,media_url AS url FROM hotel_media ORDER BY created_at DESC,id DESC").all();
+    await ensureHotelMediaTable(env.DB);
+    const rows=await env.DB.prepare("SELECT id,media_url AS url,sort_order FROM hotel_media ORDER BY sort_order ASC,created_at ASC,id ASC").all();
     return json({items:rows.results||[]},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
   }
   if (path === "hotels/see-breeze/media" && method === "POST") {
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+    await ensureHotelMediaTable(env.DB);
     const data=await body(request),rawUrl=String(data?.url||"").trim();
     let url;
     try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(rawUrl.includes("\\") || parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\")) throw new Error(); url=parsed.pathname+parsed.search; }
     catch { return json({error:"Choose a photo uploaded to REMY media storage."},400); }
     const existing=await env.DB.prepare("SELECT id FROM hotel_media WHERE media_url=? ORDER BY created_at DESC,id DESC LIMIT 1").bind(url).first();
     if(existing?.id)return json({ok:true,id:existing.id,url,duplicate:true},200);
-    const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url,duplicate:false},201);
+    const id=crypto.randomUUID();
+    const nextOrder=await env.DB.prepare("SELECT COALESCE(MAX(sort_order),-1)+1 AS next_order FROM hotel_media").first();
+    await env.DB.prepare("INSERT INTO hotel_media (id,media_url,sort_order) VALUES (?,?,?)").bind(id,url,Number(nextOrder?.next_order||0)).run();
+    return json({ok:true,id,url,duplicate:false},201);
+  }
+  if (path === "hotels/see-breeze/media/order" && method === "PATCH") {
+    if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
+    await ensureHotelMediaTable(env.DB);
+    const data=await body(request),ids=Array.isArray(data?.ids)?data.ids:[];
+    if(ids.length>100||ids.some(id=>typeof id!=="string"||!/^[0-9a-f-]{36}$/i.test(id))||new Set(ids).size!==ids.length) return json({error:"Provide a valid ordered list of hotel photo IDs."},400);
+    const existing=await env.DB.prepare("SELECT id FROM hotel_media").all();
+    const existingIds=(existing.results||[]).map(row=>String(row.id));
+    if(ids.length!==existingIds.length||ids.some(id=>!existingIds.includes(id))) return json({error:"The hotel gallery changed. Refresh it and try again."},409);
+    for(let index=0;index<ids.length;index++) await env.DB.prepare("UPDATE hotel_media SET sort_order=? WHERE id=?").bind(index,ids[index]).run();
+    return json({ok:true,ordered:ids.length});
   }
   const hotelMediaDelete=path.match(/^hotels\/see-breeze\/media\/([0-9a-f-]{36})$/i);
   if(hotelMediaDelete&&method==="DELETE"){
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+    await ensureHotelMediaTable(env.DB);
     const removed=await env.DB.prepare("DELETE FROM hotel_media WHERE id=?").bind(hotelMediaDelete[1]).run();
     if(!removed.meta.changes)return json({error:"Hotel photo not found."},404);
     return json({ok:true,removedFromGallery:true,mediaRetained:true});
