@@ -332,3 +332,8 @@
 
 /* Destination catalogue health summary */
 .destination-content-health{color:var(--muted,#8f9b98);font-size:11px;letter-spacing:.015em;line-height:1.5}
+
+/* Safe filtered catalogue publishing controls */
+#bulkPublishTours:not(:disabled){border-color:rgba(92,151,119,.42);color:#78b28e}
+#bulkHideTours:not(:disabled){border-color:rgba(193,137,105,.42);color:#d6a17f}
+#bulkPublishTours:disabled,#bulkHideTours:disabled{opacity:.48;cursor:not-allowed}
