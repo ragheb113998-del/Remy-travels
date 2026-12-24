@@ -105,7 +105,7 @@ for (const width of viewports) {
       if(state.cardOverlaps.length) issue('overlapping-cards',JSON.stringify(state.cardOverlaps.slice(0,5)));
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
-        const sections = await page.locator('.category-tile').count();
+        const sections = await page.locator('.destination-grid .destination-card').count();
         const sharedCatalogue = await page.locator('#cards').count() === 1;
         const duplicatePrivateCatalogue = await page.locator('#privateCards, #private-tours').count() > 0;
         const bookingMode = page.locator('#bookingModeChoice');
