@@ -345,8 +345,11 @@ async function optimizeTourImage(file){
 async function uploadTourImage(file){
  const optimized=await optimizeTourImage(file);
  const stored=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});
- if(!stored.url)throw Error('REMY storage did not return a photo URL.');
- return stored.url;
+ if(stored.resource_type!=='image'||!stored.url)throw Error('REMY storage did not return a valid photo URL.');
+ let uploadedUrl;
+ try{uploadedUrl=new URL(stored.url,location.origin)}catch{throw Error('REMY returned an invalid photo URL.')}
+ if(uploadedUrl.origin!==location.origin||!uploadedUrl.pathname.startsWith('/api/media/')||uploadedUrl.pathname.includes('..')||uploadedUrl.pathname.includes('\\\\'))throw Error('The uploaded photo URL is not a valid REMY media URL.');
+ return uploadedUrl.pathname+uploadedUrl.search;
 }
 $('tourVideoFile').addEventListener('change',e=>{const file=e.target.files?.[0],preview=$('tourVideoPreview');preview.replaceChildren();if(!file){$('tourVideoUploadStatus').textContent='No new video selected.';return}if(!['video/mp4','video/webm','video/x-m4v'].includes(file.type)||file.size<1024||file.size>95_000_000){e.target.value='';$('tourVideoUploadStatus').textContent='Choose an MP4 or WebM video between 1 KB and 95 MB.';return}const player=document.createElement('video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=URL.createObjectURL(file);player.style.cssText='display:block;width:100%;max-width:560px;max-height:300px;border-radius:8px;background:#111';preview.append(player);$('tourVideoUploadStatus').textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB · ready to upload when you save.'});
 async function uploadTourVideo(file){if(!['video/mp4','video/webm','video/x-m4v'].includes(file.type))throw Error('Choose an MP4 or WebM video.');if(file.size<1024||file.size>95_000_000)throw Error('Video must be between 1 KB and 95 MB.');const stored=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});if(stored.resource_type!=='video'||!stored.url)throw Error('REMY storage did not return a valid video URL.');const uploadedUrl=new URL(stored.url,location.origin);if(uploadedUrl.origin!==location.origin||!uploadedUrl.pathname.startsWith('/api/media/'))throw Error('The uploaded video URL is not a valid REMY media URL.');return uploadedUrl.href}
