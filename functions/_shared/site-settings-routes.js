@@ -38,7 +38,22 @@ export async function saveManagedSiteSettings({ request, env, json, body, prepar
   for (const key of allowed) {
     if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
       let value;
-      if (key === "defaultLanguage") value = "en";
+      if (key === "destinations") {
+        const raw = data.settings[key];
+        if (!Array.isArray(raw) || raw.length > 10) return json({ error: "Destinations must be a list of up to 10 sections." }, 400);
+        const seen = new Set();
+        const cleaned = [];
+        for (const item of raw) {
+          const slug = String(item?.slug || "").trim().toLowerCase();
+          const name = String(item?.name || "").trim();
+          const imageUrl = String(item?.imageUrl || "").trim();
+          if (!/^[a-z0-9-]{2,40}$/.test(slug) || !name || name.length > 80 || seen.has(slug)) return json({ error: "Each destination needs a unique valid slug and name." }, 400);
+          if (imageUrl && (imageUrl.length > 1000 || !imageUrl.startsWith("/api/media/") || imageUrl.includes("..") || imageUrl.includes("\\\\"))) return json({ error: "Destination photos must be uploaded to REMY media storage." }, 400);
+          seen.add(slug);
+          cleaned.push({ slug, name, description: String(item?.description || "").slice(0, 240), imageUrl, active: item?.active !== false, sortOrder: Math.max(0, Math.min(999, Number(item?.sortOrder) || 0)) });
+        }
+        value = cleaned;
+      } else if (key === "defaultLanguage") value = "en";
       else if (key === "homeVideoEnabled") {
         const enabled = data.settings[key];
         if (typeof enabled !== "boolean") return json({ error: "Featured video visibility must be true or false." }, 400);
