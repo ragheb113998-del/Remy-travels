@@ -6,6 +6,33 @@
  if(!slug)return;
  let activeTour=null;
  const fallbackDestinationNames={cairo:'Cairo',sharm:'Sharm El Sheikh',dahab:'Dahab',hurghada:'Hurghada','st-catherine':'St. Catherine','north-coast':'North Coast',jordan:'Jordan',jerusalem:'Jerusalem',lebanon:'Lebanon','tour-packages':'Tour Packages'};
+ function renderRelatedExperiences(tour,allTours){
+  const section=document.querySelector('main .content section[aria-labelledby="more-experiences"]');
+  const list=section?.querySelector('nav[aria-label="Related tours"] ul');
+  if(!section||!list||!tour||!Array.isArray(allTours))return;
+  const destination=String(tour.destination||'dahab');
+  const category=String(tour.category||'').trim().toLowerCase();
+  const related=allTours.filter(item=>item&&item.slug&&item.slug!==tour.slug&&item.active!==false&&Number(item.active)!==0)
+   .map(item=>({item,score:(String(item.destination||'dahab')===destination?4:0)+(category&&String(item.category||'').trim().toLowerCase()===category?2:0)}))
+   .filter(entry=>entry.score>0)
+   .sort((a,b)=>b.score-a.score||String(a.item.name||'').localeCompare(String(b.item.name||'')))
+   .slice(0,6);
+  if(!related.length)return;
+  const configured=Array.isArray(window.REMY_DESTINATIONS)?window.REMY_DESTINATIONS.find(item=>String(item.slug)===destination):null;
+  const destinationName=String(configured?.name||fallbackDestinationNames[destination]||'your next destination');
+  const heading=section.querySelector('h2');
+  if(heading)heading.textContent=destination==='tour-packages'?'Explore more curated journeys':'Explore more experiences in '+destinationName;
+  const intro=section.querySelector('p');
+  if(intro)intro.textContent='Continue exploring with other REMY experiences selected from the same destination and travel interests.';
+  const fragment=document.createDocumentFragment();
+  related.forEach(({item})=>{
+   const li=document.createElement('li'),link=document.createElement('a');
+   link.href='/tours/'+encodeURIComponent(String(item.slug))+'/';
+   link.textContent=String(item.name||'Explore this experience');
+   li.append(link);fragment.append(li);
+  });
+  list.replaceChildren(fragment);
+ }
  function renderTourBreadcrumb(tour){
   const crumb=document.querySelector('.crumb');if(!crumb||!tour)return;
   const destinationSlug=String(tour.destination||'dahab');
@@ -345,7 +372,7 @@
     document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#17231d;color:#f7f3e9;padding:28px;font:16px/1.6 Arial,sans-serif;text-align:center"><div><p style="letter-spacing:.2em;color:#c1a16b;font-size:12px">REMY TRAVELS · DAHAB</p><h1 style="font:500 38px Georgia,serif">This experience is not currently available.</h1><p>Please explore our other South Sinai experiences or contact our team for a private arrangement.</p><a style="display:inline-block;margin-top:16px;padding:12px 20px;background:#c1a16b;color:#17231d;text-decoration:none" href="/">Explore available experiences</a></div></main>';
     return;
    }
-   activeTour=tour;renderTourBreadcrumb(tour);
+   activeTour=tour;renderTourBreadcrumb(tour);renderRelatedExperiences(tour,data.tours||[]);
    const title=document.querySelector('.hero h1');
    if(title&&tour.name){title.textContent=tour.name;document.title=tour.name+' | REMY TRAVELS';}
    const intro=document.querySelector('.hero>p');if(intro&&tour.description)intro.textContent=tour.description;
