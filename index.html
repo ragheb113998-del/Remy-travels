@@ -75,7 +75,7 @@ body{background:#f1ede3;color:#151b18}.top{background:#111714;color:#e4dece}.nav
 @media(min-width:1200px){.cards{gap:32px}.cardbody{padding:30px 32px}.photo{min-height:290px}}
 
 /* Destination storytelling & guest-trust modules */
-.discover{background:#e8e2d5}.destination-grid{display:grid;grid-template-columns:1.15fr .85fr .85fr;grid-template-rows:250px 250px;gap:16px}
+.discover{background:#e8e2d5}.destination-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:250px;gap:16px}
 .destination-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;overflow:hidden;padding:24px;color:#fff;background:#26372d;isolation:isolate}
 .destination-card:first-child{grid-row:span 2}.destination-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s;filter:saturate(.86)}
 .destination-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,19,15,.88),rgba(12,19,15,.03) 75%)}
@@ -83,7 +83,7 @@ body{background:#f1ede3;color:#151b18}.top{background:#111714;color:#e4dece}.nav
 .destination-index{font-size:9px;letter-spacing:.18em;font-weight:700;color:#e0c58f}.destination-title{font:500 clamp(23px,2.5vw,34px)/1.1 var(--serif);margin:10px 0}.destination-cta{font-size:9px;letter-spacing:.13em;text-transform:uppercase;border-top:1px solid #ffffff80;padding-top:12px;width:max-content}
 .guest-proof{background:#f7f4ec}.proof-layout{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:center}.proof-layout h2{font:500 clamp(40px,5vw,65px)/1.05 var(--serif);letter-spacing:-.05em;margin:13px 0 18px}.proof-layout>div:first-child p{max-width:460px;color:var(--muted);line-height:1.9;font-size:14px}
 .proof-card{position:relative;padding:42px;background:#e9e3d7;border:1px solid #d9d0bf}.proof-mark{font:italic 90px/.7 var(--serif);color:#b7955e}.proof-card>p{font:italic 22px/1.55 var(--serif);max-width:460px;color:#313a32}.proof-source{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid #cfc5b3;padding-top:18px;margin-top:25px}.proof-source span{font-size:9px;letter-spacing:.13em;color:#77776d}.proof-source a{font-size:10px;font-weight:700;color:#314d3e}
-@media(max-width:700px){.destination-grid{grid-template-columns:1fr 1fr;grid-template-rows:300px 190px 190px}.destination-card:first-child{grid-row:span 1;grid-column:span 2}.destination-card{padding:17px}.destination-title{font-size:24px}.proof-layout{grid-template-columns:1fr;gap:25px}.proof-card{padding:25px}.proof-card>p{font-size:19px}.proof-source{flex-direction:column;align-items:flex-start}}
+@media(max-width:700px){.destination-grid{grid-template-columns:1fr 1fr;grid-auto-rows:190px}.destination-card:first-child{grid-row:span 1;grid-column:span 2}.destination-card{padding:17px}.destination-title{font-size:24px}.proof-layout{grid-template-columns:1fr;gap:25px}.proof-card{padding:25px}.proof-card>p{font-size:19px}.proof-source{flex-direction:column;align-items:flex-start}}
 /* Premium mobile conversion and accessibility layer */
 :root{--remy-gold:#c3a16a}
 #remy-progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--remy-gold);z-index:120;box-shadow:0 1px 8px #c3a16a66;transition:width .08s linear}
@@ -411,7 +411,7 @@ footer{background:#101914}
  </div>
 </section>
 <!-- Section-first navigation -->
-<section class="section category-hub" id="discover-categories"><div class="wrap"><div class="sectionhead"><div><div class="kicker">EXPLORE REMY TRAVELS</div><h2>Choose a section.<br>Find your journey.</h2></div><p>Every experience has its own place. Open a section to explore only the trips, stays or services that belong to it — with clear details and a direct request option.</p></div><div class="category-grid">
+<section class="section category-hub" id="discover-categories"><div class="wrap"><div class="sectionhead"><div><div class="kicker">EXPLORE REMY TRAVELS</div><h2>Choose your destination.<br>Find your journey.</h2></div><p>Start with the place you want to discover. Each destination has its own collection of group and private experiences, with clear details and direct booking requests.</p></div><div class="destination-grid category-grid" aria-label="Choose a destination">
 <a class="category-tile" href="/tours/safaris/"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/White_canyon%2C_Sinai.jpg?width=1200" alt="Sinai desert canyon" loading="lazy"><span class="category-number">01 / ADVENTURE</span><span class="category-name">Safaris & Desert Adventures</span><span class="category-desc">Canyons, mountains, 4x4 safaris and Bedouin experiences.</span><span class="category-open">Explore section ↗</span></a>
 <a class="category-tile" href="/tours/sea-trips/"><img src="https://images.pexels.com/photos/37126188/pexels-photo-37126188/free-photo-of-diving-adventure-in-dahab-s-crystal-waters.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Red Sea snorkeling" loading="lazy"><span class="category-number">02 / RED SEA</span><span class="category-name">Sea Trips & Snorkeling</span><span class="category-desc">Blue Hole, lagoons, boat trips, reefs and coastal escapes.</span><span class="category-open">Explore section ↗</span></a>
 <a class="category-tile" href="/tours/diving-water/"><img src="https://images.pexels.com/photos/32522831/pexels-photo-32522831.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Scuba diving in the Red Sea" loading="lazy"><span class="category-number">03 / UNDERWATER</span><span class="category-name">Diving & Water Activities</span><span class="category-desc">Scuba diving, freediving, submarine and water sports.</span><span class="category-open">Explore section ↗</span></a>
@@ -638,7 +638,8 @@ function renderTourCard(t,privateMode=false){
 function applyTourFilters(){
  const q=(document.getElementById('tourSearch')?.value||'').trim().toLocaleLowerCase();
  const cat=document.getElementById('tourCategory')?.value||'';
- const filtered=tours.filter(t=>(!cat||t[1]===cat)&&(!q||[t[1],t[titleIndex[lang]],t[10],t[11],(tourRegionMeta[getTourRegion(t)]||{}).en,(tourRegionMeta[getTourRegion(t)]||{}).ar].join(' ').toLocaleLowerCase().includes(q)));
+ const selectedDestination=new URLSearchParams(window.location.search).get('destination')||'';
+ const filtered=tours.filter(t=>(!selectedDestination||String(t[18]||'dahab')===selectedDestination)&&(!cat||t[1]===cat)&&(!q||[t[1],t[titleIndex[lang]],t[10],t[11],(tourRegionMeta[getTourRegion(t)]||{}).en,(tourRegionMeta[getTourRegion(t)]||{}).ar].join(' ').toLocaleLowerCase().includes(q)));
  const count=document.getElementById('tourCount');
  if(count)count.textContent=lang==='ar'?'عرض '+filtered.length+' من '+tours.length+' رحلة':filtered.length+' / '+tours.length+' journeys';
  const quick=document.getElementById('tourQuickCategories');
@@ -677,7 +678,7 @@ function render(){document.querySelectorAll('[data-t]').forEach(e=>{const v=text
     const result=await response.json();
     if(!Array.isArray(result.tours)||!result.tours.length)return;
     const imageBySlug=window.REMY_TOUR_MEDIA||{};
-    const liveTours=result.tours.filter(t=>!/^test(?:[-_ ]|$)/i.test(String(t.slug||''))&&!/^test tour$/i.test(String(t.name||''))).map(t=>{const slug=String(t.slug||t.id);const base=featuredTours.find(x=>x[0]===slug);const name=String(t.name||base?.[3]||'Experience');const description=String(base?.[10]||t.description||'Discover this experience with REMY TRAVELS.');const descriptionAr=String(base?.[11]||description);const category=String(t.category||base?.[1]||'Experience');let gallery=[];try{gallery=Array.isArray(t.image_urls)?t.image_urls:JSON.parse(t.image_urls||'[]')}catch{}const row=[slug,category,gallery[0]||base?.[2]||imageBySlug[slug]||'',name,name,name,name,name,String(t.price||base?.[8]||'On request'),String(t.duration||base?.[9]||'On request'),description,descriptionAr,gallery,String(t.video_url||base?.[13]||'')];if(base){row[14]=base[14];row[15]=base[15];row[16]=base[16]}return row});
+    const liveTours=result.tours.filter(t=>!/^test(?:[-_ ]|$)/i.test(String(t.slug||''))&&!/^test tour$/i.test(String(t.name||''))).map(t=>{const slug=String(t.slug||t.id);const base=featuredTours.find(x=>x[0]===slug);const name=String(t.name||base?.[3]||'Experience');const description=String(base?.[10]||t.description||'Discover this experience with REMY TRAVELS.');const descriptionAr=String(base?.[11]||description);const category=String(t.category||base?.[1]||'Experience');let gallery=[];try{gallery=Array.isArray(t.image_urls)?t.image_urls:JSON.parse(t.image_urls||'[]')}catch{}const row=[slug,category,gallery[0]||base?.[2]||imageBySlug[slug]||'',name,name,name,name,name,String(t.price||base?.[8]||'On request'),String(t.duration||base?.[9]||'On request'),description,descriptionAr,gallery,String(t.video_url||base?.[13]||'')];if(base){row[14]=base[14];row[15]=base[15];row[16]=base[16]}row[18]=String(t.destination||'dahab');return row});
     const merged=new Map(featuredTours.map(t=>[t[0],t]));liveTours.forEach(t=>merged.set(t[0],t));tours=Array.from(merged.values());
     render();
   }catch(error){console.warn('Could not load live tours; showing the featured catalogue.',error)}
@@ -897,6 +898,24 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
 (function(){
   fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(result=>{
     const s=result&&result.settings;if(!s)return;
+    const destinationDefaults=[
+      {slug:'cairo',name:'Cairo',description:'Pyramids, museums and the capital’s historic landmarks.',imageUrl:'',active:true,sortOrder:1},
+      {slug:'sharm',name:'Sharm El Sheikh',description:'Red Sea escapes, boat trips and coastal adventures.',imageUrl:'',active:true,sortOrder:2},
+      {slug:'dahab',name:'Dahab',description:'Sea, mountains, desert safaris and local experiences.',imageUrl:'',active:true,sortOrder:3},
+      {slug:'hurghada',name:'Hurghada',description:'Red Sea islands, snorkeling and seaside experiences.',imageUrl:'',active:true,sortOrder:4},
+      {slug:'st-catherine',name:'St. Catherine',description:'Mount Sinai, historic sites and mountain journeys.',imageUrl:'',active:true,sortOrder:5},
+      {slug:'north-coast',name:'North Coast',description:'Mediterranean beaches and summer escapes.',imageUrl:'',active:true,sortOrder:6},
+      {slug:'jordan',name:'Jordan',description:'Petra, Wadi Rum and journeys across Jordan.',imageUrl:'',active:true,sortOrder:7},
+      {slug:'jerusalem',name:'Jerusalem',description:'Historic and cultural journeys, subject to travel requirements.',imageUrl:'',active:true,sortOrder:8},
+      {slug:'lebanon',name:'Lebanon',description:'Discover Lebanon’s cities, coast and mountain landscapes.',imageUrl:'',active:true,sortOrder:9}
+    ];
+    const destinationList=(Array.isArray(s.destinations)&&s.destinations.length?s.destinations:destinationDefaults).filter(d=>d&&d.active!==false).slice(0,10).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    const destinationGrid=document.querySelector('.category-hub .category-grid');
+    if(destinationGrid){
+      destinationGrid.className='destination-grid';
+      destinationGrid.innerHTML=destinationList.map((d,index)=>'<a class="destination-card" data-destination="'+String(d.slug).replace(/[^a-z0-9-]/gi,'')+'" href="/?destination='+encodeURIComponent(d.slug)+'#tours">'+(d.imageUrl?'<img src="'+String(d.imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+String(d.name).replace(/</g,'&lt;')+'" loading="lazy">':'')+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / DESTINATION</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+String(d.description||'Explore experiences in '+d.name).replace(/</g,'&lt;')+'</span><span class="destination-cta">Explore destination ↗</span></a>').join('');
+    }
+
     const savedLanguage=(()=>{try{return localStorage.getItem('remy-language')}catch{return null}})();
     const englishContent=(!savedLanguage||savedLanguage==='en')&&(!s.defaultLanguage||s.defaultLanguage==='en');
     const setText=(selector,value)=>{if(!value)return;const el=document.querySelector(selector);if(el)el.textContent=value};
