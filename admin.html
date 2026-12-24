@@ -680,7 +680,7 @@ function renderMedia(){
   const item=mediaItems.find(x=>x.type==='photo'&&x.url===url);
   if(!item){toast('This photo is no longer available in the current media inventory.');return}
   let parsed;try{parsed=new URL(url,location.origin)}catch{toast('This photo URL is invalid.');return}
-  if(parsed.origin!==location.origin||!parsed.pathname.startsWith('/api/media/')||parsed.pathname.includes('..')||url.includes('\\\\')){toast('Only photos stored in REMY media can be added to See Breeze.');return}
+  if(parsed.origin!==location.origin||!parsed.pathname.startsWith('/api/media/')||parsed.pathname.includes('..')||url.includes(String.fromCharCode(92))){toast('Only photos stored in REMY media can be added to See Breeze.');return}
   button.disabled=true;
   try{
    const linked=await api('hotels/see-breeze/media',{method:'POST',body:JSON.stringify({url:parsed.pathname+parsed.search})});
