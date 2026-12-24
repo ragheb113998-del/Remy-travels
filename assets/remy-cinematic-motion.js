@@ -4,17 +4,14 @@
   if(window.__remyCinematicMotion)return;window.__remyCinematicMotion=true;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var progress=document.createElement('div');progress.id='remy-motion-progress';progress.setAttribute('aria-hidden','true');progress.innerHTML='<span></span>';document.body.appendChild(progress);
-  var bar=progress.firstElementChild,raf=0;
+  var bar=progress.firstElementChild,raf=0,viewportWidth=window.innerWidth,hero=document.querySelector('.hero-reimagined .hero-visual img');
   function updateScroll(){
     raf=0;var doc=document.documentElement,max=doc.scrollHeight-window.innerHeight;
-    bar.style.width=(max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):0)+'%';
-    if(!reduce&&window.innerWidth>760){
-      var hero=document.querySelector('.hero-reimagined .hero-visual img');
-      if(hero){var y=Math.min(32,Math.max(-8,window.scrollY*.045));hero.style.setProperty('--remy-motion-offset',y+'px');hero.style.translate='0 '+y+'px'}
-    }
+    bar.style.transform='scaleX('+(max>0?Math.min(1,Math.max(0,window.scrollY/max)):0)+')';
+    if(!reduce&&viewportWidth>760&&hero){var y=Math.min(32,Math.max(-8,window.scrollY*.045));hero.style.setProperty('--remy-motion-offset',y+'px');hero.style.translate='0 '+y+'px'}
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(updateScroll)}
-  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});updateScroll();
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',function(){viewportWidth=window.innerWidth;schedule()},{passive:true});updateScroll();
   if(reduce)return;
   var selectors=['.sectionhead','.introcopy','.introimg','.destination-card','.card','.featured-experiences .experience-card','.trip-mode-shortcut','.remy-guest-gallery','.remy-home-video','.directory .section-head','.intro-strip'];
   var nodes=[];selectors.forEach(function(s){document.querySelectorAll(s).forEach(function(n){if(nodes.indexOf(n)<0)nodes.push(n)})});
