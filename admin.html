@@ -378,19 +378,25 @@ function renderGalleryAdmin(category){
 async function uploadGalleryCategory(category){
  const input=$('galleryFiles-'+category),files=Array.from(input.files||[]),btn=$('galleryUploadBtn-'+category),status=$('galleryUploadStatus-'+category);
  if(!files.length){status.textContent='Choose at least one photo first.';return}
+ const supported=new Set(['image/jpeg','image/png','image/webp','image/avif','image/gif']);
+ const invalid=files.filter(file=>!supported.has(file.type)||file.size<16||file.size>25*1024*1024);
+ if(files.length>12){status.textContent='Choose no more than 12 photos per upload batch.';input.value='';return}
+ if(invalid.length){status.textContent='Unsupported or oversized file(s): '+invalid.map(file=>file.name).join(', ')+'. Use JPG, PNG, WebP, AVIF or GIF up to 25 MB each.';input.value='';return}
  btn.disabled=true;let added=0,failed=[];
- for(let i=0;i<files.length;i++){
-  const file=files[i];status.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
-  if(file.size>25*1024*1024){failed.push(file.name+' (over 25 MB)');continue}
-  try{
-   const uploaded=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});
-   if(uploaded.resource_type!=='image'||!uploaded.url)throw Error('Invalid media response');
-   const u=new URL(uploaded.url,location.origin);
-   if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/'))throw Error('Invalid REMY media URL');
-   await api('gallery/manage',{method:'POST',body:JSON.stringify({url:u.pathname,category})});added++;
-  }catch(e){failed.push(file.name+' ('+e.message+')')}
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i];status.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
+   try{
+    const uploaded=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});
+    if(uploaded.resource_type!=='image'||!uploaded.url)throw Error('Invalid media response');
+    const u=new URL(uploaded.url,location.origin);
+    if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/'))throw Error('Invalid REMY media URL');
+    await api('gallery/manage',{method:'POST',body:JSON.stringify({url:u.pathname,category})});added++;
+   }catch(e){failed.push(file.name+' ('+e.message+')')}
+  }
+ }finally{
+  input.value='';await loadGalleryAdmin(category);btn.disabled=false;
  }
- input.value='';await loadGalleryAdmin(category);btn.disabled=false;
  status.textContent=added+' item(s) added.'+(failed.length?' Failed: '+failed.join('; '):'');
  if(added)toast(added+' item(s) added to '+(category==='review'?'Guest reviews':'Trip memories')+'.');
 }
