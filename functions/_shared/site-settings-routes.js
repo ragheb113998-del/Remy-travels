@@ -48,7 +48,7 @@ export async function saveManagedSiteSettings({ request, env, json, body, prepar
           const name = String(item?.name || "").trim();
           const imageUrl = String(item?.imageUrl || "").trim();
           if (!/^[a-z0-9-]{2,40}$/.test(slug) || !name || name.length > 80 || seen.has(slug)) return json({ error: "Each destination needs a unique valid slug and name." }, 400);
-          if (imageUrl && (imageUrl.length > 1000 || !imageUrl.startsWith("/api/media/") || imageUrl.includes("..") || imageUrl.includes("\\\\"))) return json({ error: "Destination photos must be uploaded to REMY media storage." }, 400);
+          if (imageUrl && (imageUrl.length > 1000 || !imageUrl.startsWith("/api/media/") || imageUrl.includes("..") || imageUrl.includes("\\"))) return json({ error: "Destination photos must be uploaded to REMY media storage." }, 400);
           seen.add(slug);
           cleaned.push({ slug, name, description: String(item?.description || "").slice(0, 240), imageUrl, active: item?.active !== false, sortOrder: Math.max(0, Math.min(999, Number(item?.sortOrder) || 0)) });
         }
@@ -60,13 +60,13 @@ export async function saveManagedSiteSettings({ request, env, json, body, prepar
         value = enabled;
       } else if (key === "homeHeroImageUrl") {
         const raw = String(data.settings[key] ?? "").trim();
-        if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\\\")))) {
+        if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\")))) {
           return json({ error: "Homepage hero image must be uploaded to the connected REMY media library." }, 400);
         }
         value = raw;
       } else if (key === "homeVideoUrl") {
         const raw = String(data.settings[key] ?? "").trim();
-        if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\\\")))) {
+        if (raw.length > 1000 || (raw && (!raw.startsWith("/api/media/") || raw.includes("..") || raw.includes("\\")))) {
           return json({ error: "Featured video must be uploaded to the connected REMY media library." }, 400);
         }
         value = raw;
