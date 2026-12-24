@@ -198,3 +198,38 @@ body:has(main .crumb) .tour-editorial-disclaimer{margin:16px 0;padding:16px 20px
   body:has(main .crumb) .editorial-field-notes ol>li::before{left:-34px;width:25px;height:25px}
  }
 }
+
+/* Clearer group vs private booking comparison */
+body:has(main .crumb) .booking-options{align-items:stretch;gap:18px;margin:18px 0 38px}
+body:has(main .crumb) .booking-choice{
+ position:relative;display:flex;flex-direction:column;align-items:flex-start;
+ min-width:0;min-height:100%;padding:30px 28px 26px;overflow:hidden;
+ border-radius:8px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+body:has(main .crumb) .booking-choice::before{
+ content:"SCHEDULED DEPARTURE";display:inline-flex;align-items:center;
+ min-height:25px;padding:4px 10px;border:1px solid #b9955e66;border-radius:99px;
+ color:#80612f;background:#f3ead7;font:700 9px/1.2 'DM Sans',Arial,sans-serif;letter-spacing:.13em;
+}
+body:has(main .crumb) .booking-choice.private-choice::before{
+ content:"MADE AROUND YOUR GROUP";color:#f0d69d;background:#ffffff12;border-color:#d5b77866;
+}
+body:has(main .crumb) .booking-choice .choice-label{display:block;margin-top:18px;font-size:9px}
+body:has(main .crumb) .booking-choice h2{max-width:17ch;margin:10px 0 12px;font-size:clamp(24px,2.2vw,30px);line-height:1.14}
+body:has(main .crumb) .booking-choice p{max-width:44ch;margin:0 0 22px;font-size:13px;line-height:1.85}
+body:has(main .crumb) .booking-choice .btn{width:100%;min-height:48px;margin-top:auto;padding:13px 18px;text-align:center}
+body:has(main .crumb) .booking-choice.private-choice .btn{background:#d5b778;color:#123b3b;border:1px solid #d5b778}
+body:has(main .crumb) .booking-choice.private-choice .btn:hover{background:#f0d69d;color:#123b3b}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:has(main .crumb) .booking-choice:hover{transform:translateY(-3px);border-color:#b9955e;box-shadow:0 18px 42px #123b3b16}
+}
+@media(max-width:760px){
+ body:has(main .crumb) .booking-options{gap:12px;margin:14px 0 28px}
+ body:has(main .crumb) .booking-choice{padding:23px 21px}
+ body:has(main .crumb) .booking-choice h2{font-size:26px}
+ body:has(main .crumb) .booking-choice .btn{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(main .crumb) .booking-choice{transition:none}
+}
+
