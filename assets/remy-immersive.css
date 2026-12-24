@@ -1,0 +1,20 @@
+/* REMY immersive visual layer — Sinai-inspired, restrained and progressive. */
+:root{--remy-deep:#102f30;--remy-sea:#1b7778;--remy-sand:#d6bd8d;--remy-gold:#b99a62}
+.hero{isolation:isolate}
+.hero:before{z-index:1}
+.hero>.wrap{position:relative;z-index:3}
+.remy-immersive-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:linear-gradient(120deg,rgba(8,30,30,.22),rgba(9,37,37,.05) 55%,rgba(9,30,29,.18))}
+.remy-immersive-layer.is-ready{opacity:1}
+.remy-immersive-layer spline-viewer{display:block;width:100%;height:100%;opacity:.82;mix-blend-mode:screen}
+.remy-immersive-layer .remy-unicorn-scene{width:100%;height:100%;min-height:100%;opacity:.55}
+.remy-immersive-layer canvas{display:block;width:100%;height:100%}
+.remy-immersive-layer.remy-unicorn-layer{opacity:0}
+.remy-immersive-layer.remy-unicorn-layer.is-ready{opacity:.5}
+.remy-immersive-layer.remy-spline-layer.is-ready{opacity:.74}
+.remy-immersive-accent{position:absolute;z-index:2;right:clamp(18px,5vw,76px);bottom:clamp(24px,7vh,76px);display:flex;align-items:center;gap:10px;pointer-events:none}
+.remy-immersive-accent:empty{display:none}
+.remy-immersive-accent canvas,.remy-immersive-accent dotlottie-wc{display:block;width:clamp(68px,8vw,112px);height:clamp(68px,8vw,112px);filter:drop-shadow(0 8px 24px #061b1b55)}
+.remy-immersive-accent canvas{width:112px;height:112px}
+.remy-immersive-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){.remy-immersive-layer.remy-spline-layer{opacity:.42}.remy-immersive-layer.remy-unicorn-layer{display:none}.remy-immersive-accent{right:14px;bottom:18px}.remy-immersive-accent canvas,.remy-immersive-accent dotlottie-wc{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){.remy-immersive-layer{display:none!important}.remy-immersive-accent{display:none!important}}
