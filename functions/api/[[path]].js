@@ -67,6 +67,23 @@ function cleanPrivatePricing(data){
  return {tiers:cleaned};
 }
 
+async function cleanTourDestination(db, value) {
+  const slug = String(value || "dahab").trim().toLowerCase();
+  if (!/^[a-z0-9-]{2,40}$/.test(slug)) return null;
+  const configured = await db.prepare("SELECT setting_value FROM site_settings WHERE setting_key='destinations'").first();
+  if (configured) {
+    try {
+      const destinations = JSON.parse(configured.setting_value);
+      if (!Array.isArray(destinations)) return null;
+      return destinations.some(item => String(item?.slug || "") === slug) ? slug : null;
+    } catch {
+      return null;
+    }
+  }
+  const defaults = ["cairo","sharm","dahab","hurghada","st-catherine","north-coast","jordan","jerusalem","lebanon","tour-packages"];
+  return defaults.includes(slug) ? slug : null;
+}
+
 async function ensureBookingNationalityColumn(db) {
   const requiredColumns = [
     ["nationality", "ALTER TABLE bookings ADD COLUMN nationality TEXT NOT NULL DEFAULT ''"],
@@ -926,11 +943,13 @@ if (path === "tours/import" && method === "POST") {
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
+    const destination = await cleanTourDestination(env.DB, data.destination);
+    if (!destination) return json({ error: "Choose a destination section that exists in the website settings." }, 400);
     try {
       const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), String(data.destination || "dahab").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0,40) || "dahab", data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
+          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), destination, data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -942,11 +961,13 @@ if (path === "tours/import" && method === "POST") {
     if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
+    const destination = await cleanTourDestination(env.DB, data.destination);
+    if (!destination) return json({ error: "Choose a destination section that exists in the website settings." }, 400);
     const videoEnabledPatch = videoEnabledPatchValue(data);
     await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, destination=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), String(data.destination || "dahab").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0,40) || "dahab", data.active === false ? 0 : 1,
+        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), destination, data.active === false ? 0 : 1,
         Number(data.sort_order) || 0, JSON.stringify(media.images), media.video,
         videoEnabledPatch, videoEnabledPatch,
         JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
