@@ -29,24 +29,39 @@ async function allowRequest(db, request, scope, limit) {
 }
 
 function cleanMediaLinks(data) {
+  const cleanUrl = (value, maxLength) => {
+    if (typeof value !== "string" || !value.trim() || value.length > maxLength) return null;
+    const raw = value.trim();
+    // REMY uploads are stored as same-origin relative media paths; keep them relative.
+    if (raw.startsWith("/api/media/")) {
+      try {
+        const rawPath = raw.split(/[?#]/, 1)[0];
+        const decodedRawPath = decodeURIComponent(rawPath);
+        if (decodedRawPath.includes(String.fromCharCode(92)) || decodedRawPath.split("/").some(part => part === "." || part === "..")) return null;
+        const url = new URL(raw, "https://remy.invalid");
+        if (url.origin !== "https://remy.invalid" || !url.pathname.startsWith("/api/media/")) return null;
+        const decoded = decodeURIComponent(url.pathname);
+        if (decoded.includes(String.fromCharCode(92)) || decoded.split("/").some(part => part === "." || part === "..")) return null;
+        return url.pathname + url.search;
+      } catch { return null; }
+    }
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+      return url.href;
+    } catch { return null; }
+  };
   const source = Array.isArray(data?.image_urls) ? data.image_urls : [];
   if (source.length > 12) return { error: "A maximum of 12 image URLs is allowed." };
   const images = [];
   for (const value of source) {
-    if (typeof value !== "string" || value.length > 2048) return { error: "Each image URL must be a valid HTTPS link." };
-    try {
-      const url = new URL(value);
-      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return { error: "Image URLs must use public HTTPS links." };
-      if (!images.includes(url.href)) images.push(url.href);
-    } catch { return { error: "Each image URL must be a valid HTTPS link." }; }
+    const cleaned = cleanUrl(value, 2048);
+    if (!cleaned) return { error: "Each image URL must be a valid REMY media path or public HTTPS link." };
+    if (!images.includes(cleaned)) images.push(cleaned);
   }
-  const video = String(data?.video_url || "").trim();
-  if (video) {
-    try {
-      const url = new URL(video);
-      if (url.protocol !== "https:" || !url.hostname || url.username || url.password || video.length > 500) return { error: "Video URL must be a valid HTTPS link." };
-    } catch { return { error: "Video URL must be a valid HTTPS link." }; }
-  }
+  const rawVideo = String(data?.video_url || "").trim();
+  const video = rawVideo ? cleanUrl(rawVideo, 500) : "";
+  if (rawVideo && !video) return { error: "Video URL must be a valid REMY media path or public HTTPS link." };
   return { images, video };
 }
 
@@ -65,6 +80,23 @@ function cleanPrivatePricing(data){
  }
  cleaned.sort((a,b)=>a.min-b.min);
  return {tiers:cleaned};
+}
+
+async function cleanTourDestination(db, value) {
+  const slug = String(value || "dahab").trim().toLowerCase();
+  if (!/^[a-z0-9-]{2,40}$/.test(slug)) return null;
+  const configured = await db.prepare("SELECT setting_value FROM site_settings WHERE setting_key='destinations'").first();
+  if (configured) {
+    try {
+      const destinations = JSON.parse(configured.setting_value);
+      if (!Array.isArray(destinations)) return null;
+      return destinations.some(item => String(item?.slug || "") === slug) ? slug : null;
+    } catch {
+      return null;
+    }
+  }
+  const defaults = ["cairo","sharm","dahab","hurghada","st-catherine","north-coast","jordan","jerusalem","lebanon","tour-packages"];
+  return defaults.includes(slug) ? slug : null;
 }
 
 async function ensureBookingNationalityColumn(db) {
@@ -108,7 +140,8 @@ async function ensureTourMediaColumns(db) {
     ["video_url", "ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"],
     ["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"],
     ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"],
-    ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"]
+    ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"],
+    ["destination", "ALTER TABLE tours ADD COLUMN destination TEXT NOT NULL DEFAULT 'dahab'"]
   ];
   let info = await db.prepare("PRAGMA table_info(tours)").all();
   let columns = new Set((info.results || []).map(column => column.name));
@@ -138,6 +171,28 @@ async function ensureTourMediaColumns(db) {
     "egypt-jordan": ["petra","cairo","cairotrip","luxor","aswan","alex","fayoum","siwa","whitedesert","nilecruise","private"],
     "local-experiences": ["camel","bedouinnight","tawilat","lagunabbq","sharmcity","farsha","dahabcity","stcatherine"]
   };
+  // Assign legacy tour rows once; after this seed, the admin's destination choices remain authoritative.
+  await ensureSiteSettings(db);
+  const destinationSeed = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='tour_destination_seed_v1'").first();
+  if (!destinationSeed) {
+    const destinationCases = {
+      cairo: ["cairo","cairotrip","giza","pyramids","cairodaytrip"],
+      sharm: ["sharmcity","sharm","farsha","rasmohammed","rasnasrani","tiran","nabaq","parasailing"],
+      hurghada: ["hurghada","marsa","marsa-alam","orange-bay","giftun-island"],
+      "st-catherine": ["sinai","mountcatherine","stcatherine","serabit","mount-sinai","mount-sinai-trip"],
+      jordan: ["petra","wadi-rum","petra-wadi-rum"],
+      "north-coast": ["alex","alexandria","north-coast","alamein","el-alamein","marassi"],
+      jerusalem: ["jerusalem","jerusalemtrip","bethlehem"],
+      lebanon: ["lebanon","beirut"]
+    };
+    for (const [destination, slugs] of Object.entries(destinationCases)) {
+      const placeholders = slugs.map(() => "?").join(",");
+      await db.prepare(`UPDATE tours SET destination=? WHERE slug IN (${placeholders})`).bind(destination, ...slugs).run();
+    }
+    await db.prepare("UPDATE tours SET destination='dahab' WHERE destination IS NULL OR destination=''").run();
+    await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value) VALUES ('tour_destination_seed_v1','true')").run();
+  }
+
   // Horse riding belongs in the safari category; correct rows previously assigned to local experiences.
   await db.prepare("UPDATE tours SET section='safaris' WHERE slug='horse' AND (section IS NULL OR section!='safaris')").run();
   for (const [section, slugs] of Object.entries(sectionCases)) {
@@ -453,8 +508,8 @@ export async function onRequest({ request, env }) {
     const allowedSections = new Set(["safaris","sea-trips","diving-water","stays","transfers","egypt-jordan","local-experiences"]);
     if (section && !allowedSections.has(section)) return json({ error: "Unknown website section." }, 400);
     const query = section
-      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 AND section=? ORDER BY sort_order,name").bind(section)
-      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 ORDER BY section,sort_order,name");
+      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 AND section=? ORDER BY destination,sort_order,name").bind(section)
+      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 ORDER BY destination,section,sort_order,name");
     const rows = await query.all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
@@ -507,7 +562,7 @@ export async function onRequest({ request, env }) {
 
   // Public catalogue: explicitly allowlist fields so internal pricing metadata never leaves this route.
   if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, video_enabled FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, destination, image_urls, video_url, video_enabled FROM tours WHERE active = 1 ORDER BY destination, sort_order, name").all();
     return json({ tours: (rows.results || []).map(t => ({
       id: t.id,
       slug: t.slug,
@@ -516,6 +571,7 @@ export async function onRequest({ request, env }) {
       price: normalizePublicTourPrice(t),
       duration: t.duration,
       category: t.category,
+      destination: t.destination || "dahab",
       image_urls: t.image_urls,
       video_url: t.video_url,
       video_enabled: t.video_enabled
@@ -706,18 +762,20 @@ export async function onRequest({ request, env }) {
     const data = await body(request);
     const mediaUrl = String(data?.url||"").trim();
     const category = String(data?.category||"memory");
-    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
+    if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
     if (!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const existing = await env.DB.prepare("SELECT id FROM home_gallery WHERE media_url=? AND category=? ORDER BY created_at DESC,id DESC LIMIT 1").bind(mediaUrl,category).first();
+    if (existing?.id) return json({ok:true,id:existing.id,url:mediaUrl,category,duplicate:true},200);
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
-    return json({ok:true,id,url:mediaUrl,category},201);
+    return json({ok:true,id,url:mediaUrl,category,duplicate:false},201);
   }
   const galleryDeleteMatch = path.match(/^gallery\/manage\/([0-9a-f-]{36})$/i);
   if (galleryDeleteMatch && method === "DELETE") {
     await ensureHomeGallery(env.DB);
     const result = await env.DB.prepare("DELETE FROM home_gallery WHERE id=?").bind(galleryDeleteMatch[1]).run();
     if (!result.meta.changes) return json({error:"Gallery photo not found."},404);
-    return json({ok:true});
+    return json({ok:true,removedFromGallery:true,mediaRetained:true});
   }
 
 
@@ -792,7 +850,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "tours/manage" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled,private_pricing FROM tours ORDER BY section,sort_order,name").all();
+    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled,private_pricing FROM tours ORDER BY destination,section,sort_order,name").all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
@@ -902,11 +960,13 @@ if (path === "tours/import" && method === "POST") {
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
+    const destination = await cleanTourDestination(env.DB, data.destination);
+    if (!destination) return json({ error: "Choose a destination section that exists in the website settings." }, 400);
     try {
-      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
+          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), destination, data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -918,11 +978,13 @@ if (path === "tours/import" && method === "POST") {
     if (String(data.price || "").trim() && (/[\$]|\b(?:USD|EGP)\b/i.test(String(data.price)) || !/€/.test(String(data.price)))) return json({ error: "All published tour prices must be entered in EUR using the € symbol." }, 400);
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
+    const destination = await cleanTourDestination(env.DB, data.destination);
+    if (!destination) return json({ error: "Choose a destination section that exists in the website settings." }, 400);
     const videoEnabledPatch = videoEnabledPatchValue(data);
-    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
+    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, destination=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1,
+        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), destination, data.active === false ? 0 : 1,
         Number(data.sort_order) || 0, JSON.stringify(media.images), media.video,
         videoEnabledPatch, videoEnabledPatch,
         JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
@@ -954,15 +1016,19 @@ if (path === "tours/import" && method === "POST") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
     const data=await body(request),rawUrl=String(data?.url||"").trim();
     let url;
-    try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\\\")) throw new Error(); url=parsed.pathname+parsed.search; }
+    try { const parsed=new URL(rawUrl, new URL(request.url).origin); if(rawUrl.includes("\\") || parsed.origin!==new URL(request.url).origin || !parsed.pathname.startsWith("/api/media/") || parsed.pathname.includes("..") || parsed.pathname.includes("\\")) throw new Error(); url=parsed.pathname+parsed.search; }
     catch { return json({error:"Choose a photo uploaded to REMY media storage."},400); }
-    const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url},201);
+    const existing=await env.DB.prepare("SELECT id FROM hotel_media WHERE media_url=? ORDER BY created_at DESC,id DESC LIMIT 1").bind(url).first();
+    if(existing?.id)return json({ok:true,id:existing.id,url,duplicate:true},200);
+    const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO hotel_media (id,media_url) VALUES (?,?)").bind(id,url).run();return json({ok:true,id,url,duplicate:false},201);
   }
   const hotelMediaDelete=path.match(/^hotels\/see-breeze\/media\/([0-9a-f-]{36})$/i);
   if(hotelMediaDelete&&method==="DELETE"){
     if (!(await validSession(request,env.SESSION_SECRET||""))) return json({error:"Administrator sign-in required."},401);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
-    await env.DB.prepare("DELETE FROM hotel_media WHERE id=?").bind(hotelMediaDelete[1]).run();return json({ok:true});
+    const removed=await env.DB.prepare("DELETE FROM hotel_media WHERE id=?").bind(hotelMediaDelete[1]).run();
+    if(!removed.meta.changes)return json({error:"Hotel photo not found."},404);
+    return json({ok:true,removedFromGallery:true,mediaRetained:true});
   }
   return json({ error: "Not found." }, 404);
 }
