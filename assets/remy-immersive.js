@@ -18,7 +18,6 @@
   svg.innerHTML='<defs><radialGradient id="remySunGlow"><stop offset="0" stop-color="#f8e4b8" stop-opacity=".9"/><stop offset=".34" stop-color="#e7c58c" stop-opacity=".34"/><stop offset="1" stop-color="#e7c58c" stop-opacity="0"/></radialGradient><linearGradient id="remyRidgeGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d7a6" stop-opacity=".74"/><stop offset="1" stop-color="#b99a62" stop-opacity=".12"/></linearGradient><linearGradient id="remySeaLine"><stop stop-color="#b4d8ca" stop-opacity="0"/><stop offset=".5" stop-color="#b4d8ca" stop-opacity=".72"/><stop offset="1" stop-color="#b4d8ca" stop-opacity="0"/></linearGradient></defs><g class="remy-sun"><circle cx="1100" cy="245" r="170" fill="url(#remySunGlow)"/><circle cx="1100" cy="245" r="54" fill="none" stroke="#f0d7a9" stroke-opacity=".58" stroke-width="1"/><circle cx="1100" cy="245" r="72" fill="none" stroke="#f0d7a9" stroke-opacity=".2" stroke-width="1" stroke-dasharray="2 8"/></g><g class="remy-ridge" fill="none" stroke="url(#remyRidgeGold)" stroke-linecap="round" stroke-linejoin="round"><path d="M520 620 670 470 735 520 860 330 930 405 1035 285 1110 365 1215 250 1320 390 1450 310" stroke-width="2.2"/><path d="M610 650 760 545 835 570 970 420 1040 470 1160 365 1230 430 1360 350 1460 420" stroke-width="1.2" opacity=".62"/><path d="M810 650 920 560 1000 585 1115 475 1190 520 1300 455 1430 520" stroke-width="1" opacity=".42"/></g><g class="remy-water" fill="none" stroke="url(#remySeaLine)" stroke-width="1.3"><path d="M760 635c120-18 220 18 340 0s220-18 340 0"/><path d="M700 662c145-16 250 16 390 0s250-16 390 0" opacity=".72"/><path d="M830 690c115-12 210 12 325 0s210-12 325 0" opacity=".5"/><path d="M900 715c90-8 170 8 260 0s170-8 260 0" opacity=".35"/></g>';
   visual.appendChild(svg);
  }
- mountNativeSinaiScene();
 
  function safeUrl(value,hosts,extension){
   if(typeof value!=='string'||!value.trim())return '';
@@ -56,6 +55,6 @@
    }
   }
  }
- fetch('/api/site-settings/public',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(data){if(data&&data.settings)configure(data.settings)}).catch(function(){});
+ fetch('/api/site-settings/public',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(data){var settings=data&&data.settings?data.settings:{};if(settings.nativeSinaiSceneEnabled!==false)mountNativeSinaiScene();if(data&&data.settings)configure(settings)}).catch(function(){mountNativeSinaiScene()});
  window.REMYImmersive={configure:configure};
 })();
