@@ -749,16 +749,18 @@ export async function onRequest({ request, env }) {
     const category = String(data?.category||"memory");
     if (!mediaUrl || mediaUrl.length>1000 || !mediaUrl.startsWith("/api/media/") || mediaUrl.includes("..") || mediaUrl.includes("\\")) return json({error:"Choose an image uploaded to REMY media storage."},400);
     if (!["review","memory"].includes(category)) return json({error:"Choose a valid gallery category."},400);
+    const existing = await env.DB.prepare("SELECT id FROM home_gallery WHERE media_url=? AND category=? ORDER BY created_at DESC,id DESC LIMIT 1").bind(mediaUrl,category).first();
+    if (existing?.id) return json({ok:true,id:existing.id,url:mediaUrl,category,duplicate:true},200);
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO home_gallery (id,media_url,category) VALUES (?,?,?)").bind(id,mediaUrl,category).run();
-    return json({ok:true,id,url:mediaUrl,category},201);
+    return json({ok:true,id,url:mediaUrl,category,duplicate:false},201);
   }
   const galleryDeleteMatch = path.match(/^gallery\/manage\/([0-9a-f-]{36})$/i);
   if (galleryDeleteMatch && method === "DELETE") {
     await ensureHomeGallery(env.DB);
     const result = await env.DB.prepare("DELETE FROM home_gallery WHERE id=?").bind(galleryDeleteMatch[1]).run();
     if (!result.meta.changes) return json({error:"Gallery photo not found."},404);
-    return json({ok:true});
+    return json({ok:true,removedFromGallery:true,mediaRetained:true});
   }
 
 
