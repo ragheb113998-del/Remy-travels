@@ -1019,7 +1019,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           },{once:true});
           const source=document.createElement('source');
           source.src=videoUrl.href;
-          source.type=/\\.webm(?:$|\\?)/i.test(videoUrl.pathname)?'video/webm':'video/mp4';
+          source.type=/\.webm$/i.test(videoUrl.pathname)?'video/webm':'video/mp4';
           video.append(source);
           videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(video);
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
