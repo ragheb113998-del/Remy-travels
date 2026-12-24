@@ -268,7 +268,8 @@ tbody tr:hover{background:#29434a!important}
 <div class="field wide"><label for="cmsTitle">Page title / H1 <span id="cmsTitleCount" class="cms-character-count">0 / 180 · search title guidance: around 50–60</span></label><input id="cmsTitle" maxlength="180" required></div>
 <div class="field wide"><label for="cmsDescription">SEO description <span id="cmsDescriptionCount" class="cms-character-count">0 / 320 · search snippet guidance: around 150–160</span></label><textarea id="cmsDescription" maxlength="320" rows="2" required></textarea></div>
 <div class="field wide"><label for="cmsIntro">Introduction / lead paragraph</label><textarea id="cmsIntro" maxlength="1200" rows="3" required></textarea></div>
-<div class="field wide"><label for="cmsBody">Main content (English)</label><textarea id="cmsBody" maxlength="12000" rows="12" placeholder="Write one paragraph per line. No HTML required."></textarea><div id="cmsContentMetrics" class="cms-content-metrics" aria-live="polite"><span>0 words</span><span>0 paragraphs</span><span>About 1 min read</span></div></div>
+<div class="field wide"><label for="cmsBody">Main content (English)</label><textarea id="cmsBody" maxlength="12000" rows="12" placeholder="Write one paragraph per line. No HTML required."></textarea><div id="cmsContentMetrics" class="cms-content-metrics" aria-live="polite"><span>0 words</span><span>0 paragraphs</span><span>About 1 min read</span></div>
+<div id="cmsEditorialChecklist" class="cms-editorial-checklist" aria-live="polite"><div class="cms-editorial-checklist-head"><strong>Editorial readiness</strong><span>0 / 4 essentials</span></div><div class="cms-editorial-checklist-items"><span>Loading content checks…</span></div></div></div>
 <div class="field"><label for="cmsStatus">Publication</label><select id="cmsStatus"><option value="draft">Draft — private</option><option value="published">Published — public</option></select></div>
 </div><div class="toolbar"><button class="btn" type="submit">Save English page</button><span id="cmsSaveMsg" class="muted"></span></div></form></div>
 <div class="panel"><div class="pagehead"><div><h2>English page preview</h2><div class="muted">Preview the English content before publishing.</div></div><span id="cmsPreviewState" class="pill off">Draft preview</span></div><article id="cmsPreview" dir="ltr" lang="en" style="background:#f4f0e7;color:#17231d;border-radius:12px;padding:24px;max-width:820px"><div style="font:600 10px Arial;letter-spacing:.16em;text-transform:uppercase;color:#a17d45">REMY TRAVELS · PAGE PREVIEW</div><h2 id="cmsPreviewTitle" style="font:500 clamp(28px,5vw,44px)/1.15 Georgia,serif;margin:14px 0">Page title preview</h2><p id="cmsPreviewIntro" style="font-size:17px;line-height:1.7">Your introduction will appear here.</p><div id="cmsPreviewBody" style="line-height:1.8"></div><div style="margin-top:18px;border-top:1px solid #d8cfbd;padding-top:12px;font-size:12px;color:#777">SEO description: <span id="cmsPreviewDescription"></span></div></article></div>
@@ -621,6 +622,31 @@ function updateCmsPreview(){
  const minutes=Math.max(1,Math.ceil(words/200));
  const metrics=$('cmsContentMetrics');
  if(metrics)metrics.innerHTML='<span>'+words+' words</span><span>'+paragraphs+' paragraphs</span><span>About '+minutes+' min read</span>';
+ const checklist=$('cmsEditorialChecklist');
+ if(checklist){
+  const checks=[
+   {label:'Page title',value:$('cmsTitle').value.trim(),minimum:30,detail:'Add a clear, descriptive title (at least 30 characters).'},
+   {label:'SEO description',value:$('cmsDescription').value.trim(),minimum:100,detail:'Write a useful search description (at least 100 characters).'},
+   {label:'Introduction',value:$('cmsIntro').value.trim(),minimum:80,detail:'Add a meaningful opening paragraph (at least 80 characters).'},
+   {label:'Main content',value:$('cmsBody').value.trim(),minimum:120,detail:'Add supporting page content (at least 120 characters).'}
+  ];
+  const completed=checks.filter(item=>item.value.length>=item.minimum).length;
+  const summary=checklist.querySelector('.cms-editorial-checklist-head span');
+  const list=checklist.querySelector('.cms-editorial-checklist-items');
+  if(summary)summary.textContent=completed+' / 4 essentials';
+  if(list){
+   list.replaceChildren();
+   checks.forEach(item=>{
+    const row=document.createElement('div');
+    row.className='cms-editorial-check '+(item.value.length>=item.minimum?'is-complete':'is-pending');
+    const mark=document.createElement('span');mark.className='cms-editorial-check-mark';mark.setAttribute('aria-hidden','true');mark.textContent=item.value.length>=item.minimum?'✓':'•';
+    const copy=document.createElement('span');copy.className='cms-editorial-check-copy';
+    const label=document.createElement('strong');label.textContent=item.label;
+    const detail=document.createElement('small');detail.textContent=item.value.length>=item.minimum?'Content added · '+item.value.length+' characters':item.value.length?' '+item.value.length+' characters · '+item.detail:item.detail;
+    copy.append(label,detail);row.append(mark,copy);list.append(row);
+   });
+  }
+ }
  $('cmsPreview').dir='ltr';$('cmsPreview').lang='en';
  $('cmsPreviewTitle').textContent=$('cmsTitle').value||'Page title preview';
  $('cmsPreviewIntro').textContent=$('cmsIntro').value||'Your introduction will appear here.';

@@ -209,3 +209,19 @@
 .cms-search-url{color:#5f6368}
 .cms-search-title{margin-top:5px;color:#1a0dab;font-size:20px;line-height:1.35;font-weight:400;overflow-wrap:anywhere}
 .cms-search-description{margin-top:5px;color:#4d5156;font-size:14px;line-height:1.58;overflow-wrap:anywhere}
+
+ 
+/* Live editorial completeness guidance in the CMS */
+.cms-editorial-checklist{margin-top:12px;padding:13px 15px;border:1px solid rgba(213,183,120,.24);border-radius:10px;background:rgba(17,43,42,.42);color:#e7e2d5}
+.cms-editorial-checklist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:11px}
+.cms-editorial-checklist-head strong{color:#ead8b5;font-size:12px;letter-spacing:.025em}
+.cms-editorial-checklist-head span{color:#d5b778;font-variant-numeric:tabular-nums}
+.cms-editorial-checklist-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.cms-editorial-check{display:flex;align-items:flex-start;gap:8px;min-width:0;font-size:10px;line-height:1.5}
+.cms-editorial-check-mark{display:grid;place-items:center;flex:0 0 17px;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:700}
+.cms-editorial-check.is-complete .cms-editorial-check-mark{background:#315b49;color:#b9dfc4}
+.cms-editorial-check.is-pending .cms-editorial-check-mark{background:#5b4930;color:#ead09c}
+.cms-editorial-check-copy{display:grid;gap:2px;min-width:0}
+.cms-editorial-check-copy strong{color:#e8e2d5;font-size:10px;font-weight:650}
+.cms-editorial-check-copy small{color:#aeb8ad;font-size:9px;line-height:1.45}
+@media(max-width:640px){.cms-editorial-checklist-items{grid-template-columns:1fr}}
