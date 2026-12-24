@@ -108,7 +108,8 @@ async function ensureTourMediaColumns(db) {
     ["video_url", "ALTER TABLE tours ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"],
     ["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"],
     ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"],
-    ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"]
+    ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"],
+    ["destination", "ALTER TABLE tours ADD COLUMN destination TEXT NOT NULL DEFAULT 'dahab'"]
   ];
   let info = await db.prepare("PRAGMA table_info(tours)").all();
   let columns = new Set((info.results || []).map(column => column.name));
@@ -138,6 +139,21 @@ async function ensureTourMediaColumns(db) {
     "egypt-jordan": ["petra","cairo","cairotrip","luxor","aswan","alex","fayoum","siwa","whitedesert","nilecruise","private"],
     "local-experiences": ["camel","bedouinnight","tawilat","lagunabbq","sharmcity","farsha","dahabcity","stcatherine"]
   };
+  // Assign existing tours to destination hubs. Unmatched Sinai experiences remain in Dahab until edited in admin.
+  const destinationCases = {
+    cairo: ["cairo","cairotrip"],
+    sharm: ["sharmcity","farsha","rasmohammed","rasnasrani","tiran","nabaq","parasailing"],
+    hurghada: ["hurghada","marsa"],
+    "st-catherine": ["sinai","mountcatherine","stcatherine","serabit"],
+    jordan: ["petra"],
+    "north-coast": ["alex"]
+  };
+  for (const [destination, slugs] of Object.entries(destinationCases)) {
+    const placeholders = slugs.map(() => "?").join(",");
+    await db.prepare(`UPDATE tours SET destination=? WHERE slug IN (${placeholders}) AND (destination IS NULL OR destination='' OR destination='dahab')`).bind(destination, ...slugs).run();
+  }
+  await db.prepare("UPDATE tours SET destination='dahab' WHERE destination IS NULL OR destination=''").run();
+
   // Horse riding belongs in the safari category; correct rows previously assigned to local experiences.
   await db.prepare("UPDATE tours SET section='safaris' WHERE slug='horse' AND (section IS NULL OR section!='safaris')").run();
   for (const [section, slugs] of Object.entries(sectionCases)) {
@@ -453,8 +469,8 @@ export async function onRequest({ request, env }) {
     const allowedSections = new Set(["safaris","sea-trips","diving-water","stays","transfers","egypt-jordan","local-experiences"]);
     if (section && !allowedSections.has(section)) return json({ error: "Unknown website section." }, 400);
     const query = section
-      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 AND section=? ORDER BY sort_order,name").bind(section)
-      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 ORDER BY section,sort_order,name");
+      ? env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 AND section=? ORDER BY destination,sort_order,name").bind(section)
+      : env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled FROM tours WHERE active=1 ORDER BY destination,section,sort_order,name");
     const rows = await query.all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) }, 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
@@ -507,7 +523,7 @@ export async function onRequest({ request, env }) {
 
   // Public catalogue: explicitly allowlist fields so internal pricing metadata never leaves this route.
   if (path === "tours" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, image_urls, video_url, video_enabled FROM tours WHERE active = 1 ORDER BY sort_order, name").all();
+    const rows = await env.DB.prepare("SELECT id, slug, name, description, price, duration, category, destination, image_urls, video_url, video_enabled FROM tours WHERE active = 1 ORDER BY destination, sort_order, name").all();
     return json({ tours: (rows.results || []).map(t => ({
       id: t.id,
       slug: t.slug,
@@ -516,6 +532,7 @@ export async function onRequest({ request, env }) {
       price: normalizePublicTourPrice(t),
       duration: t.duration,
       category: t.category,
+      destination: t.destination || "dahab",
       image_urls: t.image_urls,
       video_url: t.video_url,
       video_enabled: t.video_enabled
@@ -792,7 +809,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (path === "tours/manage" && method === "GET") {
-    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled,private_pricing FROM tours ORDER BY section,sort_order,name").all();
+    const rows = await env.DB.prepare("SELECT id,slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled,private_pricing FROM tours ORDER BY destination,section,sort_order,name").all();
     return json({ tours: (rows.results || []).map(t => ({ ...t, price: normalizePublicTourPrice(t) })) });
   }
   const visibilityMatch = path.match(/^tours\/(\d+)\/visibility$/);
@@ -903,10 +920,10 @@ if (path === "tours/import" && method === "POST") {
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const slug = String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80);
     try {
-      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,active,sort_order,image_urls,video_url,video_enabled,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      const result = await env.DB.prepare("INSERT INTO tours (slug,name,description,price,duration,category,section,destination,active,sort_order,image_urls,video_url,video_enabled,private_pricing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(slug, String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
           String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
+          String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), String(data.destination || "dahab").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0,40) || "dahab", data.active === false ? 0 : 1, Number(data.sort_order) || 0, JSON.stringify(media.images), media.video, data.video_enabled === false ? 0 : 1, JSON.stringify(pricing.tiers)).run();
       return json({ ok: true, id: result.meta.last_row_id }, 201);
     } catch { return json({ error: "Could not add tour. Check that its name/slug is unique." }, 409); }
   }
@@ -919,10 +936,10 @@ if (path === "tours/import" && method === "POST") {
     const media = cleanMediaLinks(data); if (media.error) return json({ error: media.error }, 400);
     const pricing = cleanPrivatePricing(data.private_pricing); if (pricing.error) return json({ error: pricing.error }, 400);
     const videoEnabledPatch = videoEnabledPatchValue(data);
-    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
+    await env.DB.prepare("UPDATE tours SET slug=?, name=?, description=?, price=?, duration=?, category=?, section=?, destination=?, active=?, sort_order=?, image_urls=?, video_url=?, video_enabled=CASE WHEN ? IS NULL THEN video_enabled ELSE ? END, private_pricing=?, updated_at=datetime('now') WHERE id=?")
       .bind(String(data.slug || data.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,80), String(data.name).trim().slice(0,160), String(data.description || "").slice(0,2000),
         String(data.price || "").slice(0,40), String(data.duration || "").slice(0,80),
-        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), data.active === false ? 0 : 1,
+        String(data.category || "tour").slice(0,60), String(data.section || "").slice(0,40), String(data.destination || "dahab").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0,40) || "dahab", data.active === false ? 0 : 1,
         Number(data.sort_order) || 0, JSON.stringify(media.images), media.video,
         videoEnabledPatch, videoEnabledPatch,
         JSON.stringify(pricing.tiers), Number(tourMatch[1])).run();
