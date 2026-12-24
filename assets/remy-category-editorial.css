@@ -1,0 +1,139 @@
+/* REMY TRAVELS — editorial system for experience category directories.
+   Scoped to pages explicitly marked as category; catalogue data and booking flows stay untouched. */
+body:has(meta[name="remy-page-type"][content="category"]){
+  --category-ink:#173532;--category-deep:#0d302f;--category-paper:#f5f1e8;
+  --category-white:#fffdf8;--category-gold:#d5b778;--category-muted:#68766f;
+  background:var(--category-paper);color:var(--category-ink)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .top{
+  background:var(--category-deep);color:#e1e5dc;letter-spacing:.19em
+}
+body:has(meta[name="remy-page-type"][content="category"]) .nav{
+  background:rgba(245,241,232,.95);border-color:rgba(23,53,50,.12);
+  backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(16,49,45,.045)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .navlinks a{
+  transition:color .2s ease
+}
+body:has(meta[name="remy-page-type"][content="category"]) .navlinks a:hover{
+  color:#987744
+}
+body:has(meta[name="remy-page-type"][content="category"]) .hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(66px,8vw,112px) 0 clamp(56px,7vw,86px);
+  color:#f8f4e9;background:linear-gradient(118deg,#0d302f 0%,#164542 58%,#1b4d49 100%)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .hero:after{
+  content:"";position:absolute;z-index:-1;width:clamp(260px,42vw,610px);aspect-ratio:1;
+  right:-8%;top:-48%;border:1px solid rgba(213,183,120,.25);border-radius:50%;
+  box-shadow:0 0 0 34px rgba(213,183,120,.045),0 0 0 78px rgba(213,183,120,.025);
+  pointer-events:none
+}
+body:has(meta[name="remy-page-type"][content="category"]) .hero .wrap{position:relative;z-index:1}
+body:has(meta[name="remy-page-type"][content="category"]) .kicker{
+  color:var(--category-gold);font-size:9px;letter-spacing:.23em
+}
+body:has(meta[name="remy-page-type"][content="category"]) .hero h1{
+  max-width:900px;margin:18px 0 20px;color:#fffaf0;
+  font:500 clamp(42px,6.3vw,82px)/1.02 'Playfair Display',Georgia,serif;
+  letter-spacing:-.045em;text-wrap:balance
+}
+body:has(meta[name="remy-page-type"][content="category"]) .hero p{
+  max-width:660px;color:#d0ddd4;font-size:14px;line-height:1.9
+}
+body:has(meta[name="remy-page-type"][content="category"]) .back{
+  display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:11px 15px;
+  border:1px solid rgba(232,218,187,.35);border-radius:3px;color:#f0dfbb;
+  font-size:9px;letter-spacing:.13em;transition:background .2s,border-color .2s
+}
+body:has(meta[name="remy-page-type"][content="category"]) .back:hover{
+  background:rgba(255,255,255,.08);border-color:var(--category-gold)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover,
+body:has(meta[name="remy-page-type"][content="category"]) .sea-guide,
+body:has(meta[name="remy-page-type"][content="category"]) .stay-guide{
+  background:#f8f5ed;border-color:rgba(23,53,50,.12)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover h2,
+body:has(meta[name="remy-page-type"][content="category"]) .guide-copy h2,
+body:has(meta[name="remy-page-type"][content="category"]) .stay-guide h2{
+  color:var(--category-ink);text-wrap:balance
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover p,
+body:has(meta[name="remy-page-type"][content="category"]) .guide-copy p,
+body:has(meta[name="remy-page-type"][content="category"]) .guide-copy li,
+body:has(meta[name="remy-page-type"][content="category"]) .stay-guide p{
+  color:#65736c;line-height:1.9
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover-links{
+  gap:9px;margin:20px 0
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover-links a,
+body:has(meta[name="remy-page-type"][content="category"]) .related-guides a,
+body:has(meta[name="remy-page-type"][content="category"]) .guide-copy a{
+  display:inline-flex;color:#80643a;text-decoration:none;
+  text-underline-offset:4px;transition:color .2s,border-color .2s
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover-links a{
+  padding:8px 12px;border:1px solid #ddd5c5;border-radius:3px;background:#fffdf8
+}
+body:has(meta[name="remy-page-type"][content="category"]) .discover-links a:hover,
+body:has(meta[name="remy-page-type"][content="category"]) .related-guides a:hover,
+body:has(meta[name="remy-page-type"][content="category"]) .guide-copy a:hover{
+  color:#173532;text-decoration:underline;text-decoration-color:var(--category-gold)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .content{
+  background:linear-gradient(180deg,#f1ede3 0%,#f5f1e8 100%)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .count{
+  color:#8a744f;font-weight:700;letter-spacing:.17em
+}
+body:has(meta[name="remy-page-type"][content="category"]) .cards{gap:24px}
+body:has(meta[name="remy-page-type"][content="category"]) .card{
+  overflow:hidden;border:1px solid rgba(23,53,50,.12);border-radius:5px;
+  background:var(--category-white);box-shadow:0 12px 36px rgba(16,49,45,.055);
+  transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease
+}
+body:has(meta[name="remy-page-type"][content="category"]) .card:hover{
+  transform:translateY(-4px);border-color:rgba(185,154,98,.55);
+  box-shadow:0 20px 48px rgba(16,49,45,.1)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .card>img{
+  aspect-ratio:1.85;transition:transform .8s cubic-bezier(.2,.72,.18,1)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .card:hover>img{transform:scale(1.035)}
+body:has(meta[name="remy-page-type"][content="category"]) .body{padding:clamp(20px,2.8vw,30px)}
+body:has(meta[name="remy-page-type"][content="category"]) .meta{color:#987744;letter-spacing:.17em}
+body:has(meta[name="remy-page-type"][content="category"]) .card h2{
+  color:var(--category-ink);font-size:clamp(24px,2.6vw,31px);text-wrap:balance
+}
+body:has(meta[name="remy-page-type"][content="category"]) .card p{color:#68766f;line-height:1.85}
+body:has(meta[name="remy-page-type"][content="category"]) .foot{border-color:#e5dfd2}
+body:has(meta[name="remy-page-type"][content="category"]) .price{color:var(--category-ink)}
+body:has(meta[name="remy-page-type"][content="category"]) .details{
+  border-radius:3px;background:var(--category-ink);transition:background .2s,color .2s
+}
+body:has(meta[name="remy-page-type"][content="category"]) .details:hover{
+  background:var(--category-gold);color:var(--category-ink)
+}
+body:has(meta[name="remy-page-type"][content="category"]) .empty{
+  border:1px dashed #c9d2c8;border-radius:4px;background:#fffdf8;color:#68766f
+}
+body:has(meta[name="remy-page-type"][content="category"]) footer{
+  background:#0d302f;color:#d5ded5
+}
+@media(max-width:700px){
+  body:has(meta[name="remy-page-type"][content="category"]) .hero{padding:55px 0 43px}
+  body:has(meta[name="remy-page-type"][content="category"]) .hero h1{font-size:clamp(39px,10vw,56px)}
+  body:has(meta[name="remy-page-type"][content="category"]) .discover,
+  body:has(meta[name="remy-page-type"][content="category"]) .sea-guide{padding:34px 0}
+  body:has(meta[name="remy-page-type"][content="category"]) .cards{gap:16px}
+  body:has(meta[name="remy-page-type"][content="category"]) .body{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(meta[name="remy-page-type"][content="category"]) *,
+  body:has(meta[name="remy-page-type"][content="category"]) *:before,
+  body:has(meta[name="remy-page-type"][content="category"]) *:after{
+    transition:none!important;animation:none!important;scroll-behavior:auto!important
+  }
+}
