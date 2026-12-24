@@ -57,12 +57,15 @@
   document.head.append(style);
  }
  function buildDetailNavigation(){
-  const main=document.querySelector('main');const crumb=main?.querySelector('.crumb');if(!main||!crumb||main.querySelector('.remy-detail-nav'))return;
+  const main=document.querySelector('main');const crumb=main?.querySelector('.crumb');if(!main||!crumb)return;
+  main.querySelector('.remy-detail-nav')?.remove();
   const targets=[
-   {id:'remy-detail-experience',label:'Experience',node:main.querySelector('.content')},
-   {id:'remy-detail-gallery',label:'Gallery',node:main.querySelector('.remy-gallery,.media-section,.media-gallery')},
-   {id:'remy-detail-plan',label:'Plan your visit',node:main.querySelector('.editorial-field-notes,.tour-editorial-guide')},
-   {id:'remy-detail-booking',label:'Booking options',node:main.querySelector('.booking-options')}
+   {id:'remy-detail-overview',label:'Overview',node:main.querySelector('.hero')},
+   {id:'remy-detail-booking',label:'Booking options',node:main.querySelector('.booking-options')},
+   {id:'remy-detail-experience',label:'About',node:main.querySelector('.content')},
+   {id:'remy-detail-gallery',label:'Photos & video',node:main.querySelector('.remy-gallery,.media-section,.media-gallery,.remy-tour-video')},
+   {id:'remy-detail-plan',label:'Itinerary',node:main.querySelector('.editorial-field-notes')},
+   {id:'remy-detail-guide',label:'Field guide & FAQs',node:main.querySelector('.tour-editorial-guide')}
   ].filter(item=>item.node);
   if(targets.length<2)return;
   targets.forEach(item=>{if(!item.node.id)item.node.id=item.id;else item.id=item.node.id});
@@ -77,7 +80,7 @@
   });
   nav.append(label,list);crumb.insertAdjacentElement('afterend',nav);
   if('IntersectionObserver' in window){
-   const observer=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;links.forEach(link=>{const active=link.dataset.target===visible.target.id;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})},{rootMargin:'-22% 0px -62% 0px',threshold:[0,.15,.4]});
+   const observer=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;links.forEach(link=>{const active=link.dataset.target===visible.target.id;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})},{rootMargin:'-20% 0px -65% 0px',threshold:[0,.15,.4]});
    targets.forEach(item=>observer.observe(item.node));
   }
  }
@@ -353,7 +356,6 @@
    const price=document.querySelector('.hero .price');if(price)price.textContent='Price: '+(tour.price||'On request')+' · Duration: '+(tour.duration||'Flexible');
    buildGallery(tour,images);
    buildVideo(tour,images);
-   buildDetailNavigation();
    if(window.MutationObserver&&!document.getElementById('remy-gallery-observer')){const marker=document.createElement('i');marker.id='remy-gallery-observer';marker.hidden=true;document.body.append(marker);const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('.media-section,.media-gallery,#remy-live-gallery'))node.remove();else node.querySelectorAll?.('.media-section,.media-gallery,#remy-live-gallery').forEach(el=>el.remove())})));observer.observe(document.body,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),8000);}
    const description=document.querySelector('meta[name="description"]');if(description&&tour.description)description.content=tour.description.slice(0,300);
    const ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle&&tour.name)ogTitle.content=tour.name+' | REMY TRAVELS';
@@ -364,6 +366,7 @@
    const twitterImage=document.querySelector('meta[name="twitter:image"]');if(twitterImage&&images[0])twitterImage.content=images[0];
    updateStructuredData(tour,images);
    buildTourEditorialGuide(tour);
+   buildDetailNavigation();
   }catch(error){console.warn('REMY live tour sync unavailable',error)}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
