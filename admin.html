@@ -586,7 +586,7 @@ $('saveDestinations')?.addEventListener('click',async()=>{const button=$('saveDe
 const cmsLabels={home:'Homepage',guides:'Travel guides index','guide-blue-hole-abu-galum':'Blue Hole & Abu Galum guide','guide-mount-sinai-from-dahab':'Mount Sinai guide','guide-sinai-canyon-safari':'Sinai canyon guide'};
 let pageRecords=[];
 let cmsSavedSnapshot='',cmsLoadedPageKey='';
-function cmsSnapshot(){return JSON.stringify({page:$('cmsPage').value,title:$('cmsTitle').value,description:$('cmsDescription').value,intro:$('cmsIntro').value,body:$('cmsBody').value,status:$('cmsStatus').value})}
+function cmsSnapshot(){return JSON.stringify({title:$('cmsTitle').value,description:$('cmsDescription').value,intro:$('cmsIntro').value,body:$('cmsBody').value,status:$('cmsStatus').value})}
 function cmsHasUnsavedChanges(){return Boolean(cmsSavedSnapshot)&&cmsSnapshot()!==cmsSavedSnapshot}
 function updateCmsEditorStatus(){const status=$('cmsEditorStatus');if(!status)return;const dirty=cmsHasUnsavedChanges();status.classList.toggle('is-dirty',dirty);status.querySelector('span:last-child').textContent=dirty?'Unsaved edits for this page · save before switching or refreshing.':'All changes saved for this page.';const button=$('pageContentForm')?.querySelector('button[type="submit"]');if(button){button.classList.toggle('has-unsaved',dirty);button.setAttribute('aria-label',dirty?'Save unsaved page content':'Save page content')}}
 function refreshPagesSafely(){if(cmsHasUnsavedChanges()&&!confirm('This page has unsaved changes. Discard them and refresh the page list?'))return;loadPages()}
@@ -625,7 +625,7 @@ function renderPageStatus(){
 }
 $('cmsPage').addEventListener('change',()=>{if(cmsHasUnsavedChanges()&&!confirm('This page has unsaved changes. Discard them and switch pages?')){$('cmsPage').value=cmsLoadedPageKey;return}loadPageEditor();renderPageStatus()});
 ['cmsTitle','cmsDescription','cmsIntro','cmsBody','cmsStatus'].forEach(id=>$(id).addEventListener('input',()=>{updateCmsPreview();updateCmsEditorStatus()}));
-$('cmsStatus').addEventListener('change',updateCmsPreview);
+$('cmsStatus').addEventListener('change',()=>{updateCmsPreview();updateCmsEditorStatus()});
 $('pageContentForm').onsubmit=async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$('cmsSaveMsg').textContent='Saving English content…';
  const data={page_key:$('cmsPage').value,language:'en',title:$('cmsTitle').value,description:$('cmsDescription').value,intro:$('cmsIntro').value,body:$('cmsBody').value,status:$('cmsStatus').value};
