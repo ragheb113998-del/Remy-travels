@@ -521,12 +521,16 @@ $('mediaSearch')?.addEventListener('input',renderMedia);
 $('libraryUploadBtn')?.addEventListener('click',async()=>{
  const input=$('libraryUpload'),file=input.files?.[0],button=$('libraryUploadBtn');
  if(!file){$('libraryUploadStatus').textContent='Choose a file first.';return}
+ if(!['image/jpeg','image/png','image/webp','image/avif','image/gif'].includes(file.type)){ $('libraryUploadStatus').textContent='Choose a JPEG, PNG, WebP, AVIF or GIF photo.';return}
+ if(file.size<16||file.size>25*1024*1024){$('libraryUploadStatus').textContent='Photo must be between 16 bytes and 25 MB.';return}
  button.disabled=true;$('libraryUploadStatus').textContent='Preparing upload…';$('libraryUploadResult').classList.add('hidden');
  try{
-  let uploadFile=file;
-  if(file.type.startsWith('image/'))uploadFile=await optimizeTourImage(file);
+  let uploadFile=await optimizeTourImage(file);
   const stored=await api('media/upload',{method:'POST',body:uploadFile,headers:{'Content-Type':uploadFile.type}});
-  $('libraryUploadResult').textContent='Uploaded successfully via '+(stored.provider||'media storage')+'. URL: '+stored.url+' — Copy it into the selected experience editor to attach it.';
+  if(stored.resource_type!=='image'||!stored.url)throw Error('REMY storage did not return a valid photo URL.');
+  let uploadedUrl;try{uploadedUrl=new URL(stored.url,location.origin)}catch{throw Error('REMY returned an invalid photo URL.')}
+  if(uploadedUrl.origin!==location.origin||!uploadedUrl.pathname.startsWith('/api/media/')||uploadedUrl.pathname.includes('..')||uploadedUrl.pathname.includes(String.fromCharCode(92)))throw Error('The uploaded photo URL is not a valid REMY media URL.');
+  $('libraryUploadResult').textContent='Uploaded successfully via '+(stored.provider||'media storage')+'. URL: '+uploadedUrl.pathname+uploadedUrl.search+' — Copy it into the selected experience editor to attach it.';
   $('libraryUploadResult').classList.remove('hidden');$('libraryUploadStatus').textContent='Upload complete.';input.value='';
   if(stored.url)try{await navigator.clipboard.writeText(stored.url);$('libraryUploadStatus').textContent='Upload complete. URL copied to clipboard.'}catch{}
  }catch(error){$('libraryUploadStatus').textContent='Upload failed: '+error.message}
