@@ -1,7 +1,7 @@
 export async function getPublicSiteSettings({ env, json, prepareCmsStorage }) {
   const cmsInitError = await prepareCmsStorage(env.DB, false);
   if (cmsInitError) return cmsInitError;
-  const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeHeroImageUrl","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+  const safeKeys = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeHeroImageUrl","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription","destinations"];
   const placeholders = safeKeys.map(() => "?").join(",");
   const rows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN (" + placeholders + ")").bind(...safeKeys).all();
   const settings = {};
@@ -34,7 +34,7 @@ export async function saveManagedSiteSettings({ request, env, json, body, prepar
   if (!data || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) {
     return json({ error: "Invalid settings payload." }, 400);
   }
-  const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeHeroImageUrl","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription"];
+  const allowed = ["siteTitle","tagline","contactPhone","whatsapp","instagram","googleMaps","defaultLanguage","announcement","footerText","homeHeadline","homeIntro","homeHeroImageUrl","homeVideoUrl","homeVideoTitle","homeVideoEnabled","seoTitle","seoDescription","destinations"];
   for (const key of allowed) {
     if (Object.prototype.hasOwnProperty.call(data.settings,key)) {
       let value;
