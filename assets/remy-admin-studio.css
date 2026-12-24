@@ -225,3 +225,31 @@
 .cms-editorial-check-copy strong{color:#e8e2d5;font-size:10px;font-weight:650}
 .cms-editorial-check-copy small{color:#aeb8ad;font-size:9px;line-height:1.45}
 @media(max-width:640px){.cms-editorial-checklist-items{grid-template-columns:1fr}}
+
+ 
+/* Dashboard booking pipeline and latest enquiry shortcuts */
+.booking-overview-panel{margin-top:16px}
+.booking-pipeline{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1.15fr);gap:18px}
+.booking-pipeline-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-content:start}
+.booking-pipeline-stat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:76px;padding:12px;border:1px solid #35505a;border-radius:9px;background:#172936;color:#d8c8aa;text-align:left}
+.booking-pipeline-stat strong{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums;color:#e0cba5}
+.booking-pipeline-stat span{font-size:10px;text-transform:capitalize;color:#a8a18c}
+.booking-pipeline-stat.status-new{border-color:#b9955c88}.booking-pipeline-stat.status-new strong{color:#e0bd7e}
+.booking-pipeline-stat.status-confirmed strong{color:#8dc4a0}
+.booking-pipeline-stat.status-cancelled strong{color:#d18e7d}
+.booking-recent-list{min-width:0;border-left:1px solid #35505a;padding-left:18px}
+.booking-recent-heading{margin:1px 0 9px;color:#e0cba5;font-size:11px;font-weight:700;letter-spacing:.04em}
+.booking-recent-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border:0;border-bottom:1px solid #35505a;background:transparent;color:#d8c8aa;text-align:left}
+.booking-recent-row:last-child{border-bottom:0}
+.booking-recent-guest,.booking-recent-meta{display:grid;gap:3px;min-width:0}
+.booking-recent-guest strong{overflow:hidden;color:#e4d7bc;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.booking-recent-guest small,.booking-recent-meta small{overflow:hidden;color:#9b9a89;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.booking-recent-meta{justify-items:end;flex:0 0 auto}
+.booking-status-label{padding:3px 7px;border-radius:20px;background:#263d3b;color:#d9c9aa;font-size:9px;font-weight:600;text-transform:capitalize}
+.booking-status-label.status-new{background:#55442d;color:#f0d39b}
+.booking-status-label.status-confirmed{background:#24483c;color:#b6dfc2}
+.booking-status-label.status-cancelled{background:#51352f;color:#edb6a6}
+.booking-recent-row:hover .booking-recent-guest strong{color:#e0bd7e}
+.booking-recent-empty,.booking-pipeline-loading{color:#9b9a89;font-size:11px}
+@media(max-width:760px){.booking-pipeline{grid-template-columns:1fr}.booking-recent-list{border-left:0;border-top:1px solid #35505a;padding:14px 0 0}.booking-pipeline-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.booking-pipeline-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
