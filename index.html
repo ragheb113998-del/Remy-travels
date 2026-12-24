@@ -80,7 +80,7 @@ body{background:#f1ede3;color:#151b18}.top{background:#111714;color:#e4dece}.nav
 .destination-card:first-child{grid-row:span 2}.destination-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s;filter:saturate(.86)}
 .destination-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,19,15,.88),rgba(12,19,15,.03) 75%)}
 .destination-card:hover img{transform:scale(1.055);filter:saturate(1.08)}
-.destination-index{font-size:9px;letter-spacing:.18em;font-weight:700;color:#e0c58f}.destination-title{font:500 clamp(23px,2.5vw,34px)/1.1 var(--serif);margin:10px 0}.destination-cta{font-size:9px;letter-spacing:.13em;text-transform:uppercase;border-top:1px solid #ffffff80;padding-top:12px;width:max-content}
+.destination-index{font-size:9px;letter-spacing:.18em;font-weight:700;color:#e0c58f}.destination-title{font:500 clamp(23px,2.5vw,34px)/1.1 var(--serif);margin:10px 0}.destination-desc{max-width:440px;font-size:12px;line-height:1.6;color:#eee9dd;margin-bottom:12px}.destination-cta{font-size:9px;letter-spacing:.13em;text-transform:uppercase;border-top:1px solid #ffffff80;padding-top:12px;width:max-content}.selected-destination-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 24px;padding:13px 16px;background:#f9f6ee;border:1px solid #d9d0bf;color:#26372d;font-size:12px}.selected-destination-notice a{color:#8c7046;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #b7955e}
 .guest-proof{background:#f7f4ec}.proof-layout{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:center}.proof-layout h2{font:500 clamp(40px,5vw,65px)/1.05 var(--serif);letter-spacing:-.05em;margin:13px 0 18px}.proof-layout>div:first-child p{max-width:460px;color:var(--muted);line-height:1.9;font-size:14px}
 .proof-card{position:relative;padding:42px;background:#e9e3d7;border:1px solid #d9d0bf}.proof-mark{font:italic 90px/.7 var(--serif);color:#b7955e}.proof-card>p{font:italic 22px/1.55 var(--serif);max-width:460px;color:#313a32}.proof-source{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid #cfc5b3;padding-top:18px;margin-top:25px}.proof-source span{font-size:9px;letter-spacing:.13em;color:#77776d}.proof-source a{font-size:10px;font-weight:700;color:#314d3e}
 @media(max-width:700px){.destination-grid{grid-template-columns:1fr 1fr;grid-auto-rows:190px}.destination-card:first-child{grid-row:span 1;grid-column:span 2}.destination-card{padding:17px}.destination-title{font-size:24px}.proof-layout{grid-template-columns:1fr;gap:25px}.proof-card{padding:25px}.proof-card>p{font-size:19px}.proof-source{flex-direction:column;align-items:flex-start}}
@@ -404,7 +404,7 @@ footer{background:#101914}
    <label class="tour-search-field"><span class="sr-only">Search experiences</span><input id="tourSearch" type="search" autocomplete="off" placeholder="Search trips, places and activities" aria-label="Search trips, places and activities"></label>
    <label class="tour-category-field"><span class="sr-only">Filter by category</span><select id="tourCategory" aria-label="Filter experiences by category"><option value="">All experiences</option></select></label>
    <span class="tour-count" id="tourCount" aria-live="polite"></span>
-  </div>
+  </div><div id="selectedDestinationNotice" class="selected-destination-notice" hidden></div>
   <div class="tour-quick-categories" id="tourQuickCategories" aria-label="Quick experience categories"></div>
   <div class="cards" id="cards" aria-live="polite"></div>
   <div class="tour-mode-switch"><span>Prefer a private experience?</span><a class="btn" href="#private-tours">Explore private tours ↗</a></div>
@@ -640,6 +640,9 @@ function applyTourFilters(){
  const cat=document.getElementById('tourCategory')?.value||'';
  const selectedDestination=new URLSearchParams(window.location.search).get('destination')||'';
  const filtered=tours.filter(t=>(!selectedDestination||String(t[18]||'dahab')===selectedDestination)&&(!cat||t[1]===cat)&&(!q||[t[1],t[titleIndex[lang]],t[10],t[11],(tourRegionMeta[getTourRegion(t)]||{}).en,(tourRegionMeta[getTourRegion(t)]||{}).ar].join(' ').toLocaleLowerCase().includes(q)));
+ const destinationNotice=document.getElementById('selectedDestinationNotice');
+ const destinationMeta=(window.REMY_DESTINATIONS||[]).find(d=>d.slug===selectedDestination);
+ if(destinationNotice){destinationNotice.hidden=!selectedDestination||!destinationMeta;destinationNotice.replaceChildren();if(selectedDestination&&destinationMeta){const label=document.createElement('span');label.textContent='Showing experiences in '+destinationMeta.name;const link=document.createElement('a');link.href='#discover-categories';link.textContent='Change destination';destinationNotice.append(label,link)}}
  const count=document.getElementById('tourCount');
  if(count)count.textContent=lang==='ar'?'عرض '+filtered.length+' من '+tours.length+' رحلة':filtered.length+' / '+tours.length+' journeys';
  const quick=document.getElementById('tourQuickCategories');
@@ -910,6 +913,8 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       {slug:'lebanon',name:'Lebanon',description:'Discover Lebanon’s cities, coast and mountain landscapes.',imageUrl:'',active:true,sortOrder:9}
     ];
     const destinationList=(Array.isArray(s.destinations)&&s.destinations.length?s.destinations:destinationDefaults).filter(d=>d&&d.active!==false).slice(0,10).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    window.REMY_DESTINATIONS=destinationList;
+    if(typeof applyTourFilters==='function')applyTourFilters();
     const destinationGrid=document.querySelector('.category-hub .category-grid');
     if(destinationGrid){
       destinationGrid.className='destination-grid';
