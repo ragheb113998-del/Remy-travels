@@ -347,6 +347,10 @@ footer{background:#101914}
 .destination-card[data-destination="lebanon"]:not(:has(img)){background:radial-gradient(ellipse at 76% 18%,rgba(151,180,150,.4),transparent 44%),linear-gradient(145deg,#536a58,#26372d)}
 .destination-card[data-destination="tour-packages"]:not(:has(img)){background:radial-gradient(ellipse at 70% 18%,rgba(215,188,139,.42),transparent 44%),linear-gradient(145deg,#78654b,#29271f)}
 </style>
+
+<style id="remy-tour-empty-state">
+.tour-empty-state{margin:20px 0;padding:30px;border:1px solid var(--line);background:rgba(255,255,255,.035);text-align:center}.tour-empty-state strong{display:block;color:var(--ink);font-family:var(--serif,Georgia,serif);font-size:clamp(20px,3vw,28px);font-weight:500}.tour-empty-state p{max-width:520px;margin:10px auto 16px;color:var(--muted);font-size:13px;line-height:1.7}.tour-empty-state a{display:inline-flex;padding:11px 15px;border:1px solid var(--line);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+</style>
 </head><body>
 <div class="top"><div class="wrap"><span>DAHAB · SOUTH SINAI · EGYPT</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#tours">Group tours</a><a href="#private-tours">Private tours</a><a href="/tours/">Explore sections</a><a href="/tours/egypt-jordan/">Egypt & Jordan</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
@@ -649,12 +653,13 @@ function applyTourFilters(){
  const q=(document.getElementById('tourSearch')?.value||'').trim().toLocaleLowerCase();
  const cat=document.getElementById('tourCategory')?.value||'';
  const selectedDestination=new URLSearchParams(window.location.search).get('destination')||'';
- const filtered=tours.filter(t=>(!selectedDestination||String(t[18]||'dahab')===selectedDestination)&&(!cat||t[1]===cat)&&(!q||[t[1],t[titleIndex[lang]],t[10],t[11],(tourRegionMeta[getTourRegion(t)]||{}).en,(tourRegionMeta[getTourRegion(t)]||{}).ar].join(' ').toLocaleLowerCase().includes(q)));
+ const destinationTours=tours.filter(t=>!selectedDestination||String(t[18]||'dahab')===selectedDestination);
+ const filtered=destinationTours.filter(t=>(!cat||t[1]===cat)&&(!q||[t[1],t[titleIndex[lang]],t[10],t[11],(tourRegionMeta[getTourRegion(t)]||{}).en,(tourRegionMeta[getTourRegion(t)]||{}).ar].join(' ').toLocaleLowerCase().includes(q)));
  const destinationNotice=document.getElementById('selectedDestinationNotice');
  const destinationMeta=(window.REMY_DESTINATIONS||[]).find(d=>d.slug===selectedDestination);
  if(destinationNotice){destinationNotice.hidden=!selectedDestination||!destinationMeta;destinationNotice.replaceChildren();if(selectedDestination&&destinationMeta){const label=document.createElement('span');label.textContent='Showing experiences in '+destinationMeta.name;const link=document.createElement('a');link.href='#discover-categories';link.textContent='Change destination';destinationNotice.append(label,link)}}
  const count=document.getElementById('tourCount');
- if(count)count.textContent=lang==='ar'?'عرض '+filtered.length+' من '+tours.length+' رحلة':filtered.length+' / '+tours.length+' journeys';
+ if(count)count.textContent=lang==='ar'?'عرض '+filtered.length+' من '+destinationTours.length+' رحلة':filtered.length+' / '+destinationTours.length+' journeys';
  const quick=document.getElementById('tourQuickCategories');
  if(quick){
   const categories=Array.from(new Set(tours.map(t=>String(t[1]||'')).filter(Boolean))).sort();
@@ -669,12 +674,12 @@ function applyTourFilters(){
  const featured=document.getElementById('featuredExperiencesGrid');
  if(featured){
   const signatureSlugs=['white','blue','weshwash','sinai'];
-  const signature=signatureSlugs.map(slug=>tours.find(t=>t[0]===slug)).filter(Boolean);
+  const signature=signatureSlugs.map(slug=>tours.find(t=>t[0]===slug)).filter(t=>t&&(!selectedDestination||String(t[18]||'dahab')===selectedDestination));
   featured.innerHTML=signature.map(t=>renderTourCard(t,false)).join('');
  }
  const grouped=new Map();
  filtered.forEach(t=>{const region=getTourRegion(t);if(!grouped.has(region))grouped.set(region,[]);grouped.get(region).push(t)});
- const renderRegionGroups=(target,privateMode)=>{if(!target)return;target.innerHTML=tourRegionOrder.filter(region=>grouped.has(region)).map(region=>{
+ const renderRegionGroups=(target,privateMode)=>{if(!target)return;if(!filtered.length){target.innerHTML='<div class="tour-empty-state"><strong>No experiences found here yet.</strong><p>Try another destination or clear your search to explore more REMY journeys.</p><a href="#discover-categories">Choose another destination ↗</a></div>';return}target.innerHTML=tourRegionOrder.filter(region=>grouped.has(region)).map(region=>{
   const meta=tourRegionMeta[region],items=grouped.get(region),title=lang==='ar'?meta.ar:meta.en,description=lang==='ar'?meta.subAr:meta.subEn;
   return '<section class="tour-region-group" data-region="'+region+'"><header class="tour-region-heading"><div><span class="tour-region-eyebrow">'+(lang==='ar'?'الوجهة الجغرافية':'EXPLORE BY LOCATION')+'</span><h3>'+title+'</h3><p>'+description+'</p></div><span class="tour-region-count">'+items.length+' '+(lang==='ar'?'رحلات':'TRIPS')+'</span></header><div class="tour-region-cards">'+items.map(t=>renderTourCard(t,privateMode)).join('')+'</div></section>';
  }).join('')};
