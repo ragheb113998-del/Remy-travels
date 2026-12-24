@@ -1179,7 +1179,25 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   }).catch(()=>{});
 })();
 </script>
-<script src="/assets/remy-immersive.js?v=3" defer></script><script src="/assets/remy-guest-gallery.js?v=2" defer></script><script src="/assets/remy-i18n.js" defer></script><script src="https://app.wewidget.app/widget.js" data-widget-id="2c912df9-7f52-4264-9d02-470f812e6117" defer></script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script></body></html>
+<script src="/assets/remy-immersive.js?v=3" defer></script><script src="/assets/remy-guest-gallery.js?v=2" defer></script><script src="/assets/remy-i18n.js" defer></script><script>
+(function(){
+  function loadReviewsWidget(){
+    if(window.__remyReviewsWidgetRequested)return;
+    window.__remyReviewsWidgetRequested=true;
+    var script=document.createElement('script');
+    script.src='https://app.wewidget.app/widget.js';
+    script.async=true;
+    script.setAttribute('data-widget-id','2c912df9-7f52-4264-9d02-470f812e6117');
+    document.body.appendChild(script);
+  }
+  function scheduleReviewsWidget(){
+    if('requestIdleCallback' in window)window.requestIdleCallback(loadReviewsWidget,{timeout:2500});
+    else window.setTimeout(loadReviewsWidget,1200);
+  }
+  if(document.readyState==='complete')scheduleReviewsWidget();
+  else window.addEventListener('load',scheduleReviewsWidget,{once:true});
+})();
+</script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script></body></html>
 
 
 <!-- REMY mobile sticky booking dock: reserve the full dock and safe-area height. -->
