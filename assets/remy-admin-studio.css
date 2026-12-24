@@ -267,3 +267,11 @@
 .booking-detail-field:last-of-type{grid-column:1/-1}
 .booking-detail-actions{grid-column:1/-1;display:flex;justify-content:flex-end;padding-top:18px}
 @media(max-width:560px){.booking-detail-dialog{padding:16px}.booking-detail-content{grid-template-columns:1fr}.booking-detail-head{align-items:flex-start}.booking-detail-head h2{font-size:19px}}
+
+/* Booking enquiry filters */
+.booking-filter-toolbar{align-items:end;gap:10px;flex-wrap:wrap}
+.booking-filter-toolbar>.search{min-width:180px;flex:1 1 190px}
+.booking-date-filter{display:grid;gap:5px;min-width:145px;flex:0 1 165px;color:#b9b2a3;font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+.booking-date-filter .search{width:100%;min-width:0;color:#eee8dc;color-scheme:dark}
+.booking-result-count{padding:0 2px 12px;color:#a9a18f;font-size:12px}
+@media(max-width:560px){.booking-filter-toolbar>*{flex:1 1 100%;max-width:none!important}.booking-date-filter{min-width:100%}}
