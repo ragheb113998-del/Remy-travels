@@ -356,29 +356,32 @@ body:has(main .crumb) .remy-booking-confirmation-note p{
 }
 
 
-/* Unified booking card: let its primary action and supporting link wrap cleanly. */
-@supports selector(body:has(main .crumb)){
-  body:has(main .crumb) .booking-options-unified{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    min-width:0;
-    width:100%;
-  }
-  body:has(main .crumb) .booking-options-unified>*{
-    min-width:0;
-    max-width:100%;
-    overflow-wrap:anywhere;
-  }
-  body:has(main .crumb) .booking-options-unified>p:last-child{
-    display:flex;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:10px 16px;
-  }
-  body:has(main .crumb) .booking-options-unified .btn,
-  body:has(main .crumb) .booking-options-unified .details-link{
-    min-width:0;
-    max-width:100%;
-    white-space:normal;
-  }
+/* Unified booking card: keep its primary action and supporting link on separate wrap-safe rows. */
+.hero .booking-options-unified{
+  display:block!important;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.hero .booking-options-unified>p{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.hero .booking-options-unified>p:last-child{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+}
+.hero .booking-options-unified .btn,
+.hero .booking-options-unified .details-link{
+  display:inline-flex;
+  justify-self:start;
+  width:fit-content;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
