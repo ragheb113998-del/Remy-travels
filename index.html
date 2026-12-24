@@ -677,8 +677,25 @@ function applyTourFilters(){
 
  const featured=document.getElementById('featuredExperiencesGrid');
  if(featured){
+  const featuredTitle=document.getElementById('featured-experiences-title');
+  const featuredIntro=document.querySelector('.featured-experiences .sectionhead p');
+  const destinationLabel=destinationMeta?.name||'';
+  if(featuredTitle){
+   featuredTitle.textContent=selectedDestination
+    ? (selectedDestination==='tour-packages'?'Featured tour packages':('Featured experiences in '+destinationLabel))
+    : 'A few ways to discover Sinai.';
+  }
+  if(featuredIntro){
+   featuredIntro.textContent=selectedDestination
+    ? (selectedDestination==='tour-packages'
+      ? 'Explore selected multi-day and combined journeys, with details and availability confirmed by our team.'
+      : 'Explore experiences available in '+destinationLabel+'. Choose a group departure or request a private journey.')
+    : 'Not sure where to start? Explore a small selection of signature experiences, then browse the full collection to find the right journey for you.';
+  }
   const signatureSlugs=['white','blue','weshwash','sinai'];
-  const signature=signatureSlugs.map(slug=>tours.find(t=>t[0]===slug)).filter(t=>t&&(!selectedDestination||String(t[18]||'dahab')===selectedDestination));
+  const signature=selectedDestination
+   ? destinationTours.slice(0,4)
+   : signatureSlugs.map(slug=>tours.find(t=>t[0]===slug)).filter(Boolean);
   featured.innerHTML=signature.map(t=>renderTourCard(t,false)).join('');
  }
  const grouped=new Map();
