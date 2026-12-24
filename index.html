@@ -1163,6 +1163,23 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           }else{
             loadFeaturedVideo();
           }
+          // Do not keep the featured video decoding or playing in a background tab.
+          // Resume only when it was actively playing before the visitor switched tabs.
+          let resumeFeaturedVideoOnReturn=false;
+          document.addEventListener('visibilitychange',()=>{
+            if(document.hidden){
+              resumeFeaturedVideoOnReturn=!video.paused&&!video.ended;
+              if(resumeFeaturedVideoOnReturn)video.pause();
+              return;
+            }
+            if(!resumeFeaturedVideoOnReturn)return;
+            resumeFeaturedVideoOnReturn=false;
+            if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+            const resumeAttempt=video.play();
+            if(resumeAttempt&&typeof resumeAttempt.catch==='function'){
+              resumeAttempt.catch(()=>{video.dataset.autoplayBlocked='true';});
+            }
+          });
         }
       }catch(e){}
     }
