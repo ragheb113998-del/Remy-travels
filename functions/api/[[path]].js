@@ -144,12 +144,14 @@ async function ensureTourMediaColumns(db) {
   const destinationSeed = await db.prepare("SELECT setting_key FROM site_settings WHERE setting_key='tour_destination_seed_v1'").first();
   if (!destinationSeed) {
     const destinationCases = {
-      cairo: ["cairo","cairotrip"],
-      sharm: ["sharmcity","farsha","rasmohammed","rasnasrani","tiran","nabaq","parasailing"],
-      hurghada: ["hurghada","marsa"],
-      "st-catherine": ["sinai","mountcatherine","stcatherine","serabit"],
-      jordan: ["petra"],
-      "north-coast": ["alex"]
+      cairo: ["cairo","cairotrip","giza","pyramids","cairodaytrip"],
+      sharm: ["sharmcity","sharm","farsha","rasmohammed","rasnasrani","tiran","nabaq","parasailing"],
+      hurghada: ["hurghada","marsa","marsa-alam","orange-bay","giftun-island"],
+      "st-catherine": ["sinai","mountcatherine","stcatherine","serabit","mount-sinai","mount-sinai-trip"],
+      jordan: ["petra","wadi-rum","petra-wadi-rum"],
+      "north-coast": ["alex","alexandria","north-coast","alamein","el-alamein","marassi"],
+      jerusalem: ["jerusalem","jerusalemtrip","bethlehem"],
+      lebanon: ["lebanon","beirut"]
     };
     for (const [destination, slugs] of Object.entries(destinationCases)) {
       const placeholders = slugs.map(() => "?").join(",");
