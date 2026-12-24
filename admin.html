@@ -531,7 +531,7 @@ window.openServiceDetails=id=>{
  const actions=document.createElement('div');actions.className='booking-detail-actions';
  const ref=String(details.requestReference||'').trim();
  if(/^RS-[A-F0-9]{32}$/i.test(ref)){const track=document.createElement('a');track.className='btn light';track.href='/booking-tracking.html?reference='+encodeURIComponent(ref);track.target='_blank';track.rel='noopener';track.textContent='Open customer tracking ↗';actions.append(track)}
- const phone=String(request.contact||'').trim();if(phone){const digits=phone.replace(/\D/g,'');if(digits.length>=8&&digits.length<=15){const wa=document.createElement('a');wa.className='btn light';wa.href='https://wa.me/'+digits;wa.target='_blank';wa.rel='noopener';wa.textContent='Contact guest on WhatsApp ↗';actions.append(wa)}}
+ const rawPhone=String(request.contact||'').trim();let phone=rawPhone.replace(/[^0-9]/g,'');if(rawPhone.startsWith('00'))phone=phone.slice(2);else if(/^0?1[0125]\d{8}$/.test(phone))phone='20'+phone.replace(/^0/,'');else if(!rawPhone.startsWith('+'))phone='';if(!/^[1-9]\d{7,14}$/.test(phone))phone='';if(phone){const wa=document.createElement('a');wa.className='btn light';wa.href='https://wa.me/'+phone;wa.target='_blank';wa.rel='noopener';wa.textContent='Contact guest on WhatsApp ↗';actions.append(wa)}
  if(actions.childElementCount)root.append(actions);
  $('serviceDetailDialog').showModal();
 };
