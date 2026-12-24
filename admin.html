@@ -230,10 +230,10 @@ tbody tr:hover{background:#29434a!important}
 <div class="panel"><div class="pagehead"><div><h2>English page preview</h2><div class="muted">Preview the English content before publishing.</div></div><span id="cmsPreviewState" class="pill off">Draft preview</span></div><article id="cmsPreview" dir="ltr" lang="en" style="background:#f4f0e7;color:#17231d;border-radius:12px;padding:24px;max-width:820px"><div style="font:600 10px Arial;letter-spacing:.16em;text-transform:uppercase;color:#a17d45">REMY TRAVELS · PAGE PREVIEW</div><h2 id="cmsPreviewTitle" style="font:500 clamp(28px,5vw,44px)/1.15 Georgia,serif;margin:14px 0">Page title preview</h2><p id="cmsPreviewIntro" style="font-size:17px;line-height:1.7">Your introduction will appear here.</p><div id="cmsPreviewBody" style="line-height:1.8"></div><div style="margin-top:18px;border-top:1px solid #d8cfbd;padding-top:12px;font-size:12px;color:#777">SEO description: <span id="cmsPreviewDescription"></span></div></article></div>
 </section>
 <section id="page-media" class="section">
-<div class="pagehead"><div><div class="eyebrow">Images and video assets</div><h1>Media library</h1><div class="muted">Review images currently connected to experiences and upload new assets.</div></div><button class="btn" type="button" onclick="go('tours')">Manage experiences</button></div>
-<div class="stats"><div class="stat"><div class="label">Referenced photos</div><strong id="mediaPhotoCount">—</strong><small>Across saved experiences</small></div><div class="stat"><div class="label">Experiences with media</div><strong id="mediaTourCount">—</strong><small>At least one photo or video</small></div><div class="stat"><div class="label">Video links</div><strong id="mediaVideoCount">—</strong><small>Saved video URLs</small></div><div class="stat"><div class="label">Upload limit</div><strong>25 MB</strong><small>Photos before optimization</small></div></div>
+<div class="pagehead"><div><div class="eyebrow">Images and video assets</div><h1>Media library</h1><div class="muted">Review images and videos referenced across experiences, homepage sections, galleries and hotel media. Upload new assets here.</div></div><button class="btn" type="button" onclick="go('tours')">Manage experiences</button></div>
+<div class="stats"><div class="stat"><div class="label">Referenced photos</div><strong id="mediaPhotoCount">—</strong><small>Across all connected website sections</small></div><div class="stat"><div class="label">Sections / records using media</div><strong id="mediaTourCount">—</strong><small>At least one photo or video</small></div><div class="stat"><div class="label">Video links</div><strong id="mediaVideoCount">—</strong><small>Saved video URLs</small></div><div class="stat"><div class="label">Upload limit</div><strong>25 MB</strong><small>Photos before optimization</small></div></div>
 <div class="panel"><div class="panelhead"><div><h2>Upload a new asset</h2><div class="muted">The uploaded photo URL is not attached to a tour until you add it in the experience editor.</div></div></div><div class="field"><label for="libraryUpload">Choose photo</label><input id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"></div><div class="toolbar"><button class="btn" id="libraryUploadBtn" type="button">Upload asset</button><span id="libraryUploadStatus" class="muted">Photos are optimized before upload. Add an Instagram Reel link in the tour editor for video.</span></div><div id="libraryUploadResult" class="notice hidden"></div></div>
-<div class="panel"><div class="panelhead"><div><h2>Assets in use</h2><div class="muted">Read-only inventory from the experience records.</div></div><input id="mediaSearch" class="search" placeholder="Search experiences or URLs"></div><div id="mediaGrid" class="media-library-grid"><div class="empty">Loading media inventory…</div></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Assets in use</h2><div class="muted">Read-only inventory from experiences, site settings, guest galleries and hotel media.</div></div><input id="mediaSearch" class="search" placeholder="Search sections, galleries or URLs"></div><div id="mediaGrid" class="media-library-grid"><div class="empty">Loading media inventory…</div></div></div>
 </section>
 <section id="page-ai" class="section">
 <div class="pagehead"><div><div class="eyebrow">English-first content operations</div><h1>AI Studio</h1><div class="muted">AI diagnostics for the English-only REMY website and management studio.</div></div><button class="btn light" type="button" onclick="loadAiStatus()">↻ Refresh diagnostics</button></div>
@@ -538,14 +538,43 @@ $('pageContentForm').onsubmit=async e=>{
 let mediaItems=[];
 function parseMediaList(value){try{return Array.isArray(value)?value:JSON.parse(value||'[]')}catch{return[]}}
 async function loadMedia(){
+ const grid=$('mediaGrid');
+ if(grid){grid.setAttribute('aria-live','polite');grid.setAttribute('aria-busy','true');grid.textContent='Loading website media inventory…'}
  try{
-  if(!tours.length){const d=await api('tours/manage');tours=d.tours||[]}
-  mediaItems=tours.flatMap(t=>{const photos=parseMediaList(t.image_urls);return photos.map((url,index)=>({type:'photo',url,tour:t.name,slug:t.slug,index})).concat(t.video_url?[{type:'video',url:t.video_url,tour:t.name,slug:t.slug,index:0}]:[])});
+  const results=await Promise.allSettled([
+   api('tours/manage'),
+   api('site-settings'),
+   api('gallery/manage'),
+   api('hotels/see-breeze/media')
+  ]);
+  const failures=[];
+  const value=(index,label)=>{if(results[index].status==='fulfilled')return results[index].value;failures.push(label+': '+results[index].reason.message);return null};
+  const tourData=value(0,'Experiences');
+  const settingsData=value(1,'Website settings');
+  const galleryData=value(2,'Guest galleries');
+  const hotelData=value(3,'See Breeze gallery');
+  if(tourData)tours=tourData.tours||tours;
+  const inventory=[];
+  const add=(type,url,source,index=0)=>{if(typeof url==='string'&&url.trim())inventory.push({type,url,tour:source,slug:source.toLowerCase().replace(/[^a-z0-9]+/g,'-'),index,source})};
+  (tours||[]).forEach(t=>{
+   parseMediaList(t.image_urls).forEach((url,index)=>add('photo',url,'Experience: '+t.name,index));
+   if(t.video_url)add('video',t.video_url,'Experience: '+t.name,0);
+  });
+  const settings=settingsData?.settings||{};
+  (Array.isArray(settings.destinations)?settings.destinations:[]).forEach(section=>add('photo',section.imageUrl,'Section: '+(section.name||section.slug)));
+  add('photo',settings.homeHeroImageUrl,'Homepage hero');
+  add('video',settings.homeVideoUrl,'Homepage featured video');
+  (galleryData?.items||[]).forEach((item,index)=>add('photo',item.url,item.category==='review'?'Guest Reviews gallery':'Trips With Our Guests gallery',index));
+  (hotelData?.items||[]).forEach((item,index)=>add('photo',item.url,'See Breeze hotel gallery',index));
+  const seen=new Set();
+  mediaItems=inventory.filter(item=>{const key=item.type+'|'+item.url+'|'+item.source;if(seen.has(key))return false;seen.add(key);return true});
   $('mediaPhotoCount').textContent=mediaItems.filter(x=>x.type==='photo').length;
   $('mediaVideoCount').textContent=mediaItems.filter(x=>x.type==='video').length;
-  $('mediaTourCount').textContent=new Set(mediaItems.map(x=>x.slug)).size;
+  $('mediaTourCount').textContent=new Set(mediaItems.map(x=>x.source)).size;
   renderMedia();
- }catch(e){$('mediaGrid').textContent='Could not load media inventory: '+e.message}
+  if(failures.length){const note=document.createElement('p');note.className='muted';note.setAttribute('role','status');note.textContent='Some inventory sources could not be loaded: '+failures.join(' · ');grid.prepend(note)}
+ }catch(e){if(grid)grid.textContent='Could not load media inventory: '+e.message}
+ finally{if(grid)grid.setAttribute('aria-busy','false')}
 }
 function renderMedia(){
  const q=($('mediaSearch')?.value||'').toLowerCase();
