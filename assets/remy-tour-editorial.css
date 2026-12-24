@@ -153,14 +153,14 @@ body:has(main .crumb) .tour-editorial-disclaimer{margin:16px 0;padding:16px 20px
  body:has(main .crumb) .remy-detail-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 12px;border:1px solid transparent;border-radius:999px;color:#536b62;font-size:10px;font-weight:700;letter-spacing:.025em;text-decoration:none;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease}
  body:has(main .crumb) .remy-detail-nav a:hover,
  body:has(main .crumb) .remy-detail-nav a.is-active{background:#123b3b;color:#fffdf8;border-color:#123b3b}
- body:has(main .crumb) :where(#remy-detail-experience,#remy-detail-gallery,#remy-detail-plan,#remy-detail-booking){scroll-margin-top:145px}
+ body:has(main .crumb) :where(#remy-detail-overview,#remy-detail-booking,#remy-detail-experience,#remy-detail-gallery,#remy-detail-plan,#remy-detail-guide){scroll-margin-top:145px}
  @media(max-width:760px){
   body:has(main .crumb) .remy-detail-nav{top:66px;display:block;margin:0 -2px 8px;padding:9px 10px}
   body:has(main .crumb) .remy-detail-nav-label{display:block;margin:0 0 6px;font-size:7px}
   body:has(main .crumb) .remy-detail-nav-links{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
   body:has(main .crumb) .remy-detail-nav-links::-webkit-scrollbar{display:none}
   body:has(main .crumb) .remy-detail-nav a{min-height:32px;padding:6px 11px;font-size:9px}
-  body:has(main .crumb) :where(#remy-detail-experience,#remy-detail-gallery,#remy-detail-plan,#remy-detail-booking){scroll-margin-top:125px}
+  body:has(main .crumb) :where(#remy-detail-overview,#remy-detail-booking,#remy-detail-experience,#remy-detail-gallery,#remy-detail-plan,#remy-detail-guide){scroll-margin-top:125px}
  }
 }
 @media(prefers-reduced-motion:reduce){body:has(main .crumb) .remy-detail-nav a{transition:none!important}}
