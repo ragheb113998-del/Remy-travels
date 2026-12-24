@@ -285,3 +285,13 @@
 #page-services .service-filter-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #page-services .service-filter-toolbar .search:first-child{flex:1 1 260px;min-width:200px}
 #page-services .service-filter-toolbar select{flex:0 1 180px}
+
+/* Overview service-request pipeline */
+.service-overview{display:grid;gap:18px}
+.service-overview-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.service-overview-types{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.service-overview-types .booking-recent-heading{width:100%}
+.service-type-chip{display:inline-flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #42605c;border-radius:7px;background:#193536;color:#e8ddc8;text-transform:capitalize;cursor:pointer}
+.service-type-chip strong{color:#d5b477}
+.service-overview .booking-recent-list{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:700px){.service-overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
