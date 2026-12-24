@@ -300,3 +300,9 @@
 .service-details-trigger{white-space:nowrap}
 #serviceDetailDialog .booking-detail-content{max-height:62vh;overflow:auto;padding-right:4px}
 #serviceDetailDialog .booking-detail-actions{gap:8px;flex-wrap:wrap}
+
+
+/* Service request date filters and sorting */
+#page-services .service-filter-toolbar .booking-date-filter{min-width:145px;flex:0 1 165px}
+#page-services .service-filter-toolbar .booking-date-filter .search{width:100%;min-width:0;color-scheme:dark}
+@media(max-width:560px){#page-services .service-filter-toolbar .booking-date-filter{min-width:100%;flex:1 1 100%}}
