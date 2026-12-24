@@ -13,7 +13,12 @@ async function ensureHotelMediaTable(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS hotel_media (id TEXT PRIMARY KEY, media_url TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), sort_order INTEGER NOT NULL DEFAULT 0)").run();
   const columns = await db.prepare("PRAGMA table_info(hotel_media)").all();
   if (!(columns.results || []).some(column => column.name === "sort_order")) {
-    await db.prepare("ALTER TABLE hotel_media ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0").run();
+    try {
+      await db.prepare("ALTER TABLE hotel_media ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0").run();
+    } catch (error) {
+      const refreshed = await db.prepare("PRAGMA table_info(hotel_media)").all();
+      if (!(refreshed.results || []).some(column => column.name === "sort_order")) throw error;
+    }
   }
 }
 
@@ -693,7 +698,7 @@ export async function onRequest({ request, env }) {
         : env.DB.prepare("SELECT COUNT(*) AS total FROM home_gallery").first()
     ]);
     const items = rows.results || [];
-    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"});
+    return json({items,total:Number(total?.total||0),has_more:offset+items.length<Number(total?.total||0)},200,{"Cache-Control":"public, max-age=0, must-revalidate"});
   }
   if (path === "site-settings/public" && method === "GET") {
     return getPublicSiteSettings({ env, json, prepareCmsStorage });
