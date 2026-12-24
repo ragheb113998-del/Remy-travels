@@ -59,12 +59,19 @@ for (const width of viewports) {
       // External stylesheets can finish loading after DOMContentLoaded on slower CI workers.
       // Wait for the REMY identity stylesheet before evaluating responsive layout.
       await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')]
-        .some(link => link.href.includes('remy-identity.css') && Boolean(link.sheet)), { timeout: 5000 }).catch(() => {});
+        .some(link => link.href.includes('remy-identity.css') && Boolean(link.sheet)), null, { timeout: 5000 }).catch(() => {});
       if (!response || response.status() >= 400) failures.push({ width, page: path, issue: 'http', detail: response?.status() ?? 'no response' });
       const state = await page.evaluate(() => {
         const visible = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 && r.width > 0 && r.height > 0; };
         const box = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height }; };
-        const controls = [...document.querySelectorAll('a[href],button,[role="button"],input,select,textarea')].filter(visible).map(el => ({ text:(el.innerText || el.getAttribute('aria-label') || '').trim().slice(0,60), ...box(el) }));
+        const controls = [...document.querySelectorAll('a[href],button,[role="button"],input,select,textarea')].filter(visible);
+        const insideHorizontalScroller = el => {
+          for (let parent=el.parentElement; parent && parent!==document.body; parent=parent.parentElement) {
+            const style=getComputedStyle(parent);
+            if ((style.overflowX==='auto' || style.overflowX==='scroll') && parent.scrollWidth>parent.clientWidth+1) return true;
+          }
+          return false;
+        };
         const cards = [...document.querySelectorAll('#cards .card[data-tour-slug],#privateCards .card[data-tour-slug],.guide-card,.tour-card')].filter(visible);
         const cardOverlaps = [];
         for (let i=0;i<cards.length;i++) for(let j=i+1;j<cards.length;j++) {
@@ -73,7 +80,7 @@ for (const width of viewports) {
           if(a.left<b.right-2 && a.right>b.left+2 && a.top<b.bottom-2 && a.bottom>b.top+2) cardOverlaps.push([i,j]);
         }
         const clippedHeadings = [...document.querySelectorAll('h1,h2,h3,.hero-banner-title')].filter(visible).filter(el => el.scrollWidth > el.clientWidth + 3).length;
-        const clippedControls = controls.filter(c => c.left < -2 || c.right > innerWidth + 2 || c.width < 1 || c.height < 1);
+        const clippedControls = controls.filter(el => !insideHorizontalScroller(el)).map(el => ({ text:(el.innerText || el.getAttribute('aria-label') || '').trim().slice(0,60), ...box(el) })).filter(c => c.left < -2 || c.right > innerWidth + 2 || c.width < 1 || c.height < 1);
         const navSelectors = ['.nav .brand','.nav .links','.nav .navright','.nav .menu'];
         const navNodes = navSelectors.map(selector => ({selector,el:document.querySelector(selector)})).filter(item => item.el && visible(item.el));
         const navItems = navNodes.map(({selector,el}) => ({selector,...box(el)}));
