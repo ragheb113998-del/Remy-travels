@@ -1,0 +1,95 @@
+/* REMY public editorial system — shared refinements for the homepage and tour pages. */
+:root{
+  --remy-editorial-ink:#17221d;
+  --remy-editorial-paper:#f2eee4;
+  --remy-editorial-card:#fbf9f3;
+  --remy-editorial-gold:#c2a16b;
+  --remy-editorial-line:rgba(37,48,40,.16);
+  --remy-editorial-shadow:0 22px 60px rgba(23,34,29,.10);
+}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--remy-editorial-gold)!important;
+  outline-offset:4px;
+}
+:where(main) :where(h1,h2,h3){text-wrap:balance}
+:where(main) :where(p,li){text-wrap:pretty}
+:where(main) :where(button,.btn,[type=submit],.request){
+  transition:background-color .22s ease,border-color .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+:where(main) :where(input,select,textarea){
+  accent-color:var(--remy-editorial-gold);
+}
+:where(main) :where(input,select,textarea):focus{
+  border-color:var(--remy-editorial-gold)!important;
+  box-shadow:0 0 0 3px rgba(194,161,107,.14);
+}
+:where(main) img{height:auto}
+:where(main) :where(.crumb,.breadcrumbs,[aria-label="breadcrumb"]){
+  color:#827d70;
+  font-size:11px;
+  letter-spacing:.035em;
+}
+:where(main) :where(.crumb,.breadcrumbs) a:hover{color:#9b7947}
+:where(main) :where(.tour-detail,.experience-detail,.destination-detail){
+  color:var(--remy-editorial-ink);
+}
+:where(main) :where(.tour-detail,.experience-detail,.destination-detail) :where(h1,h2){
+  letter-spacing:-.035em;
+}
+:where(main) :where(.tour-detail,.experience-detail,.destination-detail) :where(section){
+  scroll-margin-top:110px;
+}
+:where(main) :where(.tour-detail,.experience-detail,.destination-detail) :where(.panel,.info-card,.booking-card,.tour-panel){
+  border:1px solid var(--remy-editorial-line);
+  box-shadow:0 10px 34px rgba(23,34,29,.055);
+}
+:where(main) :where(.gallery,.tour-gallery,.experience-gallery){
+  scrollbar-width:thin;
+  scrollbar-color:var(--remy-editorial-gold) transparent;
+}
+:where(main) :where(.gallery,.experience-gallery) img{
+  transition:filter .35s ease,transform .55s cubic-bezier(.2,.72,.18,1);
+}
+:where(main) :where(.gallery,.experience-gallery) a:hover img{
+  filter:saturate(1.06);
+}
+:where(main) :where(.booking-form,.booking-panel,.booking-card){
+  border-color:rgba(194,161,107,.42);
+}
+:where(main) :where(.booking-form,.booking-panel) :where(label){
+  color:#69695f;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+:where(main) :where(.booking-form,.booking-panel) :where(button,[type=submit]){
+  min-height:48px;
+}
+:where(main) :where(.notice,.booking-note,.availability-note){
+  line-height:1.7;
+}
+@media(hover:hover){
+  :where(main) :where(.panel,.info-card,.booking-card,.destination-card,.card){
+    transition:transform .35s cubic-bezier(.2,.72,.18,1),box-shadow .35s ease;
+  }
+  :where(main) :where(.panel,.info-card,.booking-card):hover{
+    box-shadow:var(--remy-editorial-shadow);
+  }
+}
+@media(max-width:700px){
+  :where(main) :where(.tour-detail,.experience-detail,.destination-detail) :where(section){
+    scroll-margin-top:84px;
+  }
+  :where(main) :where(.booking-form,.booking-panel) :where(button,[type=submit]){
+    width:100%;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :where(main) :where(*,::before,::after){
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
