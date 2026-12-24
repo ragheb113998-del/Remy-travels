@@ -284,9 +284,20 @@ footer{background:#101914}
 @media(max-width:560px){.tour-catalog .tour-region-cards{grid-template-columns:1fr}.tour-discovery-tools{grid-template-columns:1fr}.tour-count{grid-column:auto}.tour-catalog .tour-region-heading{align-items:start;flex-direction:column}.tour-quick-categories{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.tour-quick-categories button{flex:0 0 auto}}
 </style>
 
+<style id="remy-trip-mode-shortcut">
+.trip-mode-shortcut{background:#183d3a;color:#f5f1e8;padding:22px 0}
+.trip-mode-shortcut .wrap{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.trip-mode-shortcut-copy strong{display:block;font:500 clamp(19px,2.2vw,27px) var(--serif);letter-spacing:-.02em}
+.trip-mode-shortcut-copy span{display:block;margin-top:4px;color:#d5d4c8;font-size:12px}
+.trip-mode-actions{display:flex;gap:9px;flex-wrap:wrap}
+.trip-mode-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 17px;border:1px solid #c9b17e;color:#f5f1e8;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.trip-mode-actions a:first-child{background:#c9b17e;color:#183d3a}
+.trip-mode-actions a:hover{background:#f5f1e8;border-color:#f5f1e8;color:#183d3a}
+@media(max-width:650px){.trip-mode-shortcut .wrap{grid-template-columns:1fr}.trip-mode-actions{display:grid;grid-template-columns:1fr 1fr}.trip-mode-actions a{padding:0 9px;text-align:center;font-size:9px}}
+</style>
 </head><body>
 <div class="top"><div class="wrap"><span>DAHAB · SOUTH SINAI · EGYPT</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
-<header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#destinations">Destinations</a><a href="/tours/">Explore sections</a><a href="/tours/egypt-jordan/">Egypt & Jordan</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
+<header class="nav"><div class="wrap navin"><a class="brand" href="#home"><img class="brand-logo" src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS" width="190" height="50"></a><nav class="links" id="links"><a href="#tours">Group tours</a><a href="#private-tours">Private tours</a><a href="/tours/">Explore sections</a><a href="/tours/egypt-jordan/">Egypt & Jordan</a><a href="#services" data-t="navServices">Our services</a><a href="#custom" data-t="navCustom">Plan your trip</a><a href="#about" data-t="navAbout">Our story</a><a href="#contact" data-t="navContact">Contact</a><a href="/booking-tracking.html">Track booking</a></nav><div class="navright"><div class="language-switcher" id="languageSwitcher">
 <button class="language-current" id="languageToggle" type="button" aria-label="Choose language" aria-expanded="false" aria-controls="languageMenu"><span class="language-flag" id="currentLanguageFlag">🇬🇧</span><span class="language-code" id="currentLanguageCode">EN</span><span class="language-caret" aria-hidden="true">⌄</span></button>
 <div class="language-menu" id="languageMenu" role="menu" aria-label="Choose your language">
 <button class="language-option" type="button" role="menuitem" data-language="en"><span class="language-flag">🇬🇧</span><span>English</span></button><button class="language-option" type="button" role="menuitem" data-language="ar"><span class="language-flag">🇪🇬</span><span>العربية</span></button><button class="language-option" type="button" role="menuitem" data-language="ru"><span class="language-flag">🇷🇺</span><span>Русский</span></button><button class="language-option" type="button" role="menuitem" data-language="pl"><span class="language-flag">🇵🇱</span><span>Polski</span></button><button class="language-option" type="button" role="menuitem" data-language="fr"><span class="language-flag">🇫🇷</span><span>Français</span></button><button class="language-option" type="button" role="menuitem" data-language="de"><span class="language-flag">🇩🇪</span><span>Deutsch</span></button><button class="language-option" type="button" role="menuitem" data-language="es"><span class="language-flag">🇪🇸</span><span>Español</span></button>
@@ -294,6 +305,12 @@ footer{background:#101914}
 <select class="lang" id="lang" aria-label="Language" tabindex="-1" aria-hidden="true"><option value="en">🇬🇧 English</option><option value="ar">🇪🇬 العربية</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option></select></div><a class="btn" href="#custom" data-t="navCta">Plan with us</a><button class="menu" id="menu" type="button" aria-label="Open navigation" aria-controls="links" aria-expanded="false">☰</button></div></div></header>
 <main id="home">
 <section class="hero hero-reimagined hero-banner" aria-label="REMY TRAVELS — Discover more, travel different"><div class="hero-visual"><img src="/assets/remy-sinai-hero.webp" alt="REMY TRAVELS founder and signature Sinai travel experiences across the desert and Red Sea" fetchpriority="high" decoding="async" width="1536" height="864"></div><h1 class="hero-banner-title" data-t="heroTitle">Discover Sinai. <em>Travel differently.</em></h1><div class="hero-banner-actions"><p class="hero-overline" data-t="heroEyebrow">Your local travel partner · Dahab, Egypt</p><div class="actions"><a class="btn hero-primary" href="#tours" data-t="heroBtn1">Explore our journeys ↗</a><a class="btn ghost hero-secondary" href="#custom" data-t="heroBtn2">Build your own trip</a></div></div></section>
+<section class="trip-mode-shortcut" aria-label="Choose your tour type">
+ <div class="wrap">
+  <div class="trip-mode-shortcut-copy"><strong>How would you like to explore?</strong><span>Start with a shared group experience or request a private journey at your own pace.</span></div>
+  <div class="trip-mode-actions"><a href="#tours">Explore group tours ↗</a><a href="#private-tours">Explore private tours ↗</a></div>
+ </div>
+</section>
 <section id="remy-home-video" class="remy-home-video" aria-label="REMY TRAVELS featured video" hidden>
  <div class="wrap">
   <div class="remy-home-video-heading"><span class="kicker">WATCH THE EXPERIENCE</span><h2 id="remy-home-video-title">Explore Sinai with REMY</h2></div>
