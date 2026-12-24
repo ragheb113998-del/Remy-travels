@@ -318,10 +318,10 @@ footer{background:#101914}
 <link rel="stylesheet" href="/assets/remy-responsive-layout-fix.css?v=20261212-1">
 
 <style id="remy-home-video-portrait-responsive">
-#remy-home-video-player{display:flex;justify-content:center;align-items:center;width:100%;min-width:0;margin-inline:auto}
+#remy-home-video-player{display:flex;justify-content:center;align-items:center;width:min(100%,420px);min-width:0;aspect-ratio:9/16;max-height:78svh;margin-inline:auto;overflow:hidden;border-radius:14px;background:#101714}
 #remy-home-video-player video{display:block;width:min(100%,420px)!important;height:auto!important;max-height:78svh;aspect-ratio:9/16;object-fit:contain;margin-inline:auto;background:#101714}
 @supports not (height:1svh){#remy-home-video-player video{max-height:78vh}}
-@media(max-width:480px){#remy-home-video-player video{width:min(100%,calc(100vw - 40px))!important;max-height:72svh}}
+@media(max-width:480px){#remy-home-video-player{width:min(100%,calc(100vw - 40px));max-height:72svh}#remy-home-video-player video{width:100%!important;max-height:72svh}}
 @media(min-width:900px){#remy-home-video-player video{width:min(100%,460px)!important;max-height:78vh}}
 </style>
 <style id="remy-tour-discovery">
