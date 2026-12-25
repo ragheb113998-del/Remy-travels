@@ -58,8 +58,8 @@ for (const browserName of browserNames) {
         }));
         const sum = predicate => rows.filter(predicate).reduce((total, item) => total + item.transferBytes, 0);
         const firstParty = item => item.origin === location.origin;
-        const image = item => item.type === 'img' || /image\//i.test(item.type);
-        const video = item => item.type === 'video' || /\.mp4(?:$|[?#])|\.webm(?:$|[?#])/i.test(item.url);
+        const image = item => item.type === 'img' || /\.(?:avif|gif|jpe?g|png|svg|webp)(?:$|[?#])/i.test(item.url);
+        const video = item => item.type === 'video' || /\.(?:mp4|m4v|mov|webm)(?:$|[?#])/i.test(item.url);
         return {
           domContentLoadedMs: Math.round(nav?.domContentLoadedEventEnd || 0),
           loadMs: Math.round(nav?.loadEventEnd || 0),
@@ -68,7 +68,9 @@ for (const browserName of browserNames) {
           firstPartyTransferBytes: sum(firstParty),
           thirdPartyTransferBytes: sum(item => !firstParty(item)),
           imageTransferBytes: sum(image),
+          imageRequestCount: rows.filter(image).length,
           videoTransferBytes: sum(video),
+          videoRequestCount: rows.filter(video).length,
           resourceCount: rows.length,
           resources: rows,
           fcpMs: paint('first-contentful-paint')
