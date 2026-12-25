@@ -82,6 +82,12 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    }
    if(path.startsWith('/booking-tracking.html')){await page.waitForFunction(()=>!document.querySelector('#result').hidden,{timeout:5000});if(await page.locator('#statusPill').textContent()!=='Request confirmed')errors.push(width+'px tracking page did not show the confirmed status');if(await page.locator('#resultReference').textContent()!=='RT-1234567890ABCDEF1234567890ABCDEF')errors.push(width+'px tracking page did not show the requested booking reference');if(await page.locator('#langToggle').count())errors.push(width+'px tracking page must not expose a language selector');if((await page.locator('html').getAttribute('lang'))!=='en')errors.push(width+'px tracking page must remain English-only');}
    if(path==='/'){
+    const categoryGrid=page.locator('.category-hub .category-grid');
+    if(await categoryGrid.count()!==1||!await categoryGrid.evaluate(el=>el.classList.contains('category-grid')))errors.push(width+'px dynamic destination rendering must preserve the category-grid responsive styling hook');
+    if(width<=700&&await categoryGrid.count()===1){
+     const columns=await categoryGrid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length);
+     if(columns!==1)errors.push(width+'px destination cards must use a single readable column on mobile; found '+columns);
+    }
     const categoryTiles=page.locator('.destination-grid .destination-card');
     if(await categoryTiles.count()!==10)errors.push(width+'px homepage must show nine destinations plus the curated Tour Packages section');
     if(width<=700){
