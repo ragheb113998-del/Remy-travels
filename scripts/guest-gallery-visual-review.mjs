@@ -119,10 +119,16 @@ for (const viewport of [
       if (await more.isVisible()) {
         const beforeMore = await section.locator('.remy-gallery-tile').count();
         await more.click();
-        await page.waitForFunction(({ root, before }) => {
-          const section = document.querySelector(root);
-          return !!section && section.querySelectorAll('.remy-gallery-tile').length > before;
-        }, { root: '[data-remy-gallery="' + category + '"]', before: beforeMore }, { timeout: 30000 });
+        // Wait for the request handler to leave its loading state before
+        // deciding whether the page was appended or the API returned an error.
+        await page.waitForFunction((button) => {
+          const element = document.querySelector(button);
+          return !!element && element.textContent.trim() !== 'Loading…' && !element.disabled;
+        }, '[data-remy-gallery="' + category + '"] [data-gallery-more]', { timeout: 30000 });
+        const afterMore = await section.locator('.remy-gallery-tile').count();
+        if (afterMore <= beforeMore) {
+          throw new Error(category + ' View more did not append photos; button state: ' + await more.textContent());
+        }
       }
       captures.push({ viewport: viewport.name, category, tileCount, file, columns: layout.columns, lightbox: 'passed', pagination: 'checked' });
     }
