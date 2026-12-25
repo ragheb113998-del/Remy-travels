@@ -11,7 +11,7 @@ const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...coll
 const browserNames = ['chromium'];
 const mobileCritical = new Set(['/', '/guides/', '/guides/blue-hole-abu-galum/', '/tours/blue/', '/booking-tracking.html', '/admin.html']);
 const results = [], failures = [];
-const budgets = { domContentLoadedMs: 8000, loadMs: 15000, transferBytes: 12 * 1024 * 1024, cls: 0.25 };
+const budgets = { domContentLoadedMs: 8000, loadMs: 15000, fcpMs: 3000, lcpMs: 5000, transferBytes: 12 * 1024 * 1024, cls: 0.25 };
 
 for (const browserName of browserNames) {
   const type = { chromium, firefox, webkit }[browserName];
