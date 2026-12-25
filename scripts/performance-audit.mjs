@@ -9,7 +9,8 @@ const collect = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =
 });
 const pages = [...new Set(['/', '/admin.html', '/booking-tracking.html', ...collect(join(root, 'tours')), ...collect(join(root, 'guides'))])];
 const browserNames = ['chromium'];
-const mobileCritical = new Set(['/', '/guides/', '/guides/blue-hole-abu-galum/', '/tours/blue/', '/booking-tracking.html', '/admin.html']);
+// Run the same route set at both desktop and phone widths; route-specific regressions
+// otherwise remain invisible when only a tiny mobile subset is sampled.
 const results = [], failures = [];
 // External requests remain excluded in CI by default. Set REMY_INCLUDE_EXTERNAL=1 for an opt-in live measurement.
 const includeExternal = process.env.REMY_INCLUDE_EXTERNAL === '1';
@@ -22,13 +23,31 @@ for (const browserName of browserNames) {
   const type = { chromium, firefox, webkit }[browserName];
   const browser = await type.launch({ headless: true });
   const targets = [...pages.map(path => ({ path, width: 1440, profile: 'desktop' })),
-    ...pages.filter(path => mobileCritical.has(path)).map(path => ({ path, width: 390, profile: 'mobile' }))];
+    ...pages.map(path => ({ path, width: 390, profile: 'mobile' }))];
   for (const target of targets) {
     const context = await browser.newContext({ viewport: { width: target.width, height: 900 }, deviceScaleFactor: target.profile === 'mobile' ? 2 : 1 });
     const page = await context.newPage();
     let pageError = null;
+    const failedRequests = [];
     const responseMetadata = new Map();
     page.on('pageerror', error => { pageError ||= error.message; });
+    page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' }));
+    await page.addInitScript(() => {
+      const vitals = { lcpMs: null, cls: 0, layoutShiftCount: 0 };
+      Object.defineProperty(window, '__remyAuditVitals', { value: vitals, configurable: false });
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) if (entry.startTime > 0) vitals.lcpMs = entry.startTime;
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      } catch {}
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            if (!entry.hadRecentInput) { vitals.cls += entry.value; vitals.layoutShiftCount++; }
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      } catch {}
+    });
     page.on('response', response => {
       const headers = response.headers();
       responseMetadata.set(response.url(), {
@@ -49,7 +68,24 @@ for (const browserName of browserNames) {
     try {
       const targetUrl = new URL(target.path, baseUrl).toString();
       const response = await page.goto(targetUrl, { waitUntil: 'load', timeout: 20000 });
-      await page.waitForTimeout(500);
+      // Trigger below-the-fold lazy media, allow fonts and image decodes to settle,
+      // then return to the top before taking the final resource/vitals snapshot.
+      await page.evaluate(async () => {
+        const bounded = (promise, ms) => Promise.race([promise, new Promise(resolve => setTimeout(resolve, ms))]);
+        await bounded(document.fonts?.ready || Promise.resolve(), 1800);
+        const step = Math.max(400, Math.floor(innerHeight * 0.8));
+        const maxY = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        for (let y = 0; y <= maxY; y += step) {
+          scrollTo(0, y);
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        scrollTo(0, maxY);
+        await new Promise(resolve => setTimeout(resolve, 180));
+        const images = [...document.images].filter(img => img.loading !== 'lazy' || img.getBoundingClientRect().top < innerHeight * 2);
+        await bounded(Promise.all(images.map(img => img.decode?.().catch(() => {}) || Promise.resolve())), 2200);
+        scrollTo(0, 0);
+        await new Promise(resolve => setTimeout(resolve, 180));
+      });
       const metrics = await page.evaluate(() => {
         const nav = performance.getEntriesByType('navigation')[0];
         const resources = performance.getEntriesByType('resource');
@@ -79,12 +115,19 @@ for (const browserName of browserNames) {
           videoRequestCount: rows.filter(video).length,
           resourceCount: rows.length,
           resources: rows,
-          fcpMs: paint('first-contentful-paint')
+          fcpMs: paint('first-contentful-paint'),
+          lcpMs: window.__remyAuditVitals?.lcpMs ?? null,
+          cls: Number((window.__remyAuditVitals?.cls ?? 0).toFixed(4)),
+          layoutShiftCount: window.__remyAuditVitals?.layoutShiftCount ?? 0,
+          viewportHeight: innerHeight,
+          documentHeight: document.documentElement.scrollHeight,
+          imageCount: document.images.length,
+          incompleteImageCount: [...document.images].filter(img => !img.complete || img.naturalWidth === 0).length
         };
       });
       metrics.resources = metrics.resources.map(item => ({ ...item, ...responseMetadata.get(item.url) }));
       metrics.largestResources = [...metrics.resources].sort((a, b) => b.transferBytes - a.transferBytes).slice(0, 15);
-      const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError };
+      const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError, failedRequests };
       results.push(record);
       if (!response || response.status() >= 400) failures.push({ ...record, issue: 'http-status' });
       if (pageError) failures.push({ ...record, issue: 'page-error' });
@@ -96,11 +139,11 @@ for (const browserName of browserNames) {
   }
   await browser.close();
 }
-const summary = browserNames.map(browser => {
-  const rows = results.filter(x => x.browser === browser);
+const summary = browserNames.flatMap(browser => ['desktop','mobile'].map(profile => {
+  const rows = results.filter(x => x.browser === browser && x.profile === profile);
   const sorted = key => rows.map(x => x[key]).filter(Number.isFinite).sort((a,b)=>a-b);
   const percentile = (values, p) => values.length ? values[Math.min(values.length-1, Math.ceil(values.length*p)-1)] : null;
-  return { browser, pagesTested: rows.length, p75DomContentLoadedMs: percentile(sorted('domContentLoadedMs'), .75), p75LoadMs: percentile(sorted('loadMs'), .75), p75TransferBytes: percentile(sorted('transferBytes'), .75) };
-});
+  return { browser, profile, pagesTested: rows.length, p75DomContentLoadedMs: percentile(sorted('domContentLoadedMs'), .75), p75LoadMs: percentile(sorted('loadMs'), .75), p75FcpMs: percentile(sorted('fcpMs'), .75), p75LcpMs: percentile(sorted('lcpMs'), .75), p75Cls: percentile(sorted('cls'), .75), p75TransferBytes: percentile(sorted('transferBytes'), .75), incompleteImages: rows.reduce((n, row) => n + row.incompleteImageCount, 0) };
+}));
 console.log(JSON.stringify({ measurementScope: includeExternal ? 'first-party and third-party resources' : 'first-party resources only', baseUrl: baseUrl.origin, firstPartyOrigin, includeExternal, budgets, pagesDiscovered: pages.length, summary, failures, results }, null, 2));
 if (failures.length) process.exitCode = 1;
