@@ -193,7 +193,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
      if(ctas.some(r=>r.left< -1||r.right>width+1||r.width<110||r.height<44))errors.push('Mobile hero CTA is clipped or too small at '+width+'px: '+JSON.stringify(ctas));
      if(ctas.length===2&&Math.max(ctas[0].top,ctas[1].top)<Math.min(ctas[0].bottom,ctas[1].bottom)&&Math.min(ctas[0].right,ctas[1].right)-Math.max(ctas[0].left,ctas[1].left)>2)errors.push('Mobile hero CTAs overlap at '+width+'px: '+JSON.stringify(ctas));
-     const dock=page.locator('.mobile-booking');if(!await dock.isVisible())errors.push('Mobile booking dock is missing at '+width+'px');
+     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(260);const dock=page.locator('.mobile-booking');if(!await dock.isVisible())errors.push('Mobile booking dock is missing at '+width+'px when the page is at the top');
      const dockHeight=await dock.locator('a').first().evaluate(el=>el.getBoundingClientRect().height);
      if(dockHeight<44)errors.push('Mobile booking dock touch target is too small at '+width+'px: '+dockHeight);
      if(browserName!=='firefox')await menu.tap();else await menu.click();
