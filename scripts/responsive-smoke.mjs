@@ -96,7 +96,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
       const overlaps=(a,b)=>a&&b&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2;
       return {name:title?.textContent?.trim()||'',titleVisible:visible(title),descVisible:visible(desc),titleInside:inside(titleBox,cardBox),descInside:inside(descBox,cardBox),titleDescOverlap:overlaps(titleBox,descBox)};
      }));
-     if(cardReadability.length!==10||cardReadability.some(card=>!card.name||!card.titleVisible||!card.titleInside||card.titleDescOverlap))errors.push(width+'px destination card titles are missing, clipped, hidden, or overlapping their descriptions: '+JSON.stringify(cardReadability));
+     if(cardReadability.length!==10||cardReadability.some(card=>!card.name||!card.titleVisible||!card.descVisible||!card.titleInside||!card.descInside||card.titleDescOverlap))errors.push(width+'px destination card titles are missing, clipped, hidden, or overlapping their descriptions: '+JSON.stringify(cardReadability));
     }
     if(await page.locator('.destination-grid [data-tour-slug]').filter({visible:true}).count())errors.push(width+'px destination directory must contain destination links only, not tour cards');
     const sectionHrefs=await categoryTiles.evaluateAll(els=>els.map(el=>el.getAttribute('href')));
