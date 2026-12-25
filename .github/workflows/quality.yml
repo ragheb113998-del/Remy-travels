@@ -77,6 +77,9 @@ jobs:
           REMY_BROWSER=chromium node scripts/all-pages-responsive-audit.mjs
           echo "Running all-pages performance budgets in Chromium"
           node scripts/performance-audit.mjs
+        env:
+          REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
+          REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: Upload responsive screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4
