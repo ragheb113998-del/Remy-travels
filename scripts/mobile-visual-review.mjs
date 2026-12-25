@@ -48,7 +48,7 @@ for(const width of [390,768,1440]){
       boxes.push(data);
       if(!data.name||!data.titleVisible||!data.titleInside) failures.push(`${width}px destination title missing/hidden/clipped: ${JSON.stringify(data)}`);
       if(data.left < -1 || data.right > width+1) failures.push(`${width}px destination card outside viewport: ${JSON.stringify(data)}`);
-      if(i&&data.top<boxes[i-1].bottom-2) failures.push(`${width}px destination cards overlap: ${JSON.stringify([boxes[i-1],data])}`);
+      for(const previous of boxes.slice(0,-1)){const overlapsHorizontally=data.left<previous.right-2&&data.right>previous.left+2;const overlapsVertically=data.top<previous.bottom-2&&data.bottom>previous.top+2;if(overlapsHorizontally&&overlapsVertically)failures.push(`${width}px destination cards overlap: ${JSON.stringify([previous,data])}`);}
     }
     if(count!==10) failures.push(`${width}px expected 10 destination tiles, found ${count}`);
     await page.screenshot({path:join(out,`home-destinations-chromium-${width}.png`),animations:'disabled'});
