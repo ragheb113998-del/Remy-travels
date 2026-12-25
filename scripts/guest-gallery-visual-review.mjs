@@ -78,7 +78,53 @@ for (const viewport of [
 
       const file = outputDir + '/guest-gallery-' + viewport.name + '-' + category + '.png';
       await section.screenshot({ path: file, animations: 'disabled' });
-      captures.push({ viewport: viewport.name, category, tileCount, file, columns: layout.columns });
+
+      // Exercise the real public lightbox without changing gallery data.
+      const firstTile = section.locator('.remy-gallery-tile').first();
+      await firstTile.click();
+      const lightbox = section.locator('[data-gallery-lightbox]');
+      await lightbox.waitFor({ state: 'visible' });
+      const largeImage = lightbox.locator('[data-gallery-large]');
+      await largeImage.evaluate(async (img) => {
+        if (!img.complete || img.naturalWidth === 0) {
+          await new Promise((resolve, reject) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', () => reject(new Error('Lightbox image failed to load')), { once: true });
+          });
+        }
+        if (!img.naturalWidth) throw new Error('Lightbox image has no intrinsic dimensions');
+      });
+      const caption = lightbox.locator('[data-gallery-caption]');
+      if (!(await caption.textContent()).includes('1 / ' + tileCount)) {
+        throw new Error(category + ' lightbox initial caption is incorrect: ' + await caption.textContent());
+      }
+      if (tileCount > 1) {
+        await lightbox.locator('[data-gallery-next]').click();
+        if (!(await caption.textContent()).includes('2 / ' + tileCount)) {
+          throw new Error(category + ' lightbox next control did not advance');
+        }
+        await page.keyboard.press('ArrowLeft');
+        if (!(await caption.textContent()).includes('1 / ' + tileCount)) {
+          throw new Error(category + ' lightbox keyboard navigation did not return to first photo');
+        }
+      }
+      await page.keyboard.press('Escape');
+      await lightbox.waitFor({ state: 'hidden' });
+      if (!(await firstTile.evaluate((tile) => tile === document.activeElement))) {
+        throw new Error(category + ' lightbox did not restore focus to the opened tile');
+      }
+
+      // If another page exists, verify that View more appends it; never mutate data.
+      const more = section.locator('[data-gallery-more]');
+      if (await more.isVisible()) {
+        const beforeMore = await section.locator('.remy-gallery-tile').count();
+        await more.click();
+        await page.waitForFunction(({ root, before }) => {
+          const section = document.querySelector(root);
+          return !!section && section.querySelectorAll('.remy-gallery-tile').length > before;
+        }, { root: '[data-remy-gallery="' + category + '"]', before: beforeMore }, { timeout: 30000 });
+      }
+      captures.push({ viewport: viewport.name, category, tileCount, file, columns: layout.columns, lightbox: 'passed', pagination: 'checked' });
     }
   } catch (error) {
     failures.push(viewport.name + ': ' + (error?.stack || error));
