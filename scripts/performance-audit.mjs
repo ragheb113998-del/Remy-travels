@@ -27,11 +27,12 @@ for (const browserName of browserNames) {
     const responseMetadata = new Map();
     page.on('pageerror', error => { pageError ||= error.message; });
     page.on('response', response => {
-      response.headers().then(headers => responseMetadata.set(response.url(), {
+      const headers = response.headers();
+      responseMetadata.set(response.url(), {
         cacheControl: headers['cache-control'] || null,
         contentType: headers['content-type'] || null,
         contentLength: Number(headers['content-length']) || null
-      })).catch(() => {});
+      });
     });
     // Keep deterministic first-party CI measurements by default. External requests are
     // opt-in so a live run can include CDN/image/video costs without making CI flaky.
