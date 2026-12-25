@@ -662,7 +662,7 @@ async function optimizeHomepageHeroImage(file){
   }
   if(!blob||blob.type!=='image/webp')throw Error('This browser could not encode the photo as WebP. Use a recent version of Chrome or choose another image; the current homepage image will remain unchanged.');
   if(blob.size>950000)throw Error('Homepage photo remains above 950 KB after high-quality WebP optimization. Choose a less detailed or smaller source image; the current homepage image will remain unchanged.');
-  const base=(file.name||'remy-homepage').replace(/\\.[^.]+$/,'').replace(/[^a-z0-9_-]/gi,'-').slice(0,60)||'remy-homepage';
+  const base=(file.name||'remy-homepage').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]/gi,'-').slice(0,60)||'remy-homepage';
   return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()});
  }finally{bitmap.close?.()}
 }
