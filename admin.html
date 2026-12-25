@@ -822,7 +822,8 @@ async function uploadGalleryCategory(category){
   for(let i=0;i<files.length;i++){
    const file=files[i];status.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
    try{
-    const uploaded=await api('media/upload',{method:'POST',body:file,headers:{'Content-Type':file.type}});
+    const optimized=await optimizeTourImage(file);
+    const uploaded=await api('media/upload',{method:'POST',body:optimized,headers:{'Content-Type':optimized.type}});
     if(uploaded.resource_type!=='image'||!uploaded.url)throw Error('Invalid media response');
     if(typeof uploaded.url!=='string'||uploaded.url.includes('\\'))throw Error('Invalid REMY media URL');
     const u=new URL(uploaded.url,location.origin);
