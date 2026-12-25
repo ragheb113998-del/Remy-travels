@@ -64,7 +64,7 @@ for (const width of viewports) {
       if (path === '/') {
         // Destination tiles are revealed on scroll; bring the section into view before visibility checks.
         await page.locator('#discover-categories').scrollIntoViewIfNeeded();
-        await page.waitForTimeout(450);
+        await page.waitForTimeout(650);
       }
       const state = await page.evaluate(() => {
         const visible = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 && r.width > 0 && r.height > 0; };
