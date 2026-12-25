@@ -1272,14 +1272,14 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
 <style id="remy-mobile-destination-card-visibility">
 /* Keep every destination card in a predictable single-column flow on narrow screens. */
 @media (max-width: 700px) {
-  .category-grid.destination-grid {
+  .category-hub .destination-grid {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-auto-rows: auto !important;
     gap: 14px !important;
     align-items: stretch !important;
   }
-  .category-grid.destination-grid > .destination-card {
+  .category-hub .destination-grid > .destination-card {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
     position: relative !important;
@@ -1294,10 +1294,10 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     padding: 20px !important;
     overflow: hidden !important;
   }
-  .category-grid.destination-grid > .destination-card .destination-index,
-  .category-grid.destination-grid > .destination-card .destination-title,
-  .category-grid.destination-grid > .destination-card .destination-desc,
-  .category-grid.destination-grid > .destination-card .destination-cta {
+  .category-hub .destination-grid > .destination-card .destination-index,
+  .category-hub .destination-grid > .destination-card .destination-title,
+  .category-hub .destination-grid > .destination-card .destination-desc,
+  .category-hub .destination-grid > .destination-card .destination-cta {
     position: relative !important;
     z-index: 1 !important;
     display: block !important;
@@ -1307,13 +1307,13 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     max-width: 100% !important;
     overflow-wrap: anywhere !important;
   }
-  .category-grid.destination-grid > .destination-card .destination-title {
+  .category-hub .destination-grid > .destination-card .destination-title {
     margin: 9px 0 !important;
     font-size: clamp(25px, 7vw, 32px) !important;
     line-height: 1.12 !important;
     color: #fff !important;
   }
-  .category-grid.destination-grid > .destination-card .destination-desc {
+  .category-hub .destination-grid > .destination-card .destination-desc {
     font-size: 13px !important;
     line-height: 1.55 !important;
     margin: 0 0 12px !important;
