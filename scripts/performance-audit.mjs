@@ -33,17 +33,61 @@ for (const browserName of browserNames) {
     page.on('pageerror', error => { pageError ||= error.message; });
     page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' }));
     await page.addInitScript(() => {
-      const vitals = { lcpMs: null, cls: 0, layoutShiftCount: 0 };
+      const vitals = { lcpMs: null, cls: 0, layoutShiftCount: 0, shifts: [] };
       Object.defineProperty(window, '__remyAuditVitals', { value: vitals, configurable: false });
       try {
         new PerformanceObserver(list => {
           for (const entry of list.getEntries()) if (entry.startTime > 0) vitals.lcpMs = entry.startTime;
         }).observe({ type: 'largest-contentful-paint', buffered: true });
       } catch {}
+      const describeNode = node => {
+        if (!(node instanceof Element)) return null;
+        const parts = [];
+        let current = node;
+        while (current && current instanceof Element && parts.length < 4) {
+          let part = current.tagName.toLowerCase();
+          if (current.id) { part += '#' + CSS.escape(current.id); parts.unshift(part); break; }
+          const classes = [...current.classList].slice(0, 2);
+          if (classes.length) part += '.' + classes.map(value => CSS.escape(value)).join('.');
+          const parent = current.parentElement;
+          if (parent) {
+            const siblings = [...parent.children].filter(item => item.tagName === current.tagName);
+            if (siblings.length > 1) part += ':nth-of-type(' + (siblings.indexOf(current) + 1) + ')';
+          }
+          parts.unshift(part);
+          current = parent;
+        }
+        return parts.join(' > ');
+      };
+      const rect = value => value ? {
+        x: Math.round(value.x), y: Math.round(value.y),
+        width: Math.round(value.width), height: Math.round(value.height)
+      } : null;
       try {
         new PerformanceObserver(list => {
           for (const entry of list.getEntries()) {
-            if (!entry.hadRecentInput) { vitals.cls += entry.value; vitals.layoutShiftCount++; }
+            if (entry.hadRecentInput || !(entry.startTime >= 0)) continue;
+            vitals.cls += entry.value;
+            vitals.layoutShiftCount++;
+            const sources = [];
+            for (const source of (entry.sources || []).slice(0, 8)) {
+              try {
+                const node = source.node;
+                sources.push({
+                  selector: describeNode(node),
+                  tag: node instanceof Element ? node.tagName.toLowerCase() : null,
+                  id: node instanceof Element ? (node.id || null) : null,
+                  className: node instanceof Element ? String(node.className?.baseVal ?? node.className ?? '').slice(0, 160) : null,
+                  previousRect: rect(source.previousRect),
+                  currentRect: rect(source.currentRect)
+                });
+              } catch { sources.push({ selector: null, unavailable: true }); }
+            }
+            vitals.shifts.push({
+              value: Number(entry.value.toFixed(5)),
+              startTime: Math.round(entry.startTime),
+              sources
+            });
           }
         }).observe({ type: 'layout-shift', buffered: true });
       } catch {}
@@ -119,6 +163,7 @@ for (const browserName of browserNames) {
           lcpMs: window.__remyAuditVitals?.lcpMs ?? null,
           cls: Number((window.__remyAuditVitals?.cls ?? 0).toFixed(4)),
           layoutShiftCount: window.__remyAuditVitals?.layoutShiftCount ?? 0,
+          layoutShifts: (window.__remyAuditVitals?.shifts ?? []).sort((a, b) => b.value - a.value).slice(0, 12),
           viewportHeight: innerHeight,
           documentHeight: document.documentElement.scrollHeight,
           imageCount: document.images.length,
