@@ -518,6 +518,67 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
  @supports not (height:1svh){#remy-home-video-player{width:min(100%,calc(100vw - 40px),43.875vh)}}
 }
 </style>
+<style id="remy-mobile-destination-card-fix">
+/* Keep destination cards readable on touch screens: prevent fixed grid tracks
+   from being shorter than the card content and lift labels above the photo layer. */
+@media(max-width:700px){
+ .category-grid.destination-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:none!important;
+  grid-auto-rows:minmax(250px,auto)!important;
+  align-items:stretch;
+ }
+ .category-grid.destination-grid>.destination-card,
+ .category-grid.destination-grid>.destination-card:first-child{
+  grid-row:auto!important;
+  grid-column:auto!important;
+  min-height:250px!important;
+  min-width:0;
+  height:100%;
+  box-sizing:border-box;
+ }
+ .category-grid.destination-grid>.destination-card:first-child{grid-column:1/-1!important}
+ .category-grid.destination-grid>.destination-card>span{
+  position:relative;
+  z-index:1;
+  display:block;
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+ }
+ .category-grid.destination-grid .destination-title{
+  display:block;
+  color:#fff!important;
+  font-size:clamp(20px,5vw,26px)!important;
+  line-height:1.15!important;
+  margin:8px 0!important;
+  text-wrap:balance;
+ }
+ .category-grid.destination-grid .destination-desc{
+  max-width:100%;
+  font-size:11px;
+  line-height:1.5;
+ }
+ .category-grid.destination-grid .destination-cta{
+  width:fit-content;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+ }
+}
+@media(max-width:430px){
+ .category-grid.destination-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:minmax(235px,auto)!important;
+ }
+ .category-grid.destination-grid>.destination-card,
+ .category-grid.destination-grid>.destination-card:first-child{
+  grid-column:auto!important;
+  min-height:235px!important;
+ }
+}
+</style>
 </head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
