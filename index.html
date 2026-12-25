@@ -726,10 +726,11 @@ function videoMarkup(url){
  return '<div class="tour-video video-pending"><span>'+(lang==='ar'?'أضف رابط فيديو MP4 أو YouTube أو Vimeo أو Instagram':'Add an MP4, YouTube, Vimeo or Instagram video link')+'</span></div>';
 }
 function isReferencePhotoUrl(src){try{return /pexels\.com$|wikimedia\.org$|unsplash\.com$/i.test(new URL(src,location.origin).hostname)}catch{return false}}
+const REMY_CLOUDFLARE_IMAGE_RESIZING_ENABLED=false; // Enable only after the zone's /cdn-cgi/image/ endpoint is verified live.
 function optimizeTourImage(src,width=900){
  try{
   const u=new URL(src,location.origin);
-  if(u.origin===location.origin&&u.pathname.startsWith('/api/media/')){
+  if(REMY_CLOUDFLARE_IMAGE_RESIZING_ENABLED&&u.origin===location.origin&&u.pathname.startsWith('/api/media/')){
    const targetWidth=Math.max(160,Math.min(1600,Math.round(Number(width)||900)));
    const quality=targetWidth>1000?78:72;
    return '/cdn-cgi/image/format=auto,fit=scale-down,width='+targetWidth+',quality='+quality+u.pathname+u.search;
