@@ -789,7 +789,7 @@ function videoMarkup(url){
  try{
   const u=new URL(String(url),location.origin);const host=u.hostname.toLowerCase().replace(/^www\./,'');
   if((host==='res.cloudinary.com'||host.endsWith('.cloudinary.com'))&&/\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(u.pathname+u.search) || /\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(u.pathname)){
-   return '<div class="tour-video"><video controls playsinline preload="metadata" src="'+escAttr(u.href)+'" aria-label="REMY TRAVELS tour video"></video></div>';
+   return '<div class="tour-video"><video controls playsinline preload="none" src="'+escAttr(u.href)+'" aria-label="REMY TRAVELS tour video"></video></div>';
   }
   if(host==='youtube.com'||host==='m.youtube.com'||host==='youtu.be'){
    let id='';if(host==='youtu.be')id=u.pathname.slice(1);else if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else {const m=u.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]+)/);if(m)id=m[1]}
