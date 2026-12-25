@@ -61,6 +61,11 @@ for (const width of viewports) {
       await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')]
         .some(link => link.href.includes('remy-identity.css') && Boolean(link.sheet)), null, { timeout: 5000 }).catch(() => {});
       if (!response || response.status() >= 400) failures.push({ width, page: path, issue: 'http', detail: response?.status() ?? 'no response' });
+      if (path === '/') {
+        // Destination tiles are revealed on scroll; bring the section into view before visibility checks.
+        await page.locator('#discover-categories').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(450);
+      }
       const state = await page.evaluate(() => {
         const visible = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 && r.width > 0 && r.height > 0; };
         const box = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height }; };
