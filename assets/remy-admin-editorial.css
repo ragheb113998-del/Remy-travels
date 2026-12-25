@@ -125,3 +125,12 @@ tbody tr:hover td{background:#f1ebdf!important}
  .topright>.muted,.topright .avatar{display:none!important}
  .topright #logout{padding:8px 10px!important;font-size:10px!important;white-space:nowrap!important}
 }
+
+/* Tablet header: reserve a clean line for the workspace breadcrumb. */
+@media(min-width:561px) and (max-width:980px){
+ .topbar{gap:8px!important;padding-inline:12px!important}
+ .crumb{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:9px!important;letter-spacing:.055em!important}
+ .topright{flex:0 0 auto!important;gap:7px!important}
+ .topright>.muted,.topright .avatar{display:none!important}
+ .topright #logout{padding:8px 10px!important;font-size:10px!important;white-space:nowrap!important}
+}
