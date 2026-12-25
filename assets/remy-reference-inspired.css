@@ -48,7 +48,7 @@ body{background:var(--paper)!important;color:var(--ink)!important;font-family:va
 .introimg{min-height:470px;border-radius:2px!important;box-shadow:15px 15px 0 #bd986033;background-position:center}
 .imglabel{background:#172c2b!important;color:#f8f3e9!important;border-left:3px solid #bd9860;font:italic 18px var(--serif)}
 .discover{background:#e9e3d7!important}
-.destination-grid{gap:13px;grid-template-columns:1.15fr .85fr .85fr;grid-template-rows:230px 230px}
+.destination-grid{gap:13px;grid-template-columns:1.15fr .85fr .85fr;grid-template-rows:none!important;grid-auto-rows:minmax(310px,auto)!important}
 .destination-card{border-radius:2px!important;padding:21px!important}
 .destination-card:after{background:linear-gradient(0deg,rgba(15,32,30,.86),rgba(15,32,30,.02) 74%)!important}
 .destination-card img{filter:saturate(.78)!important}

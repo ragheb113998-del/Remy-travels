@@ -86,6 +86,33 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  responsive-visual:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Capture focused mobile, tablet, and desktop layouts
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-visual-server.log 2>&1 &
+          sleep 2
+          node scripts/mobile-visual-review.mjs
+      - name: Upload focused responsive screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remy-focused-responsive-visual-review
+          path: artifacts/responsive/
+          if-no-files-found: warn
+          retention-days: 7
+
   guest-gallery-visual:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
