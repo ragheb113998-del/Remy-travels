@@ -1055,7 +1055,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     if(destinationGrid){
       // Preserve the locally authored fallback photos when no admin photo has been uploaded yet.
       const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>[card.dataset.destination||new URL(card.href,location.origin).searchParams.get('destination'),card.querySelector('img')?.getAttribute('src')||'']).filter(([slug,url])=>slug&&url));
-      destinationGrid.className='destination-grid';
+      destinationGrid.className='destination-grid category-grid';
       destinationGrid.innerHTML=destinationList.length?destinationList.map((d,index)=>{
         const slug=String(d.slug||'').replace(/[^a-z0-9-]/gi,'');
         const imageUrl=typeof d.imageUrl==='string'&&d.imageUrl.trim()?d.imageUrl:fallbackPhotos[slug]||'';
