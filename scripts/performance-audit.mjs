@@ -13,6 +13,9 @@ const mobileCritical = new Set(['/', '/guides/', '/guides/blue-hole-abu-galum/',
 const results = [], failures = [];
 // External requests remain excluded in CI by default. Set REMY_INCLUDE_EXTERNAL=1 for an opt-in live measurement.
 const includeExternal = process.env.REMY_INCLUDE_EXTERNAL === '1';
+const baseUrl = new URL(process.env.REMY_BASE_URL || 'http://127.0.0.1:4173');
+if (!['http:', 'https:'].includes(baseUrl.protocol)) throw new Error('REMY_BASE_URL must use http or https');
+const firstPartyOrigin = baseUrl.origin;
 const budgets = { domContentLoadedMs: 8000, loadMs: 15000, transferBytes: 12 * 1024 * 1024 };
 
 for (const browserName of browserNames) {
@@ -38,12 +41,14 @@ for (const browserName of browserNames) {
     // opt-in so a live run can include CDN/image/video costs without making CI flaky.
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
-      if (url.origin !== 'http://127.0.0.1:4173' && !includeExternal) return route.abort();
+      if (url.origin !== firstPartyOrigin && !includeExternal) return route.abort();
+      if (route.request().method() !== 'GET' && route.request().method() !== 'HEAD') return route.abort();
       return route.continue();
     });
     const started = Date.now();
     try {
-      const response = await page.goto('http://127.0.0.1:4173' + target.path, { waitUntil: 'load', timeout: 12000 });
+      const targetUrl = new URL(target.path, baseUrl).toString();
+      const response = await page.goto(targetUrl, { waitUntil: 'load', timeout: 20000 });
       await page.waitForTimeout(500);
       const metrics = await page.evaluate(() => {
         const nav = performance.getEntriesByType('navigation')[0];
@@ -97,5 +102,5 @@ const summary = browserNames.map(browser => {
   const percentile = (values, p) => values.length ? values[Math.min(values.length-1, Math.ceil(values.length*p)-1)] : null;
   return { browser, pagesTested: rows.length, p75DomContentLoadedMs: percentile(sorted('domContentLoadedMs'), .75), p75LoadMs: percentile(sorted('loadMs'), .75), p75TransferBytes: percentile(sorted('transferBytes'), .75) };
 });
-console.log(JSON.stringify({ measurementScope: includeExternal ? 'first-party and third-party resources (opt-in live measurement)' : 'first-party site assets only (deterministic CI default)', includeExternal, budgets, pagesDiscovered: pages.length, summary, failures, results }, null, 2));
+console.log(JSON.stringify({ measurementScope: includeExternal ? 'first-party and third-party resources' : 'first-party resources only', baseUrl: baseUrl.origin, firstPartyOrigin, includeExternal, budgets, pagesDiscovered: pages.length, summary, failures, results }, null, 2));
 if (failures.length) process.exitCode = 1;
