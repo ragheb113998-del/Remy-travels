@@ -28,7 +28,7 @@ function mockR2() {
     async put(key, stream, options) {
       calls.put++;
       const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-      objects.set(key, { bytes, contentType: options?.httpMetadata?.contentType || "application/octet-stream" });
+      objects.set(key, { bytes, contentType: options?.httpMetadata?.contentType || "application/octet-stream", cacheControl: options?.httpMetadata?.cacheControl || "" });
     },
     async head(key) {
       calls.head++;
@@ -46,7 +46,7 @@ function mockR2() {
         body: new Blob([bytes]).stream(),
         size: bytes.byteLength,
         httpEtag: '"mock-etag"',
-        writeHttpMetadata(headers) { headers.set("Content-Type", item.contentType); },
+        writeHttpMetadata(headers) { headers.set("Content-Type", item.contentType); if (item.cacheControl) headers.set("Cache-Control", item.cacheControl); },
       };
     },
   };
@@ -75,6 +75,7 @@ test("media upload route stores raw bytes in an isolated R2 mock and serves them
   assert.equal(result.bytes, jpeg.byteLength);
   assert.equal(bucket.calls.put, 1);
   assert.equal(bucket.objects.get(result.key).contentType, "image/jpeg");
+  assert.equal(bucket.objects.get(result.key).cacheControl, "public, max-age=31536000, immutable");
   assert.deepEqual(bucket.objects.get(result.key).bytes, jpeg);
 
   const served = await onRequest({
@@ -83,6 +84,7 @@ test("media upload route stores raw bytes in an isolated R2 mock and serves them
   });
   assert.equal(served.status, 200);
   assert.equal(served.headers.get("Content-Type"), "image/jpeg");
+  assert.equal(served.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
   assert.deepEqual(new Uint8Array(await served.arrayBuffer()), jpeg);
 
   const partial = await onRequest({
@@ -90,6 +92,7 @@ test("media upload route stores raw bytes in an isolated R2 mock and serves them
     env,
   });
   assert.equal(partial.status, 206);
+  assert.equal(partial.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
   assert.equal(partial.headers.get("Content-Range"), `bytes 2-7/${jpeg.byteLength}`);
   assert.deepEqual(new Uint8Array(await partial.arrayBuffer()), jpeg.slice(2, 8));
   assert.equal(bucket.calls.head, 1);

@@ -459,7 +459,9 @@ export async function onRequest({ request, env }) {
     const headers = new Headers();
     object.writeHttpMetadata(headers);
     headers.set("Accept-Ranges", "bytes");
-    headers.set("Cache-Control", "public, max-age=86400");
+    // Preserve the immutable cache policy written at upload time for UUID-keyed R2 objects.
+    // Legacy objects without stored metadata retain the conservative one-day fallback.
+    if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=86400");
     headers.set("X-Content-Type-Options", "nosniff");
     if (object.httpEtag) headers.set("ETag", object.httpEtag);
     const partial = Boolean(rangeHeader);
