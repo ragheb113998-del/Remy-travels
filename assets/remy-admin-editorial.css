@@ -116,3 +116,12 @@ tbody tr:hover td{background:#f1ebdf!important}
 .field .remy-video-toggle{display:flex!important;align-items:center!important;gap:11px!important;width:fit-content!important;margin:4px 0!important;color:#244d4a!important;cursor:pointer}
 .field .remy-video-toggle input[type="checkbox"]{width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important;margin:0!important;padding:0!important;accent-color:#477b70!important}
 .field small.muted{display:block;line-height:1.6}
+
+/* Keep the workspace breadcrumb readable on narrow phones. */
+@media(max-width:560px){
+ .topbar{gap:10px!important;padding-inline:12px!important}
+ .topbar .crumb{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:9px!important;letter-spacing:.045em!important}
+ .topright{flex:0 0 auto!important;gap:7px!important}
+ .topright>.muted,.topright .avatar{display:none!important}
+ .topright #logout{padding:8px 10px!important;font-size:10px!important;white-space:nowrap!important}
+}
