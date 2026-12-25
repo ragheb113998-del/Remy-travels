@@ -48,7 +48,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
    if(path==='/'){
-    const destinationCards=page.locator('.category-grid.destination-grid > .destination-card');
+    const destinationCards=page.locator('.category-hub .destination-grid > .destination-card');
     const destinationCount=await destinationCards.count();
     if(destinationCount<1)errors.push(width+'px homepage destination cards are missing');
     if(width<=700&&destinationCount){
