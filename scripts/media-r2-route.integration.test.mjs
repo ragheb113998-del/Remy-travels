@@ -28,7 +28,11 @@ function mockR2() {
     async put(key, stream, options) {
       calls.put++;
       const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-      objects.set(key, { bytes, contentType: options?.httpMetadata?.contentType || "application/octet-stream" });
+      objects.set(key, {
+        bytes,
+        contentType: options?.httpMetadata?.contentType || "application/octet-stream",
+        cacheControl: options?.httpMetadata?.cacheControl || "",
+      });
     },
     async head(key) {
       calls.head++;
@@ -46,7 +50,11 @@ function mockR2() {
         body: new Blob([bytes]).stream(),
         size: bytes.byteLength,
         httpEtag: '"mock-etag"',
-        writeHttpMetadata(headers) { headers.set("Content-Type", item.contentType); },
+        httpMetadata: { cacheControl: item.cacheControl || "" },
+        writeHttpMetadata(headers) {
+          headers.set("Content-Type", item.contentType);
+          if (item.cacheControl) headers.set("Cache-Control", item.cacheControl);
+        },
       };
     },
   };
@@ -83,6 +91,7 @@ test("media upload route stores raw bytes in an isolated R2 mock and serves them
   });
   assert.equal(served.status, 200);
   assert.equal(served.headers.get("Content-Type"), "image/jpeg");
+  assert.equal(served.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
   assert.deepEqual(new Uint8Array(await served.arrayBuffer()), jpeg);
 
   const partial = await onRequest({
@@ -93,6 +102,35 @@ test("media upload route stores raw bytes in an isolated R2 mock and serves them
   assert.equal(partial.headers.get("Content-Range"), `bytes 2-7/${jpeg.byteLength}`);
   assert.deepEqual(new Uint8Array(await partial.arrayBuffer()), jpeg.slice(2, 8));
   assert.equal(bucket.calls.head, 1);
+});
+
+test("media delivery preserves explicit R2 cache metadata and applies a legacy fallback only when absent", async () => {
+  const bucket = mockR2();
+  const env = { DB: mockDb(), MEDIA: bucket, SESSION_SECRET: secret };
+  bucket.objects.set("remy-travels/tours/manual-policy.jpg", {
+    bytes: jpeg,
+    contentType: "image/jpeg",
+    cacheControl: "public, max-age=3600",
+  });
+  bucket.objects.set("remy-travels/tours/legacy-no-policy.jpg", {
+    bytes: jpeg,
+    contentType: "image/jpeg",
+    cacheControl: "",
+  });
+
+  const explicit = await onRequest({
+    request: new Request("https://remy.test/api/media/remy-travels/tours/manual-policy.jpg"),
+    env,
+  });
+  assert.equal(explicit.status, 200);
+  assert.equal(explicit.headers.get("Cache-Control"), "public, max-age=3600");
+
+  const legacy = await onRequest({
+    request: new Request("https://remy.test/api/media/remy-travels/tours/legacy-no-policy.jpg"),
+    env,
+  });
+  assert.equal(legacy.status, 200);
+  assert.equal(legacy.headers.get("Cache-Control"), "public, max-age=86400");
 });
 
 test("media upload route rejects invalid signatures without writing to R2", async () => {
