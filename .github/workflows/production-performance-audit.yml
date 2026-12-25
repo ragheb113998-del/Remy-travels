@@ -1,0 +1,44 @@
+name: REMY production performance audit
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Public site base URL to audit
+        required: true
+        default: https://remytravels.com
+        type: string
+      include_external:
+        description: Include third-party resources (CDNs, fonts, widgets, media)
+        required: true
+        default: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  production-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REMY_BASE_URL: ${{ inputs.base_url }}
+      REMY_INCLUDE_EXTERNAL: ${{ inputs.include_external && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run read-only production performance audit
+        run: |
+          mkdir -p artifacts/performance
+          node scripts/performance-audit.mjs | tee artifacts/performance/production-audit.json
+      - name: Upload production audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remy-production-performance-audit
+          path: artifacts/performance/production-audit.json
+          if-no-files-found: warn
+          retention-days: 14
