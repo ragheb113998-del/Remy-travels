@@ -110,8 +110,16 @@ for (const viewport of [
       }
       await page.keyboard.press('Escape');
       await lightbox.waitFor({ state: 'hidden' });
-      if (!(await firstTile.evaluate((tile) => tile === document.activeElement))) {
-        throw new Error(category + ' lightbox did not restore focus to the opened tile');
+      const focusState = await firstTile.evaluate((tile) => ({
+        restored: tile === document.activeElement,
+        connected: tile.isConnected,
+        activeTag: document.activeElement?.tagName || null,
+        activeClass: document.activeElement?.className || null,
+        tileTabIndex: tile.tabIndex,
+        activeLabel: document.activeElement?.getAttribute('aria-label') || null
+      }));
+      if (!focusState.restored) {
+        throw new Error(category + ' lightbox focus restoration failed: ' + JSON.stringify(focusState));
       }
 
       // If another page exists, verify that View more appends it; never mutate data.
