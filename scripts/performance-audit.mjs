@@ -47,7 +47,9 @@ for (const browserName of browserNames) {
     const started = Date.now();
     try {
       const response = await page.goto('http://127.0.0.1:4173' + target.path, { waitUntil: 'load', timeout: 12000 });
-      await page.waitForTimeout(500);
+      // Give lazy same-origin images and delayed layout changes time to settle before sampling LCP/CLS.
+      await page.waitForTimeout(1200);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const metrics = await page.evaluate(() => {
         const nav = performance.getEntriesByType('navigation')[0];
         const resources = performance.getEntriesByType('resource');
