@@ -78,7 +78,72 @@ for (const viewport of [
 
       const file = outputDir + '/guest-gallery-' + viewport.name + '-' + category + '.png';
       await section.screenshot({ path: file, animations: 'disabled' });
-      captures.push({ viewport: viewport.name, category, tileCount, file, columns: layout.columns });
+
+      // Exercise the real public lightbox without changing gallery data.
+      const firstTile = section.locator('.remy-gallery-tile').first();
+      await firstTile.click();
+      const lightbox = section.locator('[data-gallery-lightbox]');
+      await lightbox.waitFor({ state: 'visible' });
+      const largeImage = lightbox.locator('[data-gallery-large]');
+      await largeImage.evaluate(async (img) => {
+        if (!img.complete || img.naturalWidth === 0) {
+          await new Promise((resolve, reject) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', () => reject(new Error('Lightbox image failed to load')), { once: true });
+          });
+        }
+        if (!img.naturalWidth) throw new Error('Lightbox image has no intrinsic dimensions');
+      });
+      const caption = lightbox.locator('[data-gallery-caption]');
+      if (!(await caption.textContent()).includes('1 / ' + tileCount)) {
+        throw new Error(category + ' lightbox initial caption is incorrect: ' + await caption.textContent());
+      }
+      if (tileCount > 1) {
+        await lightbox.locator('[data-gallery-next]').click();
+        if (!(await caption.textContent()).includes('2 / ' + tileCount)) {
+          throw new Error(category + ' lightbox next control did not advance');
+        }
+        await page.keyboard.press('ArrowLeft');
+        if (!(await caption.textContent()).includes('1 / ' + tileCount)) {
+          throw new Error(category + ' lightbox keyboard navigation did not return to first photo');
+        }
+      }
+      await page.keyboard.press('Escape');
+      await lightbox.waitFor({ state: 'hidden' });
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+      const focusState = await firstTile.evaluate((tile) => ({
+        restored: tile === document.activeElement,
+        connected: tile.isConnected,
+        activeTag: document.activeElement?.tagName || null,
+        activeClass: document.activeElement?.className || null,
+        tileTabIndex: tile.tabIndex,
+        activeLabel: document.activeElement?.getAttribute('aria-label') || null
+      }));
+      if (!focusState.restored) {
+        throw new Error(category + ' lightbox focus restoration failed: ' + JSON.stringify(focusState));
+      }
+
+      // If another page exists, verify that View more appends it; never mutate data.
+      const more = section.locator('[data-gallery-more]');
+      // The hidden attribute is the API's authoritative has_more signal.
+      // CSS can override the browser's default [hidden] display rule, so
+      // Playwright isVisible() alone may incorrectly treat a hidden button as available.
+      const hasNextPage = await more.evaluate((button) => !button.hidden);
+      if (hasNextPage) {
+        const beforeMore = await section.locator('.remy-gallery-tile').count();
+        await more.click();
+        // Wait for the request handler to leave its loading state before
+        // deciding whether the page was appended or the API returned an error.
+        await page.waitForFunction((button) => {
+          const element = document.querySelector(button);
+          return !!element && element.textContent.trim() !== 'Loading…' && !element.disabled;
+        }, '[data-remy-gallery="' + category + '"] [data-gallery-more]', { timeout: 30000 });
+        const afterMore = await section.locator('.remy-gallery-tile').count();
+        if (afterMore <= beforeMore) {
+          throw new Error(category + ' View more did not append photos; button state: ' + await more.textContent());
+        }
+      }
+      captures.push({ viewport: viewport.name, category, tileCount, file, columns: layout.columns, lightbox: 'passed', pagination: 'checked' });
     }
   } catch (error) {
     failures.push(viewport.name + ': ' + (error?.stack || error));
