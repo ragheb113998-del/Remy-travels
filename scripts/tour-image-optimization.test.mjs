@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const html = fs.readFileSync('index.html', 'utf8');
-assert.match(html, /u\.origin===location\.origin&&u\.pathname\.startsWith\('\/api\/media\/'\)/);
+assert.match(html, /REMY_CLOUDFLARE_IMAGE_RESIZING_ENABLED=false/);
+assert.match(html, /REMY_CLOUDFLARE_IMAGE_RESIZING_ENABLED&&u\.origin===location\.origin&&u\.pathname\.startsWith\('\/api\/media\/'\)/);
 assert.match(html, /cdn-cgi\/image\/format=auto,fit=scale-down,width=/);
 assert.match(html, /function tourImageFallbackAttrs\(src,width\)/);
 assert.match(html, /const original=img\?\.getAttribute\('data-original-src'\);[\s\S]*?img\.dataset\.originalFallback='1';img\.src=original;return/);

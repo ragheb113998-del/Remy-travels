@@ -48,10 +48,17 @@ jobs:
           node --check scripts/performance-audit.mjs
           node --check scripts/guest-gallery-visual-review.mjs
           node --check scripts/tour-image-optimization.test.mjs
+          node --check scripts/live-image-resizing-probe.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
         run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs
       - name: Test safe tour image resizing and fallback
         run: node scripts/tour-image-optimization.test.mjs
+      - name: Probe live Cloudflare tour image resizing (read-only; warns if unavailable)
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        timeout-minutes: 2
+        run: node scripts/live-image-resizing-probe.mjs
+        env:
+          REMY_BASE_URL: https://remytravels.com
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
       - name: Install browser system dependencies and browsers
