@@ -9,7 +9,7 @@ document.querySelectorAll('[data-remy-gallery]').forEach(root=>{
   list.forEach(item=>{
    const index=items.length;items.push(item);
    const button=document.createElement('button');button.type='button';button.className='remy-gallery-tile';button.setAttribute('aria-label','Open '+label+' photo '+(index+1));
-   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=item.url;img.alt=label+' photo '+(index+1)+' shared with REMY TRAVELS';
+   const img=document.createElement('img');img.width=640;img.height=480;img.loading='lazy';img.decoding='async';img.src=item.url;img.alt=label+' photo '+(index+1)+' shared with REMY TRAVELS';
    const tag=document.createElement('span');tag.className='remy-gallery-tag';tag.textContent=label;
    const fallback=document.createElement('span');fallback.className='remy-gallery-image-fallback';fallback.setAttribute('role','status');fallback.textContent='Photo preview unavailable';
    img.addEventListener('error',()=>{button.classList.add('is-image-unavailable');img.alt=label+' photo '+(index+1)+' could not be displayed'},{once:true});
