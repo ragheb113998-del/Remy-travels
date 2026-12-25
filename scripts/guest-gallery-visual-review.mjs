@@ -110,7 +110,14 @@ for (const viewport of [
       }
       await page.keyboard.press('Escape');
       await lightbox.waitFor({ state: 'hidden' });
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+      await firstTile.evaluate((tile) => new Promise((resolve) => {
+        const started = Date.now();
+        const check = () => {
+          if (document.activeElement === tile || Date.now() - started >= 2000) resolve();
+          else window.setTimeout(check, 25);
+        };
+        check();
+      }));
       const focusState = await firstTile.evaluate((tile) => ({
         restored: tile === document.activeElement,
         connected: tile.isConnected,
