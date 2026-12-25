@@ -22,8 +22,12 @@ async function readImage(url, label) {
     bytes: bytes.length,
     cacheStatus: response.headers.get('cf-cache-status'),
     ray: response.headers.get('cf-ray'),
-    polished: response.headers.get('cf-polished')
+    polished: response.headers.get('cf-polished'),
+    resized: response.headers.get('cf-resized'),
+    server: response.headers.get('server'),
+    bodySnippet: response.status === 200 ? undefined : bytes.toString('utf8').slice(0, 500)
   };
+  console.log(JSON.stringify(result));
   assert.equal(response.status, 200, label + ' image request must return HTTP 200');
   assert.match(contentType, /^image\//i, label + ' response must be an image, not HTML or an error page');
   assert.ok(bytes.length > 0, label + ' response must not be empty');
