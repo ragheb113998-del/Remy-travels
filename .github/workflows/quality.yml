@@ -112,8 +112,8 @@ jobs:
         timeout-minutes: 15
         run: node scripts/performance-audit.mjs
         env:
-          REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
-          REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          REMY_BASE_URL: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
+          REMY_INCLUDE_EXTERNAL: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '0' }}
       - name: Upload responsive screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4
