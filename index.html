@@ -1198,6 +1198,79 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   else window.addEventListener('load',scheduleReviewsWidget,{once:true});
 })();
 </script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script><!-- REMY mobile sticky booking dock: reserve the full dock and safe-area height. -->
+<style id="remy-hero-visual-qa">
+/* Keep the approved hero artwork unobstructed by moving the headline into the open upper-left sky. */
+@media (min-width: 701px){
+  .hero-reimagined .hero-inner{justify-content:flex-start;padding-top:38px;padding-bottom:90px}
+  .hero-reimagined .hero-copy{max-width:650px}
+  .hero-reimagined h1{max-width:640px!important;font-size:clamp(48px,5.1vw,74px)!important;line-height:1.02!important}
+}
+@media (min-width: 701px) and (max-width: 1100px){
+  .hero-reimagined .hero-inner{padding-top:30px}
+  .hero-reimagined h1{font-size:clamp(46px,6vw,64px)!important}
+}
+@media (max-width: 700px){
+  #remy-premium-orbit{display:none!important}
+}
+</style>
+<style id="remy-hero-layout-qa">
+/* Separate the approved campaign artwork from copy: no text is painted over the photograph. */
+.hero.hero-reimagined.hero-banner{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
+  background:#171914!important;
+}
+.hero-banner .hero-visual{
+  position:relative!important;inset:auto!important;width:100%!important;
+  height:auto!important;aspect-ratio:16/9!important;min-height:0!important;overflow:hidden!important;
+}
+.hero-banner .hero-visual img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 46%!important;
+}
+.hero-banner .hero-visual:after{display:none!important}
+.hero-banner .hero-banner-title{
+  position:relative!important;inset:auto!important;order:2!important;
+  width:min(1120px,calc(100% - 64px))!important;max-width:1120px!important;
+  margin:0 auto!important;padding:34px 0 12px!important;
+  color:#f4efe4!important;font-size:clamp(34px,4.4vw,62px)!important;
+  line-height:1.04!important;letter-spacing:-.045em!important;text-align:center!important;
+  text-shadow:none!important;
+}
+.hero-banner .hero-banner-title em{color:#ddc59b!important}
+.hero-banner .hero-banner-actions{
+  position:relative!important;inset:auto!important;order:3!important;
+  width:100%!important;margin:0!important;padding:0 24px 34px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:16px!important;background:#171914!important;
+}
+.hero-banner .hero-overline{margin:0!important;text-align:center!important;line-height:1.6!important}
+.hero-banner .hero-banner-actions .actions{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:12px!important;margin:0!important}
+@media (min-width:701px) and (max-width:1100px){
+  .hero-banner .hero-visual{aspect-ratio:16/9!important}
+  .hero-banner .hero-banner-title{font-size:clamp(34px,4.5vw,50px)!important;padding-top:28px!important}
+}
+@media (max-width:700px){
+  .hero-banner .hero-visual{aspect-ratio:16/9!important}
+  .hero-banner .hero-banner-title{width:calc(100% - 38px)!important;font-size:clamp(30px,8vw,44px)!important;padding:25px 0 10px!important}
+  .hero-banner .hero-banner-actions{padding:0 19px 28px!important;gap:13px!important}
+  .hero-banner .hero-banner-actions .actions{width:100%!important;display:grid!important;grid-template-columns:1fr!important}
+  .hero-banner .hero-banner-actions .actions .btn{width:100%!important;min-height:48px!important;text-align:center!important}
+}
+</style>
+<style id="remy-hero-position-specificity-fix">
+/* Override legacy hero positioning rules with a section-scoped, higher-specificity layout. */
+html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:static!important;inset:auto!important;top:auto!important;right:auto!important;
+  bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
+  display:block!important;order:2!important;align-self:center!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:static!important;inset:auto!important;top:auto!important;right:auto!important;
+  bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
+  order:3!important;align-self:stretch!important;
+}
+</style>
 <style id="remy-mobile-booking-safe-area">
 @media (max-width:700px) {
   body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
