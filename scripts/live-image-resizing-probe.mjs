@@ -25,7 +25,7 @@ async function fetchImage(url, label) {
 
 const original = await fetchImage(originalUrl, 'original');
 assert.equal(original.status, 200, 'Original production image must return HTTP 200');
-assert.match(original.contentType, /^image\\//i, 'Original response must be an image');
+assert.match(original.contentType, /^image\//i, 'Original response must be an image');
 assert.ok(original.bytes.length > 0, 'Original image must not be empty');
 
 const transformed = await fetchImage(transformedUrl, 'cloudflare-resized');
@@ -35,7 +35,7 @@ if (transformed.status === 404 && !transformed.resized) {
 }
 
 assert.equal(transformed.status, 200, 'Cloudflare transformed image must return HTTP 200');
-assert.match(transformed.contentType, /^image\\//i, 'Transformed response must be an image');
+assert.match(transformed.contentType, /^image\//i, 'Transformed response must be an image');
 assert.ok(transformed.bytes.length > 0, 'Transformed image must not be empty');
 const reduction = 1 - transformed.bytes.length / original.bytes.length;
 console.log(JSON.stringify({
