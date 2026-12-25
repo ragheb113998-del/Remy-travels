@@ -459,7 +459,7 @@ export async function onRequest({ request, env }) {
     const headers = new Headers();
     object.writeHttpMetadata(headers);
     headers.set("Accept-Ranges", "bytes");
-    headers.set("Cache-Control", "public, max-age=86400");
+    if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=86400");
     headers.set("X-Content-Type-Options", "nosniff");
     if (object.httpEtag) headers.set("ETag", object.httpEtag);
     const partial = Boolean(rangeHeader);
