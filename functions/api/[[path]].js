@@ -459,11 +459,10 @@ export async function onRequest({ request, env }) {
     const headers = new Headers();
     object.writeHttpMetadata(headers);
     headers.set("Accept-Ranges", "bytes");
-    // Keep the cache policy written with each R2 object. The uploader assigns
-    // immutable caching only to UUID-versioned keys; older or manually managed
-    // keys retain a short cache lifetime so replacements are not hidden by browsers.
+    // Respect an explicit cache policy stored with the R2 object. New UUID-versioned
+    // uploads use immutable caching; legacy objects without metadata get a one-day fallback.
     const storedCacheControl = String(object.httpMetadata?.cacheControl || "").trim();
-    if (!storedCacheControl || !/\bimmutable\b/i.test(storedCacheControl)) {
+    if (!storedCacheControl) {
       headers.set("Cache-Control", "public, max-age=86400");
     }
     headers.set("X-Content-Type-Options", "nosniff");
