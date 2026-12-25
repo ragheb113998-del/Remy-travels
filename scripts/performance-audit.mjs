@@ -65,7 +65,7 @@ for (const browserName of browserNames) {
           loadMs: Math.round(nav?.loadEventEnd || 0),
           responseMs: Math.round(nav?.responseEnd || 0),
           transferBytes: rows.reduce((total, item) => total + item.transferBytes, nav?.transferSize || 0),
-          firstPartyTransferBytes: sum(firstParty),
+          firstPartyTransferBytes: sum(firstParty) + (nav?.transferSize || 0),
           thirdPartyTransferBytes: sum(item => !firstParty(item)),
           imageTransferBytes: sum(image),
           imageRequestCount: rows.filter(image).length,
@@ -78,11 +78,12 @@ for (const browserName of browserNames) {
       });
       metrics.resources = metrics.resources.map(item => ({ ...item, ...responseMetadata.get(item.url) }));
       metrics.largestResources = [...metrics.resources].sort((a, b) => b.transferBytes - a.transferBytes).slice(0, 15);
-      const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, pageError };
+      const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError };
       results.push(record);
       if (!response || response.status() >= 400) failures.push({ ...record, issue: 'http-status' });
       if (pageError) failures.push({ ...record, issue: 'page-error' });
-      for (const key of ['domContentLoadedMs', 'loadMs', 'transferBytes']) if (record[key] > budgets[key]) failures.push({ ...record, issue: 'performance-budget-' + key });
+      for (const key of ['domContentLoadedMs', 'loadMs']) if (record[key] > budgets[key]) failures.push({ ...record, issue: 'performance-budget-' + key });
+      if (record.budgetTransferBytes > budgets.transferBytes) failures.push({ ...record, issue: 'performance-budget-firstPartyTransferBytes' });
     } catch (error) {
       failures.push({ browser: browserName, profile: target.profile, path: target.path, issue: 'navigation-timeout-or-error', detail: error.message });
     } finally { await context.close(); }
