@@ -115,13 +115,13 @@ for (const width of viewports) {
         const sections = await page.locator('.destination-grid .destination-card').count();
         // Capture the actual destination tiles in the viewport so CI artifacts support visual review,
         // rather than only showing the top-of-homepage hero.
-        if (width === 390) {
+        if ([320, 360, 390, 414, 768].includes(width)) {
           const destinationGrid = page.locator('.category-hub .destination-grid');
           if (await destinationGrid.count()) {
             await destinationGrid.scrollIntoViewIfNeeded();
             await page.waitForTimeout(120);
             await page.screenshot({
-              path:join(root,'artifacts','responsive',`home-destinations-${browserName}-390.png`),
+              path:join(root,'artifacts','responsive',`home-destinations-${browserName}-${width}.png`),
               fullPage:false,
               animations:'disabled'
             });
