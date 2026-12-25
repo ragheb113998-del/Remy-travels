@@ -48,6 +48,20 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
    if(path==='/'){
+    const heroLayout=await page.evaluate(()=>{
+     const image=document.querySelector('.hero-banner .hero-visual');
+     const title=document.querySelector('.hero-banner .hero-banner-title');
+     const actions=document.querySelector('.hero-banner .hero-banner-actions');
+     if(!image||!title||!actions)return {missing:true};
+     const box=el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}};
+     return {image:box(image),title:box(title),actions:box(actions),titlePosition:getComputedStyle(title).position,actionsPosition:getComputedStyle(actions).position,sectionDirection:getComputedStyle(image.parentElement).flexDirection};
+    });
+    if(heroLayout.missing)errors.push(width+'px homepage hero is missing its image, headline, or action group');
+    else{
+     if(heroLayout.titlePosition==='absolute'||heroLayout.titlePosition==='fixed'||heroLayout.title.top<heroLayout.image.bottom-2)errors.push(width+'px homepage headline overlaps the hero image: '+JSON.stringify(heroLayout));
+     if(heroLayout.actionsPosition==='absolute'||heroLayout.actionsPosition==='fixed'||heroLayout.actions.top<heroLayout.title.bottom-2)errors.push(width+'px homepage actions overlap the headline: '+JSON.stringify(heroLayout));
+     if(heroLayout.sectionDirection!=='column')errors.push(width+'px homepage hero must use a vertical content flow: '+JSON.stringify(heroLayout));
+    }
     const featuredVideo=page.locator('#remy-home-video video');
     if(await featuredVideo.count()!==1)errors.push(width+'px homepage featured video must use a native video element');
     if(await featuredVideo.count()&&!(await featuredVideo.evaluate(video=>video.controls)))errors.push(width+'px homepage featured video controls are missing');
