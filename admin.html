@@ -319,7 +319,14 @@ tbody tr:hover{background:#29434a!important}
 <div class="stats"><div class="stat"><div class="label">Referenced photos</div><strong id="mediaPhotoCount">—</strong><small>Across all connected website sections</small></div><div class="stat"><div class="label">Sections / records using media</div><strong id="mediaTourCount">—</strong><small>At least one photo or video</small></div><div class="stat"><div class="label">Video links</div><strong id="mediaVideoCount">—</strong><small>Saved video URLs</small></div><div class="stat"><div class="label">Upload limit</div><strong>25 MB</strong><small>Photos before optimization</small></div></div>
 <div class="panel"><div class="panelhead"><div><h2>Upload a new asset</h2><div class="muted">Upload once, then assign photos to destination/package sections or add photos and videos to experiences. Changes stay staged until you save the relevant section or experience.</div></div></div><div class="formgrid"><div class="field"><label for="libraryUploadType">Asset type</label><select id="libraryUploadType"><option value="photo">Photo / image</option><option value="video">Experience video</option></select></div><div class="field"><label for="libraryUpload">Choose file</label><input id="libraryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif"></div></div><div id="libraryUploadPreview" class="library-upload-preview" aria-live="polite"></div><div class="toolbar"><button class="btn" id="libraryUploadBtn" type="button">Upload to REMY media</button><span id="libraryUploadStatus" class="muted" role="status" aria-live="polite" aria-atomic="true">Photos are optimized before upload. Videos are stored directly; choose MP4 or WebM up to 95 MB.</span></div><div id="libraryUploadResult" class="notice hidden" role="status" aria-live="polite" aria-atomic="true"></div><p class="muted" style="font-size:11px">New uploads appear below as unassigned assets. Attach photos to a destination/package section or attach photos and videos to an experience. Section images are staged until you save destination sections; experience media is staged until you save the experience. Unassigned uploads remain visible in this session.</p></div>
 <div class="panel"><div class="panelhead"><div><h2>Assets in use</h2><div class="muted">Read-only inventory from experiences, site settings, guest galleries and hotel media.</div></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="mediaSearch" class="search" placeholder="Search sections, galleries or URLs" aria-label="Search media assets"><select id="mediaTypeFilter" aria-label="Filter by media type"><option value="all">All media types</option><option value="photo">Photos</option><option value="video">Videos</option></select><select id="mediaSourceFilter" aria-label="Filter by source"><option value="all">All sources</option><option value="experience">Experiences</option><option value="section">Destination and package sections</option><option value="homepage">Homepage</option><option value="gallery">Guest galleries</option><option value="hotel">See Breeze hotel</option><option value="unassigned">New uploads (not attached)</option></select><select id="mediaUsageFilter" aria-label="Filter by usage"><option value="all">All usage</option><option value="shared">Used in multiple places</option><option value="single">Single location</option></select><select id="mediaSort" aria-label="Sort media assets"><option value="popular">Most used first</option><option value="rare">Least used first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="photos">Photos first</option><option value="videos">Videos first</option></select><button class="mini" id="mediaClearFilters" type="button">Clear filters</button></div><small id="mediaResultsCount" class="muted" aria-live="polite"></small>
-<div id="mediaInventorySummary" class="media-inventory-summary" role="status" aria-live="polite">Inventory summary will appear after loading.</div></div><div id="mediaTargetNotice" class="media-target-notice" hidden role="status" aria-live="polite"></div><div id="mediaGrid" class="media-library-grid"><div class="empty">Loading media inventory…</div></div></div>
+<div id="mediaInventorySummary" class="media-inventory-summary" role="status" aria-live="polite">Inventory summary will appear after loading.</div>
+<div class="panel" style="margin-top:14px">
+ <div class="panelhead"><div><h3>Complete R2 storage inventory</h3><small class="muted">Read-only listing of stored REMY files, including files not currently linked to website content. File contents are not downloaded.</small></div><button class="mini" id="scanR2Inventory" type="button">Scan R2 storage</button></div>
+ <div id="r2InventoryStatus" class="muted" role="status" aria-live="polite">Run a scan to inspect stored file sizes and identify unreferenced uploads.</div>
+ <div id="r2InventorySummary" class="media-inventory-summary"></div>
+ <div id="r2InventoryResults" class="table-wrap"></div>
+ <button class="mini" id="r2InventoryMore" type="button" hidden>Load next batch</button>
+</div></div><div id="mediaTargetNotice" class="media-target-notice" hidden role="status" aria-live="polite"></div><div id="mediaGrid" class="media-library-grid"><div class="empty">Loading media inventory…</div></div></div>
 </section>
 <section id="page-ai" class="section">
 <div class="pagehead"><div><div class="eyebrow">English-first content operations</div><h1>AI Studio</h1><div class="muted">AI diagnostics for the English-only REMY website and management studio.</div></div><button class="btn light" type="button" onclick="loadAiStatus()">↻ Refresh diagnostics</button></div>
@@ -370,9 +377,42 @@ let savedDestinationsSnapshot='';
 function destinationSnapshot(){return JSON.stringify(destinations.map(({_originalSlug,...item})=>item))}
 function updateDestinationEditorStatus(){const status=$('destinationEditorStatus');if(!status)return;const dirty=destinationSnapshot()!==savedDestinationsSnapshot;status.classList.toggle('is-dirty',dirty);status.querySelector('span:last-child').textContent=dirty?'Unsaved changes · '+destinations.length+' section(s) · Save sections to publish.':'All section changes saved · '+destinations.length+' section(s).';const save=$('saveDestinations');if(save){save.classList.toggle('has-unsaved',dirty);save.setAttribute('aria-label',dirty?'Save unsaved destination section changes':'Save destination sections');}}
 async function api(path,opts={}){const r=await fetch('/api/'+path,{credentials:'same-origin',...opts,headers:{...(opts.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(opts.headers||{})}});const d=await r.json().catch(()=>({error:'Unexpected server response'}));if(!r.ok)throw Error(d.error||'Request failed');return d}
+let r2InventoryCursor=null,r2InventoryObjects=[],r2InventoryBusy=false;
+function formatMediaBytes(value){const n=Number(value)||0;if(n<1024)return n+' B';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';if(n<1024*1024*1024)return (n/1024/1024).toFixed(2)+' MB';return (n/1024/1024/1024).toFixed(2)+' GB'}
+function mediaKeyFromUrl(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||!u.pathname.startsWith('/api/media/'))return null;return u.pathname.slice('/api/media/'.length).split('/').map(decodeURIComponent).join('/')}catch{return null}}
+function renderR2Inventory(){
+ const root=$('r2InventoryResults');if(!root)return;
+ const referenced=new Set((mediaItems||[]).map(item=>mediaKeyFromUrl(item.url)).filter(Boolean));
+ const rows=[...r2InventoryObjects].sort((a,b)=>b.size-a.size);
+ const total=rows.reduce((sum,item)=>sum+item.size,0),unlinked=rows.filter(item=>!referenced.has(item.key));
+ const summary=$('r2InventorySummary');summary.replaceChildren();
+ [['Files scanned',rows.length],['Total scanned size',formatMediaBytes(total)],['Not linked to current content',unlinked.length],['Largest file',rows[0]?formatMediaBytes(rows[0].size):'—']].forEach(([label,value])=>{const chip=document.createElement('span');chip.className='media-summary-chip';const strong=document.createElement('b');strong.textContent=String(value);const small=document.createElement('small');small.textContent=label;chip.append(strong,small);summary.append(chip)});
+ const visible=rows.slice(0,250);
+ root.innerHTML=visible.length?'<table><thead><tr><th>Object</th><th>Size</th><th>Type</th><th>Uploaded</th><th>Website link</th></tr></thead><tbody>'+visible.map(item=>'<tr><td><code>'+esc(item.key)+'</code></td><td>'+formatMediaBytes(item.size)+'</td><td>'+esc(item.httpMetadata?.contentType||'Unknown')+'</td><td>'+esc(item.uploaded?new Date(item.uploaded).toLocaleString():'Unknown')+'</td><td>'+(referenced.has(item.key)?'Referenced':'Not currently linked')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No R2 objects found under the REMY media prefix.</div>';
+ if(rows.length>250){const note=document.createElement('p');note.className='muted';note.textContent='Showing the 250 largest files from the batches loaded so far.';root.append(note)}
+}
+async function loadR2Inventory(cursor=null){
+ if(r2InventoryBusy)return;r2InventoryBusy=true;
+ const status=$('r2InventoryStatus'),button=$('scanR2Inventory'),more=$('r2InventoryMore');
+ if(button)button.disabled=true;if(more)more.disabled=true;
+ status.textContent=cursor?'Loading the next R2 batch…':'Scanning R2 storage…';
+ try{
+  const url='media/inventory?limit=1000'+(cursor?'&cursor='+encodeURIComponent(cursor):'');
+  const data=await api(url);
+  if(!cursor)r2InventoryObjects=[];
+  r2InventoryObjects.push(...(data.objects||[]));
+  r2InventoryCursor=data.cursor||null;
+  renderR2Inventory();
+  status.textContent='Read-only scan complete for '+r2InventoryObjects.length+' object(s). '+(data.truncated?'More files are available in the next batch.':'All objects under '+data.prefix+' have been listed.');
+  if(more)more.hidden=!r2InventoryCursor;
+ }catch(error){status.textContent='R2 scan unavailable: '+error.message}
+ finally{r2InventoryBusy=false;if(button)button.disabled=false;if(more)more.disabled=false}
+}
+
 function toast(m){$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)}
 function go(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('crumb').textContent='Workspace / '+({overview:'Overview',tours:'Experiences',bookings:'Bookings',services:'Requests',settings:'Site settings',pages:'Page content',media:'Media library',ai:'AI Studio',appearance:'Dashboard appearance'}[page]||page);if(page==='tours')loadTours();if(page==='bookings')loadBookings();if(page==='services'){loadServices();loadSeeBreezePhotos();}if(page==='settings')loadSettings();if(page==='pages')loadPages();if(page==='media')loadMedia();if(page==='ai')loadAiStatus();if(page==='appearance')loadAppearance();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
+$('scanR2Inventory').onclick=()=>loadR2Inventory(null);$('r2InventoryMore').onclick=()=>loadR2Inventory(r2InventoryCursor);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function check(){try{await api('me');show()}catch{$('loginView').classList.remove('hidden')}}
 function show(){$('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');loadOverview();loadTours();loadSettings();loadSeeBreezePhotos();startBookingPolling()}
