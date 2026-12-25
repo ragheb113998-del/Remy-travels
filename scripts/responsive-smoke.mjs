@@ -48,6 +48,27 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
    if(path==='/'){
+    const destinationCards=page.locator('.category-hub .destination-grid > .destination-card');
+    const destinationCount=await destinationCards.count();
+    if(destinationCount<1)errors.push(width+'px homepage destination cards are missing');
+    if(width<=700&&destinationCount){
+     const boxes=[];
+     for(let cardIndex=0;cardIndex<destinationCount;cardIndex++){
+      const card=destinationCards.nth(cardIndex);
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(80);
+      boxes.push(await card.evaluate(el=>{
+       const r=el.getBoundingClientRect(),title=el.querySelector('.destination-title');
+       const t=title?.getBoundingClientRect(),s=title?getComputedStyle(title):null;
+       const scrollY=window.scrollY;return {left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,width:r.width,height:r.height,titleText:title?.textContent?.trim()||'',titleVisible:!!title&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0&&t.width>0&&t.height>0,titleInside:!!title&&t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1};
+      }));
+     }
+     for(const [cardIndex,b] of boxes.entries()){
+      if(!b.titleText||!b.titleVisible||!b.titleInside)errors.push(width+'px destination card '+cardIndex+' has a missing, hidden, or clipped name: '+JSON.stringify(b));
+      if(b.left< -1||b.right>width+1||b.width<width-42||b.height<230)errors.push(width+'px destination card '+cardIndex+' has invalid mobile geometry: '+JSON.stringify(b));
+      if(cardIndex&&b.top<boxes[cardIndex-1].bottom-2)errors.push(width+'px destination cards '+(cardIndex-1)+' and '+cardIndex+' overlap: '+JSON.stringify([boxes[cardIndex-1],b]));
+     }
+    }
     const heroLayout=await page.evaluate(()=>{
      const image=document.querySelector('.hero-banner .hero-visual');
      const title=document.querySelector('.hero-banner .hero-banner-title');
@@ -172,7 +193,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
      if(ctas.some(r=>r.left< -1||r.right>width+1||r.width<110||r.height<44))errors.push('Mobile hero CTA is clipped or too small at '+width+'px: '+JSON.stringify(ctas));
      if(ctas.length===2&&Math.max(ctas[0].top,ctas[1].top)<Math.min(ctas[0].bottom,ctas[1].bottom)&&Math.min(ctas[0].right,ctas[1].right)-Math.max(ctas[0].left,ctas[1].left)>2)errors.push('Mobile hero CTAs overlap at '+width+'px: '+JSON.stringify(ctas));
-     const dock=page.locator('.mobile-booking');if(!await dock.isVisible())errors.push('Mobile booking dock is missing at '+width+'px');
+     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(260);const dock=page.locator('.mobile-booking');if(!await dock.isVisible())errors.push('Mobile booking dock is missing at '+width+'px when the page is at the top');
      const dockHeight=await dock.locator('a').first().evaluate(el=>el.getBoundingClientRect().height);
      if(dockHeight<44)errors.push('Mobile booking dock touch target is too small at '+width+'px: '+dockHeight);
      if(browserName!=='firefox')await menu.tap();else await menu.click();
