@@ -23,6 +23,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run live audit against production
         run: |
+          set -o pipefail
           mkdir -p artifacts/production-performance
           node scripts/performance-audit.mjs | tee artifacts/production-performance/report.json
         env:
