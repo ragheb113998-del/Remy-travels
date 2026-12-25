@@ -69,7 +69,9 @@ for (const browserName of browserNames) {
       results.push(record);
       if (!response || response.status() >= 400) failures.push({ ...record, issue: 'http-status' });
       if (pageError) failures.push({ ...record, issue: 'page-error' });
-      for (const key of ['domContentLoadedMs', 'loadMs', 'transferBytes', 'cls']) if (record[key] > budgets[key]) failures.push({ ...record, issue: 'performance-budget-' + key });
+      for (const key of ['domContentLoadedMs', 'loadMs', 'fcpMs', 'lcpMs', 'transferBytes', 'cls']) {
+        if (Number.isFinite(record[key]) && record[key] > budgets[key]) failures.push({ ...record, issue: 'performance-budget-' + key });
+      }
     } catch (error) {
       failures.push({ browser: browserName, profile: target.profile, path: target.path, issue: 'navigation-timeout-or-error', detail: error.message });
     } finally { await context.close(); }
