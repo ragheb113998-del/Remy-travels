@@ -36,14 +36,14 @@ for(const width of [390,768,1440]){
   const grid=page.locator('.category-hub .destination-grid');
   if(await grid.count()){
     await grid.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
+    // Let reveal-up entrance animations finish before judging text visibility.\n    await page.waitForTimeout(900);
     const cards=page.locator('.category-hub .destination-grid > .destination-card');
     const count=await cards.count();
     const boxes=[];
     for(let i=0;i<count;i++){
       const data=await cards.nth(i).evaluate(el=>{
         const r=el.getBoundingClientRect(),t=el.querySelector('.destination-title'),tr=t?.getBoundingClientRect(),s=t?getComputedStyle(t):null;
-        return {name:t?.textContent?.trim()||'',left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,titleVisible:!!t&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0&&tr.width>0&&tr.height>0,titleInside:!!t&&tr.left>=r.left-1&&tr.right<=r.right+1&&tr.top>=r.top-1&&tr.bottom<=r.bottom+1};
+        return {name:t?.textContent?.trim()||'',left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,titleVisible:!!t&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>=0.98&&s.transform==='none'&&tr.width>0&&tr.height>0,titleInside:!!t&&tr.left>=r.left-1&&tr.right<=r.right+1&&tr.top>=r.top-1&&tr.bottom<=r.bottom+1};
       });
       boxes.push(data);
       if(!data.name||!data.titleVisible||!data.titleInside) failures.push(`${width}px destination title missing/hidden/clipped: ${JSON.stringify(data)}`);
