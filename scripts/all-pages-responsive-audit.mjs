@@ -73,6 +73,18 @@ for (const width of viewports) {
           return false;
         };
         const cards = [...document.querySelectorAll('#cards .card[data-tour-slug],#privateCards .card[data-tour-slug],.guide-card,.tour-card')].filter(visible);
+        const destinationCards = [...document.querySelectorAll('.category-grid.destination-grid>.destination-card')].filter(visible);
+        const destinationCardOverlaps = [];
+        for (let i=0;i<destinationCards.length;i++) for(let j=i+1;j<destinationCards.length;j++) {
+          const a=box(destinationCards[i]), b=box(destinationCards[j]);
+          if(a.left<b.right-2 && a.right>b.left+2 && a.top<b.bottom-2 && a.bottom>b.top+2) destinationCardOverlaps.push([i,j]);
+        }
+        const hiddenDestinationTitles = destinationCards.filter(card => {
+          const title=card.querySelector('.destination-title');
+          if(!title || !visible(title) || !title.textContent.trim()) return true;
+          const c=box(card), t=box(title);
+          return t.left<c.left-1 || t.right>c.right+1 || t.top<c.top-1 || t.bottom>c.bottom+1;
+        }).length;
         const cardOverlaps = [];
         for (let i=0;i<cards.length;i++) for(let j=i+1;j<cards.length;j++) {
           if(cards[i].parentElement!==cards[j].parentElement) continue;
@@ -96,6 +108,7 @@ for (const width of viewports) {
           scrollWidth:document.documentElement.scrollWidth, bodyWidth:document.body.scrollWidth,
           identity:[...document.styleSheets].some(s=>(s.href||'').includes('remy-identity.css')),
           controls, clippedControls, clippedHeadings, navItems, navOverlaps, cardCount:cards.length, cardOverlaps,
+          destinationCardCount:destinationCards.length, destinationCardOverlaps, hiddenDestinationTitles,
           groupCards:document.querySelectorAll('#cards .card[data-tour-slug]').length,
           privateCards:document.querySelectorAll('#privateCards .card[data-tour-slug]').length };
       });
@@ -110,6 +123,11 @@ for (const width of viewports) {
       if(state.clippedHeadings) issue('clipped-heading-text',state.clippedHeadings+' headings exceed their own content box');
       if(state.navOverlaps.length) issue('navigation-overlap',JSON.stringify(state.navOverlaps));
       if(state.cardOverlaps.length) issue('overlapping-cards',JSON.stringify(state.cardOverlaps.slice(0,5)));
+      if(path==='/' && width<=700){
+        if(state.destinationCardCount!==10) issue('destination-card-count',`Expected 10 destination tiles, received ${state.destinationCardCount}`);
+        if(state.destinationCardOverlaps.length) issue('destination-card-overlap',JSON.stringify(state.destinationCardOverlaps.slice(0,5)));
+        if(state.hiddenDestinationTitles) issue('destination-title-visibility',`${state.hiddenDestinationTitles} destination titles are hidden, empty, or outside their cards`);
+      }
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
         const sections = await page.locator('.destination-grid .destination-card').count();
