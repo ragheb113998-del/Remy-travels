@@ -53,7 +53,7 @@ jobs:
         run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs
       - name: Test safe tour image resizing and fallback
         run: node scripts/tour-image-optimization.test.mjs
-      - name: Verify live Cloudflare tour image resizing (read-only)
+      - name: Probe live Cloudflare tour image resizing (read-only; warns if unavailable)
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         timeout-minutes: 2
         run: node scripts/live-image-resizing-probe.mjs
