@@ -60,7 +60,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
       boxes.push(await card.evaluate(el=>{
        const r=el.getBoundingClientRect(),title=el.querySelector('.destination-title');
        const t=title?.getBoundingClientRect(),s=title?getComputedStyle(title):null;
-       return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,titleText:title?.textContent?.trim()||'',titleVisible:!!title&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0&&t.width>0&&t.height>0,titleInside:!!title&&t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1};
+       const scrollY=window.scrollY;return {left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,width:r.width,height:r.height,titleText:title?.textContent?.trim()||'',titleVisible:!!title&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0&&t.width>0&&t.height>0,titleInside:!!title&&t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1};
       }));
      }
      for(const [cardIndex,b] of boxes.entries()){
