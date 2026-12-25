@@ -1467,4 +1467,58 @@ body { background:radial-gradient(ellipse at 85% 0%,#263c39 0,transparent 38%),#
 #dashboard #page-appearance .theme-swatch .swatch { border:1px solid #66746b !important; }
 </style>
 
+
+<style id="remy-admin-tablet-mobile-spacing-fix">
+/* Keep the admin shell dark through the navigation-to-content transition. */
+html, body { background:#101d1e !important; }
+#dashboard, #dashboard.shell, #dashboard .main { background:#101d1e !important; }
+@media (min-width:701px) and (max-width:980px) {
+  #dashboard .sidebar {
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    inset:0 0 auto 0 !important;
+    padding:10px 14px !important;
+    display:block !important;
+    border-right:0 !important;
+    border-bottom:1px solid #405454 !important;
+  }
+  #dashboard .sidebar .logo { padding:0 8px !important; }
+  #dashboard .sidebar .sublogo { display:none !important; }
+  #dashboard .sidebar .navlabel, #dashboard .sidebar .sidefoot { display:none !important; }
+  #dashboard .sidebar .nav {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    gap:6px !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    margin-top:8px !important;
+    padding:5px !important;
+  }
+  #dashboard .sidebar .nav button {
+    display:flex !important;
+    flex:0 0 auto !important;
+    width:auto !important;
+    min-height:40px !important;
+    justify-content:flex-start !important;
+    gap:8px !important;
+    padding:8px 11px !important;
+    white-space:nowrap !important;
+  }
+  #dashboard .sidebar .nav button span:last-child {
+    display:inline !important;
+    visibility:visible !important;
+    white-space:nowrap !important;
+  }
+  #dashboard .main { margin:112px 0 0 !important; }
+}
+@media (max-width:700px) {
+  html, body, #dashboard, #dashboard.shell { background:#101d1e !important; }
+  #dashboard .sidebar { border-bottom:1px solid #344647 !important; }
+  #dashboard .main { background:#101d1e !important; }
+  #dashboard .topbar { background:#17292a !important; }
+}
+</style>
+
 </body></html>
