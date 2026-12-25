@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
 const baseUrl = process.env.REMY_LIVE_URL || 'https://remytravels.com';
+const apiOrigin = process.env.REMY_API_ORIGIN || 'https://remytravels.com';
 const outputDir = 'artifacts/responsive';
 await mkdir(outputDir, { recursive: true });
 const browser = await chromium.launch({ headless: true });
@@ -20,6 +21,19 @@ for (const viewport of [
   });
   const page = await context.newPage();
   page.setDefaultTimeout(25000);
+  // Exercise the exact source from this PR while reading the real, read-only
+  // production gallery API and media. Fulfil locally to avoid browser CORS.
+  await page.route('**/api/**', async (route) => {
+    const requestUrl = new URL(route.request().url());
+    const upstreamUrl = new URL(requestUrl.pathname + requestUrl.search, apiOrigin).toString();
+    try {
+      const upstream = await route.fetch({ url: upstreamUrl });
+      await route.fulfill({ response: upstream });
+    } catch (error) {
+      console.error('Gallery API proxy failed:', upstreamUrl, error);
+      await route.abort();
+    }
+  });
 
   try {
     const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
