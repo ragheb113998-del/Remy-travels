@@ -116,7 +116,11 @@ for (const viewport of [
 
       // If another page exists, verify that View more appends it; never mutate data.
       const more = section.locator('[data-gallery-more]');
-      // The hidden attribute is the API's authoritative has_more signal.\n      // CSS can override the browser's default [hidden] display rule, so\n      // Playwright isVisible() alone may incorrectly treat a hidden button as available.\n      const hasNextPage = await more.evaluate((button) => !button.hidden);\n      if (hasNextPage) {
+      // The hidden attribute is the API's authoritative has_more signal.
+      // CSS can override the browser's default [hidden] display rule, so
+      // Playwright isVisible() alone may incorrectly treat a hidden button as available.
+      const hasNextPage = await more.evaluate((button) => !button.hidden);
+      if (hasNextPage) {
         const beforeMore = await section.locator('.remy-gallery-tile').count();
         await more.click();
         // Wait for the request handler to leave its loading state before
