@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html = fs.readFileSync('index.html', 'utf8');
+assert.match(html, /u\.origin===location\.origin&&u\.pathname\.startsWith\('\/api\/media\/'\)/);
+assert.match(html, /cdn-cgi\/image\/format=auto,fit=scale-down,width=/);
+assert.match(html, /function tourImageFallbackAttrs\(src,width\)/);
+assert.match(html, /const original=img\?\.getAttribute\('data-original-src'\);[\s\S]*?img\.dataset\.originalFallback='1';img\.src=original;return/);
+assert.match(html, /tourImageFallbackAttrs\(src,220\)[\s\S]*?onerror="handleTourCardImageError\(this\)"/);
+assert.match(html, /tourImageFallbackAttrs\(t\[2\],900\)[\s\S]*?onerror="handleTourCardImageError\(this\)"/);
+console.log('Tour image optimization source checks passed.');
