@@ -38,19 +38,32 @@ async function checkPage(path, selector) {
       rate: window.REMY_EUR_EGP_RATE || null,
       equivalents: [...document.querySelectorAll('.remy-egp-equivalent')].map(el => ({
         text: el.textContent.trim(),
-        visible: !!(el.getClientRects().length && getComputedStyle(el).display !== 'none')
+        visible: !!(el.getClientRects().length && getComputedStyle(el).display !== 'none' &&
+          getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0)
       })),
-      prices: prices.map(el => ({ text: el.textContent.trim(), hasEgp: !!el.querySelector('.remy-egp-equivalent') })),
+      prices: prices.map(el => {
+        const style = getComputedStyle(el);
+        const visible = !!(el.getClientRects().length && style.display !== 'none' &&
+          style.visibility !== 'hidden' && Number(style.opacity) > 0);
+        const equivalent = el.querySelector('.remy-egp-equivalent');
+        const equivalentStyle = equivalent ? getComputedStyle(equivalent) : null;
+        const hasVisibleEgp = !!(equivalent && equivalent.getClientRects().length &&
+          equivalentStyle.display !== 'none' && equivalentStyle.visibility !== 'hidden' &&
+          Number(equivalentStyle.opacity) > 0);
+        return { text: el.textContent.trim(), visible, hasEgp: !!equivalent, hasVisibleEgp };
+      }),
       fxAttribution: !!document.querySelector('#remy-fx-attribution')
     };
   }, selector);
-  const euroPrices = state.prices.filter(p => /€\s*\d|\d[\d,.]*\s*EUR/i.test(p.text));
-  const converted = state.prices.filter(p => p.hasEgp);
+  // Hidden responsive/alternate card templates are not customer-facing prices.
+  // Validate only rendered price elements and require their EGP equivalent to be visible.
+  const euroPrices = state.prices.filter(p => p.visible && /€\s*\d|\d[\d,.]*\s*EUR/i.test(p.text));
+  const converted = euroPrices.filter(p => p.hasVisibleEgp);
   if (!fxResponse || fxResponse.status !== 200 || !(Number(fxResponse.body?.rate) > 0)) failures.push(path + ': live /api/exchange-rate did not return a valid 200 response: ' + JSON.stringify(fxResponse));
   if (!state.currencyScript) failures.push(path + ': currency display script was not loaded');
   if (!state.rate) failures.push(path + ': window.REMY_EUR_EGP_RATE was not set');
-  if (euroPrices.length && converted.length < euroPrices.length) failures.push(path + ': only ' + converted.length + '/' + euroPrices.length + ' EUR prices show an EGP equivalent');
-  if (state.equivalents.some(x => !x.visible || !/^≈?\s*EGP\s*[\d,.]+/.test(x.text))) failures.push(path + ': EGP equivalent is malformed or visually hidden');
+  if (euroPrices.length && converted.length < euroPrices.length) failures.push(path + ': only ' + converted.length + '/' + euroPrices.length + ' visible EUR prices show a visible EGP equivalent');
+  if (state.equivalents.some(x => x.visible && !/^≈?\s*EGP\s*[\d,.]+/.test(x.text))) failures.push(path + ': a visible EGP equivalent is malformed');
   if (consoleErrors.length) failures.push(path + ': browser console errors: ' + consoleErrors.join(' | '));
   report.push({ path, httpStatus: response?.status(), fxStatus: fxResponse?.status, fxRate: state.rate, euroPriceCount: euroPrices.length, convertedPriceCount: converted.length, equivalents: state.equivalents, attribution: state.fxAttribution, currencyScript: state.currencyScript, consoleErrors });
   await page.close();
