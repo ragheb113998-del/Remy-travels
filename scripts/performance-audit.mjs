@@ -146,7 +146,7 @@ for (const browserName of browserNames) {
         scrollTo(0, 0);
         await new Promise(resolve => setTimeout(resolve, 180));
       });
-      const metrics = await page.evaluate(() => {
+      const metrics = await page.evaluate(initialVitals => {
         const nav = performance.getEntriesByType('navigation')[0];
         const resources = performance.getEntriesByType('resource');
         const paint = name => performance.getEntriesByName(name).find(x => x.entryType === 'paint')?.startTime ?? null;
@@ -193,7 +193,7 @@ for (const browserName of browserNames) {
           imageCount: document.images.length,
           incompleteImageCount: [...document.images].filter(img => !img.complete || img.naturalWidth === 0).length
         };
-      });
+      }, initialVitals);
       metrics.resources = metrics.resources.map(item => ({ ...item, ...responseMetadata.get(item.url) }));
       metrics.largestResources = [...metrics.resources].sort((a, b) => b.transferBytes - a.transferBytes).slice(0, 15);
       const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError, failedRequests };
