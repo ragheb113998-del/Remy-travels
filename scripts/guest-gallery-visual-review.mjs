@@ -41,7 +41,10 @@ for (const viewport of [
       throw new Error('Live homepage returned HTTP ' + (response?.status() ?? 'no response'));
     }
 
-    for (const category of ['review', 'memory']) {
+    const removedReviewGallery = await page.locator('[data-remy-gallery="review"]').count();
+    if (removedReviewGallery) throw new Error('Review screenshot gallery should not be displayed on the public homepage');
+
+    for (const category of ['memory']) {
       const section = page.locator('[data-remy-gallery="' + category + '"]');
       await section.waitFor({ state: 'attached' });
       await section.scrollIntoViewIfNeeded();
