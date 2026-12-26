@@ -1,5 +1,19 @@
 /* REMY Studio control-room refresh */
-:root{--studio-primary:#123b3b;--studio-accent:#d5b778}
+/* Canonical REMY Studio palette. Runtime theme controls override --green and --gold inline. */
+:root{
+ --bg:#101d1e;
+ --paper:#192a2b;
+ --ink:#e8e2d5;
+ --muted:#a3aaa1;
+ --line:#344647;
+ --green:#1d5552;
+ --gold:#d5b778;
+ --red:#a64f45;
+ --shadow:0 18px 48px #0005;
+ --studio-primary:#123b3b;
+ --studio-accent:#d5b778;
+ color-scheme:dark;
+}
 .sidebar{background:radial-gradient(circle at 0 0,#2b625e 0,transparent 42%),linear-gradient(165deg,#0c292c,#102f30 65%,#142a2b)}
 .nav button{min-height:43px}
 .nav button.active{box-shadow:inset 3px 0 0 var(--studio-accent)}
