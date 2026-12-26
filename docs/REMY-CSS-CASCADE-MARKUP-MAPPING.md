@@ -87,14 +87,18 @@ This is a purposeful corrective override, not evidence that the preceding rules 
 - Hero: `.hero-banner-title`, `.hero-banner-actions`, and their descendants are repeatedly repositioned across rebrand, luxury, reference-inspired, mobile and responsive files. Several late rules use `!important` to counter earlier layout modes.
 - Admin shell: `.sidebar`, `.topbar`, `.content`, `.nav` are styled by identity plus the three admin layers, then overridden again by inline dark-theme styles.
 
-## Admin token conflict
+## Admin token conflict and first consolidation change
 
-The admin stylesheet chain declares the same semantic variables more than once:
-- `remy-admin-rebrand.css`: `--bg`, `--paper`, `--ink`, `--muted`, `--line`, `--green`, `--gold`, `--shadow`.
-- `remy-admin-editorial.css`: redeclares that group and adds `--red`.
-- `admin.html` final inline midnight surfaces redeclare these variables with `!important`.
+The source audit found repeated `--bg`, `--paper`, `--ink`, `--muted`, `--line`, `--green`, `--gold`, `--red`, and `--shadow` declarations in the admin HTML and the two admin rebrand/editorial stylesheets. A late inline `:root` block also used `!important`, which could outrank the JavaScript theme controls that update `--green` and `--gold` through `document.documentElement.style.setProperty()`.
 
-The admin dark palette is therefore not governed by a single source of truth. However, the later inline overrides are currently responsible for the final appearance and should be migrated only as a controlled, tested change.
+The first controlled consolidation has now been committed on this branch:
+
+- `remy-admin-studio.css` owns the canonical dark REMY Studio token set, including the existing `--studio-primary` and `--studio-accent` tokens.
+- Duplicate root token blocks were removed from `remy-admin-rebrand.css` and `remy-admin-editorial.css`; their component styling remains in place.
+- The two later inline root override blocks were removed from `admin.html`. The earlier initial fallback palettes remain in the first inline style block, but the later-loaded Studio token declaration now owns the final base values.
+- The existing JavaScript theme controls remain unchanged. Their inline `--green` and `--gold` values can now override the canonical stylesheet defaults instead of being blocked by author-level `!important` root declarations.
+
+This is a source-level cascade correction. It has not yet been visually verified in a browser, so the theme swatches and dashboard surfaces still require staging/browser regression checks before merge or production deployment.
 
 ## Safe next implementation sequence
 
