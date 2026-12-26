@@ -1,5 +1,12 @@
+/* Self-hosted variable fonts — SIL Open Font License 1.1; see assets/fonts/*-OFL.txt */
+@font-face{font-family:'DM Sans';src:url('/assets/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
+@font-face{font-family:'Manrope';src:url('/assets/fonts/manrope.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:'Playfair Display';src:url('/assets/fonts/playfair-display.woff2') format('woff2');font-style:normal;font-weight:400 900;font-display:swap}
+@font-face{font-family:'Playfair Display';src:url('/assets/fonts/playfair-display-italic.woff2') format('woff2');font-style:italic;font-weight:400 900;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('/assets/fonts/cormorant-garamond.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
+
 /* REMY TRAVELS — visual identity relaunch / 2026 */
-/* Google Fonts are loaded once, asynchronously from index.html. */
+/* Fonts are self-hosted locally; see @font-face declarations above. */
 :root{
  --remy-night:#102b2d;--remy-deep:#173c3d;--remy-ocean:#276c6a;--remy-aqua:#9bc7bd;
  --remy-limestone:#f2eee5;--remy-chalk:#fbfaf6;--remy-copper:#c17d55;--remy-sun:#e2bd87;
