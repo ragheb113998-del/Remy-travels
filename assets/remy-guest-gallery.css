@@ -256,3 +256,12 @@
 .remy-gallery-lightbox-fallback{display:none;max-width:min(100%,760px);padding:42px 30px;border:1px solid #c3a16d88;background:linear-gradient(145deg,#193a3a,#142331);color:#f1eadb;text-align:center;font:italic 20px/1.5 Georgia,serif}
 .remy-gallery-lightbox.has-image-error [data-gallery-large]{display:none}
 .remy-gallery-lightbox.has-image-error .remy-gallery-lightbox-fallback{display:block}
+
+
+/* One-gallery editorial layout after removing review-screenshot tiles. */
+.remy-home-galleries{grid-template-columns:minmax(0,1fr);max-width:1120px;margin-inline:auto}
+.remy-home-galleries .remy-guest-gallery-memory{width:100%}
+.remy-home-galleries .remy-guest-gallery-memory .remy-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,17vw,230px);gap:12px}
+.remy-home-galleries .remy-guest-gallery-memory .remy-gallery-tile:first-child{grid-column:span 2;grid-row:span 2;min-height:0}
+@media(max-width:900px){.remy-home-galleries .remy-guest-gallery-memory .remy-gallery-grid{grid-auto-rows:clamp(130px,24vw,200px)}}
+@media(max-width:560px){.remy-home-galleries .remy-guest-gallery-memory .remy-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(125px,38vw,170px);gap:8px}.remy-home-galleries .remy-guest-gallery-memory .remy-gallery-tile:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:16/9}}
