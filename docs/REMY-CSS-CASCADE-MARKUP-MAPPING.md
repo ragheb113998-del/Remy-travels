@@ -1,0 +1,110 @@
+# REMY CSS Cascade and Markup Mapping
+
+Branch: `design/remy-soul-of-sinai-system`  
+Review basis: current branch HTML and stylesheet contents, read directly from GitHub. This is a source-level audit; it is not a browser visual test.
+
+## Entry points and cascade order
+
+### Public page
+
+`index.html` loads 15 stylesheets in this order:
+
+1. `remy-guest-gallery.css`
+2. `remy-public-editorial.css`
+3. `remy-immersive.css`
+4. `remy-review-editorial.css`
+5. `remy-public-experience.css`
+6. `remy-tour-editorial.css`
+7. `remy-rebrand.css`
+8. `remy-home-identity.css`
+9. `remy-luxury-sinai.css`
+10. `remy-tour-discovery.css`
+11. `remy-reference-inspired.css`
+12. `remy-mobile-instagram-fixes.css`
+13. `remy-responsive-layout-fix.css`
+14. `remy-cinematic-motion.css`
+15. `remy-mobile-card-visibility-fix.css`
+
+The document also contains 24 inline style blocks (about 84 KB in total source). Several are narrowly targeted QA/repair layers, including destination-card visibility and mobile booking layout.
+
+### Admin page
+
+`admin.html` loads five stylesheets:
+
+1. `remy-identity.css`
+2. `remy-admin-studio.css`
+3. `remy-admin-rebrand.css`
+4. `remy-admin-editorial.css`
+5. `remy-guest-gallery.css`
+
+It also contains 12 inline style blocks (about 42 KB). The final inline blocks include the dark Studio surface palette and tablet/mobile shell spacing corrections. These later declarations currently participate in the final cascade and must not be removed without visual regression coverage.
+
+## Measured stylesheet inventory
+
+Counts below are source-level occurrences, not runtime-computed styles.
+
+| Stylesheet | Bytes/chars | `!important` | Media blocks | Root blocks |
+|---|---:|---:|---:|---:|
+| remy-identity.css | 24,034 | 25 | 10 | 2 |
+| remy-admin-studio.css | 23,779 | 11 | 16 | 1 |
+| remy-admin-rebrand.css | 3,606 | 76 | 1 | 1 |
+| remy-admin-editorial.css | 10,220 | 258 | 5 | 1 |
+| remy-guest-gallery.css | 17,367 | 3 | 14 | 0 |
+| remy-public-editorial.css | 3,412 | 6 | 3 | 1 |
+| remy-immersive.css | 3,177 | 3 | 4 | 1 |
+| remy-review-editorial.css | 3,595 | 36 | 3 | 0 |
+| remy-public-experience.css | 9,180 | 4 | 2 | 1 |
+| remy-tour-editorial.css | 23,982 | 6 | 16 | 0 |
+| remy-rebrand.css | 22,059 | 462 | 7 | 1 |
+| remy-home-identity.css | 23,882 | 25 | 10 | 2 |
+| remy-luxury-sinai.css | 18,059 | 20 | 11 | 1 |
+| remy-tour-discovery.css | 9,918 | 60 | 3 | 1 |
+| remy-reference-inspired.css | 12,227 | 153 | 4 | 1 |
+| remy-mobile-instagram-fixes.css | 8,716 | 95 | 8 | 0 |
+| remy-responsive-layout-fix.css | 6,982 | 84 | 10 | 0 |
+| remy-cinematic-motion.css | 4,462 | 4 | 4 | 1 |
+| remy-mobile-card-visibility-fix.css | 5,243 | 105 | 2 | 0 |
+
+## Confirmed public-page markup and selector collisions
+
+The destination hub is real static markup in `index.html`: a `.destination-grid.category-grid` container with direct `.destination-card` anchor children. The first destination cards contain direct child `.destination-index`, `.destination-title`, `.destination-desc`, and `.destination-cta` spans. The current static sample includes Cairo, Sharm El Sheikh, Dahab, Hurghada and additional destination/service tiles.
+
+The group-tour cards are not static HTML cards: `renderRegionGroups()` builds `.tour-region-group` sections and `.tour-region-cards` containers dynamically, with cards produced by `renderTourCard()`. CSS must therefore preserve these runtime-generated descendants and their state classes.
+
+### Destination-card mobile cascade
+
+- Earlier inline and linked rules define a two-column mobile destination grid, special first/10th-card spans, and variable tile heights.
+- `remy-mobile-card-visibility-fix.css` is loaded last and, through the 760px breakpoint, intentionally forces the direct destination grid to one column, gives tiles a stable responsive minimum height, and explicitly restores visibility of title/description/CTA children.
+- That last file also makes dynamic tour-region cards single-column and restores title visibility while neutralizing overflow/clipping constraints.
+
+This is a purposeful corrective override, not evidence that the preceding rules are unused. Removing or moving it could reintroduce the reported invisible titles/overlapping cards. It needs actual viewport regression tests before consolidation.
+
+## Main collision clusters
+
+- Public navigation/header: `.links`, `.brand-logo`, `.navin`, `.menu`, `.navright` are restyled across identity, rebrand, home identity, luxury, reference-inspired, mobile and responsive layers.
+- Public destination hub: `.destination-grid`, `.destination-card`, `.destination-title`, `.destination-desc`, `.destination-cta` are restyled across identity/rebrand/home/luxury/reference and mobile fixes.
+- Public tour discovery: `.tour-tools`, `.cards`, `.cardbody`, `.card h3`, `.tour-region-cards .cardfoot` overlap across identity/rebrand/home/luxury/discovery/reference and responsive layers.
+- Hero: `.hero-banner-title`, `.hero-banner-actions`, and their descendants are repeatedly repositioned across rebrand, luxury, reference-inspired, mobile and responsive files. Several late rules use `!important` to counter earlier layout modes.
+- Admin shell: `.sidebar`, `.topbar`, `.content`, `.nav` are styled by identity plus the three admin layers, then overridden again by inline dark-theme styles.
+
+## Admin token conflict
+
+The admin stylesheet chain declares the same semantic variables more than once:
+- `remy-admin-rebrand.css`: `--bg`, `--paper`, `--ink`, `--muted`, `--line`, `--green`, `--gold`, `--shadow`.
+- `remy-admin-editorial.css`: redeclares that group and adds `--red`.
+- `admin.html` final inline midnight surfaces redeclare these variables with `!important`.
+
+The admin dark palette is therefore not governed by a single source of truth. However, the later inline overrides are currently responsible for the final appearance and should be migrated only as a controlled, tested change.
+
+## Safe next implementation sequence
+
+1. Keep all current stylesheets and inline patches in place while documenting ownership.
+2. Establish visual baselines at 360, 390, 430, 768, 1024 and 1440 CSS pixels for the destination hub, dynamic tour cards, hero, navigation and admin shell.
+3. Move one isolated token group at a time into a canonical existing stylesheet; do not add another catch-all override file.
+4. Replace duplicated declarations only after computed-style and screenshot comparisons confirm no visual or responsive regression.
+5. Consolidate admin palette separately from public-site tokens.
+6. Run existing CI checks and staging smoke tests; production deployment remains out of scope until review and approval.
+
+## Verification boundary
+
+This mapping is based on source inspection and selector inventory. It does not claim that the live site was opened in a browser, that computed styles were inspected, or that visual tests were run. No HTML, CSS, API, database, booking, or deployment behavior was changed by this audit.
