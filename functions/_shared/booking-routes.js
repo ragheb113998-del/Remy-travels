@@ -88,7 +88,8 @@ export async function listBookings({ env, json }) {
     (SELECT status FROM whatsapp_message_statuses WHERE booking_id=b.id AND audience='customer' ORDER BY id DESC LIMIT 1) AS whatsapp_customer_status,
     (SELECT status FROM whatsapp_message_statuses WHERE booking_id=b.id AND audience='owner' ORDER BY id DESC LIMIT 1) AS whatsapp_owner_status
     FROM bookings b ORDER BY b.created_at DESC LIMIT 500`).all();
-  return json({ bookings: rows.results || [] });
+  const bookings = (rows.results || []).map(({ passport_key, ...booking }) => ({ ...booking, has_passport: Boolean(passport_key) }));
+  return json({ bookings });
 }
 
 export async function updateBookingStatus({ request, env, json, body, bookingId }) {
