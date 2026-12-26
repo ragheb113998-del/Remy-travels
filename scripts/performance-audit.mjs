@@ -114,9 +114,25 @@ for (const browserName of browserNames) {
       const response = await page.goto(targetUrl, { waitUntil: 'load', timeout: 20000 });
       // Trigger below-the-fold lazy media, allow fonts and image decodes to settle,
       // then return to the top before taking the final resource/vitals snapshot.
-      await page.evaluate(async () => {
+      // Capture page-load CLS before synthetic scrolling. The scroll pass below is
+      // intentionally retained to exercise lazy media, but its reveal/scroll shifts
+      // are reported separately so they cannot inflate the Core Web Vitals CLS value.
+      const initialVitals = await page.evaluate(async () => {
         const bounded = (promise, ms) => Promise.race([promise, new Promise(resolve => setTimeout(resolve, ms))]);
         await bounded(document.fonts?.ready || Promise.resolve(), 1800);
+        await new Promise(resolve => setTimeout(resolve, 180));
+        const vitals = window.__remyAuditVitals || {};
+        const cutoff = performance.now();
+        const shifts = (vitals.shifts || []).filter(entry => entry.startTime <= cutoff);
+        return {
+          cutoff,
+          cls: Number(shifts.reduce((total, entry) => total + entry.value, 0).toFixed(4)),
+          layoutShiftCount: shifts.length,
+          layoutShifts: shifts.sort((a, b) => b.value - a.value).slice(0, 12)
+        };
+      });
+      await page.evaluate(async () => {
+        const bounded = (promise, ms) => Promise.race([promise, new Promise(resolve => setTimeout(resolve, ms))]);
         const step = Math.max(400, Math.floor(innerHeight * 0.8));
         const maxY = Math.max(0, document.documentElement.scrollHeight - innerHeight);
         for (let y = 0; y <= maxY; y += step) {
@@ -130,7 +146,7 @@ for (const browserName of browserNames) {
         scrollTo(0, 0);
         await new Promise(resolve => setTimeout(resolve, 180));
       });
-      const metrics = await page.evaluate(() => {
+      const metrics = await page.evaluate(initialVitals => {
         const nav = performance.getEntriesByType('navigation')[0];
         const resources = performance.getEntriesByType('resource');
         const paint = name => performance.getEntriesByName(name).find(x => x.entryType === 'paint')?.startTime ?? null;
@@ -161,15 +177,23 @@ for (const browserName of browserNames) {
           resources: rows,
           fcpMs: paint('first-contentful-paint'),
           lcpMs: window.__remyAuditVitals?.lcpMs ?? null,
-          cls: Number((window.__remyAuditVitals?.cls ?? 0).toFixed(4)),
-          layoutShiftCount: window.__remyAuditVitals?.layoutShiftCount ?? 0,
-          layoutShifts: (window.__remyAuditVitals?.shifts ?? []).sort((a, b) => b.value - a.value).slice(0, 12),
+          cls: initialVitals.cls,
+          layoutShiftCount: initialVitals.layoutShiftCount,
+          layoutShifts: initialVitals.layoutShifts,
+          postScrollCls: Number(((window.__remyAuditVitals?.shifts ?? [])
+            .filter(entry => entry.startTime > initialVitals.cutoff)
+            .reduce((total, entry) => total + entry.value, 0)).toFixed(4)),
+          postScrollLayoutShiftCount: (window.__remyAuditVitals?.shifts ?? [])
+            .filter(entry => entry.startTime > initialVitals.cutoff).length,
+          postScrollLayoutShifts: (window.__remyAuditVitals?.shifts ?? [])
+            .filter(entry => entry.startTime > initialVitals.cutoff)
+            .sort((a, b) => b.value - a.value).slice(0, 12),
           viewportHeight: innerHeight,
           documentHeight: document.documentElement.scrollHeight,
           imageCount: document.images.length,
           incompleteImageCount: [...document.images].filter(img => !img.complete || img.naturalWidth === 0).length
         };
-      });
+      }, initialVitals);
       metrics.resources = metrics.resources.map(item => ({ ...item, ...responseMetadata.get(item.url) }));
       metrics.largestResources = [...metrics.resources].sort((a, b) => b.transferBytes - a.transferBytes).slice(0, 15);
       const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError, failedRequests };
