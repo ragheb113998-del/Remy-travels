@@ -1115,6 +1115,19 @@ function openBooking(id,mode='group'){const t=tours.find(x=>x[0]===id);if(!t)ret
  }
 };
 document.getElementById('bookingConfirmationClose').onclick=()=>{document.getElementById('modal').classList.remove('open');document.getElementById('bookingForm').reset();document.getElementById('bookingForm').hidden=false;document.getElementById('bookingConfirmation').hidden=true};document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('open')};
+const tripInterestSelect=document.getElementById('trip-interest');
+function updateTripRequestFields(){
+  const hotel=tripInterestSelect?.value==='Hotel & accommodation booking';
+  const label=document.querySelector('label[for="trip-contact"]');
+  const contact=document.getElementById('trip-contact');
+  const notes=document.getElementById('trip-notes');
+  if(label)label.textContent=hotel?'WhatsApp number (include country code)':'Email or WhatsApp';
+  if(contact)contact.placeholder=hotel?'+201234567890':'';
+  if(notes)notes.placeholder=hotel?'Preferred area, room type and check-in / check-out details…':tripInterestSelect?.value==='Intercity transfer / limousine'?'Pickup city, destination, date, preferred vehicle and luggage…':tripInterestSelect?.value==='Airport transfer'?'Airport, flight number, arrival / departure time and destination…':'Your ideas, pickup location, preferences…';
+}
+tripInterestSelect?.addEventListener('change',updateTripRequestFields);
+updateTripRequestFields();
+
 async function saveEnquiry(form,type){
   // Booking is completed on this website. WhatsApp remains an optional follow-up.
   const data=Object.fromEntries(new FormData(form).entries());
@@ -1123,6 +1136,15 @@ async function saveEnquiry(form,type){
   const requestType=isCustom
     ? (/hotel|apartment|chalet|accommodation/i.test(interest)?'hotel':(/airport/i.test(interest)?'airport':(/intercity|limousine|transfer/i.test(interest)?'transfer':'custom_trip')))
     : null;
+  if(isCustom&&requestType==='hotel'){
+    const contactField=form.querySelector('[name="contact"]');
+    const normalizedContact=String(data.contact||'').replace(/[\\s().-]/g,'');
+    if(!/^\\+[1-9]\\d{7,14}$/.test(normalizedContact)){
+      contactField.setCustomValidity('For accommodation requests, please enter a WhatsApp number in international format, including the + country code.');
+      contactField.reportValidity();contactField.focus();return;
+    }
+    contactField.setCustomValidity('');
+  }
   const payload=isCustom
     ? {requestType,name:data.name,contact:data.contact,details:data}
     : {name:data.name,contact:data.contact,nationality:data.nationality,language:lang,serviceType:'tour',service:(data.bookingMode==='private'?'Private tour — ':'Group tour — ')+(data.experience||'Tour enquiry'),date:data.date||'',guests:Number(data.travellers||1),notes:[data.bookingMode==='private'?'PRIVATE TOUR — '+(data.privatePriceQuote||'tailored quote requested; no matching tier configured')+'. Final confirmation follows availability review.':'GROUP TOUR — published per-person group price applies.',data.notes||''].filter(Boolean).join(' | ')};
