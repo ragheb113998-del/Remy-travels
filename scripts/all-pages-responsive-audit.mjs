@@ -79,7 +79,7 @@ for (const width of viewports) {
         };
         const cards = [...document.querySelectorAll('#cards .card[data-tour-slug],#privateCards .card[data-tour-slug],.guide-card,.tour-card')].filter(visible);
         // Count all destination tiles; opacity may briefly be zero before their reveal animation completes.
-        const destinationCards = [...document.querySelectorAll('.destination-grid>.destination-card')];
+        const destinationCards = [...document.querySelectorAll('.destination-grid>.destination-card:not(.destination-service-card)')];
         const layoutVisible = el => { const s=getComputedStyle(el), r=el.getBoundingClientRect(); return s.display!=='none' && s.visibility!=='hidden' && r.width>0 && r.height>0; };
         const destinationCardOverlaps = [];
         for(let i=0;i<destinationCards.length;i++) for(let j=i+1;j<destinationCards.length;j++) {
@@ -137,7 +137,8 @@ for (const width of viewports) {
       }
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
-        const sections = await page.locator('.destination-grid .destination-card').count();
+        const sections = await page.locator('.destination-grid .destination-card:not(.destination-service-card)').count();
+        const serviceSections = await page.locator('.destination-grid .destination-service-card[data-service-interest]').count();
         // Capture the actual destination tiles in the viewport so CI artifacts support visual review,
         // rather than only showing the top-of-homepage hero.
         if ([320, 360, 390, 414, 768].includes(width)) {
@@ -157,6 +158,7 @@ for (const width of viewports) {
         const bookingMode = page.locator('#bookingModeChoice');
         const privateOption = await bookingMode.locator('option[value="private"]').count();
         if (sections !== 10) issue('homepage-section-count',`Expected nine destinations plus Tour Packages (10 tiles), received ${sections}`);
+        if (serviceSections !== 3) issue('homepage-service-card-count',`Expected three service booking cards, received ${serviceSections}`);
         if (!sharedCatalogue || duplicatePrivateCatalogue) issue('catalogue-structure','Homepage must use one shared live tour catalogue, not a duplicate private list');
         if (await bookingMode.count() !== 1 || privateOption !== 1 || await page.locator('#privateBookingBanner').count() !== 1) issue('private-booking-flow','Group/private choice and tailored quote must remain in the shared booking form');
         totals.renderedGroupCards = Math.max(totals.renderedGroupCards, sections);
