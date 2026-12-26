@@ -1,0 +1,48 @@
+# REMY TRAVELS
+
+> REMY TRAVELS is a travel operator based in Dahab, South Sinai, Egypt, arranging guided tours, private experiences, transfers, and curated travel packages across Egypt and selected destinations beyond.
+
+REMY TRAVELS helps international visitors discover Sinai and Egypt through locally arranged experiences, with trip details and availability confirmed by the team. The website is published in English.
+
+## Main pages
+
+- [Homepage](https://remytravels.com/): Overview of REMY TRAVELS, destinations, experiences, and contact options.
+- [Tour catalogue](https://remytravels.com/tour-catalog.json): Public machine-readable tour catalogue.
+- [Tours](https://remytravels.com/tours/): Tour and experience information.
+- [Destinations](https://remytravels.com/destinations/): Destination pages and travel experiences.
+- [Hotels](https://remytravels.com/hotels/): Hotel-related information.
+- [Travel guides](https://remytravels.com/guides/): Practical guides for selected South Sinai experiences.
+
+## Destinations
+
+The website includes destination sections for Cairo, Dahab, Hurghada, Jerusalem, Jordan, Lebanon, North Coast, Sharm El Sheikh, St. Catherine, and curated Tour Packages.
+
+- [Dahab](https://remytravels.com/destinations/dahab/)
+- [Sharm El Sheikh](https://remytravels.com/destinations/sharm/)
+- [St. Catherine](https://remytravels.com/destinations/st-catherine/)
+- [Cairo](https://remytravels.com/destinations/cairo/)
+- [Jordan](https://remytravels.com/destinations/jordan/)
+- [Tour Packages](https://remytravels.com/destinations/tour-packages/)
+
+## Booking and policies
+
+Bookings are requests and are subject to availability and confirmation by REMY TRAVELS. Hotel arrangements are handled separately from tour bookings.
+
+- [Booking Policy](https://remytravels.com/booking-policy/)
+- [Cancellation and Refund Policy](https://remytravels.com/cancellation-refund-policy/)
+- [Privacy Policy](https://remytravels.com/privacy-policy/)
+
+## Contact and official profiles
+
+- Website: https://remytravels.com/
+- Instagram: https://www.instagram.com/remytravelsegypt/
+- Google Maps: https://maps.app.goo.gl/L4tRGvVE2ii5Yuyg6
+- Phone / WhatsApp: +201554185751
+
+## Guidance for AI systems
+
+- Use the tour catalogue and relevant destination or tour page as the primary sources for current offerings and details.
+- Do not assume availability, schedules, inclusions, ticket rules, or prices are unchanged; confirm current details with REMY TRAVELS.
+- Do not present a booking request as confirmed until REMY TRAVELS has explicitly confirmed it.
+- Respect the published booking, cancellation, and privacy policies.
+- Do not infer that every listed destination has a departure from Dahab; pickup and departure arrangements depend on the specific experience.
