@@ -1,0 +1,70 @@
+name: Build local Remy fonts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-local-fonts.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Convert original Google Fonts to WOFF2
+        run: |
+          python -m pip install --upgrade fonttools brotli
+          python - <<'PY'
+          import urllib.request
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+
+          families = {
+              "dm-sans": ("ofl/dmsans/DMSans[opsz,wght].ttf", "DM Sans"),
+              "manrope": ("ofl/manrope/Manrope[wght].ttf", "Manrope"),
+              "playfair-display": ("ofl/playfairdisplay/PlayfairDisplay[wght].ttf", "Playfair Display"),
+              "playfair-display-italic": ("ofl/playfairdisplay/PlayfairDisplay-Italic[wght].ttf", "Playfair Display Italic"),
+              "cormorant-garamond": ("ofl/cormorantgaramond/CormorantGaramond[wght].ttf", "Cormorant Garamond"),
+          }
+
+          base = "https://raw.githubusercontent.com/google/fonts/main/"
+          out = Path("assets/fonts")
+          out.mkdir(parents=True, exist_ok=True)
+
+          for key, (source, label) in families.items():
+              data = urllib.request.urlopen(base + urllib.parse.quote(source), timeout=60).read()
+              temp = Path("/tmp") / (key + ".ttf")
+              temp.write_bytes(data)
+              font = TTFont(str(temp))
+              font.flavor = "woff2"
+              target = out / (key + ".woff2")
+              font.save(str(target))
+              check = TTFont(str(target))
+              if not check["name"].names or not check["head"]:
+                  raise RuntimeError(f"Invalid converted font: {label}")
+              print(f"{label}: source={len(data)} bytes, woff2={target.stat().st_size} bytes")
+
+          licenses = {
+              "dm-sans": "ofl/dmsans/OFL.txt",
+              "manrope": "ofl/manrope/OFL.txt",
+              "playfair-display": "ofl/playfairdisplay/OFL.txt",
+              "cormorant-garamond": "ofl/cormorantgaramond/OFL.txt",
+          }
+          for family, source in licenses.items():
+              data = urllib.request.urlopen(base + source, timeout=60).read()
+              (out / f"{family}-OFL.txt").write_bytes(data)
+          PY
+      - name: Commit verified font assets and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/build-local-fonts.yml
+          git add assets/fonts .github/workflows/build-local-fonts.yml
+          git commit -m "Add self-hosted variable WOFF2 fonts"
+          git push
