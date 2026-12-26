@@ -4,3 +4,5 @@ Disallow: /admin.html
 Disallow: /api/
 
 Sitemap: https://remytravels.com/sitemap.xml
+
+Agentmap: https://remytravels.com/.well-known/ard.json
