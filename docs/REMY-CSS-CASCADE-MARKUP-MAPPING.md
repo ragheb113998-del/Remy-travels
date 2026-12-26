@@ -132,3 +132,16 @@ The current PR head is `d6731ce1a071df3190bc2b651da76cb4bfbefb31`. For this head
 ### Safe next implementation step
 
 Before further palette consolidation, inventory the three inline theme blocks and the runtime theme-switch/persistence code, then test whether the dark Studio tokens or the earlier light tokens are the intended default. Only then remove one conflicting declaration at a time and run the full Admin interaction suite.
+
+
+## Admin theme runtime inspection — 2026-12-27
+
+Inspection of the actual `admin.html` theme code clarifies the intended behavior:
+
+- The dashboard is explicitly styled as a dark workspace by the final `remy-admin-midnight-surfaces` inline style block; the current intended default is dark, not light.
+- The theme picker offers Lagoon, Desert and Midnight presets. The picker and custom color controls update only `--green`, `--gold`, `--studio-primary` and `--studio-accent`.
+- Theme preferences are stored in browser-local `localStorage` under `remy-studio-colors`; they are not account-wide settings and do not sync between browsers/devices.
+- The dark surface treatment is implemented in a late inline style block with many `!important` rules. Removing the earlier light root blocks alone would not consolidate the cascade, and changing the final block could regress many dashboard modules.
+- Safe consolidation therefore requires a deliberate theme contract: decide which surfaces are preset-controlled versus fixed dark surfaces, map all affected components, and verify login, dashboard, tables, forms, media library, content editors, and responsive navigation before deleting any legacy rule.
+
+No further Admin CSS or runtime theme behavior was changed in this verification pass. The current PR head's new documentation commit did not have an associated Actions run returned by the workflow query; earlier workflow status must not be assumed to validate this latest commit.
