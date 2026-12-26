@@ -17,6 +17,8 @@ test('mobile destination cards keep every label visible above the image overlay'
   assert.match(html, /Hotel &amp; accommodation booking/);
   assert.match(html, /Intercity transfer \/ limousine/);
   assert.match(html, /Airport transfer/);
+  assert.match(fs.readFileSync('admin.html', 'utf8'), /destinations\.filter\(d=>d\.kind!==\'service\'\)/);
+  assert.match(fs.readFileSync('admin.html', 'utf8'), /Manage up to 13 cards/);
   assert.match(html, /For accommodation requests, please enter a WhatsApp number in international format/);
   assert.match(html, /flight number, arrival \/ departure time and destination/);
 });
