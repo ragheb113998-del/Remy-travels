@@ -138,6 +138,20 @@ for (const width of viewports) {
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
         const sections = await page.locator('.destination-grid .destination-card').count();
+        // Capture the actual destination tiles in the viewport so CI artifacts support visual review,
+        // rather than only showing the top-of-homepage hero.
+        if ([320, 360, 390, 414, 768].includes(width)) {
+          const destinationGrid = page.locator('.category-hub .destination-grid');
+          if (await destinationGrid.count()) {
+            await destinationGrid.scrollIntoViewIfNeeded();
+            await page.waitForTimeout(120);
+            await page.screenshot({
+              path:join(root,'artifacts','responsive',`home-destinations-${browserName}-${width}.png`),
+              fullPage:false,
+              animations:'disabled'
+            });
+          }
+        }
         const sharedCatalogue = await page.locator('#cards').count() === 1;
         const duplicatePrivateCatalogue = await page.locator('#privateCards, #private-tours').count() > 0;
         const bookingMode = page.locator('#bookingModeChoice');
