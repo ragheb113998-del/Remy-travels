@@ -272,6 +272,8 @@ footer{background:#101914}
 .category-grid .destination-desc{max-width:420px}
 .category-grid .destination-cta{transition:letter-spacing .25s}
 .category-grid .destination-card:hover .destination-cta{letter-spacing:.18em}
+/* The legacy editorial card minimum-height must not exceed the bento grid tracks. */
+.category-grid.destination-grid>.destination-card{min-height:0!important;height:100%!important;box-sizing:border-box}
 @media(max-width:700px){
  .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:190px;gap:10px}
  .category-grid .destination-card:first-child{grid-row:span 1;grid-column:span 2}
