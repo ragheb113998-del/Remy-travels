@@ -1,3 +1,5 @@
+@font-face{font-family:'DM Sans';src:url('/assets/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('/assets/fonts/cormorant-garamond.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
 /* REMY Studio — matching the new brand system */
 :root{--bg:#eef0e9;--paper:#fbfaf6;--ink:#172c2d;--muted:#687878;--line:#d9ded6;--green:#173c3d;--gold:#c17d55;--shadow:0 18px 50px rgba(16,43,45,.08)}
 body{background:var(--bg)!important;color:var(--ink)!important;font-family:'DM Sans',system-ui,sans-serif!important}
