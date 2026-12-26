@@ -112,3 +112,23 @@ This is a source-level cascade correction. It has not yet been visually verified
 ## Verification boundary
 
 This mapping is based on source inspection and selector inventory. It does not claim that the live site was opened in a browser, that computed styles were inspected, or that visual tests were run. No HTML, CSS, API, database, booking, or deployment behavior was changed by this audit.
+
+
+## Verification update — 2026-12-27
+
+A fresh read of the current branch confirms that the Admin cascade is **not yet unified** and must not be treated as visually validated:
+
+- Admin stylesheet load order is `remy-identity.css`, `remy-admin-studio.css`, `remy-admin-rebrand.css`, `remy-admin-editorial.css`, then `remy-guest-gallery.css`.
+- `admin.html` still contains three inline `:root` declarations. They define light palettes first and a dark palette later in the document; their exact placement relative to runtime theme initialization must be preserved and tested.
+- `remy-admin-studio.css` contains a dark `:root` token set (one root block, 11 `!important` declarations, 16 media queries).
+- `remy-admin-rebrand.css` contains 76 `!important` declarations; `remy-admin-editorial.css` contains 249. Both remain later in the cascade than the Studio stylesheet and still contain substantial hard-coded visual overrides.
+- The current markup links all five stylesheets in the order above. Do not remove or reorder them until selector coverage, inline theme behavior, and screenshots across login/dashboard/editor states are verified.
+- The public page still loads 15 stylesheets. The mobile card-visibility fix remains last in the cascade and includes high-specificity mobile rules; retain it until destination/tour cards are checked at narrow and tablet widths.
+
+### Verification status
+
+The current PR head is `d6731ce1a071df3190bc2b651da76cb4bfbefb31`. For this head, the production runtime smoke workflow completed successfully; the website quality and live EUR-to-EGP browser workflows were still in progress at the time of inspection. These workflow results do not constitute visual browser QA of the Admin palette or mobile cards.
+
+### Safe next implementation step
+
+Before further palette consolidation, inventory the three inline theme blocks and the runtime theme-switch/persistence code, then test whether the dark Studio tokens or the earlier light tokens are the intended default. Only then remove one conflicting declaration at a time and run the full Admin interaction suite.
