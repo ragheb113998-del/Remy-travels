@@ -151,6 +151,16 @@ jobs:
             }
             console.log("Production safari category Horse Riding link and 11-item structured data: verified.");
             const homeHtml = await homeResponse.text();
+            // Assert the actual production HTML source order, independently of
+            // text-extraction order or CSS presentation. Find Us (Maps + Instagram)
+            // must precede the Google guest reviews section.
+            const findUsPosition = homeHtml.indexOf('<section class="section remy-find-us"');
+            const guestProofPosition = homeHtml.indexOf('<section class="section guest-proof"');
+            if (findUsPosition < 0 || guestProofPosition < 0 || findUsPosition >= guestProofPosition) {
+              throw new Error("Production homepage section order is incorrect: " +
+                JSON.stringify({ findUsPosition, guestProofPosition }));
+            }
+            console.log("Production homepage section order: Find Us (Google Maps + Instagram) precedes Guest Reviews.");
             if (!homeHtml.includes("/assets/remy-currency.js")) throw new Error("Production homepage is missing the EUR/EGP display script.");
             if (!homeHtml.includes("https://www.instagram.com/remytravelsegypt/")) {
               throw new Error("Production homepage does not expose the current REMY TRAVELS Instagram URL.");
