@@ -64,7 +64,7 @@ for (const width of viewports) {
       // External stylesheets can finish loading after DOMContentLoaded on slower CI workers.
       // Wait for the REMY identity stylesheet before evaluating responsive layout.
       await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')]
-        .some(link => link.href.includes('remy-identity.css') && Boolean(link.sheet)), null, { timeout: 5000 }).catch(() => {});
+        .some(link => (link.href.includes('remy-home-identity.css') || link.href.includes('remy-identity.css')) && Boolean(link.sheet)), null, { timeout: 5000 }).catch(() => {});
       if (!response || response.status() >= 400) failures.push({ width, page: path, issue: 'http', detail: response?.status() ?? 'no response' });
       const state = await page.evaluate(() => {
         const visible = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 && r.width > 0 && r.height > 0; };
@@ -113,7 +113,7 @@ for (const width of viewports) {
         }
         return { title:document.title.trim(), h1:[...document.querySelectorAll('h1')].some(visible), width:innerWidth,
           scrollWidth:document.documentElement.scrollWidth, bodyWidth:document.body.scrollWidth,
-          identity:[...document.styleSheets].some(s=>(s.href||'').includes('remy-identity.css')),
+          identity:[...document.styleSheets].some(s=>{const href=s.href||'';return href.includes('remy-home-identity.css')||href.includes('remy-identity.css')}),
           controls, clippedControls, clippedHeadings, navItems, navOverlaps, cardCount:cards.length, cardOverlaps,
           destinationCardCount:destinationCards.length, destinationCardOverlaps, hiddenDestinationTitles,
           groupCards:document.querySelectorAll('#cards .card[data-tour-slug]').length,
