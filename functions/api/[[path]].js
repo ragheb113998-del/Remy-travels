@@ -423,6 +423,48 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  // Handle the authenticated R2 inventory endpoint before the generic media
+  // file handler so "inventory" can never be interpreted as an object key.
+  if (path === "media/inventory" && method === "GET") {
+    if (!mediaBucket || typeof mediaBucket.list !== "function") {
+      return json({ error: "Cloudflare R2 inventory is unavailable for this storage binding." }, 503, { "Cache-Control": "no-store" });
+    }
+    const url = new URL(request.url);
+    const rawLimit = Number(url.searchParams.get("limit") || 500);
+    const limit = Number.isInteger(rawLimit) ? Math.max(1, Math.min(rawLimit, 1000)) : 500;
+    const cursor = url.searchParams.get("cursor") || undefined;
+    const prefix = "remy-travels/";
+    try {
+      const page = await mediaBucket.list({
+        prefix,
+        limit,
+        ...(cursor ? { cursor } : {}),
+        include: ["httpMetadata", "customMetadata"]
+      });
+      const objects = (page.objects || []).map(object => ({
+        key: object.key,
+        size: Number(object.size || 0),
+        uploaded: object.uploaded ? new Date(object.uploaded).toISOString() : null,
+        etag: object.etag || null,
+        httpMetadata: {
+          contentType: object.httpMetadata?.contentType || null,
+          cacheControl: object.httpMetadata?.cacheControl || null
+        }
+      }));
+      return json({
+        objects,
+        count: objects.length,
+        truncated: Boolean(page.truncated),
+        cursor: page.truncated ? (page.cursor || null) : null,
+        prefix,
+        readOnly: true
+      }, 200, { "Cache-Control": "no-store" });
+    } catch (error) {
+      console.error("REMY R2 inventory listing failed:", error?.name || "Error");
+      return json({ error: "R2 inventory could not be listed. Check the media bucket binding and permissions." }, 502, { "Cache-Control": "no-store" });
+    }
+  }
+
   // Stream homepage and tour media directly from the configured R2 bucket.
   // This route intentionally runs before the D1 guard: media delivery must not
   // depend on database availability.
@@ -769,45 +811,7 @@ export async function onRequest({ request, env }) {
     return json({ error: "Authentication required." }, 401);
   }
 
-  if (path === "media/inventory" && method === "GET") {
-    if (!mediaBucket || typeof mediaBucket.list !== "function") {
-      return json({ error: "Cloudflare R2 inventory is unavailable for this storage binding." }, 503, { "Cache-Control": "no-store" });
-    }
-    const url = new URL(request.url);
-    const rawLimit = Number(url.searchParams.get("limit") || 500);
-    const limit = Number.isInteger(rawLimit) ? Math.max(1, Math.min(rawLimit, 1000)) : 500;
-    const cursor = url.searchParams.get("cursor") || undefined;
-    const prefix = "remy-travels/";
-    try {
-      const page = await mediaBucket.list({
-        prefix,
-        limit,
-        ...(cursor ? { cursor } : {}),
-        include: ["httpMetadata", "customMetadata"]
-      });
-      const objects = (page.objects || []).map(object => ({
-        key: object.key,
-        size: Number(object.size || 0),
-        uploaded: object.uploaded ? new Date(object.uploaded).toISOString() : null,
-        etag: object.etag || null,
-        httpMetadata: {
-          contentType: object.httpMetadata?.contentType || null,
-          cacheControl: object.httpMetadata?.cacheControl || null
-        }
-      }));
-      return json({
-        objects,
-        count: objects.length,
-        truncated: Boolean(page.truncated),
-        cursor: page.truncated ? (page.cursor || null) : null,
-        prefix,
-        readOnly: true
-      }, 200, { "Cache-Control": "no-store" });
-    } catch (error) {
-      console.error("REMY R2 inventory listing failed:", error?.name || "Error");
-      return json({ error: "R2 inventory could not be listed. Check the media bucket binding and permissions." }, 502, { "Cache-Control": "no-store" });
-    }
-  }
+
 
   if (path === "gallery/manage" && method === "GET") {
     await ensureHomeGallery(env.DB);
