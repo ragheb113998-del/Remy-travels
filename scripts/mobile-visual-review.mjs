@@ -50,7 +50,7 @@ for(const width of [390,768,1440]){
       if(data.left < -1 || data.right > width+1) failures.push(`${width}px destination card outside viewport: ${JSON.stringify(data)}`);
       for(const previous of boxes.slice(0,-1)){const overlapsHorizontally=data.left<previous.right-2&&data.right>previous.left+2;const overlapsVertically=data.top<previous.bottom-2&&data.bottom>previous.top+2;if(overlapsHorizontally&&overlapsVertically)failures.push(`${width}px destination cards overlap: ${JSON.stringify([previous,data])}`);}
     }
-    if(count!==10) failures.push(`${width}px expected 10 destination tiles, found ${count}`);
+    if(count!==13) failures.push(`${width}px expected 13 destination and booking service tiles, found ${count}`);
     await page.screenshot({path:join(out,`home-destinations-chromium-${width}.png`),animations:'disabled'});
     results.push({width,page:'home destinations',cards:count,names:boxes.map(x=>x.name)});
   } else failures.push(`${width}px destination grid not found`);

@@ -118,6 +118,27 @@ test("admin settings save rejects invalid video flags and unsafe media URLs", as
   assert.equal(DB.calls.length, 0);
 });
 
+test("admin settings save accepts 13 destination and booking service cards and preserves service kind", async () => {
+  const DB = mockDb();
+  const cards = Array.from({length:10},(_,i)=>({slug:"destination-"+i,name:"Destination "+i,sortOrder:i+1}));
+  cards.push({slug:"hotel-booking",name:"Hotel & Accommodation Booking",kind:"service",sortOrder:11});
+  cards.push({slug:"intercity-transfers",name:"Intercity Transfers & Limousine",kind:"service",sortOrder:12});
+  cards.push({slug:"airport-transfers",name:"Airport Transfers",kind:"service",sortOrder:13});
+  const result = await saveManagedSiteSettings({request:{payload:{settings:{destinations:cards}}},env:{DB},json,body:async request=>request.payload,prepareCmsStorage:async()=>null});
+  assert.equal(result.data.ok,true);
+  const saved=JSON.parse(DB.calls[0].values[1]);
+  assert.equal(saved.length,13);
+  assert.deepEqual(saved.slice(-3).map(item=>item.kind),["service","service","service"]);
+});
+
+test("admin settings save rejects more than 13 destination and service cards", async () => {
+  const DB = mockDb();
+  const cards = Array.from({length:14},(_,i)=>({slug:"destination-"+i,name:"Destination "+i}));
+  const result = await saveManagedSiteSettings({request:{payload:{settings:{destinations:cards}}},env:{DB},json,body:async request=>request.payload,prepareCmsStorage:async()=>null});
+  assert.equal(result.status,400);
+  assert.equal(DB.calls.length,0);
+});
+
 test("admin settings save accepts first-party media paths and stores normalized JSON", async () => {
   const DB = mockDb();
   const result = await saveManagedSiteSettings({
