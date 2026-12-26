@@ -1131,6 +1131,9 @@ if(passportInput){
  document.getElementById('bookingPassportRemove').addEventListener('click',()=>{
   passportInput.value='';document.getElementById('bookingPassportPreview').hidden=true;document.getElementById('bookingPassportPreviewImage').removeAttribute('src');
  });
+ document.getElementById('bookingForm').addEventListener('reset',()=>{
+  document.getElementById('bookingPassportPreview').hidden=true;document.getElementById('bookingPassportPreviewImage').removeAttribute('src');
+ });
 }
 async function saveEnquiry(form,type){
   // Booking is completed on this website. WhatsApp remains an optional follow-up.
