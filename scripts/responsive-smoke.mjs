@@ -9,7 +9,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
  let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px PAGEERROR '+page.url()+': '+e.name+': '+e.message+' | '+String(e.stack||'')));
- page.on('request',r=>{if(/fonts\\.(googleapis|gstatic)\\.com/i.test(r.url()))googleFontRequests.push({width,url:r.url()})});
+ page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')||r.url().includes('fonts.gstatic.com'))googleFontRequests.push({width,url:r.url()})});
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)')&&!m.text().includes('503 (Service Unavailable)')){const loc=m.location();errors.push(width+'px CONSOLE '+page.url()+': '+m.text()+' @ '+(loc.url||'')+':'+(loc.lineNumber||0)+':'+(loc.columnNumber||0))}});
  await page.route('**/*',async route=>{
@@ -19,7 +19,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(url.pathname==='/api/me'){status=401;data={error:'Authentication required'}}
    else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en',homeVideoUrl:'/api/media/ci-featured-video.mp4',homeVideoEnabled:true,homeVideoTitle:'Explore Sinai with REMY'}};
-   else if(url.pathname.startsWith('/api/media/')){if(/\\.(mp4|mov|webm)$/i.test(url.pathname)){await route.fulfill({status:206,headers:{'Content-Type':'video/mp4','Content-Range':'bytes 0-0/1','Accept-Ranges':'bytes'},body:'x'});}else{const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="864"><rect width="1536" height="864" fill="#123b3b"/></svg>';await route.fulfill({status:200,contentType:'image/svg+xml',body:svg});}return;}
+   else if(url.pathname.startsWith('/api/media/')){if(/\.(mp4|mov|webm)$/i.test(url.pathname)){await route.fulfill({status:206,headers:{'Content-Type':'video/mp4','Content-Range':'bytes 0-0/1','Accept-Ranges':'bytes'},body:'x'});}else{const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="864"><rect width="1536" height="864" fill="#123b3b"/></svg>';await route.fulfill({status:200,contentType:'image/svg+xml',body:svg});}return;}
    else if(url.pathname==='/api/exchange-rate'){
     exchangeRateAttempts++;
     if(width===390&&exchangeRateAttempts===1){status=503;data={error:'Temporary test outage'};}
