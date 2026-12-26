@@ -651,6 +651,20 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
 }
 </style>
 <link rel="stylesheet" href="/assets/remy-mobile-card-visibility-fix.css?v=20261226-1">
+<style id="remy-policy-consent-layout-fix">
+/* Keep the booking-policy consent row inside the booking form on every screen. */
+#bookingForm .policy-consent{min-width:0;width:100%;max-width:100%;overflow-wrap:anywhere}
+#bookingForm .policy-consent label{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;gap:10px!important;width:100%;min-width:0;max-width:100%;white-space:normal!important;box-sizing:border-box}
+#bookingForm .policy-consent input[type="checkbox"]{display:block!important;flex:0 0 18px!important;width:18px!important;min-width:18px!important;max-width:18px!important;height:18px!important;min-height:18px!important;margin:3px 0 0!important;padding:0!important;box-sizing:border-box}
+#bookingForm .policy-consent label span{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;line-height:1.65}
+#bookingForm .policy-consent a{display:inline;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #modal{padding:10px!important;align-items:center!important}
+ #modal .modalbox{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 20px)!important;overflow-x:hidden!important;padding:24px 14px!important;box-sizing:border-box}
+ #bookingForm{width:100%;min-width:0;box-sizing:border-box}
+ #bookingForm .policy-consent{grid-column:1/-1!important}
+}
+</style>
 </head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
