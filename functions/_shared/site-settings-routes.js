@@ -11,6 +11,18 @@ export async function getPublicSiteSettings({ env, json, prepareCmsStorage }) {
     try { settings[row.setting_key] = JSON.parse(row.setting_value); }
     catch { settings[row.setting_key] = row.setting_value; }
   }
+  if (Array.isArray(settings.destinations)) {
+    const requiredServices = [
+      { slug: "hotel-booking", name: "Hotel & Accommodation Booking", description: "Find the right hotel, apartment or beach stay. Share your dates, guests and preferred location for a tailored accommodation request.", imageUrl: "", active: true, sortOrder: 11, kind: "service" },
+      { slug: "intercity-transfers", name: "Intercity Transfers & Limousine", description: "Arrange comfortable private travel between cities with a vehicle suited to your route, group size and luggage.", imageUrl: "", active: true, sortOrder: 12, kind: "service" },
+      { slug: "airport-transfers", name: "Airport Transfers", description: "Request a private airport pickup or drop-off with your flight details, destination and passenger count.", imageUrl: "", active: true, sortOrder: 13, kind: "service" }
+    ];
+    const existingSlugs = new Set(settings.destinations.map(item => item && String(item.slug || "").toLowerCase()));
+    settings.destinations = [
+      ...settings.destinations,
+      ...requiredServices.filter(item => !existingSlugs.has(item.slug))
+    ];
+  }
   settings.defaultLanguage = "en";
   return json({ settings }, 200, { "Cache-Control": "no-store" });
 }

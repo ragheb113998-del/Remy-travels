@@ -50,6 +50,26 @@ test("public settings expose only the allowlisted keys and force English", async
   assert.equal(result.headers["Cache-Control"], "no-store");
 });
 
+test("public settings append missing booking service cards without overwriting saved destinations", async () => {
+  const saved = [
+    { slug: "cairo", name: "My Cairo title", imageUrl: "/api/media/cairo.webp", active: false, sortOrder: 4 },
+    { slug: "dahab", name: "Dahab", imageUrl: "/api/media/dahab.webp", active: true, sortOrder: 2 },
+    { slug: "hotel-booking", name: "Custom hotel title", imageUrl: "/api/media/hotel.webp", active: false, sortOrder: 20 }
+  ];
+  const DB = mockDb({ rows: [
+    { setting_key: "destinations", setting_value: JSON.stringify(saved) }
+  ] });
+  const result = await getPublicSiteSettings({ env: { DB }, json, prepareCmsStorage: async () => null });
+  const cards = result.data.settings.destinations;
+  assert.equal(cards.length, 5);
+  assert.deepEqual(cards[0], saved[0]);
+  assert.deepEqual(cards[1], saved[1]);
+  assert.deepEqual(cards[2], saved[2]);
+  assert.deepEqual(cards.slice(3).map(item => item.slug), ["intercity-transfers", "airport-transfers"]);
+  assert.deepEqual(cards.slice(3).map(item => item.kind), ["service", "service"]);
+  assert.equal(cards.some(item => item.slug === "hotel-booking" && item.name === "Hotel & Accommodation Booking"), false);
+});
+
 test("public settings return CMS initialization errors without querying settings", async () => {
   const DB = mockDb();
   const error = { status: 503, data: { error: "CMS unavailable" } };
