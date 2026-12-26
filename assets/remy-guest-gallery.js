@@ -26,7 +26,17 @@ document.querySelectorAll('[data-remy-gallery]').forEach(root=>{
  function open(i,trigger){current=i;lastTrigger=trigger;previousBodyOverflow=document.body.style.overflow;updateLightbox();box.hidden=false;document.body.style.overflow='hidden';closeButton.focus()}
  large.addEventListener('error',()=>box.classList.add('has-image-error'));
  function updateLightbox(){const item=items[current];if(!item)return;box.classList.remove('has-image-error');large.removeAttribute('src');large.alt=label+' photo '+(current+1)+' of '+items.length+' shared with REMY TRAVELS';caption.textContent=label+' · '+(current+1)+' / '+items.length;large.src=item.url}
- function close(){box.hidden=true;document.body.style.overflow=previousBodyOverflow;const trigger=lastTrigger;lastTrigger=null;if(trigger?.isConnected)window.setTimeout(()=>{if(trigger.isConnected){trigger.focus({preventScroll:true});if(document.activeElement!==trigger)trigger.focus()}},0)}
+ function restoreFocus(trigger){
+  if(!trigger?.isConnected)return;
+  let attempts=0;
+  const focusTrigger=()=>{
+   if(!trigger.isConnected)return;
+   trigger.focus({preventScroll:true});
+   if(document.activeElement!==trigger&&attempts++<8)window.requestAnimationFrame(focusTrigger);
+  };
+  window.requestAnimationFrame(focusTrigger);
+ }
+ function close(){const trigger=lastTrigger;lastTrigger=null;box.hidden=true;document.body.style.overflow=previousBodyOverflow;restoreFocus(trigger)}
  function move(step){if(!items.length)return;current=(current+step+items.length)%items.length;updateLightbox()}
  closeButton.addEventListener('click',close);previousButton.addEventListener('click',()=>move(-1));nextButton.addEventListener('click',()=>move(1));
  box.addEventListener('click',e=>{if(e.target===box)close()});
