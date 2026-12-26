@@ -1,13 +1,6 @@
 /* REMY TRAVELS — editorial administration system
    Aligns the control room with the public site's limestone, deep-teal and antique-gold identity.
    Presentation-only: all dashboard markup, API calls, permissions and data flows remain unchanged. */
-:root{
- --bg:#eee9de!important;--paper:#faf7f0!important;--ink:#1b3434!important;
- --muted:#687875!important;--line:#d9d0c0!important;
- --green:#244d4a!important;--gold:#bd9860!important;--red:#9b5d50!important;
- --shadow:0 12px 34px rgba(25,48,45,.075)!important;
- color-scheme:light;
-}
 html,body{background:#eee9de!important;color:#1b3434!important}
 body{font-family:"DM Sans",Inter,system-ui,sans-serif!important}
 .sidebar,.loginwrap{background:#172f31!important;color:#f4eee2!important}
