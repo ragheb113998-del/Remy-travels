@@ -88,7 +88,7 @@ footer{background:var(--deep);color:#d1d8d1;padding:34px 0 28px}.footer-top{disp
 
 </div></section>
 
-<section class="related-tours" aria-labelledby="relatedToursTitle"><div class="wrap related-tours-inner"><div class="section-kicker">Continue exploring</div><h2 id="relatedToursTitle">Explore popular tours</h2><p class="related-tours-intro">Go beyond the destination overview. Discover selected experiences and tour pages from the REMY TRAVELS collection.</p><nav class="related-tour-grid" aria-label="Popular tour pages"><a class="related-tour-link" href="/tours/blue/"><strong>Blue Hole, Abu Galum &amp; Blue Lagoon</strong><span>Dahab · Sea and desert experience ↗</span></a><a class="related-tour-link" href="/tours/bluecanyon/"><strong>Blue Desert &amp; Wadi Ghazala</strong><span>South Sinai · Desert adventure ↗</span></a><a class="related-tour-link" href="/tours/cairotrip/"><strong>Cairo Pyramids &amp; GEM</strong><span>Cairo · Ancient landmarks ↗</span></a><a class="related-tour-link" href="/tours/mountcatherine/"><strong>Mount Catherine Mountain Trek</strong><span>St. Catherine · Mountain journey ↗</span></a><a class="related-tour-link" href="/tours/petra/"><strong>Petra, Jordan</strong><span>Jordan · Heritage journey ↗</span></a><a class="related-tour-link" href="/tours/private/"><strong>Private Egypt Tours</strong><span>Egypt · Tailor-made itineraries ↗</span></a><a class="related-tour-link" href="/tours/combo/"><strong>Canyon &amp; Blue Sea Combo</strong><span>Dahab · Combined experience ↗</span></a></nav></div></section>
+<section class="related-tours" aria-labelledby="relatedToursTitle"><div class="wrap related-tours-inner"><div class="section-kicker">Continue exploring</div><h2 id="relatedToursTitle">Explore popular tours</h2><p class="related-tours-intro">Go beyond the destination overview. Discover selected experiences and tour pages from the REMY TRAVELS collection.</p><nav class="related-tour-grid" id="relatedTourGrid" aria-label="Available popular tour pages"></nav></div></section>
 </main>
 <footer><div class="wrap"><div class="footer-top"><div class="footer-brand">REMY <span>TRAVELS</span></div><div class="footer-tag">Dahab, South Sinai, Egypt · Travel beyond the ordinary</div></div><div class="footer-bottom"><span>© <span id="year">2026</span> REMY TRAVELS</span><nav class="footerlinks" aria-label="Legal links"><a href="/booking-policy/">Booking Policy</a><a href="/cancellation-refund-policy/">Cancellation &amp; Refund Policy</a><a href="/privacy-policy/">Privacy Policy</a></nav></div></div></footer>
 <script>
@@ -132,6 +132,27 @@ fetch('/api/site-settings/public',{cache:'no-store'}).then(r=>r.ok?r.json():null
 </script>
 <script>
 (()=>{const grid=document.getElementById("destinationCards");if(!grid)return;grid.addEventListener("error",event=>{const image=event.target;if(!(image instanceof HTMLImageElement)||!image.closest(".destination-card .photo"))return;const fallback=image.dataset.fallbackSrc;if(fallback){image.alt=image.dataset.fallbackAlt||image.alt;delete image.dataset.fallbackSrc;delete image.dataset.fallbackAlt;image.src=fallback;return}const photo=image.closest(".photo");image.hidden=true;photo.classList.add("image-unavailable");photo.setAttribute("role","img");photo.setAttribute("aria-label",(image.alt||"Destination")+" photo unavailable");},{capture:true});grid.addEventListener("load",event=>{const image=event.target;if(image instanceof HTMLImageElement&&image.closest(".destination-card .photo")){image.closest(".photo").classList.remove("image-unavailable");image.closest(".photo").removeAttribute("role");image.closest(".photo").removeAttribute("aria-label")}},{capture:true});})();
+</script>
+<script>
+(function(){
+const section=document.querySelector('.related-tours'),grid=document.getElementById('relatedTourGrid');if(!section||!grid)return;
+const featured=[
+{slug:'blue',title:'Blue Hole, Abu Galum & Blue Lagoon',meta:'Dahab · Sea and desert experience'},
+{slug:'bluecanyon',title:'Blue Desert & Wadi Ghazala',meta:'South Sinai · Desert adventure'},
+{slug:'cairotrip',title:'Cairo Pyramids & GEM',meta:'Cairo · Ancient landmarks'},
+{slug:'mountcatherine',title:'Mount Catherine Mountain Trek',meta:'St. Catherine · Mountain journey'},
+{slug:'petra',title:'Petra, Jordan',meta:'Jordan · Heritage journey'},
+{slug:'private',title:'Private Egypt Tours',meta:'Egypt · Tailor-made itineraries'},
+{slug:'combo',title:'Canyon & Blue Sea Combo',meta:'Dahab · Combined experience'}
+];
+fetch('/api/tours',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('Tour catalogue unavailable');return response.json()}).then(data=>{
+const active=new Set((Array.isArray(data.tours)?data.tours:[]).filter(t=>t&&t.slug).map(t=>String(t.slug).toLowerCase()));
+const available=featured.filter(t=>active.has(t.slug));
+if(!available.length){section.hidden=true;return}
+grid.innerHTML=available.map(t=>'<a class="related-tour-link" href="/tours/'+t.slug+'/"><strong>'+t.title+'</strong><span>'+t.meta+' ↗</span></a>').join('');
+section.hidden=false;
+}).catch(()=>{section.hidden=true});
+})();
 </script>
 <script src="/assets/remy-immersive.js?v=4" defer></script><script src="/assets/remy-cinematic-motion.js?v=2" defer></script></body>
 </html>
