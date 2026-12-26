@@ -677,7 +677,7 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
 <main id="home" tabindex="-1">
 <section class="hero hero-reimagined hero-banner" aria-label="REMY TRAVELS — Discover more, travel different"><div class="hero-visual"><img src="/assets/remy-sinai-hero.webp" alt="REMY TRAVELS founder and signature Sinai travel experiences across the desert and Red Sea" fetchpriority="high" decoding="async" width="1536" height="864"></div><h1 class="hero-banner-title" data-t="heroTitle">Discover Sinai. <em>Travel differently.</em></h1><div class="hero-banner-actions"><p class="hero-overline" data-t="heroEyebrow">Your local travel partner · Dahab, Egypt</p><div class="actions"><a class="btn hero-primary" href="#featured-experiences" data-t="heroBtn1">Explore our journeys ↗</a><a class="btn ghost hero-secondary" href="#custom" data-t="heroBtn2">Build your own trip</a></div></div></section>
 
-<section id="remy-home-video" class="remy-home-video" aria-label="REMY TRAVELS featured video" hidden>
+<section id="remy-home-video" class="remy-home-video" aria-label="REMY TRAVELS featured video" aria-busy="true" style="visibility:hidden">
  <div class="wrap">
   <div class="remy-home-video-heading"><span class="kicker">WATCH THE EXPERIENCE</span><h2 id="remy-home-video-title">Explore Sinai with REMY</h2></div>
   <div id="remy-home-video-player" class="remy-home-video-player"></div>
@@ -1384,6 +1384,8 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
           videoPlayer.classList.remove('is-instagram');videoPlayer.replaceChildren(video);
           if(videoTitle&&typeof s.homeVideoTitle==='string'&&s.homeVideoTitle.trim())videoTitle.textContent=s.homeVideoTitle.trim();
           videoSection.hidden=false;
+          videoSection.style.visibility="visible";
+          videoSection.setAttribute("aria-busy","false");
           // Defer the media request until the featured video is close to the viewport.
           // This avoids downloading a large video for visitors who never reach this section.
           const loadFeaturedVideo=()=>{
@@ -1425,9 +1427,9 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
               resumeAttempt.catch(()=>{video.dataset.autoplayBlocked='true';});
             }
           });
-        }
-      }catch(e){}
-    }
+        }else{videoSection.hidden=true;}
+      }catch(e){videoSection.hidden=true;}
+    }else if(videoSection){videoSection.hidden=true;}
     if(s.whatsapp){const number=String(s.whatsapp).replace(/[^0-9]/g,'');if(number)document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href='https://wa.me/'+number)}
     if(s.contactPhone){document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.href='tel:'+s.contactPhone.replace(/[^0-9+]/g,''))}
     document.querySelectorAll('a[href*="instagram.com"]').forEach(a=>a.href='https://www.instagram.com/remytravelsegypt/')
