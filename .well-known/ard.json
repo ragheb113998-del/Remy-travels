@@ -1,7 +1,11 @@
 {
-  "@context": "https://agenticresourcediscovery.org/context/v1",
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "REMY TRAVELS"
+  },
   "entries": [
     {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
       "identifier": "urn:air:remytravels.com:resource:public-travel-information",
       "displayName": "REMY TRAVELS Public Travel Information",
       "type": "text/plain",

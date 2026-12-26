@@ -1,0 +1,29 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "REMY TRAVELS"
+  },
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:remytravels.com:resource:public-travel-information",
+      "displayName": "REMY TRAVELS Public Travel Information",
+      "type": "text/plain",
+      "url": "https://remytravels.com/llms.txt",
+      "description": "An AI-readable guide to REMY TRAVELS, its public travel information, destination pages, tour catalogue, booking policies, and contact channels.",
+      "representativeQueries": [
+        "What travel experiences and tours does REMY TRAVELS offer in Dahab and Egypt?",
+        "Find REMY TRAVELS destination pages and travel packages.",
+        "How can I request a tour booking with REMY TRAVELS?",
+        "Where can I find REMY TRAVELS booking and cancellation policies?",
+        "How do I contact REMY TRAVELS about a trip?"
+      ],
+      "capabilities": [
+        "PublicTravelInformation",
+        "DestinationDiscovery",
+        "TourCatalogueDiscovery",
+        "BookingPolicyDiscovery"
+      ]
+    }
+  ]
+}
