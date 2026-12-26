@@ -346,3 +346,14 @@ body:has(main .crumb) .media-caption{
  body:has(main .crumb) .media-gallery{grid-template-columns:1fr 1fr;gap:8px}
  body:has(main .crumb) .media-gallery img{height:155px}
 }
+
+
+/* CLS stabilization: reserve the trust bar's final layout before fonts finish loading. */
+.trustbar{min-height:80px}
+.trustbar .wrap{align-items:stretch;grid-auto-rows:minmax(80px,auto)}
+.trustbar .trustitem{display:flex;align-items:center;justify-content:center;min-width:0;min-height:80px;padding:14px 12px;line-height:1.6;text-wrap:balance}
+@media(max-width:980px){
+ .trustbar{min-height:176px}
+ .trustbar .wrap{grid-auto-rows:minmax(88px,auto)}
+ .trustbar .trustitem{min-height:88px;padding:14px 10px}
+}
