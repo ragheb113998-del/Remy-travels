@@ -3,8 +3,9 @@
  * These functions preserve the existing API response contracts and D1 queries.
  * Runtime dependencies are injected by the Pages API dispatcher for easy testing.
  */
+import { sendWhatsAppBookingTemplate } from "../lib/booking-notifications.js";
 
-export async function createBooking({ request, env, json, body, allowRequest, validTravelDate }) {
+export async function createBooking({ request, env, json, body, allowRequest, validTravelDate, fetchImpl = fetch }) {
   if (!(await allowRequest(env.DB, request, "booking", 8))) {
     return json({ error: "Too many requests. Please wait one minute and try again." }, 429, { "Retry-After": "60" });
   }
@@ -44,6 +45,26 @@ export async function createBooking({ request, env, json, body, allowRequest, va
       String(data.pickup || "").slice(0, 160), String(data.duration || "").slice(0, 80),
       String(data.budget || "").slice(0, 80), String(data.notes || "").slice(0, 2000))
     .run();
+
+  // Owner alerts are best-effort: Meta/API or status-log failures must never undo a saved booking.
+  try {
+    const alert = await sendWhatsAppBookingTemplate({
+      env,
+      to: env.WHATSAPP_BOOKING_ALERT_TO,
+      language: "en",
+      variables: [booking.reference, booking.name, booking.service, booking.date, String(guests), nationality],
+      fetchImpl
+    });
+    const status = alert.status === "skipped_no_whatsapp_number" ? "not_requested" : alert.status;
+    await env.DB.prepare(`INSERT INTO whatsapp_message_statuses
+      (booking_id, audience, message_id, status, status_timestamp)
+      VALUES (?, 'owner', ?, ?, datetime('now'))`)
+      .bind(result.meta.last_row_id, alert.messageId || null, status)
+      .run();
+  } catch (error) {
+    console.error("REMY booking owner notification could not be recorded:", error?.message || "unknown error");
+  }
+
   return json({ ok: true, bookingCode: booking.reference, id: result.meta.last_row_id }, 201);
 }
 
