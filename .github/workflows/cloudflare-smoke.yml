@@ -301,6 +301,13 @@ jobs:
                 sourceOnlySlugs: sourceOnly,
                 activeSlugs
               }));
+              // Issue #78 tracks a manually removed temporary production listing.
+              // Keep this assertion read-only: report the mismatch and stop the release
+              // check rather than deleting or changing any live D1 record.
+              if (databaseOnly.includes("test-tour")) {
+                throw new Error("Temporary test-tour is still present in the production active catalogue; verify its removal manually before release sign-off.");
+              }
+              console.log("Production temporary test-tour reconciliation: absent from the active database-only slug set.");
               const privateCurrencyIssues = data.tours.flatMap(tour => {
                 let tiers = [];
                 try { tiers = Array.isArray(tour.private_pricing) ? tour.private_pricing : JSON.parse(tour.private_pricing || "[]"); } catch { return [{ slug: tour.slug, currency: "invalid" }]; }
