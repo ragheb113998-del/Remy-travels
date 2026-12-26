@@ -4,11 +4,12 @@ const browserType={chromium,firefox,webkit}[browserName];
 if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserType.launch({headless:true});
 const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/admin.html'];
-const errors=[],results=[],failedRequests=[];
+const errors=[],results=[],failedRequests=[],googleFontRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
  let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px PAGEERROR '+page.url()+': '+e.name+': '+e.message+' | '+String(e.stack||'')));
+ page.on('request',r=>{if(/fonts\\.(googleapis|gstatic)\\.com/i.test(r.url()))googleFontRequests.push({width,url:r.url()})});
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)')&&!m.text().includes('503 (Service Unavailable)')){const loc=m.location();errors.push(width+'px CONSOLE '+page.url()+': '+m.text()+' @ '+(loc.url||'')+':'+(loc.lineNumber||0)+':'+(loc.columnNumber||0))}});
  await page.route('**/*',async route=>{
@@ -18,7 +19,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    if(url.pathname==='/api/me'){status=401;data={error:'Authentication required'}}
    else if(url.pathname==='/api/login'&&route.request().method()==='POST'){const login=JSON.parse(route.request().postData()||'{}');if(login.password==='ci-test-password')data={ok:true};else{status=401;data={error:'Incorrect password.'}}}
    else if(url.pathname==='/api/site-settings/public')data={settings:{defaultLanguage:'en',homeVideoUrl:'/api/media/ci-featured-video.mp4',homeVideoEnabled:true,homeVideoTitle:'Explore Sinai with REMY'}};
-   else if(url.pathname.startsWith('/api/media/')){await route.fulfill({status:206,headers:{'Content-Type':'video/mp4','Content-Range':'bytes 0-0/1','Accept-Ranges':'bytes'},body:'x'});return;}
+   else if(url.pathname.startsWith('/api/media/')){if(/\\.(mp4|mov|webm)$/i.test(url.pathname)){await route.fulfill({status:206,headers:{'Content-Type':'video/mp4','Content-Range':'bytes 0-0/1','Accept-Ranges':'bytes'},body:'x'});}else{const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="864"><rect width="1536" height="864" fill="#123b3b"/></svg>';await route.fulfill({status:200,contentType:'image/svg+xml',body:svg});}return;}
    else if(url.pathname==='/api/exchange-rate'){
     exchangeRateAttempts++;
     if(width===390&&exchangeRateAttempts===1){status=503;data={error:'Temporary test outage'};}
@@ -47,6 +48,13 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
+   if(path==='/'&&width===320){
+    const fontFiles=['dm-sans.woff2','manrope.woff2','playfair-display.woff2','playfair-display-italic.woff2','cormorant-garamond.woff2'];
+    const fontResults=await page.evaluate(async files=>{await document.fonts.ready;const resources=await Promise.all(files.map(async file=>{const response=await fetch('/assets/fonts/'+file,{cache:'no-store'});return {file,ok:response.ok,status:response.status,bytes:Number(response.headers.get('content-length')||0)};}));const families=['DM Sans','Manrope','Playfair Display','Cormorant Garamond'];const loaded=await Promise.all(families.map(async family=>{await document.fonts.load('16px "'+family+'"');return {family,available:document.fonts.check('16px "'+family+'"')};}));await document.fonts.load('italic 16px "Playfair Display"');return {resources,loaded,italicPlayfair:document.fonts.check('italic 16px "Playfair Display"')};},fontFiles);
+    for(const font of fontResults.resources)if(!font.ok||font.bytes===0)errors.push('Local font asset failed to load: '+JSON.stringify(font));
+    for(const font of fontResults.loaded)if(!font.available)errors.push('Local font face is unavailable: '+font.family);
+    if(!fontResults.italicPlayfair)errors.push('Local italic Playfair Display face is unavailable');
+   }
    if(path==='/'){
     const destinationCards=page.locator('.category-hub .destination-grid > .destination-card');
     const destinationCount=await destinationCards.count();
@@ -107,7 +115,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(await categoryTiles.count()!==10)errors.push(width+'px homepage must show nine destinations plus the curated Tour Packages section');
     if(await page.locator('.destination-grid [data-tour-slug]').filter({visible:true}).count())errors.push(width+'px destination directory must contain destination links only, not tour cards');
     const sectionHrefs=await categoryTiles.evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-    const expectedSections=['/?destination=cairo#tours','/?destination=sharm#tours','/?destination=dahab#tours','/?destination=hurghada#tours','/?destination=st-catherine#tours','/?destination=north-coast#tours','/?destination=jordan#tours','/?destination=jerusalem#tours','/?destination=lebanon#tours','/?destination=tour-packages#tours'];
+    const expectedSections=['cairo','sharm','dahab','hurghada','st-catherine','north-coast','jordan','jerusalem','lebanon','tour-packages'].map(slug=>'/destinations/'+slug+'/');
     if(expectedSections.some(href=>!sectionHrefs.includes(href)))errors.push(width+'px homepage is missing one or more dedicated experience section links');
     if(width===390&&exchangeRateAttempts<1)errors.push('Homepage currency script did not request the EUR/EGP exchange rate');
     if(width<=700){
@@ -250,5 +258,6 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
 await browser.close();
 const overflowResults=results.filter(item=>item.overflow>8).map(({path,viewport,width,visualWidth,scrollWidth,bodyWidth,overflow,overflowElements,scrollingNodes,layoutChildren,tourEditorialStylesheet,bookingOptions,heroOverflow,rootOverflow,windowErrors,adminLoginState})=>({path,viewport,width,visualWidth,scrollWidth,bodyWidth,overflow,overflowElements,scrollingNodes,layoutChildren,tourEditorialStylesheet,bookingOptions,heroOverflow,rootOverflow,windowErrors,adminLoginState}));
 const pageDiagnostics=results.filter(item=>item.windowErrors?.length||item.adminLoginState).map(({path,viewport,windowErrors,adminLoginState,rootOverflow})=>({path,viewport,windowErrors,adminLoginState,rootOverflow}));
-console.log(JSON.stringify({browser:browserName,tested:results.length,errors,failedRequests,overflowResults,pageDiagnostics},null,2));
+if(googleFontRequests.length)errors.push('External Google Fonts requests were detected: '+JSON.stringify(googleFontRequests));
+console.log(JSON.stringify({browser:browserName,tested:results.length,errors,failedRequests,googleFontRequests,overflowResults,pageDiagnostics},null,2));
 if(errors.length)process.exit(1);
