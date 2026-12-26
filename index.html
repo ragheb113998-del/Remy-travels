@@ -1497,3 +1497,35 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   }
 }
 </style>
+
+/* Tablet destination bento grid: fixed tracks prevent intrinsic card heights
+   from expanding grid rows and causing adjacent cards to overlap. */
+@media (min-width:701px) and (max-width:900px){
+ .category-grid.destination-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:none!important;
+  grid-auto-rows:minmax(220px,260px)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  align-content:start!important;
+  gap:14px!important;
+ }
+ .category-grid.destination-grid>.destination-card,
+ .category-grid.destination-grid>.destination-card:first-child,
+ .category-grid.destination-grid>.destination-card:nth-child(10){
+  min-width:0!important;
+  min-height:0!important;
+  width:auto!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+  grid-row:auto!important;
+ }
+ .category-grid.destination-grid>.destination-card:first-child{
+  grid-row:span 2!important;
+ }
+ .category-grid.destination-grid>.destination-card:nth-child(10){
+  grid-column:1/-1!important;
+  grid-row:auto!important;
+ }
+}
