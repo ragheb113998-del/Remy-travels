@@ -1,0 +1,159 @@
+/* REMY mobile card visibility and layout guard — 2026-12-26 */
+@media (max-width: 760px) {
+  /* Prevent reveal animations from leaving card content invisible on touch devices. */
+  .reveal-ready .reveal-up {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  /* Destination tiles: one predictable column, stable height, readable overlay copy. */
+  .destination-grid.category-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: auto !important;
+    grid-template-rows: none !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .destination-grid.category-grid > .destination-card,
+  .category-hub .destination-grid > .destination-card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: clamp(260px, 76vw, 340px) !important;
+    height: auto !important;
+    padding: 20px !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+  }
+  .destination-grid.category-grid > .destination-card > img {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: -2 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .destination-grid.category-grid > .destination-card::after {
+    z-index: -1 !important;
+    pointer-events: none !important;
+  }
+  .destination-grid.category-grid > .destination-card > .destination-index,
+  .destination-grid.category-grid > .destination-card > .destination-title,
+  .destination-grid.category-grid > .destination-card > .destination-desc,
+  .destination-grid.category-grid > .destination-card > .destination-cta {
+    position: relative !important;
+    z-index: 1 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+  .destination-grid.category-grid > .destination-card > .destination-title {
+    color: #fff !important;
+    font-size: clamp(25px, 7vw, 32px) !important;
+    line-height: 1.12 !important;
+    margin: 9px 0 !important;
+    text-wrap: balance;
+  }
+  .destination-grid.category-grid > .destination-card > .destination-desc {
+    color: #f2eee5 !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+    margin: 0 0 12px !important;
+  }
+
+  /* Tour cards: prevent narrow footer columns and title clipping/overlap. */
+  .tour-region-cards {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: auto !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .tour-region-cards > .card {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    transform: none;
+  }
+  .tour-region-cards .cardbody {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 18px !important;
+  }
+  .tour-region-cards .cardbody h3 {
+    display: block !important;
+    position: relative !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 0 10px !important;
+    color: #173532 !important;
+    font-size: clamp(23px, 6vw, 27px) !important;
+    line-height: 1.18 !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    -webkit-line-clamp: unset !important;
+  }
+  .tour-region-cards .cardbody > p {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .tour-region-cards .cardfoot {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .tour-region-cards .price,
+  .tour-region-cards .private-price,
+  .tour-region-cards .tour-card-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  .tour-region-cards .tour-card-actions a {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.35 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .destination-grid.category-grid > .destination-card,
+  .destination-grid.category-grid > .destination-card > img,
+  .tour-region-cards > .card {
+    transition: none !important;
+  }
+}
