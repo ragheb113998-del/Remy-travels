@@ -46,7 +46,7 @@ It also contains 12 inline style blocks (approximately 42 KB). The inspected inl
 
 - `remy-admin-studio.css` defines a small Studio token pair and layout/component rules.
 - `remy-admin-rebrand.css` defines a light palette and typography, with 76 uses of `!important`.
-- `remy-admin-editorial.css` defines another light palette and broad component overrides, with 258 uses of `!important`.
+- `remy-admin-editorial.css` defines another light palette and broad component overrides, with 249 uses of `!important`.
 - Inline admin styles include later dark-theme declarations and additional mobile navigation adjustments.
 
 This creates a real cascade conflict: the intended final admin appearance is not represented by one source of truth, and the final result is sensitive to selector specificity and source order.
@@ -84,3 +84,26 @@ This creates a real cascade conflict: the intended final admin appearance is not
 ## 5. Current conclusion
 
 The primary technical issue is cascade fragmentation, not a lack of CSS. The safest next change is a selector-and-token map followed by a minimal-diff consolidation in the existing stylesheets. A broad rewrite or blind stylesheet deletion would be unsafe at this stage.
+
+
+## 6. Verification update — 2026-12-26
+
+The latest branch CI run (run ID `52017970703`) completed successfully:
+- Responsive visual checks: passed.
+- Guest-gallery visual checks: passed.
+- JavaScript/backend syntax, exchange-rate fallback, safe image resizing, SEO/sitemap checks: passed.
+- Chromium, Firefox, and WebKit interaction smoke suites: passed.
+- All-pages Chromium responsive audit: passed.
+- All-pages Chromium performance audit: passed.
+- Responsive screenshot artifact uploaded (8 files).
+
+The performance audit is a local browser fixture and should be treated as regression coverage, not as a production Lighthouse score. Its captured page sample reported no failed requests and a CLS sample of 0.0315; these values are not a substitute for a live production measurement.
+
+A fresh source count on this branch confirms:
+- `admin.html`: 3 `:root` blocks, 234 `!important` occurrences, 22 media-query blocks.
+- `remy-admin-studio.css`: 1 `:root` block, 11 `!important` occurrences, 16 media-query blocks.
+- `remy-admin-rebrand.css`: 76 `!important` occurrences.
+- `remy-admin-editorial.css`: 249 `!important` occurrences.
+- `remy-identity.css`: 2 `:root` blocks, 25 `!important` occurrences, 10 media-query blocks.
+
+No broad stylesheet deletion or root-token removal is approved by this audit alone. The remaining root declarations encode distinct default/preset and identity values; any further consolidation must preserve theme switching, dark workspace surfaces, and dynamic components, and must be followed by the full CI suite.
