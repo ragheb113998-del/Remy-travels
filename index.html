@@ -673,6 +673,23 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
  #bookingForm .policy-consent{grid-column:1/-1!important}
 }
 </style>
+<style id="remy-destination-desktop-grid-fix">
+/* Keep desktop destination-card heights inside their grid tracks.
+   The editorial cards have a 350px visual height; matching the implicit row
+   minimum and adding a clear row gap prevents adjacent rows from touching. */
+@media (min-width:901px){
+  .category-hub .category-grid.destination-grid{
+    grid-auto-rows:minmax(350px,auto)!important;
+    row-gap:16px!important;
+    align-items:stretch!important;
+  }
+  .category-hub .category-grid.destination-grid>.destination-card{
+    min-height:0!important;
+    height:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
 </head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
