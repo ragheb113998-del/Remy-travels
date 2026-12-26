@@ -494,6 +494,11 @@ footer{background:#101914}
 .destination-card[data-destination="jerusalem"]:not(:has(img)){background:radial-gradient(ellipse at 70% 20%,rgba(210,194,153,.38),transparent 42%),linear-gradient(145deg,#77705d,#302f29)}
 .destination-card[data-destination="lebanon"]:not(:has(img)){background:radial-gradient(ellipse at 76% 18%,rgba(151,180,150,.4),transparent 44%),linear-gradient(145deg,#536a58,#26372d)}
 .destination-card[data-destination="tour-packages"]:not(:has(img)){background:radial-gradient(ellipse at 70% 18%,rgba(215,188,139,.42),transparent 44%),linear-gradient(145deg,#78654b,#29271f)}
+.destination-card[data-destination="hotel-booking"]:not(:has(img)){background:radial-gradient(ellipse at 72% 18%,rgba(207,176,127,.48),transparent 43%),linear-gradient(145deg,#806b52,#29291f)}
+.destination-card[data-destination="intercity-transfers"]:not(:has(img)){background:radial-gradient(ellipse at 72% 18%,rgba(158,181,177,.4),transparent 44%),linear-gradient(145deg,#49665f,#1d302d)}
+.destination-card[data-destination="airport-transfers"]:not(:has(img)){background:radial-gradient(ellipse at 72% 18%,rgba(161,184,199,.42),transparent 44%),linear-gradient(145deg,#4b6575,#1c2d38)}
+.destination-service-card .destination-index{color:#e8cf9d}
+.destination-service-card .destination-cta{border-top-color:#d8bd8890}
 </style>
 
 <style id="remy-tour-empty-state">
@@ -724,7 +729,7 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
  </div>
 </section>
 <section class="section dark" id="services"><div class="wrap"><div class="sectionhead"><div><div class="kicker" style="color:#d8bd88" data-t="serviceK">More than a day trip</div><h2 data-t="serviceH">Your Egypt journey,<br>all in one place.</h2></div><p data-t="serviceP">One local team to help you connect the places, stays and experiences that make a trip unforgettable.</p></div><div class="services"><article class="service"><b>01</b><h3 data-t="s1h">Stays & hideaways</h3><p data-t="s1p">Hotels, apartments and private chalets in Dahab and beyond. Send your dates and preferences for a tailored request.</p><a class="service-link" href="/hotels/see-breeze/">Discover See Breeze Dahab ↗</a></article><article class="service"><b>02</b><h3 data-t="s2h">Private transfers</h3><p data-t="s2p">Comfortable city-to-city transfers, private cars and airport pickup or drop-off on request.</p></article><article class="service"><b>03</b><h3 data-t="s3h">Egypt journeys</h3><p data-t="s3p">Discover Cairo, Luxor, Aswan, Alexandria and the iconic places in between.</p></article><article class="service"><b>04</b><h3 data-t="s4h">Beyond borders</h3><p data-t="s4p">Ask us about Petra, Jordan and Jerusalem. All cross-border trips require individual confirmation.</p></article></div></div></section>
-<section class="section" id="custom"><div class="wrap custom"><div class="customcopy"><div class="kicker" data-t="customK">Made around you</div><h2 data-t="customH">Your trip.<br>Your rhythm.</h2><p data-t="customP">Tell us what inspires you — wild landscapes, quiet beaches, ancient history or a little of everything. We will help shape a personal itinerary around your dates, pace and budget.</p><p data-t="customP2">You can also request a 3, 5, 7 or 10-day Egypt itinerary, accommodation or a private transfer.</p></div><form id="tripForm"><div class="field"><label for="trip-name" data-t="fName">Your name</label><input id="trip-name" name="name" required></div><div class="field"><label for="trip-contact" data-t="fContact">Email or WhatsApp</label><input id="trip-contact" name="contact" required></div><div class="field"><label for="trip-date" data-t="fDate">Travel date</label><input id="trip-date" type="date" name="date"></div><div class="field"><label for="trip-travellers" data-t="fGuests">Travellers</label><select id="trip-travellers" name="travellers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div><div class="field"><label for="trip-interest" data-t="fInterest">What interests you?</label><select id="trip-interest" name="interest"><option>Desert & nature</option><option>Sea & snorkeling</option><option>Egypt multi-day itinerary</option><option>Hotel / apartment / chalet</option><option>Private transfer / airport pickup</option><option>Petra / Jordan / Jerusalem</option><option>Custom combination</option></select></div><div class="field"><label for="trip-length" data-t="fLength">Trip length</label><select id="trip-length" name="length"><option>Day trip</option><option>3 days</option><option>5 days</option><option>7 days</option><option>10 days</option><option>Flexible</option></select></div><div class="field full"><label for="trip-notes" data-t="fNotes">Tell us a little more</label><textarea id="trip-notes" name="notes" placeholder="Your ideas, pickup location, preferences..."></textarea></div><div class="field full"><button class="btn" type="submit" data-t="fSubmit">Send your trip request ↗</button><span class="note" data-t="formNote">Enquiry only. No payment is collected. All arrangements require manual confirmation.</span></div></form></div></section>
+<section class="section" id="custom"><div class="wrap custom"><div class="customcopy"><div class="kicker" data-t="customK">Made around you</div><h2 data-t="customH">Your trip.<br>Your rhythm.</h2><p data-t="customP">Tell us what inspires you — wild landscapes, quiet beaches, ancient history or a little of everything. We will help shape a personal itinerary around your dates, pace and budget.</p><p data-t="customP2">You can also request a 3, 5, 7 or 10-day Egypt itinerary, accommodation or a private transfer.</p></div><form id="tripForm"><div class="field"><label for="trip-name" data-t="fName">Your name</label><input id="trip-name" name="name" required></div><div class="field"><label for="trip-contact" data-t="fContact">Email or WhatsApp</label><input id="trip-contact" name="contact" required></div><div class="field"><label for="trip-date" data-t="fDate">Travel date</label><input id="trip-date" type="date" name="date"></div><div class="field"><label for="trip-travellers" data-t="fGuests">Travellers</label><select id="trip-travellers" name="travellers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div><div class="field"><label for="trip-interest" data-t="fInterest">What interests you?</label><select id="trip-interest" name="interest"><option>Desert & nature</option><option>Sea & snorkeling</option><option>Egypt multi-day itinerary</option><option>Hotel &amp; accommodation booking</option><option>Intercity transfer / limousine</option><option>Airport transfer</option><option>Petra / Jordan / Jerusalem</option><option>Custom combination</option></select></div><div class="field"><label for="trip-length" data-t="fLength">Trip length</label><select id="trip-length" name="length"><option>Day trip</option><option>3 days</option><option>5 days</option><option>7 days</option><option>10 days</option><option>Flexible</option></select></div><div class="field full"><label for="trip-notes" data-t="fNotes">Tell us a little more</label><textarea id="trip-notes" name="notes" placeholder="Your ideas, pickup location, preferences..."></textarea></div><div class="field full"><button class="btn" type="submit" data-t="fSubmit">Send your trip request ↗</button><span class="note" data-t="formNote">Enquiry only. No payment is collected. All arrangements require manual confirmation.</span></div></form></div></section>
 <section class="section" style="background:#ebe7dd"><div class="wrap"><div class="sectionhead"><div><div class="kicker" data-t="howK">Simple, personal, transparent</div><h2 data-t="howH">A better way<br>to explore.</h2></div></div><div class="steps"><div class="step"><b>01</b><h3 data-t="step1h">Tell us what you love</h3><p data-t="step1p">Choose an experience or share your own idea, dates and group details.</p></div><div class="step"><b>02</b><h3 data-t="step2h">We plan it together</h3><p data-t="step2p">We reply personally with the details, price and availability for confirmation.</p></div><div class="step"><b>03</b><h3 data-t="step3h">Enjoy the journey</h3><p data-t="step3p">Meet your local team and enjoy a thoughtfully arranged experience.</p></div></div></div></section>
 
 
@@ -1116,7 +1121,7 @@ async function saveEnquiry(form,type){
   const isCustom=type==='custom';
   const interest=String(data.interest||'');
   const requestType=isCustom
-    ? (/hotel|apartment|chalet|accommodation/i.test(interest)?'hotel':(/airport/i.test(interest)?'airport':(/transfer/i.test(interest)?'transfer':'custom_trip')))
+    ? (/hotel|apartment|chalet|accommodation/i.test(interest)?'hotel':(/airport/i.test(interest)?'airport':(/intercity|limousine|transfer/i.test(interest)?'transfer':'custom_trip')))
     : null;
   const payload=isCustom
     ? {requestType,name:data.name,contact:data.contact,details:data}
@@ -1283,9 +1288,14 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       {slug:'jordan',name:'Jordan',description:'Petra, Wadi Rum and journeys across Jordan.',imageUrl:'',active:true,sortOrder:7},
       {slug:'jerusalem',name:'Jerusalem',description:'Historic and cultural journeys, subject to travel requirements.',imageUrl:'',active:true,sortOrder:8},
       {slug:'lebanon',name:'Lebanon',description:'Discover Lebanon’s cities, coast and mountain landscapes.',imageUrl:'',active:true,sortOrder:9},
-      {slug:'tour-packages',name:'Tour Packages',description:'Curated multi-day and combined travel packages across destinations.',imageUrl:'',active:true,sortOrder:10}
+      {slug:'tour-packages',name:'Tour Packages',description:'Curated multi-day and combined travel packages across destinations.',imageUrl:'',active:true,sortOrder:10},
+      {slug:'hotel-booking',name:'Hotel & Accommodation Booking',description:'Find the right hotel, apartment or beach stay. Share your dates, guests and preferred location for a tailored accommodation request.',imageUrl:'',active:true,sortOrder:11,kind:'service'},
+      {slug:'intercity-transfers',name:'Intercity Transfers & Limousine',description:'Arrange comfortable private travel between cities with a vehicle suited to your route, group size and luggage.',imageUrl:'',active:true,sortOrder:12,kind:'service'},
+      {slug:'airport-transfers',name:'Airport Transfers',description:'Request a private airport pickup or drop-off with your flight details, destination and passenger count.',imageUrl:'',active:true,sortOrder:13,kind:'service'}
     ];
-    const destinationList=(Array.isArray(s.destinations)?s.destinations:destinationDefaults).filter(d=>d&&d.active!==false).slice(0,10).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    const savedDestinations=Array.isArray(s.destinations)?s.destinations:destinationDefaults;
+    const destinationSettings=[...savedDestinations,...destinationDefaults.filter(d=>d.kind==='service'&&!savedDestinations.some(saved=>saved&&saved.slug===d.slug))];
+    const destinationList=destinationSettings.filter(d=>d&&d.active!==false).slice(0,13).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
     window.REMY_DESTINATIONS=destinationList;
     if(typeof applyTourFilters==='function')applyTourFilters();
     const destinationGrid=document.querySelector('.category-hub .category-grid');
@@ -1297,8 +1307,27 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
         const slug=String(d.slug||'').replace(/[^a-z0-9-]/gi,'');
         const imageUrl=typeof d.imageUrl==='string'&&d.imageUrl.trim()?d.imageUrl:fallbackPhotos[slug]||'';
         const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+' destination'+'" loading="lazy" decoding="async" data-image-fallback="hide">':'';
-        return '<a class="destination-card" data-destination="'+slug+'" href="/destinations/'+encodeURIComponent(slug)+'/">'+image+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / '+(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION')+'</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+escAttr(d.description||'Explore experiences in '+d.name)+'</span><span class="destination-cta">'+(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗')+'</span></a>';
+        const serviceInterest=({'hotel-booking':'Hotel & accommodation booking','intercity-transfers':'Intercity transfer / limousine','airport-transfers':'Airport transfer'})[slug]||'';
+        const serviceCard=!!serviceInterest;
+        const cardHref=serviceCard?'#custom':'/destinations/'+encodeURIComponent(slug)+'/';
+        const cardClass='destination-card'+(serviceCard?' destination-service-card':'');
+        const cardLabel=serviceCard?'SERVICE BOOKING':(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION');
+        const cardCta=serviceCard?'Request this service ↗':(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗');
+        return '<a class="'+cardClass+'" data-destination="'+slug+'" '+(serviceCard?'data-service-interest="'+serviceInterest+'" ':'')+'href="'+cardHref+'">'+image+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / '+cardLabel+'</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+escAttr(d.description||'Explore experiences in '+d.name)+'</span><span class="destination-cta">'+cardCta+'</span></a>';
       }).join(''):'<div class="destination-empty-state"><strong>No destination sections are currently available.</strong><p>Contact our team and we will help plan your journey.</p><a href="#contact">Contact REMY ↗</a></div>';
+    }
+
+    if(!destinationGrid.dataset.serviceCardHandler){
+      destinationGrid.addEventListener('click',event=>{
+        const card=event.target.closest('a[data-service-interest]');
+        if(!card)return;
+        event.preventDefault();
+        const interest=document.getElementById('trip-interest');
+        if(interest){interest.value=card.dataset.serviceInterest;interest.dispatchEvent(new Event('change',{bubbles:true}));}
+        document.getElementById('custom')?.scrollIntoView({behavior:'smooth',block:'start'});
+        window.history.replaceState(null,'','#custom');
+      });
+      destinationGrid.dataset.serviceCardHandler='true';
     }
 
     if(!document.documentElement.dataset.destinationImageFallbackBound){
