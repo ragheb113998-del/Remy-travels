@@ -1,5 +1,5 @@
 /* REMY TRAVELS — visual identity relaunch / 2026 */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap');
+/* Google Fonts are loaded once, asynchronously from index.html. */
 :root{
  --remy-night:#102b2d;--remy-deep:#173c3d;--remy-ocean:#276c6a;--remy-aqua:#9bc7bd;
  --remy-limestone:#f2eee5;--remy-chalk:#fbfaf6;--remy-copper:#c17d55;--remy-sun:#e2bd87;
