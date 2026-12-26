@@ -1317,7 +1317,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       }).join(''):'<div class="destination-empty-state"><strong>No destination sections are currently available.</strong><p>Contact our team and we will help plan your journey.</p><a href="#contact">Contact REMY ↗</a></div>';
     }
 
-    if(!destinationGrid.dataset.serviceCardHandler){
+    if(destinationGrid&&!destinationGrid.dataset.serviceCardHandler){
       destinationGrid.addEventListener('click',event=>{
         const card=event.target.closest('a[data-service-interest]');
         if(!card)return;
