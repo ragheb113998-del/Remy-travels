@@ -22,6 +22,7 @@ jobs:
           python -m pip install --upgrade fonttools brotli
           python - <<'PY'
           import urllib.request
+          import urllib.parse
           from pathlib import Path
           from fontTools.ttLib import TTFont
 
