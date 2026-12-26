@@ -171,3 +171,19 @@ footer{background:#142d32!important;color:#f3eee4!important}
 .remy-video-toggle{display:flex;align-items:center;gap:11px;cursor:pointer;color:var(--ink)}
 .remy-video-toggle input{width:18px;height:18px;accent-color:#477b70}
 @media(max-width:700px){.remy-home-video{padding:52px 0}.remy-home-video-heading{text-align:left}.remy-home-video-player{aspect-ratio:16/9}}
+
+
+/* Tablet destination grid: fixed 210px rows were shorter than the 350px
+   destination cards, causing adjacent rows to overlap at 768px. Let the
+   grid size rows from the cards' actual minimum height instead. */
+@media (min-width:701px) and (max-width:980px){
+  .destination-grid{
+    grid-template-rows:none!important;
+    grid-auto-rows:minmax(350px,auto)!important;
+    align-items:stretch;
+  }
+  .destination-grid>.destination-card{
+    min-height:350px;
+    height:auto;
+  }
+}
