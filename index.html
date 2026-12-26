@@ -1138,8 +1138,8 @@ async function saveEnquiry(form,type){
     : null;
   if(isCustom&&requestType==='hotel'){
     const contactField=form.querySelector('[name="contact"]');
-    const normalizedContact=String(data.contact||'').replace(/[\\s().-]/g,'');
-    if(!/^\\+[1-9]\\d{7,14}$/.test(normalizedContact)){
+    const normalizedContact=String(data.contact||'').replace(/[\s().-]/g,'');
+    if(!/^\+[1-9]\d{7,14}$/.test(normalizedContact)){
       contactField.setCustomValidity('For accommodation requests, please enter a WhatsApp number in international format, including the + country code.');
       contactField.reportValidity();contactField.focus();return;
     }
