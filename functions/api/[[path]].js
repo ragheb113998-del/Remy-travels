@@ -1002,6 +1002,7 @@ export async function onRequest({ request, env }) {
 
   const bookingMatch = path.match(/^bookings\/(\d+)$/);
   if (bookingMatch && method === "PATCH") {
+    if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({ error: "Administrator sign-in required." }, 401, { "Cache-Control": "no-store" });
     return updateBookingStatus({ request, env, json, body, bookingId: bookingMatch[1] });
   }
 
