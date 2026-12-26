@@ -2,7 +2,7 @@
   "@context": "https://agenticresourcediscovery.org/context/v1",
   "entries": [
     {
-      "identifier": "urn:air:remytravels.com:public-travel-information",
+      "identifier": "urn:air:remytravels.com:resource:public-travel-information",
       "displayName": "REMY TRAVELS Public Travel Information",
       "type": "text/plain",
       "url": "https://remytravels.com/llms.txt",
