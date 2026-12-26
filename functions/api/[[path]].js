@@ -937,64 +937,6 @@ export async function onRequest({ request, env }) {
   }
 
 
-  const passportMatch = path.match(/^bookings\/(\d+)\/passport$/);
-  if (passportMatch && method === "POST") {
-    if (!env.PASSPORTS) return json({ error: "Private passport storage is not configured. Please contact the team." }, 503, { "Cache-Control": "no-store" });
-    if (!(await allowRequest(env.DB, request, "passport-upload", 3))) return json({ error: "Upload limit reached. Please wait one minute and try again." }, 429, { "Retry-After": "60", "Cache-Control": "no-store" });
-    const bookingId = Number(passportMatch[1]);
-    const reference = String(request.headers.get("X-Booking-Reference") || "").trim().toUpperCase();
-    if (!/^RT-[A-F0-9]{32}$/.test(reference)) return json({ error: "Booking reference is invalid." }, 403, { "Cache-Control": "no-store" });
-    const booking = await env.DB.prepare("SELECT id, booking_code, passport_key FROM bookings WHERE id=? AND booking_code=? LIMIT 1").bind(bookingId, reference).first();
-    if (!booking) return json({ error: "Booking request not found." }, 404, { "Cache-Control": "no-store" });
-    if (booking.passport_key) return json({ error: "A passport image has already been uploaded for this booking." }, 409, { "Cache-Control": "no-store" });
-    const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
-    if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return json({ error: "Upload a JPG, PNG or WebP passport image." }, 415, { "Cache-Control": "no-store" });
-    const declaredLength = request.headers.get("Content-Length");
-    if (declaredLength !== null && (!Number.isSafeInteger(Number(declaredLength)) || Number(declaredLength) < 16 || Number(declaredLength) > 5 * 1024 * 1024)) return json({ error: "Passport images must be 5 MB or smaller." }, 413, { "Cache-Control": "no-store" });
-    if (!request.body) return json({ error: "Choose a passport image to upload." }, 400, { "Cache-Control": "no-store" });
-    const prepared = await prepareBoundedMediaUploadStream(request.body, type, 5 * 1024 * 1024, 16);
-    if (prepared.error === "too_large") return json({ error: "Passport images must be 5 MB or smaller." }, 413, { "Cache-Control": "no-store" });
-    if (prepared.error) return json({ error: "The passport image is invalid or its file type does not match its contents." }, 415, { "Cache-Control": "no-store" });
-    let bytes;
-    try { bytes = await new Response(prepared.body).arrayBuffer(); }
-    catch { return json({ error: prepared.exceeded ? "Passport images must be 5 MB or smaller." : "The passport image could not be read." }, prepared.exceeded ? 413 : 400, { "Cache-Control": "no-store" }); }
-    if (bytes.byteLength > 5 * 1024 * 1024) return json({ error: "Passport images must be 5 MB or smaller." }, 413, { "Cache-Control": "no-store" });
-    const key = "private-passports/" + crypto.randomUUID() + "." + prepared.inspected.extension;
-    try {
-      await env.PASSPORTS.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "private, no-store" } });
-      await env.DB.prepare("UPDATE bookings SET passport_key=? WHERE id=? AND booking_code=?").bind(key, bookingId, reference).run();
-    } catch (error) {
-      try { await env.PASSPORTS.delete(key); } catch {}
-      console.error("REMY private passport save failed", String(error?.message || error).slice(0, 240));
-      return json({ error: "The passport image could not be saved. Please contact our team with your booking reference." }, 502, { "Cache-Control": "no-store" });
-    }
-    return json({ ok: true, uploaded: true }, 201, { "Cache-Control": "no-store" });
-  }
-  if (passportMatch && method === "GET") {
-    if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({ error: "Administrator sign-in required." }, 401, { "Cache-Control": "no-store" });
-    if (!env.PASSPORTS) return json({ error: "Private passport storage is not configured." }, 503, { "Cache-Control": "no-store" });
-    const booking = await env.DB.prepare("SELECT passport_key FROM bookings WHERE id=? LIMIT 1").bind(Number(passportMatch[1])).first();
-    if (!booking?.passport_key) return json({ error: "No passport image is attached to this booking." }, 404, { "Cache-Control": "no-store" });
-    const object = await env.PASSPORTS.get(booking.passport_key);
-    if (!object) return json({ error: "Passport image not found." }, 404, { "Cache-Control": "no-store" });
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
-    headers.set("Cache-Control", "private, no-store, max-age=0");
-    headers.set("X-Content-Type-Options", "nosniff");
-    headers.set("Content-Disposition", 'inline; filename="passport-image.' + booking.passport_key.split(".").pop() + '"');
-    headers.set("Cross-Origin-Resource-Policy", "same-origin");
-    return new Response(object.body, { status: 200, headers });
-  }
-  if (passportMatch && method === "DELETE") {
-    if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({ error: "Administrator sign-in required." }, 401, { "Cache-Control": "no-store" });
-    if (!env.PASSPORTS) return json({ error: "Private passport storage is not configured." }, 503, { "Cache-Control": "no-store" });
-    const booking = await env.DB.prepare("SELECT passport_key FROM bookings WHERE id=? LIMIT 1").bind(Number(passportMatch[1])).first();
-    if (!booking?.passport_key) return json({ error: "No passport image is attached to this booking." }, 404, { "Cache-Control": "no-store" });
-    await env.PASSPORTS.delete(booking.passport_key);
-    await env.DB.prepare("UPDATE bookings SET passport_key=NULL WHERE id=?").bind(Number(passportMatch[1])).run();
-    return json({ ok: true, deleted: true }, 200, { "Cache-Control": "no-store" });
-  }
-
   if (path === "bookings" && method === "GET") {
     if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) return json({ error: "Administrator sign-in required." }, 401, { "Cache-Control": "no-store" });
     return listBookings({ env, json });
