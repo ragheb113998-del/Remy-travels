@@ -580,3 +580,59 @@ body:has(main .crumb) .tour-editorial-label{color:var(--remy-terracotta)}
 @media(prefers-reduced-motion:reduce){
  body:has(main .crumb) .hero,body:has(main .crumb) .content>.panel{transition:none}
 }
+
+
+/* Destination directory refinement — stable dynamic cards and clearer page rhythm */
+body:has([data-destination-page]) .section-head{
+  align-items:flex-end;gap:18px;padding-bottom:17px;
+  border-bottom:1px solid var(--remy-line);
+}
+body:has([data-destination-page]) .section-head .eyebrow{
+  color:var(--remy-terracotta);letter-spacing:.17em;
+}
+body:has([data-destination-page]) .section-head h2{
+  color:var(--remy-pine);letter-spacing:-.025em;
+}
+body:has([data-destination-page]) #destinationCount{
+  flex:0 0 auto;padding:7px 10px;border:1px solid var(--remy-line);
+  border-radius:2px;background:#f4f0e8;color:var(--remy-pine);
+  font-size:10px;font-weight:700;letter-spacing:.04em;
+}
+body:has([data-destination-page]) #destinationStatus{
+  padding:13px 16px;border:1px solid var(--remy-line);
+  border-left:3px solid var(--remy-terracotta);
+  background:#f8f5ee;color:var(--remy-muted);
+  font-size:12px;line-height:1.75;
+}
+body:has([data-destination-page]) .tour-card{
+  display:flex;flex-direction:column;height:100%;
+}
+body:has([data-destination-page]) .tour-image{
+  display:block;flex:0 0 auto;overflow:hidden;
+}
+body:has([data-destination-page]) .tour-image img{
+  display:block;transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+body:has([data-destination-page]) .tour-card:hover .tour-image img{transform:scale(1.035)}
+body:has([data-destination-page]) .tour-body{
+  display:flex;flex:1;flex-direction:column;align-items:stretch;
+}
+body:has([data-destination-page]) .tour-body h2{
+  min-height:2.32em;margin:9px 0 8px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+body:has([data-destination-page]) .tour-body p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+  min-height:5.25em;margin:0 0 16px;
+}
+body:has([data-destination-page]) .tour-meta{margin-top:auto;padding:13px 0 12px}
+body:has([data-destination-page]) .tour-link{margin-top:2px;justify-content:center;text-align:center}
+@media(max-width:600px){
+ body:has([data-destination-page]) .section-head{align-items:flex-start;flex-direction:column;gap:9px}
+ body:has([data-destination-page]) #destinationCount{align-self:flex-start}
+ body:has([data-destination-page]) .tour-body h2{min-height:0;-webkit-line-clamp:unset}
+ body:has([data-destination-page]) .tour-body p{min-height:0;-webkit-line-clamp:unset}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has([data-destination-page]) .tour-image img{transition:none}
+}
