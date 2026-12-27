@@ -178,3 +178,17 @@ test("rejects unsupported booking status without writing to D1", async () => {
   assert.equal(response.status, 400);
   assert.equal(DB.calls.length, 0);
 });
+
+test("rejects malformed or unsafe booking IDs before writing to D1", async () => {
+  for (const bookingId of ["0", "-1", "1.5", "abc", "9007199254740992"]) {
+    const DB = mockDb();
+    const request = new Request("https://remytravels.com/api/bookings/" + encodeURIComponent(bookingId), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "confirmed" })
+    });
+    const response = await updateBookingStatus({ request, env: { DB }, json, body, bookingId });
+    assert.equal(response.status, 400, bookingId);
+    assert.equal(DB.calls.length, 0, bookingId);
+  }
+});;
