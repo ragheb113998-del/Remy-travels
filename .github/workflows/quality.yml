@@ -69,6 +69,8 @@ jobs:
         run: node scripts/quality-check.mjs
       - name: Check public HTML stylesheet link integrity
         run: node scripts/public-stylesheet-markup.test.mjs
+      - name: Check homepage document structure and responsive style placement
+        run: node --test scripts/homepage-document-structure.test.mjs
       - name: Install browser system dependencies and browsers
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         run: |
