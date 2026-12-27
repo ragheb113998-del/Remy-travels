@@ -11,6 +11,9 @@ const skipResponsiveChecks = process.env.REMY_SKIP_RESPONSIVE_CHECKS === "1";
 
 try {
   const page = await browser.newPage({ viewport: skipResponsiveChecks ? { width: 1440, height: 1000 } : { width: 390, height: 844 }, deviceScaleFactor: skipResponsiveChecks ? 1 : 2, isMobile: !skipResponsiveChecks, hasTouch: !skipResponsiveChecks });
+  // Keep the smoke test on the booking confirmation page: outbound WhatsApp handoff is verified by inspecting its generated URL, not by navigating to the external service.
+  await page.route("https://api.whatsapp.com/**", route => route.abort());
+  await page.route("https://wa.me/**", route => route.abort());
   page.on("pageerror", error => failures.push("Browser JavaScript error: " + error.message));
   page.on("console", message => {
     const text = message.text();
