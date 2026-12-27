@@ -193,6 +193,8 @@ async function main() {
     previewDatabase: STAGING_DATABASE,
     productionMediaBindings: (verified.r2_buckets || []).map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
     previewMediaBindings: previewBuckets.map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
+    // Log variable NAMES only; values may contain sensitive configuration and are never emitted.
+    previewPlainTextVariableNames: Object.keys(verified.env?.preview?.vars || {}).sort(),
     previewBindingsIsolated: true
   }));
 }
