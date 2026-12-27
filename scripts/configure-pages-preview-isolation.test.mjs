@@ -53,7 +53,7 @@ test("fails closed when an unknown production resource binding needs isolation",
   assert.throws(() => configurePagesPreview(config), /explicit isolated preview mapping/);
 });
 
-test("fails closed when extra production D1 or R2 bindings are present", () => {
+test("fails closed when extra production D1 bindings are present", () => {
   const extraDatabase = productionConfig({
     d1_databases: [
       { binding: "DB", database_name: "remy-db-8157", database_id: "11111111-2222-3333-4444-555555555555" },
@@ -62,13 +62,28 @@ test("fails closed when extra production D1 or R2 bindings are present", () => {
   });
   assert.throws(() => configurePagesPreview(extraDatabase), /additional production D1 binding/);
 
-  const extraBucket = productionConfig({
+});
+
+test("maps every production R2 binding name to the single isolated staging bucket", () => {
+  const source = productionConfig({
     r2_buckets: [
       { binding: "MEDIA", bucket_name: "remy-travels-media" },
+      { binding: "FEATURED_MEDIA", bucket_name: "remy-featured-media" },
       { binding: "PRIVATE_EXPORTS", bucket_name: "remy-private-exports" }
     ]
   });
-  assert.throws(() => configurePagesPreview(extraBucket), /additional production R2 binding/);
+  const result = configurePagesPreview(source);
+  assert.deepEqual(
+    result.env.preview.r2_buckets,
+    ["FEATURED_MEDIA", "MEDIA", "PRIVATE_EXPORTS"].map(binding => ({
+      binding,
+      bucket_name: "remy-travels-staging-media",
+      preview_bucket_name: "remy-travels-staging-media"
+    }))
+  );
+  assert.deepEqual(result.r2_buckets.map(item => item.bucket_name), [
+    "remy-travels-media", "remy-featured-media", "remy-private-exports"
+  ]);
 });
 
 test("builds the production Wrangler config from the authoritative Cloudflare Pages and D1 APIs", () => {
@@ -81,7 +96,8 @@ test("builds the production Wrangler config from the authoritative Cloudflare Pa
         d1_databases: { DB: { id: "11111111-2222-3333-4444-555555555555" } },
         r2_buckets: {
           MEDIA: { name: "remy-travels-media" },
-          FEATURED_MEDIA: { name: "remy-featured-media" }
+          FEATURED_MEDIA: { name: "remy-featured-media" },
+          PRIVATE_EXPORTS: { name: "remy-private-exports" }
         },
         env_vars: {
           PUBLIC_SITE_NAME: { type: "plain_text", value: "REMY TRAVELS" },
@@ -95,7 +111,7 @@ test("builds the production Wrangler config from the authoritative Cloudflare Pa
   const config = cloudflareProjectToWranglerConfig(project, database);
   assert.equal(config.d1_databases[0].database_name, "remy-db-8157");
   assert.equal(config.d1_databases[0].database_id, database.uuid);
-  assert.deepEqual(config.r2_buckets.map(item => item.bucket_name), ["remy-travels-media", "remy-featured-media"]);
+  assert.deepEqual(config.r2_buckets.map(item => item.bucket_name), ["remy-travels-media", "remy-featured-media", "remy-private-exports"]);
   assert.deepEqual(config.vars, { PUBLIC_SITE_NAME: "REMY TRAVELS" });
   assert.deepEqual(config.ai, { binding: "AI" });
   assert.equal(JSON.stringify(config).includes("must-not-be-copied"), false);
