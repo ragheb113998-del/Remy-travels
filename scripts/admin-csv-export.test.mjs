@@ -10,5 +10,5 @@ test("admin CSV exports use JavaScript CRLF escapes and UTF-8 BOM markers", asyn
   assert.equal(bomMarkers.length, 3, "all CSV exports should include a UTF-8 BOM");
   assert.doesNotMatch(html, /\\\\r\\\\n/, "CSV separators must not contain doubled backslash sequences");
   assert.ok(html.includes("const csvCell=csvEscapeCell;"), "tour exports must reuse the formula-safe CSV cell formatter");
-  assert.ok(html.includes("const safe=/^\\\\s*[=+\\\\-@]/.test(text)"), "CSV cells must neutralize spreadsheet formulas");
+  assert.ok(html.includes(String.raw`const safe=/^\s*[=+\-@]/.test(text)`), "CSV cells must neutralize spreadsheet formulas");
 });
