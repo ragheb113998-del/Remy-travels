@@ -477,6 +477,51 @@ jobs:
           console.log("Direct Pages API access verified; project-list response is valid.");
           NODE
           rm -f "$response_file"
+      - name: Read-only inspect Cloudflare zone redirect and routing configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const headers = { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN };
+          const api = async (path) => {
+            const response = await fetch("https://api.cloudflare.com/client/v4" + path, { headers });
+            let body = {};
+            try { body = await response.json(); } catch {}
+            return { status: response.status, success: body.success === true, result: body.result, errors: body.errors || [] };
+          };
+          const zones = await api("/zones?name=remytravels.com&status=active");
+          console.log("Cloudflare zone lookup:", JSON.stringify({ status: zones.status, success: zones.success, count: Array.isArray(zones.result) ? zones.result.length : 0, errors: zones.errors.map(e => ({ code: e.code, message: e.message })) }));
+          if (!zones.success || !Array.isArray(zones.result) || zones.result.length !== 1) {
+            console.log("Zone-level redirect inspection unavailable; no settings were changed.");
+            process.exit(0);
+          }
+          const zoneId = zones.result[0].id;
+          const [rulesets, pageRules, workerRoutes] = await Promise.all([
+            api("/zones/" + zoneId + "/rulesets"),
+            api("/zones/" + zoneId + "/pagerules"),
+            api("/zones/" + zoneId + "/workers/routes")
+          ]);
+          const phases = new Set(["http_request_dynamic_redirect", "http_request_redirect", "http_request_late_transform", "http_request_transform"]);
+          const selectedRulesets = [];
+          if (rulesets.success && Array.isArray(rulesets.result)) {
+            for (const item of rulesets.result.filter(x => phases.has(x.phase))) {
+              const detail = await api("/zones/" + zoneId + "/rulesets/" + item.id);
+              const rules = (detail.result?.rules || []).filter(rule => {
+                const text = JSON.stringify({ expression: rule.expression, action: rule.action, action_parameters: rule.action_parameters, description: rule.description });
+                return /remytravels|pages\.dev|\*\.remy-travels/i.test(text);
+              }).map(rule => ({ id: rule.id, description: rule.description, enabled: rule.enabled, action: rule.action, expression: rule.expression, action_parameters: rule.action_parameters }));
+              selectedRulesets.push({ name: item.name, phase: item.phase, status: detail.status, matchingRules: rules });
+            }
+          }
+          const relevantPageRules = (pageRules.result || []).filter(rule => /remytravels|pages\.dev|remy-travels/i.test(JSON.stringify(rule))).map(rule => ({ id: rule.id, targets: rule.targets, actions: rule.actions, status: rule.status }));
+          const relevantWorkerRoutes = (workerRoutes.result || []).filter(route => /remytravels|pages\.dev|remy-travels/i.test(JSON.stringify(route))).map(route => ({ pattern: route.pattern, script: route.script }));
+          console.log("Cloudflare read-only routing audit:", JSON.stringify({
+            rulesets: { status: rulesets.status, success: rulesets.success, items: selectedRulesets },
+            pageRules: { status: pageRules.status, success: pageRules.success, matching: relevantPageRules },
+            workerRoutes: { status: workerRoutes.status, success: workerRoutes.success, matching: relevantWorkerRoutes },
+            note: "GET-only inspection; no Cloudflare configuration was changed."
+          }));
+          NODE
       - name: Run the complete backend, booking, media, mobile and authorization test suite
         run: |
           node --check 'functions/api/[[path]].js'
