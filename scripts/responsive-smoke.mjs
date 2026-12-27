@@ -184,6 +184,10 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
     const adminMobile=await page.evaluate(()=>{const nav=document.querySelector('#dashboard .sidebar .nav');const cue=getComputedStyle(nav,'::after').content;return {navOverflow:nav.scrollWidth>nav.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth,cue,sidebar:getComputedStyle(document.querySelector('#dashboard .sidebar')).backgroundColor,main:getComputedStyle(document.querySelector('#dashboard .main')).backgroundColor}});
     if(!adminMobile.navOverflow||!adminMobile.cue.includes('SWIPE FOR MORE'))errors.push('390px admin navigation does not clearly indicate horizontal scrolling: '+JSON.stringify(adminMobile));
+    const initialCurrent=await page.locator('#dashboard .nav [data-page="overview"]').getAttribute('aria-current');
+    await page.locator('#dashboard .nav [data-page="bookings"]').click();
+    const navCurrent=await page.locator('#dashboard .nav [aria-current="page"]').getAttribute('data-page');
+    if(initialCurrent!=='page'||navCurrent!=='bookings')errors.push('390px admin navigation does not expose the active page to assistive technology: initial='+initialCurrent+', current='+navCurrent);
     if(adminMobile.overflow)errors.push('390px admin dashboard has horizontal page overflow');
     if(adminMobile.sidebar!=='rgb(16, 29, 30)'&&adminMobile.sidebar!=='rgba(0, 0, 0, 0)')errors.push('390px admin sidebar dark surface mismatch: '+adminMobile.sidebar);
    }
