@@ -14,7 +14,11 @@ try {
   // Keep the smoke test on the booking confirmation page: outbound WhatsApp handoff is verified by inspecting its generated URL, not by navigating to the external service.
   await page.route("https://api.whatsapp.com/**", route => route.abort());
   await page.route("https://wa.me/**", route => route.abort());
-  page.on("pageerror", error => failures.push("Browser JavaScript error: " + error.message));
+  page.on("pageerror", error => { failures.push("Browser JavaScript error: " + error.message); browserEvents.push({ type: "pageerror", message: error.message }); });
+  page.on("crash", () => browserEvents.push({ type: "page-crash" }));
+  page.on("close", () => browserEvents.push({ type: "page-close" }));
+  page.on("framenavigated", frame => { if (frame === page.mainFrame()) browserEvents.push({ type: "navigation", url: frame.url() }); });
+  page.on("requestfailed", request => browserEvents.push({ type: "requestfailed", url: request.url(), error: request.failure()?.errorText || "unknown" }));
   page.on("console", message => {
     const text = message.text();
     const isKnownOptionalWidgetNetworkFailure =
@@ -131,6 +135,7 @@ try {
         confirmationText: document.getElementById("bookingConfirmation")?.innerText || "",
         bookingCode: document.getElementById("bookingConfirmationCode")?.innerText || ""
       }));
+      diagnostics.browserEvents = browserEvents.slice(-40);
       throw new Error("Booking POST returned HTTP " + response.status() + " but confirmation UI did not become visible. Browser confirmation diagnostics: " + JSON.stringify(diagnostics) + ". Original wait error: " + error.message);
     }
     const reference = (await page.locator("#bookingConfirmationCode").innerText()).trim();
