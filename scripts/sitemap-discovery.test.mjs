@@ -36,5 +36,7 @@ test('all tour sitemap entries have valid last-modified dates', () => {
 test('AI discovery compatibility files remain aligned', () => {
   assert.equal(read('.well-known/ai-catalog.json'), read('.well-known/ard.json'));
   assert.match(read('robots.txt'), /Agentmap: https:\/\/remytravels\.com\/\.well-known\/ai-catalog\.json/);
-  assert.match(read('llms.txt'), /https:\/\/remytravels\.com\/\.well-known\/ai-catalog\.json|tour catalogue/);
+  const guide = read('llms.txt');
+  assert.match(guide, /https:\/\/remytravels\.com\/\.well-known\/ai-catalog\.json/);
+  assert.match(guide, /https:\/\/remytravels\.com\/\.well-known\/ard\.json/);
 });
