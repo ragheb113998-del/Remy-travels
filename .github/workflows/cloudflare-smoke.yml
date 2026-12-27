@@ -8,6 +8,7 @@ on:
       - fix/tour-detail-booking-modal
       - feat/remy-tour-discovery-redesign
       - feat/remy-admin-studio-overhaul # isolated Studio feature validation
+      - fix/staging-pages-api-config-2026-12-27 # isolated REMY staging validation
   pull_request:
     branches:
       - main
