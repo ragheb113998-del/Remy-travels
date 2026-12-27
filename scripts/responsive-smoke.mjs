@@ -174,6 +174,20 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(publicLanguage.lang!=='en'||publicLanguage.dir==='rtl')errors.push('Public homepage must remain English-only: '+JSON.stringify(publicLanguage));
     if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden while English-only mode is active');
    }
+
+   if(width===390&&path==='/admin.html'){
+    await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
+    const loginLayout=await page.evaluate(()=>{const box=document.querySelector('.loginbox');const r=box.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right,viewport:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,background:getComputedStyle(box).backgroundColor}});
+    if(loginLayout.overflow||loginLayout.width>loginLayout.viewport||loginLayout.left<0)errors.push('390px admin login panel overflows: '+JSON.stringify(loginLayout));
+    await page.locator('#password').fill('ci-test-password');
+    await page.locator('#loginForm button[type="submit"]').click({force:true});
+    await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
+    const adminMobile=await page.evaluate(()=>{const nav=document.querySelector('#dashboard .sidebar .nav');const cue=getComputedStyle(nav,'::after').content;return {navOverflow:nav.scrollWidth>nav.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth,cue,sidebar:getComputedStyle(document.querySelector('#dashboard .sidebar')).backgroundColor,main:getComputedStyle(document.querySelector('#dashboard .main')).backgroundColor}});
+    if(!adminMobile.navOverflow||!adminMobile.cue.includes('SWIPE FOR MORE'))errors.push('390px admin navigation does not clearly indicate horizontal scrolling: '+JSON.stringify(adminMobile));
+    if(adminMobile.overflow)errors.push('390px admin dashboard has horizontal page overflow');
+    if(adminMobile.sidebar!=='rgb(16, 29, 30)'&&adminMobile.sidebar!=='rgba(0, 0, 0, 0)')errors.push('390px admin sidebar dark surface mismatch: '+adminMobile.sidebar);
+   }
+
    if(width===1440&&path==='/admin.html'){
     await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
     await page.locator('#password').fill('wrong-ci-password');
