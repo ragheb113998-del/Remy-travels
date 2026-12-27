@@ -3,7 +3,7 @@ const browserName=process.env.REMY_BROWSER||'chromium';
 const browserType={chromium,firefox,webkit}[browserName];
 if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserType.launch({headless:true});
-const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/admin.html'];
+const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/hotels/see-breeze/','/admin.html'];
 const errors=[],results=[],failedRequests=[],googleFontRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
@@ -48,6 +48,31 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
+   if(path==='/hotels/see-breeze/'&&width===1440){
+    const hotelForm=page.locator('#hotelForm');
+    await hotelForm.locator('#checkin').fill('2027-01-10');
+    await hotelForm.locator('#checkout').fill('2027-01-13');
+    await hotelForm.locator('#room').selectOption('Double');
+    await hotelForm.locator('#guests').fill('2');
+    await hotelForm.locator('#name').fill('CI Hotel Guest');
+    await hotelForm.locator('#email').fill('ci-hotel@example.com');
+    await hotelForm.locator('#contact').fill('+201554185751');
+    await hotelForm.locator('#notes').fill('CI room request test');
+    const estimate=await page.locator('#stayEstimate').textContent();
+    if(!estimate.includes('€90')||!estimate.includes('3 nights'))errors.push('Hotel stay estimate did not calculate the expected 3-night total: '+estimate);
+    await hotelForm.locator('button[type="submit"]').click();
+    await page.locator('#stayConfirmation').waitFor({state:'visible',timeout:10000}).catch(()=>errors.push('Hotel reservation request confirmation did not appear'));
+    if(!capturedServiceRequest||capturedServiceRequest.requestType!=='hotel'||capturedServiceRequest.name!=='CI Hotel Guest'||capturedServiceRequest.details?.property!=='See Breeze Dahab'||capturedServiceRequest.details?.nights!==3||capturedServiceRequest.details?.roomType!=='Double'||capturedServiceRequest.details?.ratePerNight!==30||capturedServiceRequest.details?.guests!==2)errors.push('Hotel reservation request payload mismatch: '+JSON.stringify(capturedServiceRequest));
+    const hotelReference=(await page.locator('#stayConfirmation strong').textContent().catch(()=>'' )).replace('Request reference: ','').trim();
+    if(hotelReference!=='RS-ABCDEF1234567890ABCDEF1234567890')errors.push('Hotel request reference is missing or incorrect: '+hotelReference);
+    const hotelLinks=page.locator('#stayConfirmation a');
+    const trackingHref=await hotelLinks.nth(0).getAttribute('href').catch(()=> '');
+    if(!trackingHref.includes(encodeURIComponent(hotelReference))||!trackingHref.startsWith('/booking-tracking.html?reference='))errors.push('Hotel request tracking link is missing its reference: '+trackingHref);
+    const hotelWhatsAppHref=await hotelLinks.nth(1).getAttribute('href').catch(()=> '');
+    try{const parsed=new URL(hotelWhatsAppHref);const message=parsed.searchParams.get('text')||'';if(parsed.origin!=='https://wa.me'||parsed.pathname!=='/201554185751'||!message.includes(hotelReference)||!message.includes('See Breeze Dahab'))errors.push('Hotel WhatsApp handoff is invalid or missing request details');}catch{errors.push('Hotel WhatsApp URL is invalid: '+hotelWhatsAppHref)}
+    if(await page.locator('#stayConfirmation').textContent().then(v=>!v.includes('Request reference: '+hotelReference)))errors.push('Hotel confirmation did not show the reference');
+   }
+
    if(path==='/'&&width===320){
     const fontFiles=['dm-sans.woff2','manrope.woff2','playfair-display.woff2','playfair-display-italic.woff2','cormorant-garamond.woff2'];
     const fontResults=await page.evaluate(async files=>{await document.fonts.ready;const resources=await Promise.all(files.map(async file=>{const response=await fetch('/assets/fonts/'+file,{cache:'no-store'});return {file,ok:response.ok,status:response.status,bytes:Number(response.headers.get('content-length')||0)};}));const families=['DM Sans','Manrope','Playfair Display','Cormorant Garamond'];const loaded=await Promise.all(families.map(async family=>{await document.fonts.load('16px "'+family+'"');return {family,available:document.fonts.check('16px "'+family+'"')};}));await document.fonts.load('italic 16px "Playfair Display"');return {resources,loaded,italicPlayfair:document.fonts.check('italic 16px "Playfair Display"')};},fontFiles);
