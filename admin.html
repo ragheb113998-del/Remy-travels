@@ -667,6 +667,8 @@ async function optimizeTourImage(file){
   canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   const context=canvas.getContext('2d',{alpha:false});
   if(!context)throw Error('Could not prepare the photo for upload.');
+  context.fillStyle='#F4F0E8';
+  context.fillRect(0,0,canvas.width,canvas.height);
   context.drawImage(bitmap,0,0,canvas.width,canvas.height);
   let blob=null;
   for(const quality of [.82,.74,.66,.58]){
