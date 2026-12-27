@@ -3,7 +3,7 @@ const browserName=process.env.REMY_BROWSER||'chromium';
 const browserType={chromium,firefox,webkit}[browserName];
 if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserType.launch({headless:true});
-const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/hotels/see-breeze/','/admin.html'];
+const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/destinations/dahab/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/hotels/see-breeze/','/admin.html'];
 const errors=[],results=[],failedRequests=[],googleFontRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
@@ -48,6 +48,15 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
+   if(path==='/destinations/dahab/'){
+    await page.locator('#destinationTours .tour-card').first().waitFor({state:'visible',timeout:7000}).catch(()=>errors.push(width+'px destination catalogue did not render its mocked tour card'));
+    const catalogue=await page.evaluate(()=>({busy:document.querySelector('#destinationTours')?.getAttribute('aria-busy'),count:document.querySelector('#destinationCount')?.textContent,status:document.querySelector('#destinationStatus')?.textContent,cards:document.querySelectorAll('#destinationTours .tour-card').length,title:document.querySelector('#destinationTours .tour-card h2')?.textContent,price:document.querySelector('#destinationTours .tour-card .tour-meta strong')?.textContent,overflow:document.documentElement.scrollWidth>innerWidth}));
+    if(catalogue.busy!=='false')errors.push(width+'px destination catalogue loading state did not finish');
+    if(catalogue.cards!==1||catalogue.title!=='Blue Hole & Abu Galum')errors.push(width+'px destination catalogue card content mismatch: '+JSON.stringify(catalogue));
+    if(catalogue.price!=='€32')errors.push(width+'px destination catalogue price formatting mismatch: '+catalogue.price);
+    if(catalogue.overflow)errors.push(width+'px destination catalogue has horizontal overflow');
+   }
+
    if(path==='/tours/blue/'&&width<=700){
     const mobileLayout=await page.evaluate(()=>({bottomPadding:getComputedStyle(document.body).paddingBottom,bar:!!document.querySelector('.tour-mobile-actions'),heading:(()=>{const el=document.querySelector('main h1');if(!el)return null;const r=el.getBoundingClientRect();return {text:el.innerText,top:r.top,bottom:r.bottom,width:r.width,visible:r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth}})(),overflow:document.documentElement.scrollWidth>innerWidth}));
     if(!mobileLayout.bar&&parseFloat(mobileLayout.bottomPadding)>2)errors.push(width+'px tour page reserves unused mobile booking footer space: '+mobileLayout.bottomPadding);
