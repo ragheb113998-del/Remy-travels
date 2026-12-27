@@ -1552,7 +1552,16 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   }).catch(()=>{});
 })();
 </script>
-<script src="/assets/remy-immersive.js?v=3" defer></script><script src="/assets/remy-guest-gallery.js?v=2" defer></script><script src="/assets/remy-i18n.js" defer></script><script src="https://app.wewidget.app/widget.js" data-widget-id="2c912df9-7f52-4264-9d02-470f812e6117" defer></script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script>\n<style id="remy-mobile-booking-submit-dock">\n@media(max-width:700px){\n  #modal.open #bookingForm{padding-bottom:94px!important}\n  #modal.open #bookingForm button[type="submit"]{position:fixed!important;left:18px!important;right:18px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 36px)!important;min-height:58px!important;z-index:130!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important;font-size:11px!important;letter-spacing:.045em!important}\n}\n</style>\n</body></html>
+<script src="/assets/remy-immersive.js?v=3" defer></script><script src="/assets/remy-guest-gallery.js?v=2" defer></script><script src="/assets/remy-i18n.js" defer></script><script src="https://app.wewidget.app/widget.js" data-widget-id="2c912df9-7f52-4264-9d02-470f812e6117" defer></script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script>\n<style id="remy-mobile-booking-submit-dock">\n@media(max-width:700px){\n  #modal.open #bookingForm{padding-bottom:94px!important}\n  #modal.open #bookingForm button[type="submit"]{position:fixed!important;left:18px!important;right:18px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 36px)!important;min-height:58px!important;z-index:130!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important;font-size:11px!important;letter-spacing:.045em!important}\n}\n</style>\n<style id="remy-destination-grid-row-separation">
+/* Give the destination grid enough vertical breathing room at tablet and desktop
+   widths; this also protects multi-row feature cards from touching the next row. */
+@media(min-width:701px){
+  html body main#home .category-hub .destination-grid{
+    row-gap:22px!important;
+  }
+}
+</style>
+</body></html>
 
 
 <!-- REMY mobile sticky booking dock: reserve the full dock and safe-area height. -->
