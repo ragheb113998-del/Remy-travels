@@ -16,9 +16,12 @@ test('every catalogue entry has a canonical TouristTrip page with complete core 
   const html=fs.readFileSync(path,'utf8');
   const canonical='https://remytravels.com/tours/'+tour.slug+'/';
   assert.ok(html.includes('<link rel="canonical" href="'+canonical+'">'),'canonical mismatch: '+tour.slug);
-  const match=html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i);
-  assert.ok(match,'JSON-LD missing: '+tour.slug);
-  const data=JSON.parse(match[1]);
+  const marker='<script type="application/ld+json">';
+  const startTag=html.indexOf(marker);
+  assert.ok(startTag>=0,'JSON-LD missing: '+tour.slug);
+  const endTag=html.indexOf('</script>',startTag+marker.length);
+  assert.ok(endTag>startTag,'JSON-LD closing tag missing: '+tour.slug);
+  const data=JSON.parse(html.slice(startTag+marker.length,endTag));
   assert.equal(data['@context'],'https://schema.org','schema context: '+tour.slug);
   assert.equal(data['@type'],'TouristTrip','schema type: '+tour.slug);
   assert.equal(data.url,canonical,'schema URL mismatch: '+tour.slug);
