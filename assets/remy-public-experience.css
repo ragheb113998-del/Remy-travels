@@ -122,3 +122,73 @@ body:not(:has(#dashboard)):not(:has(#loginView)) :where(.footer,footer) a{color:
 body:not(:has(#dashboard)):not(:has(#loginView)) :where(.crumb,.breadcrumb){color:var(--remy-muted)}
 @media(max-width:760px){body:not(:has(#dashboard)):not(:has(#loginView)){overflow-x:hidden}body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.request,.submit){max-width:100%;white-space:normal}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* REMY editorial finish for guide collections and hotel booking pages */
+body:not(:has(#dashboard)):not(:has(#loginView)) .content>article{
+  margin:14px 0;
+  padding:clamp(18px,3vw,26px);
+  background:var(--remy-chalk);
+  border:1px solid var(--remy-rule);
+  border-radius:4px;
+  box-shadow:0 8px 24px rgba(38,60,57,.045);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .content>article h3{
+  margin:0 0 9px;
+  color:var(--remy-pine);
+  font:500 clamp(21px,2.8vw,27px)/1.2 "Cormorant Garamond","Playfair Display",Georgia,serif;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .content>article h3 a{
+  color:inherit;
+  text-decoration:none;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .content>article h3 a:hover{color:var(--remy-terracotta)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .content>article p{
+  margin:0;
+  color:var(--remy-muted);
+  font-size:14px;
+  line-height:1.75;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .rates{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .rate{
+  min-width:0;
+  padding:20px;
+  background:var(--remy-chalk);
+  border:1px solid var(--remy-rule);
+  border-radius:4px;
+  box-shadow:0 8px 24px rgba(38,60,57,.04);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .rate strong{
+  display:block;color:var(--remy-pine);font-size:15px
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .rate span{
+  display:block;color:var(--remy-muted);font-size:12px;margin:4px 0 14px
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .rate b{
+  color:var(--remy-terracotta);font-size:24px;font-weight:600
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .rate small{
+  color:var(--remy-muted);font-size:11px;font-weight:400
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .gallery-empty{
+  min-height:180px;display:grid;place-items:center;padding:28px;
+  background:var(--remy-chalk);border:1px dashed var(--remy-rule);
+  color:var(--remy-muted);text-align:center;border-radius:4px
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .formpanel,
+body:not(:has(#dashboard)):not(:has(#loginView)) .booking-info{
+  background:var(--remy-chalk);border:1px solid var(--remy-rule);
+  border-radius:4px;box-shadow:none
+}
+@media(max-width:760px){
+  body:not(:has(#dashboard)):not(:has(#loginView)) .rates{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body:not(:has(#dashboard)):not(:has(#loginView)) .rate{padding:16px}
+  body:not(:has(#dashboard)):not(:has(#loginView)) .content>article{padding:18px}
+}
+@media(max-width:420px){
+  body:not(:has(#dashboard)):not(:has(#loginView)) .rates{grid-template-columns:minmax(0,1fr)}
+}
