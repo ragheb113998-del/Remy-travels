@@ -36,3 +36,11 @@ test('service catalogue entries are excluded from destination experience grids',
  assert.equal(map.assignments.airport,null);
  assert.equal(map.assignments.hotel,null);
 });
+
+test('API never silently defaults an unassigned tour to Dahab',async()=>{
+ const api=fs.readFileSync('functions/api/[[path]].js','utf8');
+ assert.match(api,/String\(value \\?\\? \\"\\"\)/);
+ assert.match(api,/destination: t\\.destination \\|\\| null/);
+ assert.doesNotMatch(api,/String\(value \\|\\| \\"dahab\\"\)/);
+ assert.doesNotMatch(api,/destination: t\\.destination \\|\\| \\"dahab\\"/);
+});
