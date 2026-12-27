@@ -56,3 +56,11 @@ test('tour detail breadcrumbs and related cards use the canonical destination ma
  assert.ok(!live.includes("item.destination||'dahab'"));
  assert.ok(live.includes('destinationFor(item)===destination'));
 });
+
+test('live tour sync keeps API data available when the optional destination map fails',()=>{
+ const live=fs.readFileSync('assets/remy-live-tour-sync.js','utf8');
+ assert.match(live,/Promise\.allSettled\(\[fetch\('\/api\/tours'/);
+ assert.match(live,/apiResult\.status!=='fulfilled'\|\|!apiResult\.value\.ok/);
+ assert.match(live,/destinationAssignments=\{\}/);
+ assert.match(live,/REMY destination map unavailable; using live tour destinations/);
+});
