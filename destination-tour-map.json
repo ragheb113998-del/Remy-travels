@@ -48,7 +48,7 @@
     "mountcatherine": "st-catherine",
     "bluecanyon": "dahab",
     "wadinakb": "dahab",
-    "serabit": "dahab",
+    "serabit": "st-catherine",
     "cairotrip": "cairo",
     "luxor": "tour-packages",
     "aswan": "tour-packages",
@@ -62,7 +62,7 @@
     "siwa": "tour-packages",
     "whitedesert": "tour-packages",
     "hurghada": "hurghada",
-    "marsa": "tour-packages",
+    "marsa": "hurghada",
     "nilecruise": "tour-packages",
     "private": "tour-packages"
   }
