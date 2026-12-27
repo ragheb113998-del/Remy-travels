@@ -1,0 +1,93 @@
+/* REMY — The Soul of Sinai: production-facing visual layer.
+   Loaded last on the public homepage; presentation only. */
+:root{
+  --soul-pine:#263c39;--soul-teal:#147f83;--soul-rock:#b66d45;
+  --soul-sand:#d2b995;--soul-linen:#f4f0e8;--soul-chalk:#fbf9f4;
+  --soul-ink:#202725;--soul-muted:#68736f;--soul-line:rgba(38,60,57,.16);
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--soul-linen)!important;color:var(--soul-ink)!important}
+.top{display:none!important}
+.nav{position:relative!important;top:auto!important;background:var(--soul-linen)!important;border:0!important;border-bottom:1px solid var(--soul-line)!important;box-shadow:none!important}
+.navin{min-height:82px!important}
+.brand-logo{max-width:174px!important;height:auto!important}
+.links{gap:clamp(12px,1.7vw,25px)!important}
+.links a{color:var(--soul-pine)!important;font-size:11px!important;letter-spacing:.035em!important}
+.links a:hover{color:var(--soul-rock)!important}
+.language-current{border-color:var(--soul-line)!important;color:var(--soul-pine)!important}
+.remy-soul-hero.hero-banner{
+  min-height:650px!important;max-height:760px!important;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  background:var(--soul-linen)!important;
+}
+.remy-soul-hero .hero-visual{inset:0 0 0 44%!important}
+.remy-soul-hero .hero-visual img{object-position:center 52%!important}
+.remy-soul-hero .hero-banner-title{
+  padding:54px 4.6vw 145px!important;
+  font-size:clamp(52px,5.2vw,78px)!important;
+  line-height:.94!important;letter-spacing:-.055em!important;
+}
+.remy-soul-hero .hero-banner-title em{color:var(--soul-teal)!important;-webkit-text-fill-color:var(--soul-teal)!important}
+.remy-soul-hero .hero-banner-actions{left:4.6vw!important;bottom:54px!important;width:min(36%,470px)!important}
+.remy-soul-hero .hero-overline{font-size:15px!important;line-height:1.7!important;color:var(--soul-muted)!important}
+.remy-soul-hero .btn{background:var(--soul-rock)!important;border-color:var(--soul-rock)!important;border-radius:3px!important;min-height:50px!important;font-size:11px!important;letter-spacing:.045em!important}
+.remy-soul-hero .btn.ghost{background:transparent!important;border-color:var(--soul-pine)!important;color:var(--soul-pine)!important}
+.remy-soul-hero .btn:hover{background:var(--soul-pine)!important;border-color:var(--soul-pine)!important;color:white!important}
+.trustbar{background:var(--soul-pine)!important;color:var(--soul-chalk)!important}
+.trustbar .trustitem{color:rgba(251,249,244,.88)!important;letter-spacing:.035em!important}
+.section{background:var(--soul-linen)!important}
+.sectionhead{align-items:end!important}
+.sectionhead .kicker,.kicker{color:var(--soul-rock)!important;letter-spacing:.17em!important}
+.sectionhead h2,.intro h2,.remy-home-video-heading h2{
+  color:var(--soul-pine)!important;
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-weight:500!important;letter-spacing:-.035em!important;
+}
+.category-hub{background:var(--soul-linen)!important;padding-top:84px!important;padding-bottom:88px!important}
+.category-hub .sectionhead{margin-bottom:30px!important}
+.category-hub .sectionhead h2{font-size:clamp(38px,4.2vw,58px)!important}
+.category-grid{gap:16px!important}
+.category-grid .destination-card,.category-tile{
+  border-radius:4px!important;overflow:hidden!important;
+}
+.category-grid .destination-card:after{background:linear-gradient(0deg,rgba(18,35,31,.82),rgba(18,35,31,.02) 72%)!important}
+.category-grid .destination-title,.category-name{
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:clamp(28px,2.8vw,39px)!important;font-weight:600!important;
+}
+.category-grid .destination-desc,.category-desc{max-width:34ch!important;line-height:1.65!important}
+.category-grid .destination-cta,.category-open{color:#f0d1b2!important;letter-spacing:.1em!important}
+.intro{align-items:center!important}
+.introcopy p,.sectionhead p{color:var(--soul-muted)!important;line-height:1.8!important}
+.introimg{border-radius:4px!important;box-shadow:12px 12px 0 rgba(210,185,149,.42)!important}
+.service{border-color:var(--soul-line)!important}
+.service h3,.service h4{color:var(--soul-pine)!important;font-family:'Cormorant Garamond',Georgia,serif!important}
+.btn,.request,button[type=submit]{transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease!important}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--soul-teal)!important;outline-offset:3px!important}
+.modalbox{background:var(--soul-chalk)!important;border:1px solid var(--soul-line)!important;border-radius:5px!important}
+.modalbox h2{color:var(--soul-pine)!important;font-family:'Cormorant Garamond',Georgia,serif!important}
+input,select,textarea{border-color:var(--soul-line)!important}
+footer,.footer{background:var(--soul-pine)!important}
+@media(max-width:980px){
+ .navin{min-height:72px!important}
+ .links{gap:10px!important}
+ .links a{font-size:10px!important}
+ .remy-soul-hero.hero-banner{min-height:590px!important}
+ .remy-soul-hero .hero-banner-title{font-size:clamp(45px,6.1vw,64px)!important;padding-inline:3.8vw!important}
+ .remy-soul-hero .hero-banner-actions{left:3.8vw!important;width:42%!important}
+}
+@media(max-width:700px){
+ .navin{min-height:68px!important}
+ .brand-logo{max-width:145px!important}
+ .remy-soul-hero.hero-banner{min-height:0!important;max-height:none!important;padding:0 0 26px!important}
+ .remy-soul-hero .hero-visual{height:clamp(230px,65vw,310px)!important}
+ .remy-soul-hero .hero-banner-title{padding:28px 22px 0!important;font-size:clamp(46px,12vw,62px)!important;line-height:.96!important}
+ .remy-soul-hero .hero-banner-actions{padding:16px 22px 0!important}
+ .remy-soul-hero .actions .btn{min-height:48px!important;flex:1 1 145px!important}
+ .category-hub{padding-top:58px!important;padding-bottom:58px!important}
+ .category-grid{gap:14px!important}
+ .category-grid .destination-card{min-height:260px!important}
+ .section{padding-block:54px!important}
+ .introimg{min-height:300px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
