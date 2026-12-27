@@ -8,6 +8,8 @@ REMY TRAVELS helps international visitors discover Sinai and Egypt through local
 
 - [Homepage](https://remytravels.com/): Overview of REMY TRAVELS, destinations, experiences, and contact options.
 - [Tour catalogue](https://remytravels.com/tour-catalog.json): Public machine-readable tour catalogue.
+- [AI resource discovery](https://remytravels.com/.well-known/ai-catalog.json): Machine-readable discovery record for REMY TRAVELS public travel information.
+- [ARD compatibility record](https://remytravels.com/.well-known/ard.json): Identical compatibility path for the same discovery record.
 - [Tours](https://remytravels.com/tours/): Tour and experience information.
 - [Destinations](https://remytravels.com/destinations/): Destination pages and travel experiences.
 - [Hotels](https://remytravels.com/hotels/): Hotel-related information.
