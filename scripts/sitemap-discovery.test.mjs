@@ -24,17 +24,17 @@ test('sitemap lists every public tour detail page exactly once on the canonical 
 });
 
 test('all tour sitemap entries have valid last-modified dates', () => {
-  const entries = [...sitemap.matchAll(/<url>([\\s\\S]*?<loc>https:\/\/remytravels\\.com\/tours\/[^<]+<\\/loc>[\\s\\S]*?)<\\/url>/g)];
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?<loc>https:\/\/remytravels\.com\/tours\/[^<]+<\/loc>[\s\S]*?)<\/url>/g)];
   assert.equal(entries.length, tourDirs.length, 'every tour page must have a sitemap entry');
   for (const entry of entries) {
-    const match = entry[1].match(/<lastmod>([^<]+)<\\/lastmod>/);
+    const match = entry[1].match(/<lastmod>([^<]+)<\/lastmod>/);
     assert.ok(match, 'each tour URL must include lastmod');
-    assert.match(match[1], /^\\d{4}-\\d{2}-\\d{2}$/);
+    assert.match(match[1], /^\d{4}-\d{2}-\d{2}$/);
   }
 });
 
 test('AI discovery compatibility files remain aligned', () => {
   assert.equal(read('.well-known/ai-catalog.json'), read('.well-known/ard.json'));
-  assert.match(read('robots.txt'), /Agentmap: https:\/\/remytravels\\.com\/\\.well-known\/ai-catalog\\.json/);
-  assert.match(read('llms.txt'), /https:\/\/remytravels\\.com\/\\.well-known\/ai-catalog\\.json|tour catalogue/);
+  assert.match(read('robots.txt'), /Agentmap: https:\/\/remytravels\.com\/\.well-known\/ai-catalog\.json/);
+  assert.match(read('llms.txt'), /https:\/\/remytravels\.com\/\.well-known\/ai-catalog\.json|tour catalogue/);
 });
