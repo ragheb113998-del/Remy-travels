@@ -22,6 +22,33 @@ main{width:min(760px,calc(100% - 32px));margin:58px auto 70px;flex:1}.eyebrow{fo
 /* Public booking tracking is temporarily English-only. */
 </style>
 <link rel="stylesheet" href="/assets/remy-rebrand.css?v=1"><link rel="stylesheet" href="/assets/remy-final-identity.css?v=1">
+<style id="remy-tracking-editorial-finish">
+/* Booking tracking: bring this utility page into the public REMY identity. */
+:root{
+  --green:var(--remy-pine);
+  --paper:var(--remy-linen);
+  --line:var(--remy-rule);
+  --sand:var(--remy-terracotta);
+}
+body{background:var(--remy-linen);color:var(--remy-ink);font-family:"DM Sans",Inter,system-ui,sans-serif}
+.top{background:var(--remy-pine);border-bottom:1px solid rgba(210,185,149,.24)}
+.brand{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;letter-spacing:.12em}
+.panel,.result{background:var(--remy-chalk);border-color:var(--remy-rule);box-shadow:0 8px 26px rgba(38,60,57,.045)}
+.btn{background:var(--remy-terracotta);border-radius:3px;transition:background .2s ease,transform .2s ease}
+.btn:hover{background:var(--remy-pine);transform:translateY(-1px)}
+.eyebrow{color:var(--remy-terracotta)}
+.statusbox{background:#eee9df;border-left-color:var(--remy-terracotta)}
+.text-action,.support a,footer a{color:var(--remy-pine)}
+@media(max-width:540px){
+  .top{gap:12px;align-items:center}
+  .toplinks{flex-wrap:wrap;justify-content:flex-end}
+  main{width:calc(100% - 28px)}
+  .panel,.result{padding:20px 16px}
+  .resulthead{min-width:0}
+  .ref{overflow-wrap:anywhere}
+  .progress-step{min-width:0;overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
 <header class="top"><a class="brand" href="/">REMY TRAVELS</a><div class="toplinks"><a href="/">Home</a><a href="/#tours">Explore tours</a></div></header>
