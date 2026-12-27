@@ -37,7 +37,7 @@ try {
   const publicLocaleData = await publicLocaleProbe.json();
   if (publicLocaleData.page && publicLocaleData.page.language !== "en") throw new Error("Public page API exposed a non-English page despite the English-only setting.");
   const expectedLocales = ["en"];
-  if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the seven supported locales in order.");
+  if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the English locale.");
   if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 57 || !Array.isArray(coverage.pages) || coverage.pages.length !== 57) throw new Error("Staging English coverage matrix must contain 57 pages.");
   for (const locale of expectedLocales) if (coverage.pages.filter(cell => cell.language === locale).length !== 57) throw new Error("Staging translation matrix has an incomplete page set for " + locale + ".");
   if (coverage.pages.some(cell => cell.language === "en" && cell.coverage_status !== "source")) throw new Error("English source pages must all be classified as source content.");
