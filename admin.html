@@ -500,7 +500,7 @@ function renderTours(){renderSectionOverview();const list=getFilteredTours();con
 $('exportToursCsv')?.addEventListener('click',()=>{
  const rows=getFilteredTours();
  if(!rows.length){toast('There are no experiences in the current filtered view.');return}
- const csvCell=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const csvCell=csvEscapeCell;
  const header=['Experience','URL slug','Destination','Section','Category','Group price','Duration','Website status','Photos','Video','Video visibility'];
  const lines=[header,...rows.map(t=>{
   let photos=0;try{photos=(Array.isArray(t.image_urls)?t.image_urls:JSON.parse(t.image_urls||'[]')).length}catch{}
