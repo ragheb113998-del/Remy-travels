@@ -223,7 +223,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     else{
      const headingArea=layout.hero;
      if(layout.title.top<headingArea.top-2||layout.title.bottom>headingArea.bottom+2)errors.push(width+'px homepage heading is outside its expected hero section: '+JSON.stringify(layout));
-     if(layout.title.top<layout.visual.bottom-2)errors.push(width+'px homepage heading overlaps the hero image: '+JSON.stringify(layout));
+     const desktopSplit=width>1200&&layout.title.right<=layout.visual.left+2;
+     if(!desktopSplit&&layout.title.top<layout.visual.bottom-2)errors.push(width+'px homepage heading overlaps the hero image: '+JSON.stringify(layout));
      if(layout.title.bottom>layout.actions.top+2)errors.push(width+'px homepage actions overlap the heading: '+JSON.stringify(layout));
      if(layout.actions.left< -1||layout.actions.right>width+1)errors.push(width+'px homepage action row is outside the viewport: '+JSON.stringify(layout.actions));
      const ctas=await page.locator('.hero-banner-actions .btn').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}));
