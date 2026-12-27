@@ -142,3 +142,131 @@ body:has(#loginView) :focus-visible{outline:3px solid var(--remy-teal)!important
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Final admin polish — restrained, readable, and consistent across tools. */
+body:has(#dashboard) .logo:before,
+body:has(#loginView) .logo:before{
+  content:"";
+  width:7px;height:27px;flex:0 0 7px;
+  border:0;border-radius:0;
+  background:var(--remy-rock);
+  box-shadow:none;
+}
+body:has(#dashboard) .loginbox,
+body:has(#loginView) .loginbox{
+  border:1px solid var(--remy-admin-line)!important;
+  border-radius:4px!important;
+}
+body:has(#dashboard) .panel,
+body:has(#dashboard) .stat,
+body:has(#dashboard) .topbar{
+  border-radius:4px!important;
+}
+body:has(#dashboard) .panel{padding:clamp(15px,2vw,25px)}
+body:has(#dashboard) .pagehead h1,
+body:has(#dashboard) .panel h2{
+  letter-spacing:-.025em;
+}
+body:has(#dashboard) .btn,
+body:has(#dashboard) .mini,
+body:has(#dashboard) .nav button{
+  border-radius:3px!important;
+}
+body:has(#dashboard) .btn{
+  min-height:42px;
+  font-weight:650;
+  letter-spacing:.015em;
+}
+body:has(#dashboard) .btn:focus-visible,
+body:has(#dashboard) .mini:focus-visible,
+body:has(#dashboard) .nav button:focus-visible{
+  outline:2px solid var(--remy-sand)!important;
+  outline-offset:3px;
+}
+body:has(#dashboard) .tablewrap{
+  border-radius:4px!important;
+  background:#14211f;
+}
+body:has(#dashboard) table{border-collapse:separate;border-spacing:0}
+body:has(#dashboard) th{
+  position:sticky;top:0;z-index:1;
+  font-size:10px;letter-spacing:.11em;
+}
+body:has(#dashboard) td{line-height:1.55}
+body:has(#dashboard) .pill{
+  border:1px solid transparent;
+  border-radius:3px!important;
+  letter-spacing:.035em;
+}
+body:has(#dashboard) .booking-detail-dialog{
+  width:min(760px,calc(100vw - 32px));
+  max-width:none;
+  max-height:min(86vh,900px);
+  overflow:auto;
+  padding:clamp(18px,3vw,30px);
+  background:var(--remy-admin-panel);
+  color:var(--remy-admin-text);
+  border:1px solid var(--remy-admin-line);
+  border-radius:5px;
+  box-shadow:0 24px 80px #0008;
+}
+body:has(#dashboard) .booking-detail-dialog::backdrop{
+  background:#07110fe0;
+  backdrop-filter:blur(3px);
+}
+body:has(#dashboard) .booking-detail-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:16px;padding-bottom:16px;margin-bottom:18px;
+  border-bottom:1px solid var(--remy-admin-line);
+}
+body:has(#dashboard) .booking-detail-head h2{
+  margin:5px 0 0;color:var(--remy-linen);
+  font:500 27px/1.15 var(--remy-serif);
+}
+body:has(#dashboard) .booking-detail-content{
+  color:var(--remy-admin-text);line-height:1.7;
+}
+body:has(#dashboard) .toast{
+  right:18px;bottom:18px;max-width:min(390px,calc(100vw - 36px));
+  border-radius:4px!important;
+  border:1px solid #b66d4580!important;
+  background:#1b2927!important;color:var(--remy-linen)!important;
+  box-shadow:0 14px 40px #0005!important;
+}
+body:has(#dashboard) .empty,
+body:has(#dashboard) .empty-state{
+  border:1px dashed var(--remy-admin-line);
+  border-radius:4px;
+}
+body:has(#dashboard) input::placeholder,
+body:has(#dashboard) textarea::placeholder{color:#87958e}
+body:has(#dashboard) input:disabled,
+body:has(#dashboard) textarea:disabled,
+body:has(#dashboard) select:disabled{opacity:.62;cursor:not-allowed}
+@media(max-width:700px){
+  body:has(#dashboard) .sidebar{
+    padding:10px 10px 8px!important;
+  }
+  body:has(#dashboard) .nav{
+    padding-bottom:3px;
+    scrollbar-width:thin;
+    scrollbar-color:#b66d45 #263c39;
+  }
+  body:has(#dashboard) .nav button{
+    min-height:36px;
+    white-space:nowrap;
+  }
+  body:has(#dashboard) .booking-detail-dialog{
+    width:calc(100vw - 20px);
+    max-height:88vh;
+    padding:17px 14px;
+  }
+  body:has(#dashboard) .booking-detail-head{
+    align-items:flex-start;
+  }
+  body:has(#dashboard) .booking-detail-head .btn{flex:0 0 auto}
+  body:has(#dashboard) .toast{
+    right:10px;bottom:10px;max-width:calc(100vw - 20px);
+  }
+}
