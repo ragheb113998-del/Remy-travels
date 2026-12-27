@@ -507,11 +507,28 @@ jobs:
           STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
           printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels --env preview
       - name: Deploy the review branch to the existing Pages project's isolated preview environment
-        run: npx --yes wrangler@4 pages deploy . --project-name remy-travels --branch staging
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy . --project-name remy-travels --branch staging 2>&1)" || {
+            printf '%s\n' "$DEPLOY_OUTPUT"
+            exit 1
+          }
+          printf '%s\n' "$DEPLOY_OUTPUT"
+          # Test the immutable deployment URL, not the branch alias. The alias can be
+          # redirected by zone-level canonical-host rules to the production domain.
+          DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.remy-travels\.pages\.dev' | head -n 1 || true)"
+          if [ -z "$DEPLOYMENT_URL" ] || [ "$DEPLOYMENT_URL" = "https://staging.remy-travels.pages.dev" ]; then
+            echo "Could not extract the unique immutable Pages deployment URL; refusing to run browser tests against the branch alias."
+            exit 1
+          fi
+          echo "REMY_STAGING_URL=$DEPLOYMENT_URL" >> "$GITHUB_ENV"
+          echo "Selected immutable isolated deployment URL: $DEPLOYMENT_URL"
       - name: Verify staging health and admin access boundaries
         run: |
           node --input-type=module <<'NODE'
-          const base = "https://staging.remy-travels.pages.dev";
+          const base = process.env.REMY_STAGING_URL;
+          if (!base || new URL(base).hostname === "remytravels.com" || new URL(base).hostname.endsWith(".remytravels.com")) throw new Error("Missing or unsafe immutable staging deployment URL.");
           let health;
           for (let attempt = 1; attempt <= 24; attempt++) {
             try {
@@ -537,13 +554,11 @@ jobs:
           npx playwright install chromium
       - name: Test real staging booking, WhatsApp handoff, tracking and admin flow
         env:
-          REMY_STAGING_URL: https://staging.remy-travels.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
           REMY_SKIP_RESPONSIVE_CHECKS: 0
         run: node scripts/staging-e2e-smoke.mjs
       - name: Test admin CRUD, media upload and English-only AI controls on isolated staging
         env:
-          REMY_STAGING_URL: https://staging.remy-travels.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/admin-studio-e2e.mjs
 
