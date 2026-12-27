@@ -1,0 +1,20 @@
+name: REMY admin API session gate tests
+on:
+  push:
+    branches:
+      - fix/admin-api-session-gate-2026-12-27
+permissions:
+  contents: read
+jobs:
+  admin-api-session-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check API dispatcher syntax
+        run: node --check 'functions/api/[[path]].js'
+      - name: Run isolated admin API authorization tests
+        run: node --test scripts/admin-api-session-gate.test.mjs scripts/admin-gallery-auth.test.mjs scripts/admin-auth.test.mjs
