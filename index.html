@@ -1218,8 +1218,7 @@ async function saveEnquiry(form,type){
         : 'Your request has been saved securely on this website. You can track its status below. Your booking is not confirmed until we issue official confirmation. If a passport image is required, please send it via WhatsApp only after you receive our official booking confirmation.';
       confirmation.hidden=false;
       button.textContent=original;
-      // On phones, save the booking request and open WhatsApp with the prepared trip details. The visitor still chooses whether to press Send in WhatsApp.
-      if(window.matchMedia&&window.matchMedia("(max-width:700px)").matches){window.location.assign(whatsappUrl);}
+      // Keep visitors on the on-site confirmation screen. WhatsApp is an optional follow-up action, never an automatic redirect.
       return;
     }
     if(isCustom){
