@@ -20,14 +20,14 @@ const failures = [];
 
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
-  const openingLinks = html.match(/<link\\b/gi) ?? [];
-  const completeLinks = html.match(/<link\\b[^>]*>/gi) ?? [];
+  const openingLinks = html.match(/<link\b/gi) ?? [];
+  const completeLinks = html.match(/<link\b[^>]*>/gi) ?? [];
 
   if (openingLinks.length !== completeLinks.length) {
     failures.push(`${path.relative(root, file)}: found ${openingLinks.length} opening <link> tags but only ${completeLinks.length} complete tags`);
   }
 
-  if (/href=["'][^"']+\\.css(?:\\?[^"']*)?["']\\s*>>/i.test(html)) {
+  if (/href=["'][^"']+\.css(?:\?[^"']*)?["']\s*>>/i.test(html)) {
     failures.push(`${path.relative(root, file)}: stylesheet link has an extra closing angle bracket`);
   }
 }
