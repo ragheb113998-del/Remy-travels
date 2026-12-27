@@ -1,0 +1,79 @@
+/* REMY TRAVELS — final public identity layer
+   Loaded last on public HTML pages so the approved palette stays consistent.
+   Admin and login interfaces are intentionally excluded. */
+:root{
+  --remy-linen:#F4F0E8;--remy-chalk:#FBF9F4;--remy-pine:#263C39;
+  --remy-teal:#147F83;--remy-terracotta:#B66D45;--remy-sand:#D2B995;
+  --remy-ink:#202725;--remy-muted:#68736F;--remy-rule:#D9D4C9;
+  --remy-ease:cubic-bezier(.2,.72,.18,1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body:not(:has(#dashboard)):not(:has(#loginView)){
+  background:var(--remy-linen);
+  color:var(--remy-ink);
+  font-family:"DM Sans",Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(h1,h2,h3,h4,.hero-title,.section-title){
+  color:var(--remy-pine);
+  font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  font-weight:500;letter-spacing:-.025em;text-wrap:balance;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(p,li){text-wrap:pretty}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.eyebrow,.kicker,.section-kicker,.tour-editorial-kicker){
+  color:var(--remy-terracotta);font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.nav,.site-header,.header){
+  border-color:var(--remy-rule);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.nav a,.site-header a,.header a){
+  text-underline-offset:4px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--remy-teal);outline-offset:3px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card,.destination-card,.category-card,.tour-editorial-card,.rate,.proof-card,.guide-card,.content>article,.panel,.result,.statusbox){
+  background:var(--remy-chalk);border:1px solid var(--remy-rule);border-radius:4px;
+  box-shadow:0 8px 24px rgba(38,60,57,.045);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card,.destination-card,.category-card,.tour-editorial-card,.rate,.guide-card){
+  min-width:0;overflow:hidden;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card h2,.destination-card h2,.category-card h2,.tour-editorial-card h3,.rate strong,.content>article h3){
+  color:var(--remy-pine);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card p,.destination-card p,.category-card p,.tour-editorial-card p,.rate span,.content>article p){
+  color:var(--remy-muted);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.button,.hero-primary,.tour-link,.request,.submit,button[type="submit"]){
+  border-radius:3px;transition:background-color .2s var(--remy-ease),color .2s var(--remy-ease),transform .2s var(--remy-ease);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn-primary,.hero-primary,.request,.submit,button[type="submit"]){
+  background:var(--remy-terracotta);border-color:var(--remy-terracotta);color:#fff;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn-primary,.hero-primary,.request,.submit,button[type="submit"]):hover{
+  background:#9F5B39;border-color:#9F5B39;color:#fff;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(input,select,textarea){
+  border-color:var(--remy-rule);background:var(--remy-chalk);color:var(--remy-ink);border-radius:3px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.crumb,.breadcrumb,.muted,.help,.meta){color:var(--remy-muted)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(footer,.footer){
+  background:var(--remy-pine);color:var(--remy-linen);border-color:rgba(210,185,149,.2);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(footer,.footer) a{color:#E8D9C4}
+@media(hover:hover){
+  body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card,.destination-card,.category-card,.tour-editorial-card,.rate):hover{
+    border-color:rgba(182,109,69,.42);transform:translateY(-2px);
+  }
+}
+@media(max-width:760px){
+  html{scroll-padding-top:76px}
+  body:not(:has(#dashboard)):not(:has(#loginView)){overflow-x:hidden}
+  body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card,.destination-card,.category-card,.tour-editorial-card,.rate,.panel){min-width:0;max-width:100%}
+  body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.button,.hero-primary,.tour-link,.request,.submit,button[type="submit"]){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body:not(:has(#dashboard)):not(:has(#loginView)) *,body:not(:has(#dashboard)):not(:has(#loginView)) *::before,body:not(:has(#dashboard)):not(:has(#loginView)) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
