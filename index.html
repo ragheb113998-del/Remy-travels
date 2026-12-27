@@ -1240,7 +1240,33 @@ async function saveEnquiry(form,type){
       link.href='/booking-tracking.html?reference='+encodeURIComponent(result.requestCode||'');
       link.textContent=lang==='ar'?'متابعة حالة الطلب':'Track your request status';
       link.style.cssText='display:inline-block;background:#123b3b;color:#fff;padding:12px 18px;text-decoration:none;font-size:13px';
-      panel.append(heading,description,code,link);
+      const requestTypeLabel=({hotel:'Hotel / accommodation',airport:'Airport transfer',transfer:'Intercity transfer',custom_trip:'Custom trip'})[requestType]||'Travel service';
+      const requestDetails=Object.entries(data)
+        .filter(([key,value])=>!['name','contact'].includes(key)&&String(value||'').trim())
+        .map(([key,value])=>key.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,letter=>letter.toUpperCase())+': '+String(value).trim())
+        .join('\\n');
+      const requestMessage=[
+        lang==='ar'?'مرحباً فريق REMY TRAVELS،':'Hello REMY TRAVELS Team,',
+        '',
+        lang==='ar'?'أرسلت طلب خدمة عبر موقعكم. يرجى مراجعة التفاصيل التالية:':'I submitted a service request through your website. Please review the details:',
+        'Request reference: '+(result.requestCode||'Pending'),
+        'Service: '+requestTypeLabel,
+        'Name: '+(data.name||'Not provided'),
+        'Contact: '+(data.contact||'Not provided'),
+        requestDetails,
+        '',
+        lang==='ar'?'يرجى مراجعة الطلب وإفادتي بالتوافر والخطوات التالية. الطلب غير مؤكد حتى ترسلوا التأكيد الرسمي.':'Please review the request and advise availability and next steps. This request is not confirmed until your team issues official confirmation.',
+        lang==='ar'?'شكراً لكم.':'Thank you!'
+      ].filter(Boolean).join('\\n');
+      const whatsapp=document.createElement('a');
+      whatsapp.href='https://wa.me/201554185751?text='+encodeURIComponent(requestMessage);
+      whatsapp.target='_blank';
+      whatsapp.rel='noopener noreferrer';
+      whatsapp.textContent=lang==='ar'?'إرسال تفاصيل الطلب عبر واتساب':'Continue on WhatsApp to complete your request';
+      whatsapp.setAttribute('aria-label',whatsapp.textContent);
+      whatsapp.style.cssText='display:inline-block;margin-inline-start:8px;background:#123b3b;color:#fff;padding:12px 18px;text-decoration:none;font-size:13px';
+      description.textContent=lang==='ar'?'احتفظ بالرقم المرجعي. يرجى إرسال تفاصيل الطلب عبر واتساب لاستكماله. لا يصبح الطلب مؤكداً إلا بعد إرسال التأكيد الرسمي.':'Keep this reference and send the prepared details on WhatsApp to complete your request. It is not confirmed until our team issues official confirmation.';
+      panel.append(heading,description,code,link,whatsapp);
       form.insertAdjacentElement('afterend',panel);
     }
     button.textContent=lang==='ar'?'تم حفظ الطلب':'Request saved';
