@@ -373,9 +373,16 @@
  async function sync(){
   try{
    await loadEditorialContent();
-   const [response,mapResponse]=await Promise.all([fetch('/api/tours',{cache:'no-store'}),fetch('/destination-tour-map.json',{cache:'no-cache'})]);if(!response.ok)return;
-   const [data,mapData]=await Promise.all([response.json(),mapResponse.ok?mapResponse.json():Promise.resolve(null)]);
-   destinationAssignments=mapData&&mapData.assignments&&typeof mapData.assignments==='object'?mapData.assignments:{};
+   const [apiResult,mapResult]=await Promise.allSettled([fetch('/api/tours',{cache:'no-store'}),fetch('/destination-tour-map.json',{cache:'no-cache'})]);
+   if(apiResult.status!=='fulfilled'||!apiResult.value.ok)return;
+   const data=await apiResult.value.json();
+   destinationAssignments={};
+   if(mapResult.status==='fulfilled'&&mapResult.value.ok){
+    try{
+     const mapData=await mapResult.value.json();
+     if(mapData&&mapData.assignments&&typeof mapData.assignments==='object'&&!Array.isArray(mapData.assignments))destinationAssignments=mapData.assignments;
+    }catch(error){console.warn('REMY destination map unavailable; using live tour destinations',error)}
+   }else console.warn('REMY destination map unavailable; using live tour destinations');
    const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour){
     document.title='Experience currently unavailable | REMY TRAVELS';
     let robots=document.querySelector('meta[name="robots"]');if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}robots.content='noindex,follow';
