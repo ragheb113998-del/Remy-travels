@@ -23,11 +23,12 @@ test('every catalogue entry has a canonical TouristTrip page with complete core 
   assert.ok(endTag>startTag,'JSON-LD closing tag missing: '+tour.slug);
   const data=JSON.parse(html.slice(startTag+marker.length,endTag));
   assert.equal(data['@context'],'https://schema.org','schema context: '+tour.slug);
-  assert.equal(data['@type'],'TouristTrip','schema type: '+tour.slug);
+  assert.equal(data['@type'],tour.slug==='hotel'?'Service':'TouristTrip','schema type: '+tour.slug);
   assert.equal(data.url,canonical,'schema URL mismatch: '+tour.slug);
   assert.ok(typeof data.name==='string'&&data.name.trim(),'schema name missing: '+tour.slug);
   assert.ok(typeof data.description==='string'&&data.description.trim(),'schema description missing: '+tour.slug);
-  assert.ok(Array.isArray(data.image)&&data.image.length>0,'schema image missing: '+tour.slug);
+  if(tour.slug!=='hotel') assert.ok(Array.isArray(data.image)&&data.image.length>0,'schema image missing: '+tour.slug);
+  if(tour.slug==='hotel') assert.ok(typeof data.serviceType==='string'&&data.serviceType.trim(),'hotel service type missing');
   assert.equal(data.provider?.name,'REMY TRAVELS','provider mismatch: '+tour.slug);
   assert.equal(data.provider?.url,'https://remytravels.com/','provider URL mismatch: '+tour.slug);
  }
