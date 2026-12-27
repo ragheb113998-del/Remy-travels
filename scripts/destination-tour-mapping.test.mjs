@@ -19,7 +19,7 @@ test('every catalogue tour has one explicit destination or is deliberately exclu
 
 test('destination cards never silently classify missing destinations as Dahab',()=>{
  assert.match(source,/fetch\('\/destination-tour-map\.json'/);
- assert.ok(source.includes('hasOwnProperty.call(assignments,tourSlug)'));
+ assert.ok(source.includes('t.destination||assignments[tourSlug]||\'\''));
  assert.doesNotMatch(source,/t\.destination\|\|'dahab'/);
  assert.match(source,/!mapData\.destinations\.includes\(slug\)/);
 });
@@ -35,6 +35,8 @@ test('all ten destination pages load the versioned shared renderer',()=>{
 test('service catalogue entries are excluded from destination experience grids',()=>{
  assert.equal(map.assignments.airport,null);
  assert.equal(map.assignments.hotel,null);
+ assert.equal(map.assignments.serabit,'st-catherine');
+ assert.equal(map.assignments.marsa,'hurghada');
 });
 
 test('API never silently defaults an unassigned tour to Dahab',async()=>{
