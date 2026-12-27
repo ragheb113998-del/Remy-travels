@@ -13,4 +13,5 @@ test("booking and service status controls are identifiable and recover from fail
   assert.equal((html.match(/control\.disabled=true/g) || []).length, 2);
   assert.equal((html.match(/control\.value=previous/g) || []).length, 2);
   assert.equal((html.match(/finally\{if\(control\?\.isConnected\)control\.disabled=false\}/g) || []).length, 2);
+  assert.equal((html.match(/Status saved, but the list could not refresh/g) || []).length, 2);
 });
