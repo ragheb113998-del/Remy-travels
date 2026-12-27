@@ -91,3 +91,22 @@ footer,.footer{background:var(--soul-pine)!important}
  .introimg{min-height:300px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Responsive corrections from the full-page browser audit. */
+@media(min-width:701px){
+ .remy-soul-hero.hero-banner{display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;grid-template-rows:1fr!important;flex-direction:initial!important;min-height:620px!important;height:auto!important;max-height:760px!important;align-items:center!important}
+ .remy-soul-hero .hero-visual{position:absolute!important;inset:0 0 0 44%!important;width:auto!important;height:100%!important;display:block!important}
+ .remy-soul-hero .hero-banner-title{position:relative!important;grid-column:1!important;grid-row:1!important;align-self:center!important;z-index:2!important}
+ .remy-soul-hero .hero-banner-actions{position:absolute!important;left:4.6vw!important;bottom:54px!important;width:min(36%,470px)!important;z-index:3!important}
+}
+@media(max-width:700px){
+ .remy-soul-hero .hero-visual{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;flex:0 0 auto!important}
+ .remy-soul-hero .hero-visual img{width:100%!important;height:100%!important;aspect-ratio:16/9!important;object-fit:cover!important}
+ .remy-soul-hero .hero-banner-actions{width:auto!important;min-width:0!important}
+ .remy-soul-hero .actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important}
+ .remy-soul-hero .actions .btn{display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;padding:13px 9px!important;font-size:10px!important;line-height:1.35!important;white-space:normal!important;text-align:center!important}
+}
+@media(max-width:350px){
+ .remy-soul-hero .actions{flex-direction:column!important}
+ .remy-soul-hero .actions .btn{width:100%!important;min-height:48px!important}
+}
