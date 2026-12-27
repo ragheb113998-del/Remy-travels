@@ -402,3 +402,49 @@ body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editoria
     padding:19px 17px;
   }
 }
+
+/* About section: use the available copy width instead of reserving an empty image column. */
+body:not(:has(#dashboard)):not(:has(#loginView)) #about .intro{
+  display:block;
+  width:min(100% - 48px,980px);
+  margin-inline:auto;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy{
+  width:100%;
+  max-width:820px;
+  margin:0 auto;
+  padding:clamp(26px,4.5vw,58px) 0;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy .kicker{
+  margin-bottom:17px;
+  font-size:9px;
+  letter-spacing:.19em;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy h2{
+  max-width:15ch;
+  margin:0 0 22px;
+  color:var(--remy-pine);
+  font-size:clamp(38px,5.4vw,66px);
+  line-height:1.02;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy p{
+  max-width:70ch;
+  margin:0 0 13px;
+  color:#5F6D66;
+  font-size:14px;
+  line-height:1.9;
+}
+@media(max-width:700px){
+  body:not(:has(#dashboard)):not(:has(#loginView)) #about .intro{
+    width:calc(100% - 36px);
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy{
+    padding:12px 0;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy h2{
+    font-size:clamp(36px,10vw,48px);
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy p{
+    font-size:13px;
+  }
+}
