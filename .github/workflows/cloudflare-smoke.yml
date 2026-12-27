@@ -489,6 +489,12 @@ jobs:
             try { body = await response.json(); } catch {}
             return { status: response.status, success: body.success === true, result: body.result, errors: body.errors || [] };
           };
+          const tokenVerify = await api("/user/tokens/verify");
+          console.log("Cloudflare token verification:", JSON.stringify({
+            status: tokenVerify.status, success: tokenVerify.success,
+            tokenStatus: tokenVerify.result?.status || null,
+            errors: tokenVerify.errors.map(e => ({ code: e.code, message: e.message }))
+          }));
           const accountRulesets = await api("/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID + "/rulesets");
           const accountRedirectRules = [];
           if (accountRulesets.success && Array.isArray(accountRulesets.result)) {
@@ -509,8 +515,13 @@ jobs:
             redirectRulesets: accountRedirectRules,
             note: "Read-only GET inspection; no rules or lists were changed."
           }));
-          const zones = await api("/zones?name=remytravels.com&status=active");
-          console.log("Cloudflare zone lookup:", JSON.stringify({ status: zones.status, success: zones.success, count: Array.isArray(zones.result) ? zones.result.length : 0, errors: zones.errors.map(e => ({ code: e.code, message: e.message })), note: "Read-only zone discovery; no settings changed." }));
+          const zones = await api("/zones?name=remytravels.com");
+          const accountZones = await api("/zones?name=remytravels.com&account.id=" + process.env.CLOUDFLARE_ACCOUNT_ID);
+          console.log("Cloudflare zone visibility diagnostic:", JSON.stringify({
+            unfilteredLookup: { status: zones.status, success: zones.success, count: Array.isArray(zones.result) ? zones.result.length : 0, errors: zones.errors.map(e => ({ code: e.code, message: e.message })) },
+            pagesAccountLookup: { status: accountZones.status, success: accountZones.success, count: Array.isArray(accountZones.result) ? accountZones.result.length : 0, errors: accountZones.errors.map(e => ({ code: e.code, message: e.message })) },
+            note: "Read-only token verification and zone discovery; no settings changed."
+          }));
           if (!zones.success || !Array.isArray(zones.result) || zones.result.length !== 1) {
             console.log("Zone-level redirect inspection unavailable; no settings were changed.");
             process.exit(0);
