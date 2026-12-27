@@ -217,3 +217,8 @@ html body main#home > section.hero.hero-reimagined.hero-banner .hero-overline{
 html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual{
  background:var(--soul-sand)!important;
 }
+
+/* Keep tablet destination rows clear of the legacy fixed-height card rhythm. */
+@media(min-width:701px) and (max-width:900px){
+ html body main#home .destination-grid.category-grid{row-gap:48px!important;grid-auto-rows:minmax(350px,auto)!important}
+}
