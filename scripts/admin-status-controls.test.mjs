@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 
 test("booking and service status controls are identifiable and recover from failed updates", async () => {
   const html = await readFile(new URL("../admin.html", import.meta.url), "utf8");
-  assert.match(html, /Booking status for '\\+esc\(b\.booking_code/);
-  assert.match(html, /Update status for service request '\\+esc\(v\.requestReference/);
+  assert.match(html, /Booking status for '\+esc\(b\.booking_code/);
+  assert.match(html, /Update status for service request '\+esc\(v\.requestReference/);
   assert.match(html, /data-current-status=/);
   assert.match(html, /window\.setStatus=async\(id,status,control\)/);
   assert.match(html, /window\.setServiceStatus=async\(id,status,control\)/);
