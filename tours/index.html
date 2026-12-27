@@ -63,10 +63,31 @@ footer{background:var(--deep);color:#d1d8d1;padding:34px 0 28px}.footer-top{disp
 .related-tours{padding:0 0 82px}.related-tours-inner{border-top:1px solid var(--line);padding-top:34px}.related-tours h2{font:500 clamp(29px,3.5vw,40px)/1.1 var(--serif);letter-spacing:-.025em;margin:8px 0 10px}.related-tours-intro{max-width:650px;color:var(--muted);font-size:11px;line-height:1.9;margin:0 0 22px}.related-tour-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.related-tour-link{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:108px;padding:17px 18px;border:1px solid rgba(16,43,44,.13);background:rgba(255,254,250,.72);transition:border-color .2s,transform .2s,background .2s}.related-tour-link:hover{border-color:var(--gold);background:var(--white);transform:translateY(-2px)}.related-tour-link strong{font:500 17px/1.25 var(--serif);color:var(--ink)}.related-tour-link span{font-size:9px;line-height:1.6;color:var(--muted)}.related-tour-link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:680px){.related-tours{padding-bottom:58px}.related-tour-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.related-tour-link{min-height:105px;padding:14px}}
 @media(max-width:380px){.related-tour-grid{grid-template-columns:1fr}}
+
+/* REMY destination discovery — editorial cards and compact mobile rhythm */
+.related-tours-inner{border-top-color:var(--remy-rule)}
+.related-tours h2{color:var(--remy-pine)}
+.related-tours-intro{color:var(--remy-muted);font-size:12px;line-height:1.85}
+.related-tour-grid{gap:12px}
+.related-tour-link{
+ min-width:0;min-height:118px;padding:18px;
+ border:1px solid var(--remy-rule);border-radius:3px;
+ background:var(--remy-chalk);box-shadow:0 6px 18px rgba(38,60,57,.035);
+}
+.related-tour-link strong{color:var(--remy-pine);font-size:19px;overflow-wrap:anywhere}
+.related-tour-link span{color:var(--remy-muted);font-size:10px}
+.related-tour-link:hover{border-color:rgba(182,109,69,.6);background:#fffdf8}
+.related-tour-link:focus-visible{outline:3px solid #147f83;outline-offset:3px}
+@media(max-width:680px){
+ .related-tour-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .related-tour-link{min-height:88px;padding:15px 16px}
+ .related-tours{padding-bottom:52px}
+}
+
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"REMY TRAVELS destinations and curated tour packages","itemListElement":[{"@type":"ListItem","position":1,"name":"Cairo","url":"https://remytravels.com/?destination=cairo#tours"},{"@type":"ListItem","position":2,"name":"Sharm El Sheikh","url":"https://remytravels.com/?destination=sharm#tours"},{"@type":"ListItem","position":3,"name":"Dahab","url":"https://remytravels.com/?destination=dahab#tours"},{"@type":"ListItem","position":4,"name":"Hurghada","url":"https://remytravels.com/?destination=hurghada#tours"},{"@type":"ListItem","position":5,"name":"St. Catherine","url":"https://remytravels.com/?destination=st-catherine#tours"},{"@type":"ListItem","position":6,"name":"North Coast","url":"https://remytravels.com/?destination=north-coast#tours"},{"@type":"ListItem","position":7,"name":"Jordan","url":"https://remytravels.com/?destination=jordan#tours"},{"@type":"ListItem","position":8,"name":"Jerusalem","url":"https://remytravels.com/?destination=jerusalem#tours"},{"@type":"ListItem","position":9,"name":"Lebanon","url":"https://remytravels.com/?destination=lebanon#tours"},{"@type":"ListItem","position":10,"name":"Tour Packages","url":"https://remytravels.com/?destination=tour-packages#tours"}]}</script>
-<link rel="stylesheet" href="/assets/remy-public-experience.css?v=1">
-<link rel="stylesheet" href="/assets/remy-hybrid-identity.css?v=2"><link rel="stylesheet" href="/assets/remy-cinematic-motion.css?v=2"><link rel="stylesheet" href="/assets/remy-global-identity.css?v=1">
+<link rel="stylesheet" href="/assets/remy-public-experience.css?v=2">
+<link rel="stylesheet" href="/assets/remy-hybrid-identity.css?v=3"><link rel="stylesheet" href="/assets/remy-cinematic-motion.css?v=2"><link rel="stylesheet" href="/assets/remy-global-identity.css?v=1">
 <link rel="stylesheet" href="/assets/remy-final-identity.css?v=1">
 </head>
 <body>
