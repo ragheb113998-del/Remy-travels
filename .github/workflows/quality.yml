@@ -41,6 +41,7 @@ jobs:
           node --check scripts/admin-service-request-routes.test.mjs
           node --check scripts/request-validation.test.mjs
           node --check scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs
+          node --check assets/destination-page.js
           node --check assets/remy-live-tour-sync.js
           node --check assets/remy-i18n.js
           node --check assets/remy-public-settings.js
