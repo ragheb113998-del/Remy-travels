@@ -190,6 +190,6 @@ body:not(:has(#dashboard)):not(:has(#loginView)) #modal #modalTitle{
   }
   body:not(:has(#dashboard)):not(:has(#loginView)) .hero-banner .hero-banner-title{
     width:calc(100% - 38px)!important;
-    font-size:clamp(30px,8.5vw,43px)!important;
+    font-size:clamp(28px,7.7vw,32px)!important;
   }
 }
