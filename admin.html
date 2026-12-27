@@ -1626,4 +1626,52 @@ html, body { background:#101d1e !important; }
   }
 }
 </style>
+
+<style id="remy-admin-brand-finish">
+/* Final REMY Studio finish: deep pine surfaces, warm sand accents, clear controls. */
+#dashboard .sidebar{
+  background:#101d1e!important;
+  color:#e8e2d5!important;
+  border-right:1px solid #344647!important;
+}
+#dashboard .sidebar .logo,
+#dashboard .sidebar .sublogo,
+#dashboard .sidebar .navlabel,
+#dashboard .sidebar .sidefoot{color:#d5b778!important}
+#dashboard .sidebar .nav button{
+  background:#172829!important;
+  color:#d9ded4!important;
+  border:1px solid #344647!important;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+#dashboard .sidebar .nav button:hover{
+  background:#203737!important;
+  border-color:#8c7951!important;
+  color:#f0e7d4!important;
+}
+#dashboard .sidebar .nav button.active{
+  background:#244844!important;
+  border-color:#d5b778!important;
+  color:#f3e8d0!important;
+}
+#dashboard .sidebar .nav button .ico{color:#d5b778!important}
+#dashboard .topbar{
+  background:#172829f5!important;
+  border-color:#344647!important;
+}
+#dashboard :where(button,a,input,select,textarea,[tabindex]):focus-visible,
+#loginView :where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #e0c78d!important;
+  outline-offset:3px!important;
+}
+#dashboard .btn:disabled,
+#dashboard button:disabled{
+  opacity:.55!important;
+  cursor:not-allowed!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sidebar .nav button{transition:none!important}
+}
+</style>
+
 </body></html>
