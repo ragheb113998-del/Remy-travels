@@ -636,3 +636,16 @@ body:has([data-destination-page]) .tour-link{margin-top:2px;justify-content:cent
 @media(prefers-reduced-motion:reduce){
  body:has([data-destination-page]) .tour-image img{transition:none}
 }
+
+
+/* Tour detail mobile conversion: no reserved footer space unless the quick-action bar exists. */
+@media(max-width:700px){
+ body:has(main .crumb):not(:has(.tour-mobile-actions)){padding-bottom:0!important}
+ body:has(main .crumb):has(.tour-mobile-actions){padding-bottom:82px!important}
+ .tour-mobile-actions{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .tour-mobile-actions a{min-width:0;min-height:46px;padding:9px 8px;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .tour-mobile-actions{grid-template-columns:1fr;gap:6px}
+ .tour-mobile-actions a{min-height:42px}
+}
