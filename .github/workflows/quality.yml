@@ -1,7 +1,7 @@
 name: REMY website quality checks
 on:
   push:
-    branches: [main, feat/remy-admin-studio-overhaul, test/deep-responsive-audit]
+    branches: [main, feat/remy-admin-studio-overhaul, test/deep-responsive-audit, fix/admin-api-session-gate-2026-12-27]
   pull_request:
     branches: [main, feat/remy-tour-discovery-redesign]
   workflow_dispatch:
@@ -33,6 +33,7 @@ jobs:
           node --check functions/_shared/site-settings-routes.js
           node --check scripts/site-settings-routes.test.mjs scripts/admin-gallery-auth.test.mjs
           node --check scripts/admin-gallery-auth.test.mjs
+          node --check scripts/admin-api-session-gate.test.mjs
           node --check scripts/cms-content-routes.test.mjs
           node --check scripts/media-validation.test.mjs
           node --check scripts/media-r2-route.integration.test.mjs
