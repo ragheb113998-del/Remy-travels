@@ -7,6 +7,7 @@ if (!base || !adminPassword) throw new Error("REMY_STAGING_URL and REMY_STAGING_
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const bookings = [];
+const browserEvents = [];
 const skipResponsiveChecks = process.env.REMY_SKIP_RESPONSIVE_CHECKS === "1";
 
 try {
