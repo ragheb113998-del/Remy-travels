@@ -1146,7 +1146,7 @@ tripInterestSelect?.addEventListener('change',updateTripRequestFields);
 updateTripRequestFields();
 
 async function saveEnquiry(form,type){
-  // Booking is completed on this website. WhatsApp remains an optional follow-up.
+  // Saving creates the booking reference; WhatsApp is the required customer handoff to complete the request.
   const data=Object.fromEntries(new FormData(form).entries());
   const isCustom=type==='custom';
   const interest=String(data.interest||'');
@@ -1211,14 +1211,14 @@ async function saveEnquiry(form,type){
       const waLink=document.getElementById('bookingWhatsAppLink');
       const whatsappUrl='https://wa.me/201554185751?text='+encodeURIComponent(bookingMessage);
       waLink.href=whatsappUrl;
-      waLink.textContent=lang==='ar'?'فتح واتساب وإرسال تفاصيل الحجز':'Open WhatsApp to send booking details';
+      waLink.textContent=lang==='ar'?'فتح واتساب وإرسال تفاصيل الحجز':'Continue on WhatsApp to complete your request';
       const confirmationText=document.getElementById('bookingConfirmationText');
       confirmationText.textContent=lang==='ar'
-        ? 'تم حفظ طلبك بنجاح على الموقع. يمكنك متابعة حالته من الرابط أدناه. الحجز غير مؤكد حتى نرسل لك التأكيد الرسمي. إذا احتجنا صورة جواز السفر، أرسلها عبر واتساب بعد استلام رسالة تأكيد الحجز الرسمية.'
-        : 'Your request has been saved securely on this website. You can track its status below. Your booking is not confirmed until we issue official confirmation. If a passport image is required, please send it via WhatsApp only after you receive our official booking confirmation.';
+        ? 'تم حفظ طلبك وإنشاء رقم مرجعي. يرجى فتح واتساب وإرسال تفاصيل الحجز لاستكمال الطلب. لا يصبح الحجز مؤكداً إلا بعد مراجعة فريقنا وإرسال التأكيد الرسمي.'
+        : 'Your request is saved and has a booking reference. Please continue on WhatsApp and send the prepared booking details to complete your request. The reservation is not confirmed until our team reviews availability and issues official confirmation.';
       confirmation.hidden=false;
       button.textContent=original;
-      // Keep visitors on the on-site confirmation screen. WhatsApp is an optional follow-up action, never an automatic redirect.
+      // Keep the on-site reference visible; the customer must explicitly complete the WhatsApp handoff.
       return;
     }
     if(isCustom){
