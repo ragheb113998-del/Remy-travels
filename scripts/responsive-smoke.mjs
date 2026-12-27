@@ -7,7 +7,7 @@ const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/book
 const errors=[],results=[],failedRequests=[],googleFontRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
- let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
+ let capturedBooking=null,capturedServiceRequest=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px PAGEERROR '+page.url()+': '+e.name+': '+e.message+' | '+String(e.stack||'')));
  page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')||r.url().includes('fonts.gstatic.com'))googleFontRequests.push({width,url:r.url()})});
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
@@ -29,7 +29,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/booking-track')data={ok:true,booking:{reference:'RT-1234567890ABCDEF1234567890ABCDEF',experience:'Blue Hole & Abu Galum',travelDate:'2027-01-10',travellers:2,status:'confirmed',submittedAt:'2026-12-10 10:00:00',updatedAt:'2026-12-10 10:30:00'}}
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'€32',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
-   else if(url.pathname==='/api/service-requests')data={requests:[]};
+   else if(url.pathname==='/api/service-requests'){if(route.request().method()==='POST'){capturedServiceRequest=JSON.parse(route.request().postData()||'{}');data={ok:true,requestCode:'RS-ABCDEF1234567890ABCDEF1234567890'}}else data={requests:[]}}
    else if(url.pathname==='/api/pages/coverage')data={languages:['en'],expected_page_count:57,expected_cell_count:57,cms_record_count:1,summary:{source:57},pages:[{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'en',title:'English source page',description:'English source description',intro:'English source introduction',body:'English source content.',status:'published'}]}}
    else if(url.pathname==='/api/site-settings')data={settings:{defaultLanguage:'ar',siteTitle:'REMY TRAVELS'}};
@@ -178,6 +178,30 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(await page.locator('#bookingConfirmation').isHidden()||!await page.locator('#bookingConfirmationCode').textContent())errors.push('On-site booking confirmation and reference were not displayed');
     await page.evaluate(()=>document.getElementById('modal').classList.remove('open'));
     if(await page.locator('#privateCards').isVisible().catch(()=>false))errors.push('Legacy private-tour catalogue must remain hidden on the section-only homepage');
+    // Exercise the separate service-request path and verify its saved-reference WhatsApp handoff.
+    const serviceForm=page.locator('#tripForm');
+    await serviceForm.locator('[name="name"]').fill('CI Service Guest');
+    await serviceForm.locator('[name="contact"]').fill('ci-service@example.com');
+    await serviceForm.locator('[name="date"]').fill('2027-01-12');
+    await serviceForm.locator('[name="travellers"]').selectOption('3');
+    await serviceForm.locator('[name="interest"]').selectOption({label:'Airport transfer'});
+    await serviceForm.locator('[name="length"]').selectOption({label:'Day trip'});
+    await serviceForm.locator('[name="notes"]').fill('CI pickup: Dahab hotel; flight arrival details to follow.');
+    await serviceForm.locator('button[type="submit"]').click();
+    const servicePanel=page.locator('#custom .service-request-confirmation');
+    await servicePanel.waitFor({state:'visible',timeout:10000}).catch(()=>errors.push('Service request confirmation panel did not appear'));
+    if(!capturedServiceRequest||capturedServiceRequest.requestType!=='airport'||capturedServiceRequest.name!=='CI Service Guest'||capturedServiceRequest.contact!=='ci-service@example.com'||capturedServiceRequest.details?.interest!=='Airport transfer'||capturedServiceRequest.details?.notes!=='CI pickup: Dahab hotel; flight arrival details to follow.')errors.push('Service request payload mismatch: '+JSON.stringify(capturedServiceRequest));
+    const serviceReference=(await servicePanel.locator('strong').first().textContent().catch(()=>'' )).trim();
+    if(serviceReference!=='RS-ABCDEF1234567890ABCDEF1234567890')errors.push('Service request confirmation reference is missing or incorrect: '+serviceReference);
+    const serviceTrack=await servicePanel.locator('a').first().getAttribute('href').catch(()=> '');
+    if(!serviceTrack.includes(encodeURIComponent(serviceReference))||!serviceTrack.startsWith('/booking-tracking.html?reference='))errors.push('Service request tracking link is missing its saved reference: '+serviceTrack);
+    const serviceWhatsApp=servicePanel.locator('a').nth(1);
+    const serviceWhatsAppHref=await serviceWhatsApp.getAttribute('href').catch(()=> '');
+    let serviceMessage='';
+    try{const parsed=new URL(serviceWhatsAppHref);serviceMessage=parsed.searchParams.get('text')||'';if(parsed.origin!=='https://wa.me'||parsed.pathname!=='/201554185751')errors.push('Service request WhatsApp destination is incorrect');}catch{errors.push('Service request WhatsApp URL is invalid: '+serviceWhatsAppHref)}
+    if(!serviceMessage.includes(serviceReference)||!serviceMessage.includes('CI Service Guest')||!serviceMessage.includes('ci-service@example.com')||!serviceMessage.includes('Airport transfer')||!serviceMessage.includes('CI pickup: Dahab hotel'))errors.push('Service request WhatsApp message is missing saved request details');
+    if(!serviceMessage.includes('not confirmed until your team issues official confirmation'))errors.push('Service request WhatsApp message does not explain pending confirmation');
+    if(await serviceWhatsApp.getAttribute('target')!=='_blank'||await serviceWhatsApp.getAttribute('rel')!=='noopener noreferrer')errors.push('Service request WhatsApp link must open safely in a new tab');
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700&&browserName!=='firefox')await menu.tap();else await menu.click();
