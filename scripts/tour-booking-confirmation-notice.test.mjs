@@ -17,6 +17,7 @@ test('every tour detail page explains that requests require written confirmation
   assert.ok(pages.length >= 50, `Expected at least 50 tour pages, found ${pages.length}`);
   for (const page of pages) {
     const html = readFileSync(page.path, 'utf8');
+    assert.match(html, /remy-hybrid-identity\.css\?v=5/, `${page.slug} must load the shared booking notice styles`);
     const matches = html.match(/class="remy-booking-confirmation-note"/g) || [];
     assert.equal(matches.length, 1, `${page.slug} must contain exactly one booking confirmation notice`);
     const heroEnd = html.indexOf('</section>', html.indexOf('class="hero"'));
