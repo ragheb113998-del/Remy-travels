@@ -649,3 +649,25 @@ body:has([data-destination-page]) .tour-link{margin-top:2px;justify-content:cent
  .tour-mobile-actions{grid-template-columns:1fr;gap:6px}
  .tour-mobile-actions a{min-height:42px}
 }
+
+
+/* Destination catalogue accessibility and image resilience */
+body:has([data-destination-page]) .tour-image{
+ display:block;overflow:hidden;
+}
+body:has([data-destination-page]) .tour-image:focus-visible,
+body:has([data-destination-page]) .tour-link:focus-visible{
+ outline:3px solid var(--remy-teal);
+ outline-offset:3px;
+ border-radius:3px;
+}
+body:has([data-destination-page]) .tour-image img{
+ display:block;transition:transform .45s var(--remy-ease);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:has([data-destination-page]) .tour-card:hover .tour-image img{transform:scale(1.025)}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has([data-destination-page]) .tour-card,
+ body:has([data-destination-page]) .tour-image img{transition:none!important}
+}
