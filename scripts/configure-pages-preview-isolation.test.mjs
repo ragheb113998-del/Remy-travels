@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { configurePagesPreview } from "./configure-pages-preview-isolation.mjs";
+import { configurePagesPreview, cloudflareProjectToWranglerConfig } from "./configure-pages-preview-isolation.mjs";
 
 function productionConfig(overrides = {}) {
   return {
@@ -69,4 +69,70 @@ test("fails closed when extra production D1 or R2 bindings are present", () => {
     ]
   });
   assert.throws(() => configurePagesPreview(extraBucket), /additional production R2 binding/);
+});
+
+test("builds the production Wrangler config from the authoritative Cloudflare Pages and D1 APIs", () => {
+  const project = {
+    name: "remy-travels",
+    deployment_configs: {
+      production: {
+        compatibility_date: "2026-12-10",
+        compatibility_flags: ["nodejs_compat"],
+        d1_databases: { DB: { id: "11111111-2222-3333-4444-555555555555" } },
+        r2_buckets: {
+          MEDIA: { name: "remy-travels-media" },
+          FEATURED_MEDIA: { name: "remy-featured-media" }
+        },
+        env_vars: {
+          PUBLIC_SITE_NAME: { type: "plain_text", value: "REMY TRAVELS" },
+          ADMIN_PASSWORD: { type: "secret_text", value: "must-not-be-copied" }
+        },
+        ai_bindings: { AI: { project_id: "ai-project" } }
+      }
+    }
+  };
+  const database = { uuid: "11111111-2222-3333-4444-555555555555", name: "remy-db-8157" };
+  const config = cloudflareProjectToWranglerConfig(project, database);
+  assert.equal(config.d1_databases[0].database_name, "remy-db-8157");
+  assert.equal(config.d1_databases[0].database_id, database.uuid);
+  assert.deepEqual(config.r2_buckets.map(item => item.bucket_name), ["remy-travels-media", "remy-featured-media"]);
+  assert.deepEqual(config.vars, { PUBLIC_SITE_NAME: "REMY TRAVELS" });
+  assert.deepEqual(config.ai, { binding: "AI" });
+  assert.equal(JSON.stringify(config).includes("must-not-be-copied"), false);
+  const isolated = configurePagesPreview(config);
+  assert.equal(isolated.env.preview.d1_databases[0].database_id, "9abef412-0a80-4e32-9138-714330e3b214");
+});
+
+test("fails closed if the Cloudflare API database does not match the Pages production DB binding", () => {
+  const project = {
+    name: "remy-travels",
+    deployment_configs: {
+      production: {
+        compatibility_date: "2026-12-10",
+        d1_databases: { DB: { id: "11111111-2222-3333-4444-555555555555" } },
+        r2_buckets: { MEDIA: { name: "remy-travels-media" }, FEATURED_MEDIA: { name: "remy-featured-media" } }
+      }
+    }
+  };
+  assert.throws(
+    () => cloudflareProjectToWranglerConfig(project, { uuid: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", name: "remy-db-8157" }),
+    /could not be matched/
+  );
+});
+
+test("fails closed when the production D1 database name is not the known REMY database", () => {
+  const project = {
+    name: "remy-travels",
+    deployment_configs: {
+      production: {
+        compatibility_date: "2026-12-10",
+        d1_databases: { DB: { id: "11111111-2222-3333-4444-555555555555" } },
+        r2_buckets: { MEDIA: { name: "remy-travels-media" }, FEATURED_MEDIA: { name: "remy-featured-media" } }
+      }
+    }
+  };
+  assert.throws(
+    () => cloudflareProjectToWranglerConfig(project, { uuid: "11111111-2222-3333-4444-555555555555", name: "unexpected-database" }),
+    /expected production D1 database/
+  );
 });
