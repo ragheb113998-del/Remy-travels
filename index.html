@@ -690,6 +690,54 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
   }
 }
 </style>
+
+<style id="remy-soul-of-sinai-homepage">
+/* Approved REMY visual direction: editorial linen, pine, terracotta and cinematic Sinai. */
+:root{--remy-soul-pine:#263c39;--remy-soul-teal:#147f83;--remy-soul-rock:#b66d45;--remy-soul-sand:#d2b995;--remy-soul-linen:#f4f0e8;--remy-soul-chalk:#fbf9f4;--remy-soul-ink:#202725;--remy-soul-muted:#68736f}
+body{background:var(--remy-soul-linen)!important;color:var(--remy-soul-ink)!important}
+.top{background:var(--remy-soul-pine)!important}
+.nav{background:rgba(251,249,244,.96)!important;border-color:#263c3920!important;box-shadow:none!important}
+.links a{color:var(--remy-soul-pine)!important}
+.links a:hover{color:var(--remy-soul-rock)!important}
+.remy-soul-hero.hero-banner{height:auto!important;min-height:660px!important;max-height:790px;display:grid!important;grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr)!important;align-items:center!important;isolation:isolate;background:var(--remy-soul-linen)!important;color:var(--remy-soul-pine)!important;padding:0!important}
+.remy-soul-hero .hero-visual{position:absolute!important;inset:0 0 0 44%!important;z-index:-1!important;overflow:hidden}
+.remy-soul-hero .hero-visual img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 48%!important;filter:saturate(.9) contrast(1.02)!important;transform:none!important;animation:none!important}
+.remy-soul-hero:before{content:""!important;position:absolute!important;inset:0 56% 0 0!important;z-index:-1!important;background:var(--remy-soul-linen)!important}
+.remy-soul-hero:after{display:none!important}
+.remy-soul-hero .hero-banner-title{grid-column:1;grid-row:1;position:relative!important;z-index:2!important;align-self:center!important;max-width:none!important;width:100%!important;margin:0!important;padding:70px 5.5vw 150px!important;color:var(--remy-soul-pine)!important;font:500 clamp(48px,5.4vw,82px)/.98 'Cormorant Garamond',Georgia,serif!important;letter-spacing:-.045em!important;text-shadow:none!important}
+.remy-soul-hero .hero-banner-title em{color:var(--remy-soul-teal)!important;-webkit-text-fill-color:var(--remy-soul-teal)!important;font-style:normal!important}
+.remy-soul-hero .hero-banner-actions{position:absolute!important;left:5.5vw!important;bottom:58px!important;z-index:3!important;width:min(38%,520px)!important;padding:0!important}
+.remy-soul-hero .hero-overline{display:block!important;margin:0 0 20px!important;color:var(--remy-soul-muted)!important;font:400 15px/1.65 'DM Sans',Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.remy-soul-hero .actions{gap:10px!important;margin:0!important}
+.remy-soul-hero .btn{min-height:48px!important;border-radius:4px!important;background:var(--remy-soul-rock)!important;border-color:var(--remy-soul-rock)!important;color:#fff!important;box-shadow:none!important;padding:14px 20px!important;letter-spacing:.04em!important;font-size:10px!important}
+.remy-soul-hero .btn:hover{background:var(--remy-soul-pine)!important;border-color:var(--remy-soul-pine)!important;transform:translateY(-2px)!important}
+.remy-soul-hero .btn.ghost{background:transparent!important;border-color:var(--remy-soul-pine)!important;color:var(--remy-soul-pine)!important}
+.remy-soul-hero .btn.ghost:hover{background:var(--remy-soul-pine)!important;color:#fff!important}
+.trustbar{background:var(--remy-soul-pine)!important}
+.category-hub{background:var(--remy-soul-linen)!important}
+.category-hub .sectionhead h2,.sectionhead h2,.intro h2{color:var(--remy-soul-pine)!important}
+.category-grid .destination-card{border-radius:5px!important}
+.category-grid .destination-title{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:600!important}
+.category-grid .destination-cta{color:#f4d6b7!important}
+@media(max-width:900px){
+ .remy-soul-hero.hero-banner{min-height:620px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .remy-soul-hero .hero-banner-title{font-size:clamp(46px,6.5vw,66px)!important;padding-inline:4vw!important}
+ .remy-soul-hero .hero-banner-actions{left:4vw!important;width:43%!important}
+}
+@media(max-width:700px){
+ .remy-soul-hero.hero-banner{display:flex!important;flex-direction:column!important;align-items:stretch!important;min-height:0!important;max-height:none!important;padding:0 0 28px!important}
+ .remy-soul-hero .hero-visual{position:relative!important;inset:auto!important;z-index:0!important;display:block!important;width:100%!important;height:300px!important;order:0!important}
+ .remy-soul-hero .hero-visual img{height:100%!important;object-position:center 48%!important}
+ .remy-soul-hero:before{display:none!important}
+ .remy-soul-hero .hero-banner-title{order:1!important;padding:28px 22px 0!important;font-size:clamp(46px,12vw,62px)!important;line-height:.98!important}
+ .remy-soul-hero .hero-banner-actions{position:relative!important;inset:auto!important;order:2!important;width:auto!important;padding:18px 22px 0!important}
+ .remy-soul-hero .hero-overline{font-size:14px!important;margin-bottom:16px!important}
+ .remy-soul-hero .actions{display:flex!important;flex-wrap:wrap!important}
+ .remy-soul-hero .actions .btn{flex:1 1 145px!important;min-width:0!important}
+}
+@media(prefers-reduced-motion:reduce){.remy-soul-hero *{animation:none!important;transition:none!important}}
+</style>
+
 </head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
@@ -700,7 +748,7 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
 </div>
 <select class="lang" id="lang" aria-label="Language" tabindex="-1" aria-hidden="true"><option value="en">🇬🇧 English</option><option value="ar">🇪🇬 العربية</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option></select></div><button class="menu" id="menu" type="button" aria-label="Open navigation" aria-controls="links" aria-expanded="false">☰</button></div></div></header>
 <main id="home" tabindex="-1">
-<section class="hero hero-reimagined hero-banner" aria-label="REMY TRAVELS — Discover more, travel different"><div class="hero-visual"><img src="/api/media/remy-travels/tours/my33bzfm-1df9961d-f6af-49c6-869f-31c0e0d4b31e.webp" alt="REMY TRAVELS founder and signature Sinai travel experiences across the desert and Red Sea" fetchpriority="high" decoding="async" width="1536" height="864"></div><h1 class="hero-banner-title" data-t="heroTitle">Discover Sinai. <em>Travel differently.</em></h1><div class="hero-banner-actions"><p class="hero-overline" data-t="heroEyebrow">Your local travel partner · Dahab, Egypt</p><div class="actions"><a class="btn hero-primary" href="#featured-experiences" data-t="heroBtn1">Explore our journeys ↗</a><a class="btn ghost hero-secondary" href="#custom" data-t="heroBtn2">Build your own trip</a></div></div></section>
+<section class="hero hero-reimagined hero-banner remy-soul-hero" aria-label="REMY TRAVELS — Between the desert and the deep blue"><div class="hero-visual"><img src="/api/media/remy-travels/tours/my33bzfm-1df9961d-f6af-49c6-869f-31c0e0d4b31e.webp" alt="A glimpse of REMY TRAVELS signature journeys across Sinai and the Red Sea" fetchpriority="high" decoding="async" width="1536" height="864"></div><h1 class="hero-banner-title">Between the desert<br>and the <em>deep blue.</em></h1><div class="hero-banner-actions"><p class="hero-overline">Discover the wild beauty of Sinai with REMY TRAVELS.</p><div class="actions"><a class="btn hero-primary" href="#discover-categories">Explore experiences <span aria-hidden="true">↗</span></a><a class="btn ghost hero-secondary" href="#custom">Plan your journey</a></div></div></section>
 
 <section id="remy-home-video" class="remy-home-video" aria-label="REMY TRAVELS featured video" aria-busy="true" style="visibility:hidden">
  <div class="wrap">
