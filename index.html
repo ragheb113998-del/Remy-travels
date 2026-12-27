@@ -691,6 +691,33 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
 }
 </style>
 <link rel="stylesheet" href="/assets/remy-hybrid-identity.css?v=2"><link rel="stylesheet" href="/assets/remy-final-identity.css?v=1">
+
+<style id="remy-destination-grid-track-fix">
+/* Keep destination cards aligned with the actual CSS grid track height. */
+html body main#home .category-hub .destination-grid{
+  grid-auto-rows:minmax(310px,auto)!important;
+  align-items:stretch!important;
+}
+html body main#home .category-hub .destination-grid>.destination-card,
+html body main#home .category-hub .destination-grid>.destination-card:first-child,
+html body main#home .category-hub .destination-grid>.destination-card:nth-child(10){
+  min-height:0!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:700px){
+  html body main#home .category-hub .destination-grid{
+    grid-auto-rows:minmax(270px,auto)!important;
+  }
+  html body main#home .category-hub .destination-grid>.destination-card,
+  html body main#home .category-hub .destination-grid>.destination-card:first-child,
+  html body main#home .category-hub .destination-grid>.destination-card:nth-child(10){
+    min-height:0!important;
+    height:100%!important;
+  }
+}
+</style>
+
 </head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
