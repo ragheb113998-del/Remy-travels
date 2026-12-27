@@ -1,0 +1,144 @@
+/* REMY — The Soul of Sinai | approved hybrid identity system */
+:root{
+  --remy-pine:#263C39;
+  --remy-teal:#147F83;
+  --remy-rock:#B66D45;
+  --remy-sand:#D2B995;
+  --remy-linen:#F4F0E8;
+  --remy-chalk:#FBF9F4;
+  --remy-ink:#202725;
+  --remy-muted:#68736F;
+  --remy-line:#D9D4C9;
+  --remy-admin-bg:#111B1A;
+  --remy-admin-panel:#1B2927;
+  --remy-admin-line:#344541;
+  --remy-admin-text:#F4F0E8;
+  --remy-admin-muted:#A9B3AC;
+  --remy-serif:'Cormorant Garamond','Playfair Display',Georgia,serif;
+  --remy-sans:'DM Sans',Inter,system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body:not(:has(#dashboard)):not(:has(#loginView)){
+  --ink:var(--remy-ink);
+  --paper:var(--remy-linen);
+  --white:var(--remy-chalk);
+  --muted:var(--remy-muted);
+  --line:var(--remy-line);
+  --accent:var(--remy-rock);
+  --olive:var(--remy-teal);
+  color:var(--remy-ink);
+  background:var(--remy-linen);
+  font-family:var(--remy-sans);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .nav{
+  background:rgba(244,240,232,.96);
+  border-bottom-color:rgba(38,60,57,.14);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .links a{color:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .links a:hover{color:var(--remy-teal)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .btn,
+body:not(:has(#dashboard)):not(:has(#loginView)) .request{
+  background:var(--remy-rock);border-color:var(--remy-rock);color:#fff;
+  border-radius:3px;box-shadow:none;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .btn:hover,
+body:not(:has(#dashboard)):not(:has(#loginView)) .request:hover{
+  background:var(--remy-pine);border-color:var(--remy-pine);color:#fff;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .btn.dark{
+  background:var(--remy-pine);border-color:var(--remy-pine);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero-reimagined h1,
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero h1,
+body:not(:has(#dashboard)):not(:has(#loginView)) .sectionhead h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .intro h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .custom h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .faq h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .card h3{
+  font-family:var(--remy-serif);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .kicker,
+body:not(:has(#dashboard)):not(:has(#loginView)) .eyebrow{color:var(--remy-teal)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .tag{background:var(--remy-rock)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .trustbar,
+body:not(:has(#dashboard)):not(:has(#loginView)) footer{background:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .section.dark{background:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .tour-tools,
+body:not(:has(#dashboard)):not(:has(#loginView)) .card,
+body:not(:has(#dashboard)):not(:has(#loginView)) .custom form,
+body:not(:has(#dashboard)):not(:has(#loginView)) .modalbox form{
+  background:var(--remy-chalk);border-color:var(--remy-line);box-shadow:none;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .tour-search input,
+body:not(:has(#dashboard)):not(:has(#loginView)) .tour-filter select,
+body:not(:has(#dashboard)):not(:has(#loginView)) .field input,
+body:not(:has(#dashboard)):not(:has(#loginView)) .field select,
+body:not(:has(#dashboard)):not(:has(#loginView)) .field textarea{
+  background:#fff;border-color:var(--remy-line);color:var(--remy-ink);border-radius:2px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :focus-visible{
+  outline:3px solid var(--remy-teal);outline-offset:3px;
+}
+/* Admin remains dark and operational while sharing the same brand accents. */
+body:has(#dashboard),body:has(#loginView){
+  --bg:var(--remy-admin-bg);
+  --paper:var(--remy-admin-panel);
+  --ink:var(--remy-admin-text);
+  --muted:var(--remy-admin-muted);
+  --line:var(--remy-admin-line);
+  --green:var(--remy-teal);
+  --gold:var(--remy-sand);
+  background:var(--remy-admin-bg)!important;
+  color:var(--remy-admin-text)!important;
+  font-family:var(--remy-sans);
+}
+body:has(#dashboard) .sidebar{
+  background:var(--remy-pine)!important;border-right:1px solid var(--remy-admin-line)!important;
+}
+body:has(#dashboard) .topbar,
+body:has(#dashboard) .stat,
+body:has(#dashboard) .panel,
+body:has(#dashboard) .preview-card,
+body:has(#loginView) .loginbox{
+  background:var(--remy-admin-panel)!important;
+  color:var(--remy-admin-text)!important;
+  border-color:var(--remy-admin-line)!important;
+  box-shadow:none!important;
+}
+body:has(#dashboard) .pagehead h1,
+body:has(#dashboard) .panel h2,
+body:has(#dashboard) .stat strong,
+body:has(#loginView) .loginbox h1{color:var(--remy-linen)!important}
+body:has(#dashboard) .eyebrow,
+body:has(#dashboard) .crumb,
+body:has(#dashboard) .nav .ico{color:var(--remy-sand)!important}
+body:has(#dashboard) .nav button.active,
+body:has(#dashboard) .nav button:hover{background:#147F8330!important;border-color:#147F8366!important}
+body:has(#dashboard) .btn,
+body:has(#loginView) .btn{background:var(--remy-rock)!important;border-color:var(--remy-rock)!important;color:#fff!important}
+body:has(#dashboard) .btn.light,
+body:has(#dashboard) .mini{background:#263B37!important;border-color:var(--remy-admin-line)!important;color:var(--remy-linen)!important}
+body:has(#dashboard) .field input,
+body:has(#dashboard) .field textarea,
+body:has(#dashboard) .field select,
+body:has(#dashboard) .search,
+body:has(#dashboard) input,
+body:has(#dashboard) select,
+body:has(#dashboard) textarea{
+  background:#14211F!important;color:var(--remy-linen)!important;border-color:var(--remy-admin-line)!important;
+}
+body:has(#dashboard) th{background:#263B37!important;color:var(--remy-sand)!important}
+body:has(#dashboard) td{background:transparent!important;color:var(--remy-linen)!important;border-color:var(--remy-admin-line)!important}
+body:has(#dashboard) tbody tr:hover{background:#147F8318!important}
+body:has(#dashboard) .notice,
+body:has(#dashboard) .editor-note{background:#263B37!important;color:#D8DED6!important;border-color:#52645A!important}
+body:has(#dashboard) :focus-visible,
+body:has(#loginView) :focus-visible{outline:3px solid var(--remy-teal)!important;outline-offset:3px}
+@media(max-width:700px){
+  body:has(#dashboard) .sidebar{background:var(--remy-pine)!important}
+  body:has(#dashboard) .content{min-width:0}
+  body:has(#dashboard) .tablewrap{max-width:100%;overscroll-behavior-x:contain}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
