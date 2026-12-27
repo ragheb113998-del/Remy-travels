@@ -513,3 +513,70 @@ body:has(main .crumb) .tour-editorial-label{color:var(--remy-terracotta)}
   body:has(main .crumb) .tour-editorial-grid{grid-template-columns:minmax(0,1fr)}
   body:has(main .crumb) .tour-editorial-card{min-width:0;padding:20px}
 }
+
+
+/* REMY tour detail refinement — consistent editorial hierarchy across experience pages */
+@supports selector(body:has(main .crumb)){
+ body:has(main .crumb) main.wrap{width:min(1160px,calc(100% - 48px))}
+ body:has(main .crumb) .crumb{padding:16px 0 18px;font-size:11px;letter-spacing:.025em}
+ body:has(main .crumb) .hero{
+   gap:14px 22px;padding:clamp(24px,4vw,46px);
+   background:var(--remy-chalk);border:1px solid var(--remy-rule);
+   border-radius:5px;box-shadow:0 14px 36px rgba(38,60,57,.055);
+ }
+ body:has(main .crumb) .hero .eyebrow{font-size:10px;line-height:1.6}
+ body:has(main .crumb) .hero h1{
+   max-width:760px;color:var(--remy-pine);
+   font-size:clamp(38px,5.2vw,64px);line-height:1.04;
+ }
+ body:has(main .crumb) .hero>p{max-width:690px;color:#596761;font-size:14px;line-height:1.85}
+ body:has(main .crumb) .hero .photo{
+   width:100%;height:100%;min-height:250px;max-height:440px;
+   aspect-ratio:4/3;object-fit:cover;border-radius:4px;
+ }
+ body:has(main .crumb) .hero .price{
+   width:fit-content;max-width:100%;padding:10px 14px;
+   border:1px solid var(--remy-rule);border-radius:3px;
+   background:#f2eee5;color:var(--remy-pine);
+   font-size:12px;font-weight:700;letter-spacing:.015em;
+ }
+ body:has(main .crumb) .hero .booking-options{margin-top:4px}
+ body:has(main .crumb) .hero .booking-options>p:first-child{max-width:680px;color:var(--remy-muted);font-size:12px;line-height:1.8}
+ body:has(main .crumb) .content{gap:18px;margin-top:22px}
+ body:has(main .crumb) .content>.panel,
+ body:has(main .crumb) main>.panel{
+   min-width:0;padding:clamp(22px,3.5vw,38px);
+   border:1px solid var(--remy-rule);border-radius:4px;
+   background:var(--remy-chalk);box-shadow:0 8px 24px rgba(38,60,57,.035);
+ }
+ body:has(main .crumb) .content .panel h2,
+ body:has(main .crumb) main>.panel h2{color:var(--remy-pine);font-size:clamp(25px,3vw,32px);line-height:1.2}
+ body:has(main .crumb) .content .panel h3,
+ body:has(main .crumb) main>.panel h3{color:var(--remy-pine);font-size:19px}
+ body:has(main .crumb) .content .panel p,
+ body:has(main .crumb) .content .panel li,
+ body:has(main .crumb) main>.panel p,
+ body:has(main .crumb) main>.panel li{color:#596761;font-size:13px;line-height:1.85}
+ body:has(main .crumb) .content .panel li::marker,
+ body:has(main .crumb) main>.panel li::marker{color:var(--remy-terracotta)}
+ body:has(main .crumb) .content .panel a:not(.btn),
+ body:has(main .crumb) main>.panel a:not(.btn){color:#965a3b;text-underline-offset:4px}
+}
+@media(max-width:760px){
+ body:has(main .crumb) main.wrap{width:calc(100% - 30px)}
+ body:has(main .crumb) .hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:12px}
+ body:has(main .crumb) .hero h1{font-size:clamp(34px,9vw,46px)}
+ body:has(main .crumb) .hero .photo{min-height:0;max-height:none;aspect-ratio:16/10}
+ body:has(main .crumb) .content{margin-top:16px;gap:13px}
+ body:has(main .crumb) .content>.panel,
+ body:has(main .crumb) main>.panel{padding:22px 18px}
+}
+@media(max-width:380px){
+ body:has(main .crumb) main.wrap{width:calc(100% - 24px)}
+ body:has(main .crumb) .hero{padding:18px 14px}
+ body:has(main .crumb) .content>.panel,
+ body:has(main .crumb) main>.panel{padding:19px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(main .crumb) .hero,body:has(main .crumb) .content>.panel{transition:none}
+}
