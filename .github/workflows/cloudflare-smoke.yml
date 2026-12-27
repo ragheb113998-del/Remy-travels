@@ -484,9 +484,8 @@ jobs:
           node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
-      - name: Create the isolated Pages project if needed
-        run: |
-          npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main || (npx --yes wrangler@4 pages project list | grep -F 'remy-travels-staging')
+      - name: Download the existing production Pages configuration
+        run: npx --yes wrangler@4 pages download config remy-travels
       - name: Create the isolated staging R2 media bucket if needed
         run: |
           set -euo pipefail
@@ -495,26 +494,25 @@ jobs:
           else
             npx --yes wrangler@4 r2 bucket create remy-travels-staging-media
           fi
-      - name: Initialize only the staging D1 database
-        run: npx --yes wrangler@4 d1 execute remy-travels-staging --remote --file=./schema.sql --config=./wrangler.staging.toml
-      - name: Set staging-only admin credentials
-        run: |
-          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
-          STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
-          printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging --env preview
-      - name: Prepare the isolated staging Pages configuration
+      - name: Build and verify isolated preview bindings without changing production bindings
         run: |
           set -euo pipefail
-          # Pages deploy only accepts the default root Wrangler config path.
-          # Copy the staging-only bindings into that conventional path for this job.
-          cp ./wrangler.staging.toml ./wrangler.toml
           test -s ./wrangler.toml
-      - name: Deploy the review branch to isolated staging
-        run: npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging
+          npm install --no-save @iarna/toml@2.2.5
+          node scripts/configure-pages-preview-isolation.mjs
+      - name: Initialize only the staging D1 database
+        run: npx --yes wrangler@4 d1 execute 9abef412-0a80-4e32-9138-714330e3b214 --remote --file=./schema.sql --config=./wrangler.toml
+      - name: Set staging-only admin credentials
+        run: |
+          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels --env preview
+          STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
+          printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels --env preview
+      - name: Deploy the review branch to the existing Pages project's isolated preview environment
+        run: npx --yes wrangler@4 pages deploy . --project-name remy-travels --branch staging
       - name: Verify staging health and admin access boundaries
         run: |
           node --input-type=module <<'NODE'
-          const base = "https://staging.remy-travels-staging.pages.dev";
+          const base = "https://staging.remy-travels.pages.dev";
           let health;
           for (let attempt = 1; attempt <= 24; attempt++) {
             try {
@@ -540,7 +538,7 @@ jobs:
           npx playwright install chromium
       - name: Test real staging booking, WhatsApp handoff, tracking and admin flow
         env:
-          REMY_STAGING_URL: https://staging.remy-travels-staging.pages.dev
+          REMY_STAGING_URL: https://staging.remy-travels.pages.dev
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
           REMY_SKIP_RESPONSIVE_CHECKS: 0
         run: node scripts/staging-e2e-smoke.mjs
@@ -552,7 +550,7 @@ jobs:
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging checks cover isolated Pages/D1, English-only public and admin interfaces, 57 English source pages, English group/private booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and English-only AI diagnostics."
-          echo "This job uses the Cloudflare API token to configure and deploy staging only; it does not deploy or write to production."
+          echo "Staging checks cover the existing Pages project's isolated Preview D1/R2 bindings, English-only public and admin interfaces, 57 English source pages, English group/private booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and English-only AI diagnostics."
+          echo "This job deploys only the staging Preview branch of the existing Pages project and uses isolated staging D1/R2 plus Preview-only secrets; it does not deploy the production branch or write to production resources."
           echo "Production runtime smoke checks run separately when target=production-smoke."
           echo "Multilingual AI draft generation is disabled in the English-only management studio; only AI service diagnostics remain. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
