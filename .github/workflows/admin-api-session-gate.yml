@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check API dispatcher syntax
-        run: node --check 'functions/api/[[path]].js'
+      - name: Check API dispatcher and preview-isolation script syntax
+        run: |
+          node --check 'functions/api/[[path]].js'
+          node --check scripts/configure-pages-preview-isolation.mjs
       - name: Run complete backend, booking, media, mobile and authorization test suite
         run: node --test scripts/*.test.mjs
