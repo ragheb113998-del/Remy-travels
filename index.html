@@ -1244,7 +1244,7 @@ async function saveEnquiry(form,type){
       const requestDetails=Object.entries(data)
         .filter(([key,value])=>!['name','contact'].includes(key)&&String(value||'').trim())
         .map(([key,value])=>key.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,letter=>letter.toUpperCase())+': '+String(value).trim())
-        .join('\\n');
+        .join('\n');
       const requestMessage=[
         lang==='ar'?'مرحباً فريق REMY TRAVELS،':'Hello REMY TRAVELS Team,',
         '',
@@ -1257,7 +1257,7 @@ async function saveEnquiry(form,type){
         '',
         lang==='ar'?'يرجى مراجعة الطلب وإفادتي بالتوافر والخطوات التالية. الطلب غير مؤكد حتى ترسلوا التأكيد الرسمي.':'Please review the request and advise availability and next steps. This request is not confirmed until your team issues official confirmation.',
         lang==='ar'?'شكراً لكم.':'Thank you!'
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       const whatsapp=document.createElement('a');
       whatsapp.href='https://wa.me/201554185751?text='+encodeURIComponent(requestMessage);
       whatsapp.target='_blank';
