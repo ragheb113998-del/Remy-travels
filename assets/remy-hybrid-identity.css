@@ -350,3 +350,59 @@ body:has(#dashboard) .destination-admin-list > *{
   body:has(#dashboard) .media-grid,
   body:has(#dashboard) .remy-gallery-admin-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Public tour-detail pages: replace legacy gold styling with the approved Sinai palette. */
+@supports selector(body:has(main .crumb)){
+  body:has(main .crumb){background:var(--remy-linen);color:var(--remy-ink)}
+  body:has(main .crumb) .nav{background:rgba(244,240,232,.96);border-bottom-color:#263C3924;box-shadow:none}
+  body:has(main .crumb) .crumb,
+  body:has(main .crumb) .hero>p,
+  body:has(main .crumb) .panel p,
+  body:has(main .crumb) .panel li,
+  body:has(main .crumb) .tour-editorial-card p,
+  body:has(main .crumb) .tour-editorial-card li,
+  body:has(main .crumb) .tour-editorial-faq p{color:var(--remy-muted)}
+  body:has(main .crumb) .hero .eyebrow,
+  body:has(main .crumb) .choice-label,
+  body:has(main .crumb) .tour-editorial-label,
+  body:has(main .crumb) .tour-editorial-kicker{color:var(--remy-teal)}
+  body:has(main .crumb) .hero h1,
+  body:has(main .crumb) .panel h2,
+  body:has(main .crumb) .tour-editorial-heading h2,
+  body:has(main .crumb) .tour-editorial-card h3,
+  body:has(main .crumb) .tour-editorial-faq h3{color:var(--remy-pine)}
+  body:has(main .crumb) .price{
+    background:var(--remy-sand);color:var(--remy-pine);
+    border:1px solid #263C3920;box-shadow:none;border-radius:3px;
+  }
+  body:has(main .crumb) .booking-choice,
+  body:has(main .crumb) .panel,
+  body:has(main .crumb) .tour-editorial-card,
+  body:has(main .crumb) .tour-editorial-faq-item{
+    background:var(--remy-chalk);border:1px solid var(--remy-line);
+    border-radius:3px;box-shadow:none;
+  }
+  body:has(main .crumb) .booking-choice.private-choice,
+  body:has(main .crumb) .tour-editorial-faq{
+    background:var(--remy-pine);color:var(--remy-linen);border-color:var(--remy-pine);
+  }
+  body:has(main .crumb) .booking-choice.private-choice h2,
+  body:has(main .crumb) .booking-choice.private-choice p,
+  body:has(main .crumb) .tour-editorial-faq h3,
+  body:has(main .crumb) .tour-editorial-faq p{color:var(--remy-linen)}
+  body:has(main .crumb) .booking-choice.private-choice .choice-label{color:var(--remy-sand)}
+  body:has(main .crumb) .btn{
+    background:var(--remy-rock);color:#fff;border:1px solid var(--remy-rock);
+    border-radius:3px;box-shadow:none;letter-spacing:.04em;
+  }
+  body:has(main .crumb) .btn:hover{background:var(--remy-pine);border-color:var(--remy-pine);color:#fff}
+  body:has(main .crumb) .btn.alt,
+  body:has(main .crumb) .booking-choice.private-choice .btn{
+    background:var(--remy-teal);border-color:var(--remy-teal);color:#fff;
+  }
+  body:has(main .crumb) .tour-editorial-kicker{color:var(--remy-teal)}
+  body:has(main .crumb) .tour-editorial-faq-item summary{color:var(--remy-pine)}
+  body:has(main .crumb) .tour-editorial-disclaimer{color:var(--remy-muted);border-color:var(--remy-line)}
+  body:has(main .crumb) :focus-visible{outline:3px solid var(--remy-teal);outline-offset:3px}
+}
