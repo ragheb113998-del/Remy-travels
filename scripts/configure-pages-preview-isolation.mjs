@@ -104,9 +104,6 @@ export function configurePagesPreview(config) {
   if (!productionBuckets.some(binding => ["MEDIA", "FEATURED_MEDIA"].includes(binding.binding))) {
     throw new Error("Downloaded production config is missing the media R2 bindings.");
   }
-  if (productionBuckets.some(binding => !["MEDIA", "FEATURED_MEDIA"].includes(binding.binding))) {
-    throw new Error("Unexpected additional production R2 binding found; preview isolation needs an explicit mapping.");
-  }
   if (productionBuckets.some(binding => binding.bucket_name === STAGING_BUCKET)) {
     throw new Error("Production media binding unexpectedly points to the staging bucket.");
   }
