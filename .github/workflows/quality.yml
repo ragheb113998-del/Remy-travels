@@ -63,7 +63,7 @@ jobs:
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
       - name: Install browser system dependencies and browsers
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         run: |
           # Remove only the optional Microsoft package source, which can intermittently return 403 on hosted runners.
           for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
@@ -75,41 +75,41 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server for browser audits
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
       - name: Responsive and interaction smoke suite (Chromium)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=chromium node scripts/responsive-smoke.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: Responsive and interaction smoke suite (Firefox)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=firefox node scripts/responsive-smoke.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: Responsive and interaction smoke suite (WebKit)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=webkit node scripts/responsive-smoke.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: All-pages responsive audit (Chromium)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=chromium node scripts/all-pages-responsive-audit.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: All-pages performance audit (Chromium)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 15
         run: node scripts/performance-audit.mjs
         env:
@@ -125,7 +125,7 @@ jobs:
           retention-days: 7
 
   responsive-visual:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
