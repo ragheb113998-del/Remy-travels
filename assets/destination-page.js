@@ -44,7 +44,7 @@ async function load(){
   const active=tours.filter(t=>t&&!/^test(?:[-_ ]|$)/i.test(String(t.slug||''))&&!/^test tour$/i.test(String(t.name||'')));
   const matches=active.filter(t=>{
    const tourSlug=String(t.slug||t.id||'').trim().toLowerCase();
-   const mapped=Object.prototype.hasOwnProperty.call(assignments,tourSlug)?assignments[tourSlug]:t.destination;
+   const mapped=t.destination||assignments[tourSlug]||'';
    const destination=String(mapped||'').trim().toLowerCase();
    return destination===slug;
   });
