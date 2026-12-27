@@ -116,6 +116,12 @@ try {
       await page.locator("#bookingConfirmation").waitFor({ state: "visible", timeout: 10000 });
     } catch (error) {
       const diagnostics = await page.evaluate(() => ({
+        url: location.href,
+        title: document.title,
+        readyState: document.readyState,
+        bodyText: (document.body?.innerText || "").slice(0, 1200),
+        modalExists: Boolean(document.getElementById("modal")),
+        modalClass: document.getElementById("modal")?.className || "",
         formError: document.getElementById("bookingFormError")?.innerText || "",
         submitText: document.querySelector('#bookingForm button[type="submit"]')?.innerText || "",
         formHidden: document.getElementById("bookingForm")?.hidden,
