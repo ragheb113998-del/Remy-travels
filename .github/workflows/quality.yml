@@ -39,6 +39,7 @@ jobs:
           node --check scripts/media-r2-route.integration.test.mjs
           node --check scripts/admin-auth.test.mjs
           node --check scripts/admin-csv-export.test.mjs
+          node --check scripts/admin-media-optimization.test.mjs
           node --check scripts/admin-service-request-routes.test.mjs
           node --check scripts/request-validation.test.mjs
           node --check scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs
@@ -53,7 +54,7 @@ jobs:
           node --check scripts/tour-image-optimization.test.mjs
           node --check scripts/live-image-resizing-probe.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
-        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/service-request-whatsapp-handoff.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/admin-csv-export.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs scripts/admin-api-session-gate.test.mjs
+        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/service-request-whatsapp-handoff.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/admin-csv-export.test.mjs scripts/admin-media-optimization.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs scripts/admin-api-session-gate.test.mjs
       - name: Test safe tour image resizing and fallback
         run: node scripts/tour-image-optimization.test.mjs
       - name: Probe live Cloudflare tour image resizing (read-only; warns if unavailable)
