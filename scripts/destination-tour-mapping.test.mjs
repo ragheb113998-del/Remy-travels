@@ -19,7 +19,7 @@ test('every catalogue tour has one explicit destination or is deliberately exclu
 
 test('destination cards never silently classify missing destinations as Dahab',()=>{
  assert.match(source,/fetch\('\/destination-tour-map\.json'/);
- assert.match(source,/t\.destination\|\|assignments\[tourSlug\]\|\|''/);
+ assert.ok(source.includes('hasOwnProperty.call(assignments,tourSlug)'));
  assert.doesNotMatch(source,/t\.destination\|\|'dahab'/);
  assert.match(source,/!mapData\.destinations\.includes\(slug\)/);
 });
@@ -39,8 +39,8 @@ test('service catalogue entries are excluded from destination experience grids',
 
 test('API never silently defaults an unassigned tour to Dahab',async()=>{
  const api=fs.readFileSync('functions/api/[[path]].js','utf8');
- assert.match(api,/String\(value \\?\\? \\"\\"\)/);
- assert.match(api,/destination: t\\.destination \\|\\| null/);
- assert.doesNotMatch(api,/String\(value \\|\\| \\"dahab\\"\)/);
- assert.doesNotMatch(api,/destination: t\\.destination \\|\\| \\"dahab\\"/);
+ assert.ok(api.includes('String(value ?? "").trim().toLowerCase()'));
+ assert.ok(api.includes('destination: t.destination || null'));
+ assert.ok(!api.includes('String(value || "dahab")'));
+ assert.ok(!api.includes('destination: t.destination || "dahab"'));
 });
