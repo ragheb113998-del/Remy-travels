@@ -832,10 +832,6 @@ export async function onRequest({ request, env }) {
     }, 200, { "Cache-Control": "no-store" });
   }
 
-  if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
-    return json({ error: "Authentication required." }, 401);
-  }
-
 
 
   if (path === "gallery/manage" && method === "GET") {
