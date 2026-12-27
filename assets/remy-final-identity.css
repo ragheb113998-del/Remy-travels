@@ -197,7 +197,7 @@ body:not(:has(#dashboard)):not(:has(#loginView)) #modal #modalTitle{
 /* Mobile destination cards — protect the title and keep the full card readable. */
 @media(max-width:700px){
   body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid{
-    grid-auto-rows:minmax(205px,auto);
+    grid-auto-rows:minmax(210px,auto);
     align-items:stretch;
   }
   body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid>.destination-card{
