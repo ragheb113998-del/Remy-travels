@@ -1,6 +1,11 @@
 import { chromium } from "playwright";
 
 const base = String(process.env.REMY_STAGING_URL || "").replace(/\/$/, "");
+const baseUrl = base ? new URL(base) : null;
+if (!baseUrl || baseUrl.protocol !== "https:" || !/^[a-z0-9-]+\.remy-travels\.pages\.dev$/.test(baseUrl.hostname) || baseUrl.hostname === "staging.remy-travels.pages.dev") {
+  throw new Error("REMY_STAGING_URL must be the immutable per-deployment *.remy-travels.pages.dev URL, never the production domain or mutable branch alias.");
+}
+const baseOrigin = baseUrl.origin;
 const adminPassword = String(process.env.REMY_STAGING_ADMIN_PASSWORD || "");
 if (!base || !adminPassword) throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PASSWORD are required.");
 
@@ -12,6 +17,23 @@ const skipResponsiveChecks = process.env.REMY_SKIP_RESPONSIVE_CHECKS === "1";
 
 try {
   const page = await browser.newPage({ viewport: skipResponsiveChecks ? { width: 1440, height: 1000 } : { width: 390, height: 844 }, deviceScaleFactor: skipResponsiveChecks ? 1 : 2, isMobile: !skipResponsiveChecks, hasTouch: !skipResponsiveChecks });
+  // Hard stop: no browser navigation or API request from this smoke test may reach production.
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === "remytravels.com" || url.hostname.endsWith(".remytravels.com")) {
+      browserEvents.push({ type: "blocked-production-request", url: url.href });
+      await route.abort("blockedbyclient");
+      return;
+    }
+    await route.continue();
+  });
+  async function gotoStaging(path, options = {}) {
+    const response = await page.goto(base + path, options);
+    if (new URL(page.url()).origin !== baseOrigin) {
+      throw new Error("Staging navigation escaped its immutable deployment origin: " + JSON.stringify({ requested: base + path, final: page.url(), status: response?.status() }));
+    }
+    return response;
+  }
   // Keep the smoke test on the booking confirmation page: outbound WhatsApp handoff is verified by inspecting its generated URL, not by navigating to the external service.
   await page.route("https://api.whatsapp.com/**", route => route.abort());
   await page.route("https://wa.me/**", route => route.abort());
@@ -52,7 +74,7 @@ try {
   const coverageStatusCounts = coverage.pages.reduce((counts, cell) => { counts[cell.coverage_status] = (counts[cell.coverage_status] || 0) + 1; return counts; }, {});
 
   for (const [path, expected] of [["/", "REMY TRAVELS"], ["/guides/", "Dahab"], ["/booking-tracking.html", "Track"]]) {
-    const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
+    const response = await gotoStaging(path, { waitUntil: "domcontentloaded" });
     if (!response?.ok()) throw new Error(path + " returned HTTP " + (response?.status() || "no response"));
     if (!(await page.locator("body").innerText()).toLowerCase().includes(expected.toLowerCase())) throw new Error(path + " did not render expected content.");
   }
@@ -63,7 +85,7 @@ try {
   else if (fxResponse.status() !== 503) throw new Error("/api/exchange-rate returned unexpected HTTP " + fxResponse.status());
 
   async function submitBooking(language, marker, mode = "group") {
-    await page.goto(base + "/tours/blue/", { waitUntil: "domcontentloaded" });
+    await gotoStaging("/tours/blue/", { waitUntil: "domcontentloaded" });
     if (language !== "en") throw new Error("Public booking smoke tests must use the temporary English-only release.");
     await page.waitForFunction(() => document.documentElement.lang === "en");
     if (await page.locator(".language-switcher, #lang, [data-language]").count()) {
@@ -96,7 +118,8 @@ try {
       }))
     }));
     if (!validity.valid) throw new Error("Booking form has invalid required fields before submit: " + JSON.stringify(validity.invalid));
-    const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST", { timeout: 30000 });
+    if (new URL(page.url()).origin !== baseOrigin) throw new Error("Refusing to submit a booking outside the immutable staging deployment: " + page.url());
+    const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST" && new URL(r.url()).origin === baseOrigin, { timeout: 30000 });
     await form.locator('button[type="submit"]').click();
     let response;
     try {
@@ -170,7 +193,9 @@ try {
   if (protectedResponse.status() !== 401) throw new Error("Unauthenticated admin bookings API should return HTTP 401.");
 
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await desktop.route("**/*", async route => { const url = new URL(route.request().url()); if (url.hostname === "remytravels.com" || url.hostname.endsWith(".remytravels.com")) { browserEvents.push({ type: "blocked-production-request", url: url.href }); await route.abort("blockedbyclient"); return; } await route.continue(); });
   await desktop.goto(base + "/admin.html", { waitUntil: "domcontentloaded" });
+  if (new URL(desktop.url()).origin !== baseOrigin) throw new Error("Admin navigation escaped the immutable staging deployment: " + desktop.url());
   await desktop.locator("#password").fill(adminPassword);
   await desktop.locator('#loginForm button[type="submit"]').click();
   await desktop.waitForFunction(() => !document.getElementById("dashboard")?.classList.contains("hidden"), null, { timeout: 15000 });
@@ -196,7 +221,7 @@ try {
 
   const checks = ["health and isolated D1","57-page English-only CMS coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates"];
   if (!skipResponsiveChecks) {
-    const layout = await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    const layout = await gotoStaging("/", { waitUntil: "domcontentloaded" });
     if (!layout?.ok()) throw new Error("Final mobile homepage reload failed.");
     const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
     if (dimensions.document > dimensions.viewport + 8) throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(dimensions));
