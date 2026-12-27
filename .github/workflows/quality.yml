@@ -77,6 +77,8 @@ jobs:
         run: node --test scripts/sitemap-discovery.test.mjs
       - name: Test explicit destination-to-tour catalogue mapping
         run: node --test scripts/destination-tour-mapping.test.mjs
+      - name: Validate structured data across all catalogue tour pages
+        run: node --test scripts/tour-structured-data.test.mjs
       - name: Install browser system dependencies and browsers
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         run: |
