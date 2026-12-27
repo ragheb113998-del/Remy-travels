@@ -45,5 +45,7 @@ test('AI discovery compatibility files remain aligned', () => {
   assert.ok(urls.includes('https://remytravels.com/tour-catalog.json'));
   assert.ok(urls.includes('https://remytravels.com/destinations/'));
   assert.equal(new Set(discovery.entries.map(entry => entry.identifier)).size, discovery.entries.length, 'discovery identifiers must be unique');
-});
+  for (const slug of ['cairo', 'dahab', 'hurghada', 'jerusalem', 'jordan', 'lebanon', 'north-coast', 'sharm', 'st-catherine', 'tour-packages']) {
+    assert.match(guide, new RegExp(`https://remytravels\\.com/destinations/${slug}/`), `${slug} destination must be discoverable in llms.txt`);
+  }
 });
