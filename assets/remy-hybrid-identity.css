@@ -270,3 +270,83 @@ body:has(#dashboard) select:disabled{opacity:.62;cursor:not-allowed}
     right:10px;bottom:10px;max-width:calc(100vw - 20px);
   }
 }
+
+
+/* Admin workspace: filter, editor and media layouts at compact widths. */
+body:has(#dashboard) .booking-filter-toolbar,
+body:has(#dashboard) .service-filter-toolbar,
+body:has(#dashboard) .tour-media-toolbar{
+  align-items:stretch;
+}
+body:has(#dashboard) .booking-date-filter{
+  display:flex;flex-direction:column;gap:5px;
+  min-width:145px;color:var(--remy-admin-muted);font-size:11px;
+}
+body:has(#dashboard) .booking-result-count,
+body:has(#dashboard) .tour-result-count{
+  color:var(--remy-admin-muted);font-size:11px;margin:8px 0 12px;
+}
+body:has(#dashboard) .media-grid,
+body:has(#dashboard) .remy-gallery-admin-grid{
+  align-items:start;
+}
+body:has(#dashboard) .editor-layout{
+  min-width:0;
+}
+body:has(#dashboard) .editor-layout > *,
+body:has(#dashboard) .formgrid > *,
+body:has(#dashboard) .destination-admin-list > *{
+  min-width:0;
+}
+@media(max-width:980px){
+  body:has(#dashboard) .booking-filter-toolbar > *,
+  body:has(#dashboard) .service-filter-toolbar > *{
+    flex:1 1 180px;min-width:0;max-width:none;
+  }
+  body:has(#dashboard) .booking-date-filter{flex:1 1 150px}
+  body:has(#dashboard) .booking-filter-toolbar .btn,
+  body:has(#dashboard) .service-filter-toolbar .btn{flex:0 0 auto}
+}
+@media(max-width:700px){
+  body:has(#dashboard) .booking-filter-toolbar,
+  body:has(#dashboard) .service-filter-toolbar,
+  body:has(#dashboard) .tour-media-toolbar{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  }
+  body:has(#dashboard) .booking-filter-toolbar > *,
+  body:has(#dashboard) .service-filter-toolbar > *,
+  body:has(#dashboard) .tour-media-toolbar > *{
+    width:100%;min-width:0;max-width:none;
+  }
+  body:has(#dashboard) .booking-filter-toolbar input[type="search"],
+  body:has(#dashboard) .service-filter-toolbar input[type="search"]{
+    grid-column:1/-1;
+  }
+  body:has(#dashboard) .booking-filter-toolbar .btn,
+  body:has(#dashboard) .service-filter-toolbar .btn{
+    min-width:0;padding-inline:9px;font-size:11px;
+  }
+  body:has(#dashboard) .booking-date-filter{min-width:0;font-size:10px}
+  body:has(#dashboard) .booking-date-filter input{font-size:16px}
+  body:has(#dashboard) .section-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#dashboard) .media-grid,
+  body:has(#dashboard) .remy-gallery-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#dashboard) .destination-admin-list{grid-template-columns:minmax(0,1fr)}
+  body:has(#dashboard) .formgrid{grid-template-columns:minmax(0,1fr)}
+  body:has(#dashboard) .formgrid .wide{grid-column:1}
+  body:has(#dashboard) .tablewrap{
+    max-width:100%;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  body:has(#dashboard) .tablewrap table{min-width:680px}
+  body:has(#dashboard) .actions{gap:5px}
+  body:has(#dashboard) .actions .mini{padding:7px 8px}
+}
+@media(max-width:380px){
+  body:has(#dashboard) .booking-filter-toolbar,
+  body:has(#dashboard) .service-filter-toolbar{grid-template-columns:minmax(0,1fr)}
+  body:has(#dashboard) .booking-filter-toolbar input[type="search"],
+  body:has(#dashboard) .service-filter-toolbar input[type="search"]{grid-column:auto}
+  body:has(#dashboard) .media-grid,
+  body:has(#dashboard) .remy-gallery-admin-grid{grid-template-columns:minmax(0,1fr)}
+}
