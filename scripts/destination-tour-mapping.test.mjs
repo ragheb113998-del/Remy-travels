@@ -46,3 +46,13 @@ test('API never silently defaults an unassigned tour to Dahab',async()=>{
  assert.ok(!api.includes('String(value || "dahab")'));
  assert.ok(!api.includes('destination: t.destination || "dahab"'));
 });
+
+test('tour detail breadcrumbs and related cards use the canonical destination map without a Dahab default',()=>{
+ const live=fs.readFileSync('assets/remy-live-tour-sync.js','utf8');
+ assert.match(live,/fetch\('\/destination-tour-map\.json'/);
+ assert.ok(live.includes('const destinationFor=tour=>'));
+ assert.ok(live.includes("String(tour?.destination||'').trim().toLowerCase()"));
+ assert.ok(!live.includes("tour.destination||'dahab'"));
+ assert.ok(!live.includes("item.destination||'dahab'"));
+ assert.ok(live.includes('destinationFor(item)===destination'));
+});
