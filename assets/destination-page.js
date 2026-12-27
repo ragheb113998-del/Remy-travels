@@ -10,7 +10,7 @@ const fallback='/assets/remy-destination-og.jpg';
 if(!grid||!count||!status)return;
 const safeImage=value=>{
  const src=String(value||'').trim();
- if(/^https?:\/\//i.test(src)||(/^\/(?!\/)/.test(src)&&!/[\r\n]/.test(src)))return src;
+ if(/^https?:\\/\\//i.test(src)||(/^\\/(?!\\/)/.test(src)&&!/[\\r\\n]/.test(src)))return src;
  return fallback;
 };
 function card(t){
@@ -24,7 +24,7 @@ function card(t){
  const price=rawPrice?( /^€/.test(rawPrice)?esc(rawPrice):'€'+esc(rawPrice)):'Price on request';
  const duration=String(t.duration||'');
  const href='/tours/'+encodeURIComponent(s)+'/';
- return '<article class="tour-card"><a class="tour-image" href="'+href+'" aria-label="View '+esc(name)+'"><img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+fallback+'\'"></a><div class="tour-body"><span class="tour-category">'+esc(t.category||'EXPERIENCE')+'</span><h2>'+esc(name)+'</h2><p>'+esc(desc)+'</p><div class="tour-meta"><strong>'+price+'</strong><span>'+esc(duration)+'</span></div><a class="tour-link" href="'+href+'">VIEW DETAILS <span aria-hidden="true">↗</span></a></div></article>';
+ return '<article class="tour-card"><a class="tour-image" href="'+href+'" aria-label="View '+esc(name)+'"><img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\\''+fallback+'\\'"></a><div class="tour-body"><span class="tour-category">'+esc(t.category||'EXPERIENCE')+'</span><h2>'+esc(name)+'</h2><p>'+esc(desc)+'</p><div class="tour-meta"><strong>'+price+'</strong><span>'+esc(duration)+'</span></div><a class="tour-link" href="'+href+'">VIEW DETAILS <span aria-hidden="true">↗</span></a></div></article>';
 }
 async function load(){
  grid.setAttribute('aria-busy','true');
@@ -32,12 +32,21 @@ async function load(){
  status.textContent='Loading available experiences…';
  try{
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug))throw new Error('Invalid destination');
-  const response=await fetch('/api/tours',{cache:'no-store'});
-  if(!response.ok)throw new Error('Tours unavailable');
-  const result=await response.json();
+  const [response,mapResponse]=await Promise.all([
+   fetch('/api/tours',{cache:'no-store'}),
+   fetch('/destination-tour-map.json',{cache:'no-cache'})
+  ]);
+  if(!response.ok||!mapResponse.ok)throw new Error('Destination data unavailable');
+  const [result,mapData]=await Promise.all([response.json(),mapResponse.json()]);
+  const assignments=mapData&&mapData.assignments&&typeof mapData.assignments==='object'?mapData.assignments:{};
+  if(!Array.isArray(mapData.destinations)||!mapData.destinations.includes(slug))throw new Error('Unknown destination');
   const tours=Array.isArray(result.tours)?result.tours:[];
   const active=tours.filter(t=>t&&!/^test(?:[-_ ]|$)/i.test(String(t.slug||''))&&!/^test tour$/i.test(String(t.name||'')));
-  const matches=active.filter(t=>String(t.destination||'dahab').trim().toLowerCase()===slug);
+  const matches=active.filter(t=>{
+   const tourSlug=String(t.slug||t.id||'').trim().toLowerCase();
+   const destination=String(t.destination||assignments[tourSlug]||'').trim().toLowerCase();
+   return destination===slug;
+  });
   const cards=matches.map(card).filter(Boolean);
   grid.innerHTML=cards.join('');
   count.textContent=cards.length+' '+(cards.length===1?'experience':'experiences');
