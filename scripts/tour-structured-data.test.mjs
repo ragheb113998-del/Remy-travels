@@ -29,7 +29,7 @@ test('every catalogue entry has a canonical TouristTrip page with complete core 
   assert.ok(typeof data.description==='string'&&data.description.trim(),'schema description missing: '+tour.slug);
   if(tour.slug!=='hotel') assert.ok(Array.isArray(data.image)&&data.image.length>0,'schema image missing: '+tour.slug);
   if(['hotel','airport'].includes(tour.slug)) assert.ok(typeof data.serviceType==='string'&&data.serviceType.trim(),'service type missing: '+tour.slug);
-  if(tour.slug==='airport') assert.deepEqual(data.areaServed.map(place=>place.name),['Dahab','Sharm El Sheikh','Nuweiba']);
+  if(['hotel','airport'].includes(tour.slug)) assert.deepEqual(data.areaServed.map(place=>place.name),['Dahab','Sharm El Sheikh','Nuweiba'],'service coverage mismatch: '+tour.slug);
   assert.equal(data.provider?.name,'REMY TRAVELS','provider mismatch: '+tour.slug);
   assert.equal(data.provider?.url,'https://remytravels.com/','provider URL mismatch: '+tour.slug);
  }
