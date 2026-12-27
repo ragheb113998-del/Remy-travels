@@ -3,9 +3,88 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PROJECT = "remy-travels";
+const PRODUCTION_DATABASE_NAME = "remy-db-8157";
 const STAGING_DATABASE = "remy-travels-staging";
 const STAGING_DATABASE_ID = "9abef412-0a80-4e32-9138-714330e3b214";
 const STAGING_BUCKET = "remy-travels-staging-media";
+
+export function cloudflareProjectToWranglerConfig(project, database) {
+  const production = project?.deployment_configs?.production;
+  if (project?.name !== PROJECT || !production) {
+    throw new Error("Cloudflare Pages API did not return the expected remy-travels production project configuration.");
+  }
+
+  const d1Entries = Object.entries(production.d1_databases || {});
+  const db = d1Entries.find(([binding]) => binding === "DB");
+  if (!db?.[1]?.id || !database?.uuid || !database?.name ||
+      db[1].id !== database.uuid || database.name !== PRODUCTION_DATABASE_NAME) {
+    throw new Error("Cloudflare Pages DB binding could not be matched to the expected production D1 database; refusing to build a deploy config.");
+  }
+  if (d1Entries.length !== 1) {
+    throw new Error("Additional production D1 bindings require an explicit isolated Preview mapping.");
+  }
+
+  const r2Entries = Object.entries(production.r2_buckets || {});
+  if (!r2Entries.some(([binding, value]) => ["MEDIA", "FEATURED_MEDIA"].includes(binding) && value?.name)) {
+    throw new Error("Cloudflare Pages production config is missing the expected media R2 bindings.");
+  }
+  if (r2Entries.some(([binding]) => !["MEDIA", "FEATURED_MEDIA"].includes(binding))) {
+    throw new Error("Additional production R2 bindings require an explicit isolated Preview mapping.");
+  }
+
+  const config = {
+    name: project.name,
+    pages_build_output_dir: ".",
+    compatibility_date: production.compatibility_date,
+    d1_databases: [{
+      binding: "DB",
+      database_name: database.name,
+      database_id: database.uuid
+    }],
+    r2_buckets: r2Entries.map(([binding, value]) => ({
+      binding,
+      bucket_name: value.name
+    }))
+  };
+  if (!config.compatibility_date) {
+    throw new Error("Cloudflare Pages production compatibility date is missing.");
+  }
+  if (Array.isArray(production.compatibility_flags) && production.compatibility_flags.length) {
+    config.compatibility_flags = [...production.compatibility_flags];
+  }
+
+  const vars = {};
+  for (const [key, item] of Object.entries(production.env_vars || {})) {
+    if (item?.type === "plain_text") vars[key] = item.value;
+  }
+  if (Object.keys(vars).length) config.vars = vars;
+
+  const aiEntries = Object.entries(production.ai_bindings || {});
+  if (aiEntries.length > 1) {
+    throw new Error("Additional production AI bindings require an explicit isolated Preview mapping.");
+  }
+  if (aiEntries.length === 1) config.ai = { binding: aiEntries[0][0] };
+
+  // Preserve all other production resource declarations so the isolation gate
+  // below can reject anything that has not received an explicit Preview mapping.
+  const unsupported = [
+    ["durable_object_namespaces", "durable_objects"],
+    ["hyperdrive_bindings", "hyperdrive"],
+    ["kv_namespaces", "kv_namespaces"],
+    ["queue_producers", "queues"],
+    ["vectorize_bindings", "vectorize"],
+    ["services", "services"],
+    ["analytics_engine_datasets", "analytics_engine_datasets"],
+    ["browsers", "browsers"],
+    ["mtls_certificates", "mtls_certificates"]
+  ];
+  for (const [apiKey, configKey] of unsupported) {
+    if (production[apiKey] !== undefined && Object.keys(production[apiKey] || {}).length) {
+      config[configKey] = production[apiKey];
+    }
+  }
+  return config;
+}
 
 export function configurePagesPreview(config) {
   const result = structuredClone(config);
@@ -35,9 +114,7 @@ export function configurePagesPreview(config) {
     throw new Error("Production media binding unexpectedly points to the staging bucket.");
   }
 
-  // This application only consumes DB, MEDIA, FEATURED_MEDIA and AI bindings.
-  // Fail closed if another production resource needs a separate preview-safe mapping.
-  for (const key of ["durable_objects", "hyperdrive", "kv_namespaces", "queues", "vectorize", "services", "analytics_engine_datasets"]) {
+  for (const key of ["durable_objects", "hyperdrive", "kv_namespaces", "queues", "vectorize", "services", "analytics_engine_datasets", "browsers", "mtls_certificates"]) {
     if (result[key] !== undefined) {
       throw new Error("Additional production binding '" + key + "' requires an explicit isolated preview mapping.");
     }
@@ -45,8 +122,6 @@ export function configurePagesPreview(config) {
 
   result.env ??= {};
   result.env.preview ??= {};
-  // Pages Wrangler treats non-inheritable bindings as an environment-level set.
-  // Keep application variables and AI, but replace every storage binding.
   if (result.vars !== undefined) result.env.preview.vars = structuredClone(result.vars);
   if (result.ai !== undefined) result.env.preview.ai = structuredClone(result.ai);
   result.env.preview.d1_databases = [{
@@ -76,11 +151,34 @@ export function configurePagesPreview(config) {
   return result;
 }
 
+async function cloudflareGet(pathname) {
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  if (!token || !accountId) throw new Error("Cloudflare API credentials are missing.");
+  const response = await fetch("https://api.cloudflare.com/client/v4" + pathname, {
+    headers: { Authorization: "Bearer " + token }
+  });
+  let payload;
+  try { payload = await response.json(); }
+  catch { throw new Error("Cloudflare API returned a non-JSON response (HTTP " + response.status + ")."); }
+  if (!response.ok || payload.success !== true) {
+    const errors = Array.isArray(payload.errors) ? payload.errors.map(({ code, message }) => ({ code, message })) : [];
+    throw new Error("Cloudflare API request failed (HTTP " + response.status + "): " + JSON.stringify(errors));
+  }
+  return payload.result;
+}
+
 async function main() {
-  const { parse, stringify } = await import("@iarna/toml");
-  const file = process.env.REMY_WRANGLER_CONFIG || "wrangler.toml";
-  const config = parse(fs.readFileSync(file, "utf8"));
-  const isolated = configurePagesPreview(config);
+  const { stringify, parse } = await import("@iarna/toml");
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const project = await cloudflareGet("/accounts/" + accountId + "/pages/projects/" + PROJECT);
+  const productionDbBinding = project?.deployment_configs?.production?.d1_databases?.DB;
+  if (!productionDbBinding?.id) {
+    throw new Error("Cloudflare Pages API production config has no DB binding; no deploy will be attempted.");
+  }
+  const database = await cloudflareGet("/accounts/" + accountId + "/d1/database/" + productionDbBinding.id);
+  const source = cloudflareProjectToWranglerConfig(project, database);
+  const isolated = configurePagesPreview(source);
   const output = stringify(isolated);
   const verified = parse(output);
   const previewDb = verified.env?.preview?.d1_databases?.find(binding => binding.binding === "DB");
@@ -90,10 +188,10 @@ async function main() {
       !["MEDIA", "FEATURED_MEDIA"].every(binding => previewBuckets.some(item => item.binding === binding && item.bucket_name === STAGING_BUCKET))) {
     throw new Error("Serialized Pages Preview config did not preserve the verified staging bindings.");
   }
-  fs.writeFileSync(file, output);
+  fs.writeFileSync("wrangler.toml", output, { mode: 0o600 });
   console.log(JSON.stringify({
     project: PROJECT,
-    productionDatabase: verified.d1_databases.find(binding => binding.binding === "DB").database_name,
+    productionDatabaseVerified: database.name === PRODUCTION_DATABASE_NAME,
     previewDatabase: STAGING_DATABASE,
     productionMediaBindings: (verified.r2_buckets || []).map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
     previewMediaBindings: previewBuckets.map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
