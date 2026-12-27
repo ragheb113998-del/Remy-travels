@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - fix/admin-api-session-gate-2026-12-27
+      - feat/remy-hybrid-identity-implementation
 permissions:
   contents: read
 jobs:
