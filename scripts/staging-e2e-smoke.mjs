@@ -77,6 +77,7 @@ try {
     await form.locator('[name="date"]').fill("2030-01-15");
     await form.locator('[name="travellers"]').selectOption(mode === "private" ? "4" : "2");
     await form.locator('[name="notes"]').fill("Automated isolated staging verification. No customer action required.");
+    await form.locator('[name="policyConsent"]').check();
     const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST");
     await form.locator('button[type="submit"]').click();
     const response = await responsePromise;
