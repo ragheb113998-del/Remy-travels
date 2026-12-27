@@ -39,4 +39,11 @@ test('AI discovery compatibility files remain aligned', () => {
   const guide = read('llms.txt');
   assert.match(guide, /https:\/\/remytravels\.com\/\.well-known\/ai-catalog\.json/);
   assert.match(guide, /https:\/\/remytravels\.com\/\.well-known\/ard\.json/);
+  const discovery = JSON.parse(read('.well-known/ai-catalog.json'));
+  const urls = discovery.entries.map(entry => entry.url);
+  assert.ok(urls.includes('https://remytravels.com/llms.txt'));
+  assert.ok(urls.includes('https://remytravels.com/tour-catalog.json'));
+  assert.ok(urls.includes('https://remytravels.com/destinations/'));
+  assert.equal(new Set(discovery.entries.map(entry => entry.identifier)).size, discovery.entries.length, 'discovery identifiers must be unique');
+});
 });
