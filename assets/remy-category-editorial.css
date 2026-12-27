@@ -1,3 +1,4 @@
+@import url('/assets/remy-global-identity.css?v=1');
 /* REMY TRAVELS — editorial system for experience category directories.
    Scoped to pages explicitly marked as category; catalogue data and booking flows stay untouched. */
 html:has(meta[name="remy-page-type"][content="category"]) body{
