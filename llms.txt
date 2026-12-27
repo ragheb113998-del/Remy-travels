@@ -19,11 +19,15 @@ REMY TRAVELS helps international visitors discover Sinai and Egypt through local
 
 The website includes destination sections for Cairo, Dahab, Hurghada, Jerusalem, Jordan, Lebanon, North Coast, Sharm El Sheikh, St. Catherine, and curated Tour Packages.
 
+- [Cairo](https://remytravels.com/destinations/cairo/)
 - [Dahab](https://remytravels.com/destinations/dahab/)
+- [Hurghada](https://remytravels.com/destinations/hurghada/)
+- [Jerusalem](https://remytravels.com/destinations/jerusalem/)
+- [Jordan](https://remytravels.com/destinations/jordan/)
+- [Lebanon](https://remytravels.com/destinations/lebanon/)
+- [North Coast](https://remytravels.com/destinations/north-coast/)
 - [Sharm El Sheikh](https://remytravels.com/destinations/sharm/)
 - [St. Catherine](https://remytravels.com/destinations/st-catherine/)
-- [Cairo](https://remytravels.com/destinations/cairo/)
-- [Jordan](https://remytravels.com/destinations/jordan/)
 - [Tour Packages](https://remytravels.com/destinations/tour-packages/)
 
 ## Booking and policies
