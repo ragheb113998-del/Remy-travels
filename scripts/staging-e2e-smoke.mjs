@@ -82,11 +82,12 @@ try {
     await form.locator('button[type="submit"]').click();
     const response = await responsePromise;
     if (response.status() !== 201) throw new Error(language + " booking save returned HTTP " + response.status());
-    const payload = await response.json();
-    if (!/^RT-[A-Z0-9]{32}$/.test(String(payload.bookingCode || ""))) throw new Error(language + " booking reference invalid.");
+    // Read the booking reference from the rendered confirmation instead of response.json().
+    // Chromium can discard the intercepted response body after navigation/network activity,
+    // even when the POST response itself completed successfully.
     await page.locator("#bookingConfirmation").waitFor({ state: "visible", timeout: 10000 });
-    const reference = await page.locator("#bookingConfirmationCode").innerText();
-    if (reference !== payload.bookingCode) throw new Error(language + " confirmation reference mismatch.");
+    const reference = (await page.locator("#bookingConfirmationCode").innerText()).trim();
+    if (!/^RT-[A-Z0-9]{32}$/.test(reference)) throw new Error(language + " booking confirmation reference invalid.");
     const wa = page.locator("#bookingWhatsAppLink");
     if (!(await wa.isVisible())) throw new Error(language + " WhatsApp action missing.");
     const parsed = new URL(await wa.getAttribute("href"));
