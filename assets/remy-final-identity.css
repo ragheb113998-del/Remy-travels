@@ -332,3 +332,73 @@ body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card
     font-size:11px;
   }
 }
+
+/* Tour detail pages — calmer reading rhythm and consistent editorial panels. */
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) main.wrap{
+  max-width:1240px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .content{
+  gap:18px;
+  align-items:start;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .content>.panel{
+  min-width:0;
+  padding:clamp(20px,2.5vw,32px);
+  border:1px solid var(--remy-rule);
+  border-radius:4px;
+  background:var(--remy-chalk);
+  box-shadow:0 8px 26px rgba(38,60,57,.045);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .content>.panel h2{
+  color:var(--remy-pine);
+  font-size:clamp(23px,2.4vw,31px);
+  line-height:1.16;
+  text-wrap:balance;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-guide{
+  margin:clamp(28px,4vw,52px) 0 64px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-heading{
+  max-width:760px;
+  margin:0 auto 24px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-heading h2{
+  color:var(--remy-pine);
+  font-size:clamp(30px,4vw,48px);
+  line-height:1.08;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-card{
+  min-width:0;
+  padding:clamp(19px,2.3vw,28px);
+  border:1px solid var(--remy-rule);
+  border-radius:4px;
+  background:var(--remy-chalk);
+  box-shadow:0 7px 22px rgba(38,60,57,.035);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-card h3{
+  color:var(--remy-pine);
+  font-size:clamp(21px,2.1vw,26px);
+  line-height:1.18;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-card p,
+body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-card li{
+  color:#5F6D66;
+  line-height:1.8;
+}
+@media(max-width:760px){
+  body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .content{
+    gap:12px;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .content>.panel{
+    padding:19px 17px;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-guide{
+    margin:30px 0 42px;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-heading{
+    margin-bottom:17px;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editorial-card{
+    padding:19px 17px;
+  }
+}
