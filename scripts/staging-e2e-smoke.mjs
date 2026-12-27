@@ -112,7 +112,21 @@ try {
     // Read the booking reference from the rendered confirmation instead of response.json().
     // Chromium can discard the intercepted response body after navigation/network activity,
     // even when the POST response itself completed successfully.
-    await page.locator("#bookingConfirmation").waitFor({ state: "visible", timeout: 10000 });
+    try {
+      await page.locator("#bookingConfirmation").waitFor({ state: "visible", timeout: 10000 });
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => ({
+        formError: document.getElementById("bookingFormError")?.innerText || "",
+        submitText: document.querySelector('#bookingForm button[type="submit"]')?.innerText || "",
+        formHidden: document.getElementById("bookingForm")?.hidden,
+        confirmationExists: Boolean(document.getElementById("bookingConfirmation")),
+        confirmationHidden: document.getElementById("bookingConfirmation")?.hidden,
+        confirmationDisplay: document.getElementById("bookingConfirmation") ? getComputedStyle(document.getElementById("bookingConfirmation")).display : null,
+        confirmationText: document.getElementById("bookingConfirmation")?.innerText || "",
+        bookingCode: document.getElementById("bookingConfirmationCode")?.innerText || ""
+      }));
+      throw new Error("Booking POST returned HTTP " + response.status() + " but confirmation UI did not become visible. Browser confirmation diagnostics: " + JSON.stringify(diagnostics) + ". Original wait error: " + error.message);
+    }
     const reference = (await page.locator("#bookingConfirmationCode").innerText()).trim();
     if (!/^RT-[A-Z0-9]{32}$/.test(reference)) throw new Error(language + " booking confirmation reference invalid.");
     const wa = page.locator("#bookingWhatsAppLink");
