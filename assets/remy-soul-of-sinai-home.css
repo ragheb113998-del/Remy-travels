@@ -139,3 +139,31 @@ footer,.footer{background:var(--soul-pine)!important}
   align-self:auto!important;order:initial!important;background:transparent!important;
  }
 }
+
+/* Tablet: transition from the desktop split composition to a calm vertical
+   editorial stack before the text column becomes too narrow. */
+@media(min-width:701px) and (max-width:1100px){
+ html body main#home > section.hero.hero-reimagined.hero-banner{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual{
+  position:relative!important;inset:auto!important;order:1!important;width:100%!important;
+  height:auto!important;min-height:0!important;aspect-ratio:16/9!important;flex:0 0 auto!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual img{
+  width:100%!important;height:100%!important;aspect-ratio:16/9!important;object-fit:cover!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:relative!important;inset:auto!important;order:2!important;display:block!important;
+  width:calc(100% - 64px)!important;max-width:900px!important;margin:0 auto!important;
+  padding:30px 0 12px!important;text-align:left!important;font-size:clamp(44px,6vw,66px)!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:relative!important;inset:auto!important;order:3!important;width:100%!important;
+  margin:0!important;padding:0 32px 32px!important;display:flex!important;
+  flex-direction:column!important;align-items:flex-start!important;gap:14px!important;
+  background:transparent!important;
+ }
+ .remy-soul-hero .hero-banner-actions .actions{width:100%!important;display:flex!important;flex-wrap:wrap!important}
+}
