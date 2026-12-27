@@ -32,7 +32,7 @@ Do not paste any of these values into chat, source code, issue comments, or work
 
 ## Run the staging deployment
 
-After adding the secrets, open the repository's Actions tab and select **REMY production runtime smoke checks**. Choose the review branch `feat/remy-hybrid-identity-implementation`, select **Run workflow**, and set `target` to **staging-deploy**.
+After adding the secrets, open the repository's Actions tab and select **REMY production runtime smoke checks**. Choose the review branch `fix/staging-pages-api-config-2026-12-27`, select **Run workflow**, and set `target` to **staging-deploy**.
 
 The workflow:
 1. Verifies the Cloudflare credentials without printing them.
