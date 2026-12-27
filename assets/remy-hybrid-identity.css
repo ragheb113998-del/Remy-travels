@@ -671,3 +671,19 @@ body:has([data-destination-page]) .tour-image img{
  body:has([data-destination-page]) .tour-card,
  body:has([data-destination-page]) .tour-image img{transition:none!important}
 }
+
+/* Shared booking confirmation notice for every public tour detail page. */
+body:has(main .crumb) .remy-booking-confirmation-note{
+ display:grid;grid-template-columns:minmax(0,190px) 1fr;gap:8px 18px;align-items:start;
+ margin:-20px 0 30px;padding:15px 18px;border:1px solid #d8cfbd;border-left:3px solid #b9955e;
+ border-radius:5px;background:#f4f0e6;color:#25433e;
+}
+body:has(main .crumb) .remy-booking-confirmation-note strong{
+ font:600 12px/1.5 Arial,sans-serif;letter-spacing:.02em;color:#173b37;
+}
+body:has(main .crumb) .remy-booking-confirmation-note p{
+ margin:0;color:#66736b;font:12px/1.7 Arial,sans-serif;
+}
+@media(max-width:560px){
+ body:has(main .crumb) .remy-booking-confirmation-note{grid-template-columns:1fr;gap:5px;margin:-18px 0 24px;padding:13px 14px}
+}
