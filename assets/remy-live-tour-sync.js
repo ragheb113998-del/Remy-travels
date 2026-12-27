@@ -5,15 +5,17 @@
  const slug=location.pathname.split('/').filter(Boolean).pop();
  if(!slug)return;
  let activeTour=null;
+ let destinationAssignments={};
+ const destinationFor=tour=>{const value=String(tour?.destination||'').trim().toLowerCase();if(value)return value;const key=String(tour?.slug||'').trim().toLowerCase();return Object.prototype.hasOwnProperty.call(destinationAssignments,key)?String(destinationAssignments[key]||''):''};
  const fallbackDestinationNames={cairo:'Cairo',sharm:'Sharm El Sheikh',dahab:'Dahab',hurghada:'Hurghada','st-catherine':'St. Catherine','north-coast':'North Coast',jordan:'Jordan',jerusalem:'Jerusalem',lebanon:'Lebanon','tour-packages':'Tour Packages'};
  function renderRelatedExperiences(tour,allTours){
   const section=document.querySelector('main .content section[aria-labelledby="more-experiences"]');
   const list=section?.querySelector('nav[aria-label="Related tours"] ul');
   if(!section||!list||!tour||!Array.isArray(allTours))return;
-  const destination=String(tour.destination||'dahab');
+  const destination=destinationFor(tour);
   const category=String(tour.category||'').trim().toLowerCase();
   const related=allTours.filter(item=>item&&item.slug&&item.slug!==tour.slug&&item.active!==false&&Number(item.active)!==0)
-   .map(item=>({item,score:(String(item.destination||'dahab')===destination?4:0)+(category&&String(item.category||'').trim().toLowerCase()===category?2:0)}))
+   .map(item=>({item,score:(destination&&destinationFor(item)===destination?4:0)+(category&&String(item.category||'').trim().toLowerCase()===category?2:0)}))
    .filter(entry=>entry.score>0)
    .sort((a,b)=>b.score-a.score||String(a.item.name||'').localeCompare(String(b.item.name||'')))
    .slice(0,6);
@@ -41,10 +43,10 @@
  }
  function renderTourBreadcrumb(tour){
   const crumb=document.querySelector('.crumb');if(!crumb||!tour)return;
-  const destinationSlug=String(tour.destination||'dahab');
+  const destinationSlug=destinationFor(tour);
   const configured=Array.isArray(window.REMY_DESTINATIONS)?window.REMY_DESTINATIONS.find(item=>String(item.slug)===destinationSlug):null;
   const destinationName=String(configured?.name||fallbackDestinationNames[destinationSlug]||'Explore experiences');
-  const destinationUrl=new URL('/',location.origin);destinationUrl.searchParams.set('destination',destinationSlug);destinationUrl.hash='tours';
+  const destinationUrl=new URL('/',location.origin);if(destinationSlug)destinationUrl.searchParams.set('destination',destinationSlug);destinationUrl.hash='tours';
   const home=document.createElement('a');home.href='/';home.textContent='Home';
   const destination=document.createElement('a');destination.href=destinationUrl.pathname+destinationUrl.search+destinationUrl.hash;destination.textContent=destinationName;
   crumb.setAttribute('aria-label','Breadcrumb');crumb.replaceChildren(home,document.createTextNode(' / '),destination,document.createTextNode(' / '+String(tour.name||'Experience')));
@@ -371,11 +373,13 @@
  async function sync(){
   try{
    await loadEditorialContent();
-   const response=await fetch('/api/tours',{cache:'no-store'});if(!response.ok)return;
-   const data=await response.json();const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour){
+   const [response,mapResponse]=await Promise.all([fetch('/api/tours',{cache:'no-store'}),fetch('/destination-tour-map.json',{cache:'no-cache'})]);if(!response.ok)return;
+   const [data,mapData]=await Promise.all([response.json(),mapResponse.ok?mapResponse.json():Promise.resolve(null)]);
+   destinationAssignments=mapData&&mapData.assignments&&typeof mapData.assignments==='object'?mapData.assignments:{};
+   const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour){
     document.title='Experience currently unavailable | REMY TRAVELS';
     let robots=document.querySelector('meta[name="robots"]');if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}robots.content='noindex,follow';
-    document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#17231d;color:#f7f3e9;padding:28px;font:16px/1.6 Arial,sans-serif;text-align:center"><div><p style="letter-spacing:.2em;color:#c1a16b;font-size:12px">REMY TRAVELS · DAHAB</p><h1 style="font:500 38px Georgia,serif">This experience is not currently available.</h1><p>Please explore our other South Sinai experiences or contact our team for a private arrangement.</p><a style="display:inline-block;margin-top:16px;padding:12px 20px;background:#c1a16b;color:#17231d;text-decoration:none" href="/">Explore available experiences</a></div></main>';
+    document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#17231d;color:#f7f3e9;padding:28px;font:16px/1.6 Arial,sans-serif;text-align:center"><div><p style="letter-spacing:.2em;color:#c1a16b;font-size:12px">REMY TRAVELS · EXPERIENCE GUIDE</p><h1 style="font:500 38px Georgia,serif">This experience is not currently available.</h1><p>Please explore our other South Sinai experiences or contact our team for a private arrangement.</p><a style="display:inline-block;margin-top:16px;padding:12px 20px;background:#c1a16b;color:#17231d;text-decoration:none" href="/">Explore available experiences</a></div></main>';
     return;
    }
    activeTour=tour;renderTourBreadcrumb(tour);renderRelatedExperiences(tour,data.tours||[]);
