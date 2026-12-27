@@ -489,6 +489,25 @@ jobs:
             try { body = await response.json(); } catch {}
             return { status: response.status, success: body.success === true, result: body.result, errors: body.errors || [] };
           };
+          const accountRulesets = await api("/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID + "/rulesets");
+          const accountRedirectRules = [];
+          if (accountRulesets.success && Array.isArray(accountRulesets.result)) {
+            for (const item of accountRulesets.result.filter(x => ["http_request_redirect", "http_request_dynamic_redirect"].includes(x.phase))) {
+              const detail = await api("/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID + "/rulesets/" + item.id);
+              const rules = (detail.result?.rules || []).filter(rule => /remy-travels\.pages\.dev|pages\.dev|remytravels\.com/i.test(JSON.stringify({
+                expression: rule.expression, action: rule.action, action_parameters: rule.action_parameters, description: rule.description
+              }))).map(rule => ({
+                id: rule.id, description: rule.description, enabled: rule.enabled,
+                action: rule.action, expression: rule.expression, action_parameters: rule.action_parameters
+              }));
+              accountRedirectRules.push({ name: item.name, phase: item.phase, status: detail.status, matchingRules: rules });
+            }
+          }
+          console.log("Cloudflare account-level redirect audit:", JSON.stringify({
+            status: accountRulesets.status, success: accountRulesets.success,
+            redirectRulesets: accountRedirectRules,
+            note: "Read-only GET inspection; no rules or lists were changed."
+          }));
           const zones = await api("/zones?name=remytravels.com&status=active");
           console.log("Cloudflare zone lookup:", JSON.stringify({ status: zones.status, success: zones.success, count: Array.isArray(zones.result) ? zones.result.length : 0, errors: zones.errors.map(e => ({ code: e.code, message: e.message })) }));
           if (!zones.success || !Array.isArray(zones.result) || zones.result.length !== 1) {
