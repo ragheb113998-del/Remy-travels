@@ -569,6 +569,22 @@ jobs:
           fi
           echo "REMY_STAGING_URL=$DEPLOYMENT_URL" >> "$GITHUB_ENV"
           echo "Selected immutable isolated deployment URL: $DEPLOYMENT_URL"
+      - name: Identify the first HTTP response from the immutable Pages preview
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.REMY_STAGING_URL;
+          for (const path of ["/", "/guides/", "/api/health"]) {
+            const response = await fetch(base + path, { redirect: "manual", cache: "no-store" });
+            console.log("Preview first-hop response:", JSON.stringify({
+              path,
+              status: response.status,
+              location: response.headers.get("location"),
+              server: response.headers.get("server"),
+              cfRayPresent: Boolean(response.headers.get("cf-ray")),
+              contentType: response.headers.get("content-type")
+            }));
+          }
+          NODE
       - name: Verify staging health and admin access boundaries
         run: |
           node --input-type=module <<'NODE'
