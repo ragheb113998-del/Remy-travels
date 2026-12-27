@@ -32,5 +32,5 @@ test('booking dock CSS has real line breaks and mobile guard is linked once', ()
   const end = html.indexOf('</style>', start);
   assert.ok(start >= 0 && end > start);
   assert.equal(html.slice(start, end).includes('\\n'), false);
-  assert.equal((html.match(/remy-mobile-card-visibility-fix\\.css/g) || []).length, 1);
+  assert.equal((html.match(/remy-mobile-card-visibility-fix\.css/g) || []).length, 1);
 });
