@@ -41,8 +41,37 @@ main{width:min(760px,calc(100% - 32px));margin:58px auto 70px;flex:1}.eyebrow{fo
   .btn:hover{transform:none}
 }
 
+
+/* REMY booking tracker — quiet editorial hierarchy and accessible states */
+:root{--green:var(--remy-pine,#263c39);--paper:var(--remy-linen,#f4f0e8);--line:var(--remy-rule,#d9d4c9);--sand:var(--remy-sand,#d2b995)}
+.top{background:var(--remy-pine,#263c39);padding-top:17px;padding-bottom:17px}
+.brand{font-family:Georgia,serif;letter-spacing:.16em}
+.intro h1{color:var(--remy-pine,#263c39);letter-spacing:-.025em}
+.panel,.result{border-radius:4px;border-color:var(--remy-rule,#d9d4c9);box-shadow:0 10px 28px rgba(38,60,57,.045)}
+.field input{background:#fffdf8;border-color:var(--remy-rule,#d9d4c9);border-radius:3px}
+.field input:focus-visible,.btn:focus-visible,.text-action:focus-visible,.toplinks a:focus-visible{outline:3px solid var(--remy-teal,#147f83);outline-offset:3px}
+.btn{background:var(--remy-terracotta,#b66d45);border-radius:3px;min-height:50px;transition:background .2s ease}
+.btn:hover:not(:disabled){background:var(--remy-pine,#263c39)}
+.statusbox{background:#f4f0e8;border-left-color:var(--remy-terracotta,#b66d45);border-radius:2px}
+.statusbox h3{color:var(--remy-pine,#263c39)}
+.pill{border-radius:3px;white-space:normal;text-align:center}
+.pill.confirmed,.pill.completed{background:#e8f0e8;color:#285c3c}
+.pill.cancelled{background:#f7eae5;color:#923f32}
+.progress-step.done .progress-dot{background:var(--remy-pine,#263c39);border-color:var(--remy-pine,#263c39)}
+.progress-step.current .progress-dot{outline-color:rgba(182,109,69,.22);border-color:var(--remy-terracotta,#b66d45)}
+.support a{color:var(--remy-terracotta,#b66d45)}
+@media(max-width:400px){
+ main{width:calc(100% - 28px);margin-top:28px}
+ .top{align-items:flex-start}
+ .brand{font-size:16px}
+ .toplinks{flex-wrap:wrap;justify-content:flex-end}
+ .resulthead{min-width:0}
+ .ref{letter-spacing:.04em}
+ .tracking-actions{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
-<link rel="stylesheet" href="/assets/remy-rebrand.css?v=1"><link rel="stylesheet" href="/assets/remy-final-identity.css?v=1">
+<link rel="stylesheet" href="/assets/remy-rebrand.css?v=1"><link rel="stylesheet" href="/assets/remy-final-identity.css?v=2">
 <style id="remy-tracking-editorial-finish">
 /* Booking tracking: bring this utility page into the public REMY identity. */
 :root{
