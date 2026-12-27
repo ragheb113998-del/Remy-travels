@@ -10,7 +10,7 @@ const fallback='/assets/remy-destination-og.jpg';
 if(!grid||!count||!status)return;
 const safeImage=value=>{
  const src=String(value||'').trim();
- if(/^https?:\\/\\//i.test(src)||(/^\\/(?!\\/)/.test(src)&&!/[\\r\\n]/.test(src)))return src;
+ if(/^https?:\/\//i.test(src)||(/^\/(?!\/)/.test(src)&&!/[\r\n]/.test(src)))return src;
  return fallback;
 };
 function card(t){
@@ -24,7 +24,7 @@ function card(t){
  const price=rawPrice?( /^€/.test(rawPrice)?esc(rawPrice):'€'+esc(rawPrice)):'Price on request';
  const duration=String(t.duration||'');
  const href='/tours/'+encodeURIComponent(s)+'/';
- return '<article class="tour-card"><a class="tour-image" href="'+href+'" aria-label="View '+esc(name)+'"><img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\\''+fallback+'\\'"></a><div class="tour-body"><span class="tour-category">'+esc(t.category||'EXPERIENCE')+'</span><h2>'+esc(name)+'</h2><p>'+esc(desc)+'</p><div class="tour-meta"><strong>'+price+'</strong><span>'+esc(duration)+'</span></div><a class="tour-link" href="'+href+'">VIEW DETAILS <span aria-hidden="true">↗</span></a></div></article>';
+ return '<article class="tour-card"><a class="tour-image" href="'+href+'" aria-label="View '+esc(name)+'"><img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+fallback+'\'"></a><div class="tour-body"><span class="tour-category">'+esc(t.category||'EXPERIENCE')+'</span><h2>'+esc(name)+'</h2><p>'+esc(desc)+'</p><div class="tour-meta"><strong>'+price+'</strong><span>'+esc(duration)+'</span></div><a class="tour-link" href="'+href+'">VIEW DETAILS <span aria-hidden="true">↗</span></a></div></article>';
 }
 async function load(){
  grid.setAttribute('aria-busy','true');
