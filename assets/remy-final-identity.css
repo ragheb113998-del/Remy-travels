@@ -406,7 +406,7 @@ body:not(:has(#dashboard)):not(:has(#loginView)):has(main .crumb) .tour-editoria
 /* About section: use the available copy width instead of reserving an empty image column. */
 body:not(:has(#dashboard)):not(:has(#loginView)) #about .intro{
   display:block;
-  width:min(100% - 48px,980px);
+  width:min(calc(100% - 48px),980px);
   margin-inline:auto;
 }
 body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy{
