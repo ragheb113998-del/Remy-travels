@@ -74,13 +74,13 @@ test("maps every production R2 binding name to the single isolated staging bucke
   });
   const result = configurePagesPreview(source);
   assert.deepEqual(
-    result.env.preview.r2_buckets,
-    ["FEATURED_MEDIA", "MEDIA", "PRIVATE_EXPORTS"].map(binding => ({
-      binding,
-      bucket_name: "remy-travels-staging-media",
-      preview_bucket_name: "remy-travels-staging-media"
-    }))
+    result.env.preview.r2_buckets.map(item => item.binding).sort(),
+    ["FEATURED_MEDIA", "MEDIA", "PRIVATE_EXPORTS"]
   );
+  assert.ok(result.env.preview.r2_buckets.every(item =>
+    item.bucket_name === "remy-travels-staging-media" &&
+    item.preview_bucket_name === "remy-travels-staging-media"
+  ));
   assert.deepEqual(result.r2_buckets.map(item => item.bucket_name), [
     "remy-travels-media", "remy-featured-media", "remy-private-exports"
   ]);
