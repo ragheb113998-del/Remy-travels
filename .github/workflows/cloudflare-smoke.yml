@@ -476,12 +476,13 @@ jobs:
           console.log("Direct Pages API access verified; project-list response is valid.");
           NODE
           rm -f "$response_file"
-      - name: Run backend, booking and translation safety tests
+      - name: Run the complete backend, booking, media, mobile and authorization test suite
         run: |
           node --check 'functions/api/[[path]].js'
           node --check scripts/staging-e2e-smoke.mjs
           node --check scripts/admin-studio-e2e.mjs
-          node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs
+          node --check scripts/configure-pages-preview-isolation.mjs
+          node --test scripts/*.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
       - name: Download the existing production Pages configuration
