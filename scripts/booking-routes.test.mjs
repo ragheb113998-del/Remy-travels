@@ -43,6 +43,14 @@ function postRequest(payload) {
   });
 }
 
+function serviceRequest(payload) {
+  return new Request("https://remytravels.com/api/service-requests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
+
 test("creates a booking and preserves the RT reference response contract", async () => {
   const DB = mockDb();
   const response = await createBooking({
@@ -100,6 +108,44 @@ test("rejects malformed hotel contact without writing to D1", async () => {
   const response = await createServiceRequest({ request, env: { DB }, json, body, allowRequest });
   assert.equal(response.status, 400);
   assert.equal(DB.calls.length, 0);
+});
+
+test("accepts airport, transfer and custom-trip enquiry types with structured details", async () => {
+  for (const requestType of ["airport", "transfer", "custom_trip"]) {
+    const DB = mockDb();
+    const details = {
+      interest: requestType === "airport" ? "Airport transfer" : requestType === "transfer" ? "Intercity transfer / limousine" : "Custom combination",
+      date: "2027-01-10",
+      travellers: "5+",
+      notes: "Staging contract test"
+    };
+    const response = await createServiceRequest({
+      request: serviceRequest({ requestType, name: "Guest", contact: "guest@example.invalid", details }),
+      env: { DB }, json, body, allowRequest
+    });
+    const payload = await response.json();
+    assert.equal(response.status, 201);
+    assert.match(payload.requestCode, /^RS-[A-F0-9]{32}$/);
+    assert.equal(DB.calls[0].values[0], requestType);
+    assert.equal(DB.calls[0].values[1], "Guest");
+    assert.deepEqual(JSON.parse(DB.calls[0].values[3]).interest, details.interest);
+    assert.deepEqual(JSON.parse(DB.calls[0].values[3]).date, details.date);
+    assert.deepEqual(JSON.parse(DB.calls[0].values[3]).travellers, details.travellers);
+  }
+});
+
+test("rejects unknown service request types and non-object details without writing to D1", async () => {
+  for (const payload of [
+    { requestType: "unknown", name: "Guest", contact: "guest@example.invalid" },
+    { requestType: "transfer", name: "Guest", contact: "guest@example.invalid", details: ["not", "an", "object"] }
+  ]) {
+    const DB = mockDb();
+    const response = await createServiceRequest({
+      request: serviceRequest(payload), env: { DB }, json, body, allowRequest
+    });
+    assert.equal(response.status, 400);
+    assert.equal(DB.calls.length, 0);
+  }
 });
 
 test("lists bookings with the existing response envelope", async () => {
