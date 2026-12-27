@@ -48,6 +48,13 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
+   if(path==='/tours/blue/'&&width<=700){
+    const mobileLayout=await page.evaluate(()=>({bottomPadding:getComputedStyle(document.body).paddingBottom,bar:!!document.querySelector('.tour-mobile-actions'),heading:(()=>{const el=document.querySelector('main h1');if(!el)return null;const r=el.getBoundingClientRect();return {text:el.innerText,top:r.top,bottom:r.bottom,width:r.width,visible:r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth}})(),overflow:document.documentElement.scrollWidth>innerWidth}));
+    if(!mobileLayout.bar&&parseFloat(mobileLayout.bottomPadding)>2)errors.push(width+'px tour page reserves unused mobile booking footer space: '+mobileLayout.bottomPadding);
+    if(!mobileLayout.heading?.visible)errors.push(width+'px tour title is clipped or outside the viewport: '+JSON.stringify(mobileLayout.heading));
+    if(mobileLayout.overflow)errors.push(width+'px tour page has horizontal overflow');
+   }
+
    if(path==='/hotels/see-breeze/'&&width===1440){
     const hotelForm=page.locator('#hotelForm');
     await hotelForm.locator('#checkin').fill('2027-01-10');
