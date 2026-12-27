@@ -81,9 +81,33 @@ try {
     await form.locator('[name="travellers"]').selectOption(mode === "private" ? "4" : "2");
     await form.locator('[name="notes"]').fill("Automated isolated staging verification. No customer action required.");
     await form.locator('[name="policyConsent"]').check();
-    const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST");
+    const validity = await form.evaluate(node => ({
+      valid: node.checkValidity(),
+      invalid: Array.from(node.elements).filter(element => !element.disabled && !element.checkValidity()).map(element => ({
+        name: element.name || element.id || element.tagName,
+        type: element.type || "",
+        value: element.type === "checkbox" ? element.checked : String(element.value || "").slice(0, 80),
+        message: element.validationMessage
+      }))
+    }));
+    if (!validity.valid) throw new Error("Booking form has invalid required fields before submit: " + JSON.stringify(validity.invalid));
+    const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST", { timeout: 30000 });
     await form.locator('button[type="submit"]').click();
-    const response = await responsePromise;
+    let response;
+    try {
+      response = await responsePromise;
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => ({
+        formError: document.getElementById("bookingFormError")?.innerText || "",
+        submitText: document.querySelector('#bookingForm button[type="submit"]')?.innerText || "",
+        formHidden: document.getElementById("bookingForm")?.hidden,
+        confirmationHidden: document.getElementById("bookingConfirmation")?.hidden,
+        invalid: Array.from(document.querySelectorAll("#bookingForm input, #bookingForm select, #bookingForm textarea"))
+          .filter(element => !element.disabled && !element.checkValidity())
+          .map(element => ({ name: element.name || element.id, message: element.validationMessage }))
+      }));
+      throw new Error("No booking POST response was observed. Browser form diagnostics: " + JSON.stringify(diagnostics) + ". Original wait error: " + error.message);
+    }
     if (response.status() !== 201) throw new Error(language + " booking save returned HTTP " + response.status());
     // Read the booking reference from the rendered confirmation instead of response.json().
     // Chromium can discard the intercepted response body after navigation/network activity,
