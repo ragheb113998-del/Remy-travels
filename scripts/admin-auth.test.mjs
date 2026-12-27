@@ -40,3 +40,19 @@ test("sets secure HttpOnly SameSite=Lax cookie attributes and clears on logout",
   const cleared = sessionCookie("", 0);
   assert.match(cleared, /Max-Age=0/);
 });
+
+test("rejects oversized cookies and oversized session tokens", async () => {
+  const token = await makeSession("test-session-secret");
+  assert.equal(await validSession(requestWithCookie("x=".padEnd(8193, "x") + "; " + sessionCookie(token)), "test-session-secret"), false);
+  assert.equal(await validSession(requestWithCookie(sessionCookie("a".repeat(600) + "." + "b".repeat(43))), "test-session-secret"), false);
+});
+
+test("rejects non-canonical or malformed base64url payloads and signatures", async () => {
+  for (const token of ["%%%." + "A".repeat(43), "A.".repeat(1) + "A".repeat(43), "A".repeat(20) + "." + "A".repeat(42)]) {
+    assert.equal(await validSession(requestWithCookie(sessionCookie(token)), "test-session-secret"), false);
+  }
+});
+
+test("caps newly issued session lifetime at 24 hours", async () => {
+  await assert.rejects(() => makeSession("test-session-secret", { ttlMs: 24 * 60 * 60 * 1000 + 1 }), /24 hours/);
+});
