@@ -167,3 +167,28 @@ footer,.footer{background:var(--soul-pine)!important}
  }
  .remy-soul-hero .hero-banner-actions .actions{width:100%!important;display:flex!important;flex-wrap:wrap!important}
 }
+
+/* Desktop split composition: image fills the right column while headline and
+   CTAs occupy separate rows in the left column (no absolute-position overlap). */
+@media(min-width:1101px){
+ html body main#home > section.hero.hero-reimagined.hero-banner{
+  display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  grid-template-rows:1fr auto!important;align-items:stretch!important;
+  min-height:620px!important;height:auto!important;max-height:760px!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual{
+  position:absolute!important;inset:0 0 0 44%!important;width:auto!important;height:100%!important;
+  grid-column:2!important;grid-row:1 / span 2!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:relative!important;inset:auto!important;grid-column:1!important;grid-row:1!important;
+  align-self:end!important;justify-self:stretch!important;width:100%!important;margin:0!important;
+  padding:0 4.6vw 20px!important;text-align:left!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2!important;
+  align-self:start!important;width:100%!important;margin:0!important;
+  padding:0 4.6vw 44px!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:14px!important;background:transparent!important;
+ }
+}
