@@ -192,3 +192,28 @@ footer,.footer{background:var(--soul-pine)!important}
   align-items:flex-start!important;gap:14px!important;background:transparent!important;
  }
 }
+
+/* Final visual override: neutralize the legacy cinematic dark overlay so the
+   selected warm editorial identity is actually visible in the hero. */
+html body main#home > section.hero.hero-reimagined.hero-banner{
+ color:var(--soul-ink)!important;background:var(--soul-linen)!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner::before,
+html body main#home > section.hero.hero-reimagined.hero-banner::after,
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual::before,
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual::after{
+ content:none!important;display:none!important;background:none!important;box-shadow:none!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-banner-title{
+ color:var(--soul-pine)!important;-webkit-text-fill-color:var(--soul-pine)!important;
+ text-shadow:none!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-banner-title em{
+ color:var(--soul-teal)!important;-webkit-text-fill-color:var(--soul-teal)!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-overline{
+ color:var(--soul-muted)!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual{
+ background:var(--soul-sand)!important;
+}
