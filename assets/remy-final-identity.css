@@ -193,3 +193,50 @@ body:not(:has(#dashboard)):not(:has(#loginView)) #modal #modalTitle{
     font-size:clamp(28px,7.7vw,32px)!important;
   }
 }
+
+/* Mobile destination cards — protect the title and keep the full card readable. */
+@media(max-width:700px){
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid{
+    grid-auto-rows:minmax(205px,auto);
+    align-items:stretch;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid>.destination-card{
+    min-height:0!important;
+    height:100%!important;
+    min-width:0;
+    padding:14px;
+    gap:0;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid .destination-index{
+    font-size:8px;
+    line-height:1.3;
+    letter-spacing:.12em;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid .destination-title{
+    display:block;
+    max-width:100%;
+    margin:8px 0 6px;
+    font-size:clamp(18px,5.5vw,22px);
+    line-height:1.08;
+    overflow-wrap:anywhere;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid .destination-desc{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    max-width:100%;
+    margin:0 0 8px;
+    font-size:10px;
+    line-height:1.4;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-grid.destination-grid .destination-cta{
+    display:inline-block;
+    max-width:100%;
+    padding-top:8px;
+    font-size:8px;
+    line-height:1.35;
+    letter-spacing:.1em;
+    overflow-wrap:anywhere;
+  }
+}
