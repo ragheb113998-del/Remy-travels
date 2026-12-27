@@ -28,9 +28,6 @@ export function cloudflareProjectToWranglerConfig(project, database) {
   if (!r2Entries.some(([binding, value]) => ["MEDIA", "FEATURED_MEDIA"].includes(binding) && value?.name)) {
     throw new Error("Cloudflare Pages production config is missing the expected media R2 bindings.");
   }
-  if (r2Entries.some(([binding]) => !["MEDIA", "FEATURED_MEDIA"].includes(binding))) {
-    throw new Error("Additional production R2 bindings require an explicit isolated Preview mapping.");
-  }
 
   const config = {
     name: project.name,
@@ -129,8 +126,10 @@ export function configurePagesPreview(config) {
     database_name: STAGING_DATABASE,
     database_id: STAGING_DATABASE_ID
   }];
-  const previewBucketNames = new Set(["MEDIA", "FEATURED_MEDIA"]);
-  for (const binding of productionBuckets) previewBucketNames.add(binding.binding);
+  // Every production R2 binding name is retained, but every Preview binding
+  // is redirected to the one dedicated staging bucket. No production bucket
+  // name is copied into Preview, regardless of the production binding label.
+  const previewBucketNames = new Set(["MEDIA", "FEATURED_MEDIA", ...productionBuckets.map(binding => binding.binding)]);
   result.env.preview.r2_buckets = [...previewBucketNames].map(binding => ({
     binding,
     bucket_name: STAGING_BUCKET,
@@ -143,6 +142,7 @@ export function configurePagesPreview(config) {
   const productionBucketNames = (result.r2_buckets || []).map(binding => binding.bucket_name);
   if (previewDb?.database_id !== STAGING_DATABASE_ID ||
       previewDb?.database_name !== STAGING_DATABASE ||
+      !productionBuckets.every(binding => previewBuckets.some(item => item.binding === binding.binding && item.bucket_name === STAGING_BUCKET)) ||
       !["MEDIA", "FEATURED_MEDIA"].every(binding => previewBuckets.some(item => item.binding === binding && item.bucket_name === STAGING_BUCKET)) ||
       productionDbAfter?.database_id !== productionDb.database_id ||
       productionBucketNames.includes(STAGING_BUCKET)) {
@@ -185,7 +185,8 @@ async function main() {
   const previewBuckets = verified.env?.preview?.r2_buckets || [];
   if (verified.name !== PROJECT ||
       previewDb?.database_id !== STAGING_DATABASE_ID ||
-      !["MEDIA", "FEATURED_MEDIA"].every(binding => previewBuckets.some(item => item.binding === binding && item.bucket_name === STAGING_BUCKET))) {
+      !["MEDIA", "FEATURED_MEDIA"].every(binding => previewBuckets.some(item => item.binding === binding && item.bucket_name === STAGING_BUCKET)) ||
+      !(verified.r2_buckets || []).every(binding => previewBuckets.some(item => item.binding === binding.binding && item.bucket_name === STAGING_BUCKET))) {
     throw new Error("Serialized Pages Preview config did not preserve the verified staging bindings.");
   }
   fs.writeFileSync("wrangler.toml", output, { mode: 0o600 });
