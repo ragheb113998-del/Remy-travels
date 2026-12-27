@@ -12,7 +12,7 @@
 - Preview R2 bindings: `MEDIA` and `FEATURED_MEDIA` → `remy-travels-staging-media`.
 - Preview-only secrets: `ADMIN_PASSWORD` and `SESSION_SECRET`.
 
-The workflow downloads the current production Pages configuration from the existing project before creating the preview configuration. It fails closed unless it can verify that the downloaded production `DB` and media bindings are present and distinct from staging. It preserves the production bindings and writes isolated staging bindings only under `env.preview`. The schema command targets the staging D1 ID explicitly. The workflow does not create another Pages project, deploy the production branch, or run migrations against production D1.
+The workflow reads the existing Pages project's production deployment configuration from the Cloudflare Pages API, then resolves the exact production D1 ID through the D1 metadata API. It fails closed unless the Pages `DB` binding matches the known production database `remy-db-8157` and the production media bindings are present and distinct from staging. It writes a Wrangler config that preserves the verified production bindings and places isolated staging bindings only under `env.preview`. The schema command targets the staging D1 ID explicitly. The workflow does not create another Pages project, deploy the production branch, or run migrations against production D1.
 
 Cloudflare Pages Wrangler configuration is the source of truth after it is introduced. The workflow therefore downloads the current dashboard configuration first and retains the existing production settings rather than constructing a partial config. If the production project has additional resource bindings beyond the mappings the script knows, the workflow stops and requires an explicit safe mapping before deployment.
 
@@ -22,7 +22,7 @@ Cloudflare Pages Wrangler configuration is the source of truth after it is intro
 
 Add these repository Actions secrets in GitHub:
 
-1. `CLOUDFLARE_API_TOKEN`: a scoped Cloudflare API token permitted to read/update the existing Pages project configuration, deploy Pages Preview, manage the staging R2 bucket, and execute D1 commands for this account.
+1. `CLOUDFLARE_API_TOKEN`: a scoped Cloudflare API token permitted to read the existing Pages project configuration, read D1 database metadata, deploy Pages Preview, manage the staging R2 bucket, and execute D1 commands for this account.
 2. `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
 3. `REMY_STAGING_ADMIN_PASSWORD`: a new staging-only admin password (do not reuse the production password).
 
@@ -36,9 +36,9 @@ After adding the secrets, open the repository's Actions tab and select **REMY pr
 
 The workflow:
 1. Verifies the Cloudflare credentials without printing them.
-2. Downloads the current production Pages configuration for `remy-travels`.
+2. Reads the existing Pages production bindings through the Cloudflare Pages API and resolves the production D1 database name/ID through the D1 metadata API.
 3. Creates the staging R2 bucket if it does not already exist.
-4. Adds Preview-only D1/R2 overrides and verifies that production bindings remain unchanged.
+4. Generates Preview-only D1/R2 overrides and verifies production bindings remain unchanged.
 5. Applies `schema.sql` to the staging D1 ID only.
 6. Sets the staging-only admin password and a fresh session secret in the Pages Preview environment.
 7. Deploys the review branch as the `staging` Preview branch in the existing Pages project.
