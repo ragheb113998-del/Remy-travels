@@ -96,7 +96,7 @@ function cleanPrivatePricing(data){
 }
 
 async function cleanTourDestination(db, value) {
-  const slug = String(value || "dahab").trim().toLowerCase();
+  const slug = String(value ?? "").trim().toLowerCase();
   if (!/^[a-z0-9-]{2,40}$/.test(slug)) return null;
   const configured = await db.prepare("SELECT setting_value FROM site_settings WHERE setting_key='destinations'").first();
   if (configured) {
@@ -154,7 +154,7 @@ async function ensureTourMediaColumns(db) {
     ["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"],
     ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"],
     ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"],
-    ["destination", "ALTER TABLE tours ADD COLUMN destination TEXT NOT NULL DEFAULT 'dahab'"]
+    ["destination", "ALTER TABLE tours ADD COLUMN destination TEXT"]
   ];
   let info = await db.prepare("PRAGMA table_info(tours)").all();
   let columns = new Set((info.results || []).map(column => column.name));
@@ -202,7 +202,6 @@ async function ensureTourMediaColumns(db) {
       const placeholders = slugs.map(() => "?").join(",");
       await db.prepare(`UPDATE tours SET destination=? WHERE slug IN (${placeholders})`).bind(destination, ...slugs).run();
     }
-    await db.prepare("UPDATE tours SET destination='dahab' WHERE destination IS NULL OR destination=''").run();
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value) VALUES ('tour_destination_seed_v1','true')").run();
   }
 
@@ -660,7 +659,7 @@ export async function onRequest({ request, env }) {
       price: normalizePublicTourPrice(t),
       duration: t.duration,
       category: t.category,
-      destination: t.destination || "dahab",
+      destination: t.destination || null,
       image_urls: t.image_urls,
       video_url: t.video_url,
       video_enabled: t.video_enabled
