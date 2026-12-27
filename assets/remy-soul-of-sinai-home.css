@@ -110,3 +110,9 @@ footer,.footer{background:var(--soul-pine)!important}
  .remy-soul-hero .actions{flex-direction:column!important}
  .remy-soul-hero .actions .btn{width:100%!important;min-height:48px!important}
 }
+
+/* Tablet grid: legacy destination-card positioning needs a little extra row
+   clearance at 768px; preserve the two-column composition without collisions. */
+@media(min-width:701px) and (max-width:900px){
+ .category-grid{row-gap:40px!important}
+}
