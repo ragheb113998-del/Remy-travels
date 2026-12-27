@@ -1,13 +1,6 @@
 /* REMY TRAVELS — editorial administration system
    Aligns the control room with the public site's limestone, deep-teal and antique-gold identity.
    Presentation-only: all dashboard markup, API calls, permissions and data flows remain unchanged. */
-:root{
- --bg:#eee9de!important;--paper:#faf7f0!important;--ink:#1b3434!important;
- --muted:#687875!important;--line:#d9d0c0!important;
- --green:#244d4a!important;--gold:#bd9860!important;--red:#9b5d50!important;
- --shadow:0 12px 34px rgba(25,48,45,.075)!important;
- color-scheme:light;
-}
 html,body{background:#eee9de!important;color:#1b3434!important}
 body{font-family:"DM Sans",Inter,system-ui,sans-serif!important}
 .sidebar,.loginwrap{background:#172f31!important;color:#f4eee2!important}
@@ -68,8 +61,8 @@ tbody tr:hover td{background:#f1ebdf!important}
 .media-library-meta small{color:#75817a!important}
 .media-tile{background:#eee7d9!important;border-color:#d9d0c0!important}
 .media-tile button,.media-tile small{background:#172f31eF!important;color:#fff8eb!important}
-.theme-swatch{background:#faf7f0!important;color:#1b3434!important;border-color:#d9d0c0!important}
-.theme-swatch:hover,.theme-swatch:focus-visible{border-color:#bd9860!important}
+.theme-swatch{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.theme-swatch:hover,.theme-swatch:focus-visible{border-color:var(--gold)!important}
 .ai-check{background:#f1eadc!important;border-color:#ded1b8!important;color:#344844!important}
 .ai-result{background:#e8efe8!important;color:#315f46!important;border-color:#c6d9c8!important}
 .loginwrap{background:radial-gradient(circle at 82% 18%,#426c64 0,transparent 34%),linear-gradient(135deg,#142b2e,#244d4a 70%,#182f31)!important}

@@ -48,7 +48,7 @@ body{background:var(--paper)!important;color:var(--ink)!important;font-family:va
 .introimg{min-height:470px;border-radius:2px!important;box-shadow:15px 15px 0 #bd986033;background-position:center}
 .imglabel{background:#172c2b!important;color:#f8f3e9!important;border-left:3px solid #bd9860;font:italic 18px var(--serif)}
 .discover{background:#e9e3d7!important}
-.destination-grid{gap:13px;grid-template-columns:1.15fr .85fr .85fr;grid-template-rows:none!important;grid-auto-rows:minmax(310px,auto)!important}
+.destination-grid{gap:13px;grid-template-columns:1.15fr .85fr .85fr;grid-template-rows:none!important;grid-auto-rows:minmax(350px,auto)!important}
 .destination-card{border-radius:2px!important;padding:21px!important}
 .destination-card:after{background:linear-gradient(0deg,rgba(15,32,30,.86),rgba(15,32,30,.02) 74%)!important}
 .destination-card img{filter:saturate(.78)!important}
@@ -171,3 +171,19 @@ footer{background:#142d32!important;color:#f3eee4!important}
 .remy-video-toggle{display:flex;align-items:center;gap:11px;cursor:pointer;color:var(--ink)}
 .remy-video-toggle input{width:18px;height:18px;accent-color:#477b70}
 @media(max-width:700px){.remy-home-video{padding:52px 0}.remy-home-video-heading{text-align:left}.remy-home-video-player{aspect-ratio:16/9}}
+
+
+/* Tablet destination grid: fixed 210px rows were shorter than the 350px
+   destination cards, causing adjacent rows to overlap at 768px. Let the
+   grid size rows from the cards' actual minimum height instead. */
+@media (min-width:701px) and (max-width:980px){
+  .destination-grid{
+    grid-template-rows:none!important;
+    grid-auto-rows:minmax(350px,auto)!important;
+    align-items:stretch;
+  }
+  .destination-grid>.destination-card{
+    min-height:350px;
+    height:auto;
+  }
+}

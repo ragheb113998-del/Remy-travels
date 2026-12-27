@@ -139,13 +139,6 @@ tbody tr:hover{background:#203333}
 </style><link rel="stylesheet" href="/assets/remy-identity.css?v=1"><link rel="stylesheet" href="/assets/remy-admin-studio.css?v=1">
 <style>.private-pricing-editor{padding:16px;background:#1d303d;border:1px solid #477b70;border-radius:10px;color:#d8c8aa}.private-pricing-editor textarea{font:13px/1.8 ui-monospace,monospace;background:#142331;color:#e0cba5;border:1px solid #477b70}.private-pricing-help{font-size:11px;color:#b8ad93;margin-top:7px;line-height:1.6}.private-pricing-editor label{color:#c6a36a}.private-pricing-editor input,.private-pricing-editor select{background:#142331;color:#e0cba5;border-color:#477b70}</style><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond.woff2" crossorigin><link rel="stylesheet" href="/assets/remy-admin-rebrand.css?v=1">
 <style id="remy-premium-sinai-dashboard">
-:root{
- --bg:#142331!important;--paper:#1d303d!important;--ink:#d8c8aa!important;
- --muted:#9b9a89!important;--line:#35505a!important;--green:#477b70!important;
- --gold:#c6a36a!important;--red:#bd806d!important;
- --shadow:0 14px 36px #07131d66!important;
- color-scheme:dark;
-}
 html,body{background:#142331!important;color:#d8c8aa!important}
 .sidebar,.loginwrap{background:#101d29!important;color:#d8c8aa!important}
 .sidebar{border-right:1px solid #35505a!important;box-shadow:0 10px 30px #07131d55!important}
@@ -286,6 +279,15 @@ tbody tr:hover{background:#29434a!important}
   .loginbox{width:100%;max-width:100%;min-width:0;padding:28px 20px}
   .loginbox .logo{min-width:0;max-width:100%;padding-left:0;padding-right:0;gap:8px}
   .loginbox .logo img{width:min(225px,100%);max-width:100%;min-width:0}
+}
+</style>
+
+<style id="remy-admin-mobile-nav-qa">
+@media(max-width:700px){
+  #dashboard .sidebar{width:100%;max-width:100%;box-sizing:border-box;overflow:visible;padding-inline:12px}
+  #dashboard .sidebar .nav{display:flex!important;width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 3px 9px;margin-inline:0;gap:6px;}
+  #dashboard .sidebar .nav>button{flex:0 0 auto;min-width:max-content;max-width:none;white-space:nowrap;box-sizing:border-box;margin:0}
+  #dashboard .sidebar .nav>button:first-of-type{margin-inline-start:0}
 }
 </style>
 </head><body>
@@ -1451,18 +1453,6 @@ check();
 
 <style id="remy-admin-midnight-surfaces">
 /* Default REMY Studio to a consistently dark, high-contrast workspace. */
-:root {
-  color-scheme: dark;
-  --bg:#101d1e !important;
-  --paper:#192a2b !important;
-  --ink:#e8e2d5 !important;
-  --muted:#a3aaa1 !important;
-  --line:#344647 !important;
-  --green:#1d5552 !important;
-  --gold:#d5b778 !important;
-  --red:#a64f45 !important;
-  --shadow:0 18px 48px #0005 !important;
-}
 body { background:radial-gradient(ellipse at 85% 0%,#263c39 0,transparent 38%),#101d1e !important; color:#e8e2d5 !important; }
 #dashboard .main, #dashboard .content { background:transparent !important; color:#e8e2d5 !important; }
 #dashboard .topbar { background:#17292af2 !important; border-color:#344647 !important; box-shadow:0 5px 24px #0003 !important; }

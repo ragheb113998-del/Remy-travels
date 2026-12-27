@@ -1,0 +1,224 @@
+/* REMY — The Soul of Sinai: production-facing visual layer.
+   Loaded last on the public homepage; presentation only. */
+:root{
+  --soul-pine:#263c39;--soul-teal:#147f83;--soul-rock:#b66d45;
+  --soul-sand:#d2b995;--soul-linen:#f4f0e8;--soul-chalk:#fbf9f4;
+  --soul-ink:#202725;--soul-muted:#68736f;--soul-line:rgba(38,60,57,.16);
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--soul-linen)!important;color:var(--soul-ink)!important}
+.top{display:none!important}
+.nav{position:relative!important;top:auto!important;background:var(--soul-linen)!important;border:0!important;border-bottom:1px solid var(--soul-line)!important;box-shadow:none!important}
+.navin{min-height:82px!important}
+.brand-logo{max-width:174px!important;height:auto!important}
+.links{gap:clamp(12px,1.7vw,25px)!important}
+.links a{color:var(--soul-pine)!important;font-size:11px!important;letter-spacing:.035em!important}
+.links a:hover{color:var(--soul-rock)!important}
+.language-current{border-color:var(--soul-line)!important;color:var(--soul-pine)!important}
+.remy-soul-hero.hero-banner{
+  min-height:650px!important;max-height:760px!important;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  background:var(--soul-linen)!important;
+}
+.remy-soul-hero .hero-visual{inset:0 0 0 44%!important}
+.remy-soul-hero .hero-visual img{object-position:center 52%!important}
+.remy-soul-hero .hero-banner-title{
+  padding:54px 4.6vw 145px!important;
+  font-size:clamp(52px,5.2vw,78px)!important;
+  line-height:.94!important;letter-spacing:-.055em!important;
+}
+.remy-soul-hero .hero-banner-title em{color:var(--soul-teal)!important;-webkit-text-fill-color:var(--soul-teal)!important}
+.remy-soul-hero .hero-banner-actions{left:4.6vw!important;bottom:54px!important;width:min(36%,470px)!important}
+.remy-soul-hero .hero-overline{font-size:15px!important;line-height:1.7!important;color:var(--soul-muted)!important}
+.remy-soul-hero .btn{background:var(--soul-rock)!important;border-color:var(--soul-rock)!important;border-radius:3px!important;min-height:50px!important;font-size:11px!important;letter-spacing:.045em!important}
+.remy-soul-hero .btn.ghost{background:transparent!important;border-color:var(--soul-pine)!important;color:var(--soul-pine)!important}
+.remy-soul-hero .btn:hover{background:var(--soul-pine)!important;border-color:var(--soul-pine)!important;color:white!important}
+.trustbar{background:var(--soul-pine)!important;color:var(--soul-chalk)!important}
+.trustbar .trustitem{color:rgba(251,249,244,.88)!important;letter-spacing:.035em!important}
+.section{background:var(--soul-linen)!important}
+.sectionhead{align-items:end!important}
+.sectionhead .kicker,.kicker{color:var(--soul-rock)!important;letter-spacing:.17em!important}
+.sectionhead h2,.intro h2,.remy-home-video-heading h2{
+  color:var(--soul-pine)!important;
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-weight:500!important;letter-spacing:-.035em!important;
+}
+.category-hub{background:var(--soul-linen)!important;padding-top:84px!important;padding-bottom:88px!important}
+.category-hub .sectionhead{margin-bottom:30px!important}
+.category-hub .sectionhead h2{font-size:clamp(38px,4.2vw,58px)!important}
+.category-grid{gap:16px!important}
+.category-grid .destination-card,.category-tile{
+  border-radius:4px!important;overflow:hidden!important;
+}
+.category-grid .destination-card:after{background:linear-gradient(0deg,rgba(18,35,31,.82),rgba(18,35,31,.02) 72%)!important}
+.category-grid .destination-title,.category-name{
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:clamp(28px,2.8vw,39px)!important;font-weight:600!important;
+}
+.category-grid .destination-desc,.category-desc{max-width:34ch!important;line-height:1.65!important}
+.category-grid .destination-cta,.category-open{color:#f0d1b2!important;letter-spacing:.1em!important}
+.intro{align-items:center!important}
+.introcopy p,.sectionhead p{color:var(--soul-muted)!important;line-height:1.8!important}
+.introimg{border-radius:4px!important;box-shadow:12px 12px 0 rgba(210,185,149,.42)!important}
+.service{border-color:var(--soul-line)!important}
+.service h3,.service h4{color:var(--soul-pine)!important;font-family:'Cormorant Garamond',Georgia,serif!important}
+.btn,.request,button[type=submit]{transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease!important}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--soul-teal)!important;outline-offset:3px!important}
+.modalbox{background:var(--soul-chalk)!important;border:1px solid var(--soul-line)!important;border-radius:5px!important}
+.modalbox h2{color:var(--soul-pine)!important;font-family:'Cormorant Garamond',Georgia,serif!important}
+input,select,textarea{border-color:var(--soul-line)!important}
+footer,.footer{background:var(--soul-pine)!important}
+@media(max-width:980px){
+ .navin{min-height:72px!important}
+ .links{gap:10px!important}
+ .links a{font-size:10px!important}
+ .remy-soul-hero.hero-banner{min-height:590px!important}
+ .remy-soul-hero .hero-banner-title{font-size:clamp(45px,6.1vw,64px)!important;padding-inline:3.8vw!important}
+ .remy-soul-hero .hero-banner-actions{left:3.8vw!important;width:42%!important}
+}
+@media(max-width:700px){
+ .navin{min-height:68px!important}
+ .brand-logo{max-width:145px!important}
+ .remy-soul-hero.hero-banner{min-height:0!important;max-height:none!important;padding:0 0 26px!important}
+ .remy-soul-hero .hero-visual{height:clamp(230px,65vw,310px)!important}
+ .remy-soul-hero .hero-banner-title{padding:28px 22px 0!important;font-size:clamp(46px,12vw,62px)!important;line-height:.96!important}
+ .remy-soul-hero .hero-banner-actions{padding:16px 22px 0!important}
+ .remy-soul-hero .actions .btn{min-height:48px!important;flex:1 1 145px!important}
+ .category-hub{padding-top:58px!important;padding-bottom:58px!important}
+ .category-grid{gap:14px!important}
+ .category-grid .destination-card{min-height:260px!important}
+ .section{padding-block:54px!important}
+ .introimg{min-height:300px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Responsive corrections from the full-page browser audit. */
+@media(min-width:701px){
+ .remy-soul-hero.hero-banner{display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;grid-template-rows:1fr!important;flex-direction:initial!important;min-height:620px!important;height:auto!important;max-height:760px!important;align-items:center!important}
+ .remy-soul-hero .hero-visual{position:absolute!important;inset:0 0 0 44%!important;width:auto!important;height:100%!important;display:block!important}
+ .remy-soul-hero .hero-banner-title{position:relative!important;grid-column:1!important;grid-row:1!important;align-self:center!important;z-index:2!important}
+ .remy-soul-hero .hero-banner-actions{position:absolute!important;left:4.6vw!important;bottom:54px!important;width:min(36%,470px)!important;z-index:3!important}
+}
+@media(max-width:700px){
+ .remy-soul-hero .hero-visual{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;flex:0 0 auto!important}
+ .remy-soul-hero .hero-visual img{width:100%!important;height:100%!important;aspect-ratio:16/9!important;object-fit:cover!important}
+ .remy-soul-hero .hero-banner-actions{width:auto!important;min-width:0!important}
+ .remy-soul-hero .actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important}
+ .remy-soul-hero .actions .btn{display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;padding:13px 9px!important;font-size:10px!important;line-height:1.35!important;white-space:normal!important;text-align:center!important}
+}
+@media(max-width:350px){
+ .remy-soul-hero .actions{flex-direction:column!important}
+ .remy-soul-hero .actions .btn{width:100%!important;min-height:48px!important}
+}
+
+/* Tablet grid: legacy destination-card positioning needs a little extra row
+   clearance at 768px; preserve the two-column composition without collisions. */
+@media(min-width:701px) and (max-width:900px){
+ .category-grid{row-gap:40px!important}
+}
+
+/* Reassert the approved split hero above the legacy stacked-hero rules. */
+@media(min-width:701px){
+ html body main#home > section.hero.hero-reimagined.hero-banner{
+  display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  grid-template-rows:1fr!important;flex-direction:initial!important;align-items:center!important;
+  position:relative!important;min-height:620px!important;height:auto!important;max-height:760px!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual{
+  position:absolute!important;inset:0 0 0 44%!important;width:auto!important;height:100%!important;
+  aspect-ratio:auto!important;display:block!important;order:initial!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:relative!important;inset:auto!important;grid-column:1!important;grid-row:1!important;
+  align-self:center!important;justify-self:stretch!important;order:initial!important;
+  width:100%!important;margin:0!important;padding:54px 4.6vw 145px!important;text-align:left!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:absolute!important;inset:auto auto 54px 4.6vw!important;grid-column:1!important;
+  width:min(36%,470px)!important;margin:0!important;padding:0!important;display:block!important;
+  align-self:auto!important;order:initial!important;background:transparent!important;
+ }
+}
+
+/* Tablet: transition from the desktop split composition to a calm vertical
+   editorial stack before the text column becomes too narrow. */
+@media(min-width:701px) and (max-width:1100px){
+ html body main#home > section.hero.hero-reimagined.hero-banner{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual{
+  position:relative!important;inset:auto!important;order:1!important;width:100%!important;
+  height:auto!important;min-height:0!important;aspect-ratio:16/9!important;flex:0 0 auto!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual img{
+  width:100%!important;height:100%!important;aspect-ratio:16/9!important;object-fit:cover!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:relative!important;inset:auto!important;order:2!important;display:block!important;
+  width:calc(100% - 64px)!important;max-width:900px!important;margin:0 auto!important;
+  padding:30px 0 12px!important;text-align:left!important;font-size:clamp(44px,6vw,66px)!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:relative!important;inset:auto!important;order:3!important;width:100%!important;
+  margin:0!important;padding:0 32px 32px!important;display:flex!important;
+  flex-direction:column!important;align-items:flex-start!important;gap:14px!important;
+  background:transparent!important;
+ }
+ .remy-soul-hero .hero-banner-actions .actions{width:100%!important;display:flex!important;flex-wrap:wrap!important}
+}
+
+/* Desktop split composition: image fills the right column while headline and
+   CTAs occupy separate rows in the left column (no absolute-position overlap). */
+@media(min-width:1101px){
+ html body main#home > section.hero.hero-reimagined.hero-banner{
+  display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  grid-template-rows:1fr auto!important;align-items:stretch!important;
+  min-height:620px!important;height:auto!important;max-height:760px!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-visual{
+  position:absolute!important;inset:0 0 0 44%!important;width:auto!important;height:100%!important;
+  grid-column:2!important;grid-row:1 / span 2!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > h1.hero-banner-title{
+  position:relative!important;inset:auto!important;grid-column:1!important;grid-row:1!important;
+  align-self:end!important;justify-self:stretch!important;width:100%!important;margin:0!important;
+  padding:0 4.6vw 20px!important;text-align:left!important;
+ }
+ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner-actions{
+  position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2!important;
+  align-self:start!important;width:100%!important;margin:0!important;
+  padding:0 4.6vw 44px!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:14px!important;background:transparent!important;
+ }
+}
+
+/* Final visual override: neutralize the legacy cinematic dark overlay so the
+   selected warm editorial identity is actually visible in the hero. */
+html body main#home > section.hero.hero-reimagined.hero-banner{
+ color:var(--soul-ink)!important;background:var(--soul-linen)!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner::before,
+html body main#home > section.hero.hero-reimagined.hero-banner::after,
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual::before,
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual::after{
+ content:none!important;display:none!important;background:none!important;box-shadow:none!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-banner-title{
+ color:var(--soul-pine)!important;-webkit-text-fill-color:var(--soul-pine)!important;
+ text-shadow:none!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-banner-title em{
+ color:var(--soul-teal)!important;-webkit-text-fill-color:var(--soul-teal)!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-overline{
+ color:var(--soul-muted)!important;
+}
+html body main#home > section.hero.hero-reimagined.hero-banner .hero-visual{
+ background:var(--soul-sand)!important;
+}
+
+/* Keep tablet destination rows clear of the legacy fixed-height card rhythm. */
+@media(min-width:701px) and (max-width:900px){
+ html body main#home .destination-grid.category-grid{row-gap:48px!important;grid-auto-rows:minmax(350px,auto)!important}
+}

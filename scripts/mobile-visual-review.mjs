@@ -39,16 +39,17 @@ for(const width of [390,768,1440]){
     // Let reveal-up entrance animations finish before judging text visibility.\n    await page.waitForTimeout(900);
     const cards=page.locator('.category-hub .destination-grid > .destination-card');
     const count=await cards.count();
+    const gridMetrics=await grid.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {rect:{left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,width:r.width,height:r.height},display:s.display,gridTemplateColumns:s.gridTemplateColumns,gridTemplateRows:s.gridTemplateRows,gridAutoRows:s.gridAutoRows,rowGap:s.rowGap,columnGap:s.columnGap,alignContent:s.alignContent,alignItems:s.alignItems,gridAutoFlow:s.gridAutoFlow,boxSizing:s.boxSizing};});
     const boxes=[];
     for(let i=0;i<count;i++){
       const data=await cards.nth(i).evaluate(el=>{
         const r=el.getBoundingClientRect(),t=el.querySelector('.destination-title'),tr=t?.getBoundingClientRect(),s=t?getComputedStyle(t):null;
-        return {name:t?.textContent?.trim()||'',left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,titleVisible:!!t&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>=0.98&&s.transform==='none'&&tr.width>0&&tr.height>0,titleInside:!!t&&tr.left>=r.left-1&&tr.right<=r.right+1&&tr.top>=r.top-1&&tr.bottom<=r.bottom+1};
+        const g=getComputedStyle(el);return {name:t?.textContent?.trim()||'',left:r.left,right:r.right,top:r.top+scrollY,bottom:r.bottom+scrollY,width:r.width,height:r.height,gridRow:g.gridRow,gridColumn:g.gridColumn,minHeight:g.minHeight,computedHeight:g.height,margin:g.margin,transform:g.transform,boxSizing:g.boxSizing,titleVisible:!!t&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>=0.98&&s.transform==='none'&&tr.width>0&&tr.height>0,titleInside:!!t&&tr.left>=r.left-1&&tr.right<=r.right+1&&tr.top>=r.top-1&&tr.bottom<=r.bottom+1};
       });
       boxes.push(data);
       if(!data.name||!data.titleVisible||!data.titleInside) failures.push(`${width}px destination title missing/hidden/clipped: ${JSON.stringify(data)}`);
       if(data.left < -1 || data.right > width+1) failures.push(`${width}px destination card outside viewport: ${JSON.stringify(data)}`);
-      for(const previous of boxes.slice(0,-1)){const overlapsHorizontally=data.left<previous.right-2&&data.right>previous.left+2;const overlapsVertically=data.top<previous.bottom-2&&data.bottom>previous.top+2;if(overlapsHorizontally&&overlapsVertically)failures.push(`${width}px destination cards overlap: ${JSON.stringify([previous,data])}`);}
+      for(const previous of boxes.slice(0,-1)){const overlapsHorizontally=data.left<previous.right-2&&data.right>previous.left+2;const overlapsVertically=data.top<previous.bottom-2&&data.bottom>previous.top+2;if(overlapsHorizontally&&overlapsVertically)failures.push(`${width}px destination cards overlap: ${JSON.stringify({grid:gridMetrics,cards:[previous,data]})}`);}
     }
     if(count!==13) failures.push(`${width}px expected 13 destination and booking service tiles, found ${count}`);
     await page.screenshot({path:join(out,`home-destinations-chromium-${width}.png`),animations:'disabled'});
