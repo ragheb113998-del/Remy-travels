@@ -1597,3 +1597,109 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   grid-row:auto!important;
  }
 }
+
+
+<style id="remy-final-mobile-destination-layout">
+/* REMY mobile destination layout: one-column cards with explicit stacking and stable sizing. */
+@media (max-width:700px){
+  .category-hub .category-grid.destination-grid,
+  .category-hub .destination-grid,
+  .category-grid.destination-grid{
+    display:grid!important;
+    width:100%!important;
+    min-width:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:none!important;
+    grid-auto-flow:row!important;
+    grid-auto-rows:auto!important;
+    align-items:stretch!important;
+    align-content:start!important;
+    gap:14px!important;
+  }
+  .category-hub .category-grid.destination-grid>.destination-card,
+  .category-hub .destination-grid>.destination-card,
+  .category-grid.destination-grid>.destination-card,
+  .category-grid.destination-grid>.destination-card:first-child,
+  .category-grid.destination-grid>.destination-card:nth-child(10){
+    position:relative!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-end!important;
+    grid-column:1/-1!important;
+    grid-row:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:270px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    padding:20px!important;
+    overflow:hidden!important;
+    isolation:isolate!important;
+  }
+  .category-hub .destination-card>img,
+  .category-grid.destination-grid>.destination-card>img{
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    z-index:-2!important;
+  }
+  .category-hub .destination-card:after,
+  .category-grid.destination-grid>.destination-card:after{
+    z-index:-1!important;
+  }
+  .category-hub .destination-card .destination-index,
+  .category-hub .destination-card .destination-title,
+  .category-hub .destination-card .destination-desc,
+  .category-hub .destination-card .destination-cta,
+  .category-grid.destination-grid>.destination-card>span{
+    position:relative!important;
+    z-index:2!important;
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    transform:none!important;
+    width:auto!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow-wrap:anywhere!important;
+    color:#fff!important;
+  }
+  .category-hub .destination-card .destination-title,
+  .category-grid.destination-grid>.destination-card .destination-title{
+    font-size:clamp(25px,7vw,32px)!important;
+    line-height:1.12!important;
+    margin:9px 0!important;
+    text-wrap:balance;
+  }
+  .category-hub .destination-card .destination-desc,
+  .category-grid.destination-grid>.destination-card .destination-desc{
+    font-size:13px!important;
+    line-height:1.55!important;
+    margin:0 0 12px!important;
+  }
+}
+@media (min-width:701px) and (max-width:900px){
+  .category-grid.destination-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(260px,auto)!important;
+    grid-auto-flow:row!important;
+    gap:14px!important;
+  }
+  .category-grid.destination-grid>.destination-card,
+  .category-grid.destination-grid>.destination-card:first-child,
+  .category-grid.destination-grid>.destination-card:nth-child(10){
+    min-width:0!important;
+    min-height:260px!important;
+    height:100%!important;
+    grid-row:auto!important;
+  }
+  .category-grid.destination-grid>.destination-card:first-child,
+  .category-grid.destination-grid>.destination-card:nth-child(10){grid-column:1/-1!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .category-grid.destination-grid .destination-card,
+  .category-grid.destination-grid .destination-card img{transition:none!important}
+}
+</style>
