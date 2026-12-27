@@ -24,6 +24,14 @@ test('destination cards never silently classify missing destinations as Dahab',(
  assert.match(source,/!mapData\.destinations\.includes\(slug\)/);
 });
 
+test('all ten destination pages load the versioned shared renderer',()=>{
+ for(const slug of map.destinations){
+  const html=fs.readFileSync('destinations/'+slug+'/index.html','utf8');
+  assert.match(html,/destination-page\\.js\\?v=3/,slug+' must load the current renderer');
+  assert.match(html,new RegExp('data-slug="'+slug+'"'),slug+' must identify its destination');
+ }
+});
+
 test('service catalogue entries are excluded from destination experience grids',()=>{
  assert.equal(map.assignments.airport,null);
  assert.equal(map.assignments.hotel,null);
