@@ -41,7 +41,7 @@ async function invoke(path, method = "GET", payload) {
 
 test("admin management read routes reject anonymous requests before reading storage", async t => {
   const routes = [
-    "/api/me",
+    "me",
     "site-settings",
     "pages/manage",
     "tours/manage",
