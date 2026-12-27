@@ -485,8 +485,6 @@ jobs:
           node --test scripts/*.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
-      - name: Download the existing production Pages configuration
-        run: npx --yes wrangler@4 pages download config remy-travels
       - name: Create the isolated staging R2 media bucket if needed
         run: |
           set -euo pipefail
@@ -495,10 +493,9 @@ jobs:
           else
             npx --yes wrangler@4 r2 bucket create remy-travels-staging-media
           fi
-      - name: Build and verify isolated preview bindings without changing production bindings
+      - name: Build and verify isolated Preview bindings from authoritative Cloudflare APIs
         run: |
           set -euo pipefail
-          test -s ./wrangler.toml
           npm install --no-save @iarna/toml@2.2.5
           node scripts/configure-pages-preview-isolation.mjs
       - name: Initialize only the staging D1 database
