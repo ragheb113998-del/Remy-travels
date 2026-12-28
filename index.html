@@ -1403,25 +1403,13 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
         const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+' destination'+'" loading="lazy" decoding="async" data-image-fallback="hide">':'';
         const serviceInterest=({'hotel-booking':'Hotel & accommodation booking','intercity-transfers':'Intercity transfer / limousine','airport-transfers':'Airport transfer'})[slug]||'';
         const serviceCard=!!serviceInterest;
-        const cardHref=serviceCard?'#custom':'/destinations/'+encodeURIComponent(slug)+'/';
+        const servicePages={'hotel-booking':'/tours/hotel/','intercity-transfers':'/services/limousine/','airport-transfers':'/tours/airport/'};
+        const cardHref=serviceCard?(servicePages[slug]||'/tours/'):'/destinations/'+encodeURIComponent(slug)+'/';
         const cardClass='destination-card'+(serviceCard?' destination-service-card':'');
         const cardLabel=serviceCard?'SERVICE BOOKING':(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION');
         const cardCta=serviceCard?'Request this service ↗':(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗');
         return '<a class="'+cardClass+'" data-destination="'+slug+'" '+(serviceCard?'data-service-interest="'+serviceInterest+'" ':'')+'href="'+cardHref+'">'+image+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / '+cardLabel+'</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+escAttr(d.description||'Explore experiences in '+d.name)+'</span><span class="destination-cta">'+cardCta+'</span></a>';
       }).join(''):'<div class="destination-empty-state"><strong>No destination sections are currently available.</strong><p>Contact our team and we will help plan your journey.</p><a href="#contact">Contact REMY ↗</a></div>';
-    }
-
-    if(destinationGrid&&!destinationGrid.dataset.serviceCardHandler){
-      destinationGrid.addEventListener('click',event=>{
-        const card=event.target.closest('a[data-service-interest]');
-        if(!card)return;
-        event.preventDefault();
-        const interest=document.getElementById('trip-interest');
-        if(interest){interest.value=card.dataset.serviceInterest;interest.dispatchEvent(new Event('change',{bubbles:true}));}
-        document.getElementById('custom')?.scrollIntoView({behavior:'smooth',block:'start'});
-        window.history.replaceState(null,'','#custom');
-      });
-      destinationGrid.dataset.serviceCardHandler='true';
     }
 
     if(!document.documentElement.dataset.destinationImageFallbackBound){
