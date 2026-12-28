@@ -4,7 +4,7 @@ const base=String(process.env.REMY_STAGING_URL||"").replace(/\/$/,"");
 const password=String(process.env.REMY_STAGING_ADMIN_PASSWORD||"");
 if(!base||!password)throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PASSWORD are required.");
 const stagingUrl=new URL(base);
-if(stagingUrl.protocol!=="https:"||! /^[a-z0-9-]+\\.remy-travels-staging\\.pages\\.dev$/.test(stagingUrl.hostname)||stagingUrl.hostname==="staging.remy-travels-staging.pages.dev")throw new Error("REMY_STAGING_URL must be an immutable isolated staging Pages deployment URL.");
+if(stagingUrl.protocol!=="https:"||! /^[a-z0-9-]+\.remy-travels-staging\.pages\.dev$/.test(stagingUrl.hostname)||stagingUrl.hostname==="staging.remy-travels-staging.pages.dev")throw new Error("REMY_STAGING_URL must be an immutable isolated staging Pages deployment URL.");
 
 const browser=await chromium.launch({headless:true});
 const failures=[];
