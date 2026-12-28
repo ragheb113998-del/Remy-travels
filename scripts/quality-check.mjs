@@ -149,6 +149,13 @@ const editorialSummary={
 console.log('Tour editorial coverage: '+JSON.stringify(editorialSummary));
 
 const homepage=read(path.join(root,'index.html'));
+const heroImageTag=(homepage.match(/<div\\s+class=["']hero-visual["'][^>]*>[\\s\\S]*?<img\\b[^>]*>/i)||[])[0]||'';
+const heroImageSrc=(heroImageTag.match(/\\bsrc=["']([^"']+)["']/i)||[])[1]||'';
+const heroImagePreload=(homepage.match(/<link\\b(?=[^>]*\\brel=["']preload["'])(?=[^>]*\\bas=["']image["'])[^>]*>/i)||[])[0]||'';
+const preloadedHeroSrc=(heroImagePreload.match(/\\bhref=["']([^"']+)["']/i)||[])[1]||'';
+if(!heroImageSrc)failures.push('Homepage hero image must remain present in the initial HTML');
+if(!heroImagePreload||preloadedHeroSrc!==heroImageSrc)failures.push('Homepage hero image preload must exactly match the rendered hero image URL');
+if(!/\\bfetchpriority=["']high["']/i.test(heroImageTag)||!/\\bfetchpriority=["']high["']/i.test(heroImagePreload))failures.push('Homepage LCP hero image and its preload must both retain high fetch priority');
 if(!homepage.includes('id="cards"')||homepage.includes('id="private-tours"')||homepage.includes('id="privateCards"'))failures.push('Homepage must use one shared live tour catalogue without a duplicate private catalogue');
 if(!homepage.includes('id="bookingModeChoice"')||!homepage.includes('name="bookingMode"')||!homepage.includes('id="privateBookingBanner"'))failures.push('The shared tour catalogue must retain the group/private booking selector and tailored quote panel');
 if(!homepage.includes('PRIVATE TOUR — ')||!homepage.includes('GROUP TOUR — published per-person group price applies'))failures.push('Booking records must distinguish group and private requests without changing published group rates');
