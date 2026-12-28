@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const grid=document.getElementById('destinationTours');
 const count=document.getElementById('destinationCount');
 const status=document.getElementById('destinationStatus');
-const fallback='/assets/remy-destination-og.jpg';
+const fallback='/assets/remy-sinai-hero.webp';
 if(!grid||!count||!status)return;
 const safeImage=value=>{
  const src=String(value||'').trim();
