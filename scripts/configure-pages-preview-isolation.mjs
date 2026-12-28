@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PROJECT = "remy-travels";
+const STAGING_PROJECT = "remy-travels-staging";
 const PRODUCTION_DATABASE_NAME = "remy-db-8157";
 const STAGING_DATABASE = "remy-travels-staging";
 const STAGING_DATABASE_ID = "9abef412-0a80-4e32-9138-714330e3b214";
@@ -30,7 +31,7 @@ export function cloudflareProjectToWranglerConfig(project, database) {
   }
 
   const config = {
-    name: project.name,
+    name: STAGING_PROJECT,
     pages_build_output_dir: ".",
     compatibility_date: production.compatibility_date,
     d1_databases: [{
@@ -85,8 +86,8 @@ export function cloudflareProjectToWranglerConfig(project, database) {
 
 export function configurePagesPreview(config) {
   const result = structuredClone(config);
-  if (result.name !== PROJECT) {
-    throw new Error("Downloaded Pages config does not identify the existing production project remy-travels.");
+  if (result.name !== STAGING_PROJECT) {
+    throw new Error("Downloaded Pages config does not identify the isolated staging project remy-travels-staging.");
   }
   const productionDatabases = result.d1_databases || [];
   const productionDb = productionDatabases.find(binding => binding.binding === "DB");
@@ -114,6 +115,20 @@ export function configurePagesPreview(config) {
     }
   }
 
+  // This is a separate Pages project with no production traffic or custom
+  // domain. Both its default and Preview environments point exclusively to
+  // staging resources; production D1/R2 identifiers are never copied over.
+  result.name = STAGING_PROJECT;
+  result.d1_databases = [{
+    binding: "DB",
+    database_name: STAGING_DATABASE,
+    database_id: STAGING_DATABASE_ID
+  }];
+  result.r2_buckets = productionBuckets.map(({ binding }) => ({
+    binding,
+    bucket_name: STAGING_BUCKET
+  }));
+
   result.env ??= {};
   result.env.preview ??= {};
   if (result.vars !== undefined) result.env.preview.vars = structuredClone(result.vars);
@@ -123,9 +138,8 @@ export function configurePagesPreview(config) {
     database_name: STAGING_DATABASE,
     database_id: STAGING_DATABASE_ID
   }];
-  // Every production R2 binding name is retained, but every Preview binding
-  // is redirected to the one dedicated staging bucket. No production bucket
-  // name is copied into Preview, regardless of the production binding label.
+  // Keep the same binding names while routing every Preview media binding
+  // to the dedicated staging bucket.
   const previewBucketNames = new Set(["MEDIA", "FEATURED_MEDIA", ...productionBuckets.map(binding => binding.binding)]);
   result.env.preview.r2_buckets = [...previewBucketNames].map(binding => ({
     binding,
@@ -141,8 +155,10 @@ export function configurePagesPreview(config) {
       previewDb?.database_name !== STAGING_DATABASE ||
       !productionBuckets.every(binding => previewBuckets.some(item => item.binding === binding.binding && item.bucket_name === STAGING_BUCKET)) ||
       !["MEDIA", "FEATURED_MEDIA"].every(binding => previewBuckets.some(item => item.binding === binding && item.bucket_name === STAGING_BUCKET)) ||
-      productionDbAfter?.database_id !== productionDb.database_id ||
-      productionBucketNames.includes(STAGING_BUCKET)) {
+      productionDbAfter?.database_id !== STAGING_DATABASE_ID ||
+      productionDbAfter?.database_name !== STAGING_DATABASE ||
+      !productionBuckets.every(binding => (result.r2_buckets || []).some(item => item.binding === binding.binding && item.bucket_name === STAGING_BUCKET)) ||
+      !productionBucketNames.every(name => name === STAGING_BUCKET)) {
     throw new Error("Post-write Pages configuration isolation verification failed.");
   }
   return result;
@@ -180,7 +196,9 @@ async function main() {
   const verified = parse(output);
   const previewDb = verified.env?.preview?.d1_databases?.find(binding => binding.binding === "DB");
   const previewBuckets = verified.env?.preview?.r2_buckets || [];
-  if (verified.name !== PROJECT ||
+  if (verified.name !== STAGING_PROJECT ||
+      verified.d1_databases?.find(binding => binding.binding === "DB")?.database_id !== STAGING_DATABASE_ID ||
+      !(verified.r2_buckets || []).every(binding => binding.bucket_name === STAGING_BUCKET) ||
       previewDb?.database_id !== STAGING_DATABASE_ID ||
       !["MEDIA", "FEATURED_MEDIA"].every(binding => previewBuckets.some(item => item.binding === binding && item.bucket_name === STAGING_BUCKET)) ||
       !(verified.r2_buckets || []).every(binding => previewBuckets.some(item => item.binding === binding.binding && item.bucket_name === STAGING_BUCKET))) {
@@ -188,10 +206,11 @@ async function main() {
   }
   fs.writeFileSync("wrangler.toml", output, { mode: 0o600 });
   console.log(JSON.stringify({
-    project: PROJECT,
+    sourceProject: PROJECT,
+    stagingProject: STAGING_PROJECT,
     productionDatabaseVerified: database.name === PRODUCTION_DATABASE_NAME,
-    previewDatabase: STAGING_DATABASE,
-    productionMediaBindings: (verified.r2_buckets || []).map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
+    stagingDatabase: STAGING_DATABASE,
+    stagingMediaBindings: (verified.r2_buckets || []).map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
     previewMediaBindings: previewBuckets.map(binding => ({ binding: binding.binding, bucket: binding.bucket_name })),
     // Log variable NAMES only; values may contain sensitive configuration and are never emitted.
     previewPlainTextVariableNames: Object.keys(verified.env?.preview?.vars || {}).sort(),
