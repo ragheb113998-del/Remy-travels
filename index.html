@@ -1438,19 +1438,20 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     if(englishContent&&s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
     setText('.hero-overline',s.tagline);if(englishContent){setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro)}
     const heroImageUrl=typeof s.homeHeroImageUrl==='string'?s.homeHeroImageUrl.trim():'';
+    const heroImage=document.querySelector('.hero-visual img');
+    if(heroImage){
+      heroImage.addEventListener('error',()=>{
+        // A missing CMS upload must not leave the homepage hero image broken.
+        if(heroImage.dataset.remyFallbackApplied)return;
+        heroImage.dataset.remyFallbackApplied='true';
+        heroImage.src='/assets/remy-sinai-hero.webp';
+      },{once:true});
+    }
     if(heroImageUrl){
       try{
         const heroUrl=new URL(heroImageUrl,location.origin);
         if(heroUrl.origin===location.origin&&heroUrl.pathname.startsWith('/api/media/')&&!heroUrl.pathname.includes('..')){
-          const heroImage=document.querySelector('.hero-visual img');
           if(heroImage){
-            heroImage.addEventListener('error',()=>{
-              // If an administrator-managed image is unavailable, restore the
-              // bundled REMY hero asset instead of leaving a broken-image icon.
-              if(heroImage.dataset.remyFallbackApplied)return;
-              heroImage.dataset.remyFallbackApplied='true';
-              heroImage.src='/assets/remy-sinai-hero.webp';
-            },{once:true});
             heroImage.src=heroUrl.pathname+heroUrl.search;
             heroImage.removeAttribute('srcset');
           }
