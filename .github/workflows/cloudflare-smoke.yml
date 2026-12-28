@@ -677,11 +677,12 @@ jobs:
             // Cloudflare Pages may canonicalize a directory's explicit index.html
             // to its trailing-slash URL with a same-host 308. Verify that exact
             // canonical destination rather than treating the redirect as missing content.
-            if (path === "/tours/blue/index.html" && response.status === 308) {
+            if (response.status === 308 && (path === "/index.html" || path === "/tours/blue/index.html")) {
               const location = response.headers.get("location") || "";
               const target = new URL(location, base);
-              if (target.origin !== new URL(base).origin || target.pathname !== "/tours/blue/") {
-                throw new Error("Unexpected index.html canonical redirect: " + location);
+              const expectedPath = path === "/index.html" ? "/" : "/tours/blue/";
+              if (target.origin !== new URL(base).origin || target.pathname !== expectedPath) {
+                throw new Error("Unexpected index.html canonical redirect for " + path + ": " + location);
               }
               response = await fetch(target, { redirect: "manual", cache: "no-store" });
               finalPath = target.pathname;
