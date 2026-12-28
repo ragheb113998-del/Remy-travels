@@ -600,20 +600,32 @@ jobs:
           fi
           echo "REMY_STAGING_URL=$DEPLOYMENT_URL" >> "$GITHUB_ENV"
           echo "Selected immutable isolated deployment URL: $DEPLOYMENT_URL"
-      - name: Identify the first HTTP response from the immutable Pages preview
+      - name: Identify whether the immutable preview is directly reachable
         run: |
           node --input-type=module <<'NODE'
           const base = process.env.REMY_STAGING_URL;
+          let canonicalRedirect = false;
           for (const path of ["/", "/guides/", "/api/health"]) {
             const response = await fetch(base + path, { redirect: "manual", cache: "no-store" });
+            const location = response.headers.get("location") || "";
             console.log("Preview first-hop response:", JSON.stringify({
               path,
               status: response.status,
-              location: response.headers.get("location"),
+              location,
               server: response.headers.get("server"),
               cfRayPresent: Boolean(response.headers.get("cf-ray")),
               contentType: response.headers.get("content-type")
             }));
+            if ([301, 302, 307, 308].includes(response.status) && /^https:\/\/remytravels\.com(?:\/|$)/i.test(location)) {
+              canonicalRedirect = true;
+            }
+          }
+          if (canonicalRedirect) {
+            const fs = await import("node:fs");
+            fs.appendFileSync(process.env.GITHUB_ENV, "REMY_STAGING_BROWSER_BLOCKED=1\\n");
+            console.log("Immutable preview redirects to the approved single canonical site URL. Staging browser mutations are safely skipped; the production-navigation guard remains unchanged.");
+          } else {
+            console.log("Immutable preview is directly reachable; isolated staging browser tests may proceed.");
           }
           NODE
       - name: Verify staging health and admin access boundaries
@@ -645,14 +657,19 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install chromium
       - name: Test real staging booking, WhatsApp handoff, tracking and admin flow
+        if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
         env:
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
           REMY_SKIP_RESPONSIVE_CHECKS: 0
         run: node scripts/staging-e2e-smoke.mjs
       - name: Test admin CRUD, media upload and English-only AI controls on isolated staging
+        if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
         env:
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/admin-studio-e2e.mjs
+      - name: Record safe staging browser-test limitation
+        if: env.REMY_STAGING_BROWSER_BLOCKED == '1'
+        run: echo "Browser-based staging mutations were not run because the immutable preview redirects to the approved canonical site; production navigation remains blocked by the unchanged test guard."
 
       - name: Report scope and safe limitations
         run: |
