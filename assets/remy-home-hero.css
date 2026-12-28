@@ -1,47 +1,49 @@
-/* REMY homepage hero — cinematic full-bleed layout */
+/* REMY homepage hero — editorial split composition with clear image/copy separation */
 html body main#home>section.hero.hero-reimagined.hero-banner{
-  position:relative!important;display:block!important;isolation:isolate!important;
-  width:100%!important;height:clamp(640px,calc(100svh - 118px),850px)!important;
+  position:relative!important;display:grid!important;isolation:isolate!important;
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;
+  grid-template-rows:minmax(0,1fr) auto!important;column-gap:clamp(28px,4vw,64px)!important;
+  align-items:stretch!important;width:100%!important;height:clamp(640px,calc(100svh - 118px),850px)!important;
   min-height:640px!important;max-height:850px!important;overflow:hidden!important;
-  background:#111914!important;color:#f4efe4!important;
+  padding:62px max(6vw,calc((100vw - 1320px)/2))!important;
+  background:#17251e!important;color:#f4efe4!important;
 }
-html body main#home>section.hero.hero-reimagined.hero-banner:before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(10,19,15,.86) 0%,rgba(10,19,15,.63) 42%,rgba(10,19,15,.12) 100%),
-    linear-gradient(0deg,rgba(10,19,15,.68) 0%,rgba(10,19,15,.04) 62%,rgba(10,19,15,.18) 100%);
-}
+html body main#home>section.hero.hero-reimagined.hero-banner:before{display:none!important}
 html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  z-index:-2!important;aspect-ratio:auto!important;overflow:hidden!important;
+  position:relative!important;inset:auto!important;grid-column:2!important;grid-row:1/3!important;
+  display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+  aspect-ratio:auto!important;overflow:hidden!important;z-index:0!important;margin:0!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual img{
   display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  object-fit:cover!important;object-position:center 48%!important;filter:saturate(.82) brightness(.82)!important;
+  object-fit:cover!important;object-position:center 48%!important;filter:saturate(.82) brightness(.9)!important;
   transform:scale(1.015);animation:remy-home-hero-drift 24s ease-in-out infinite alternate;
 }
+html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(23,37,30,.12),transparent 32%),linear-gradient(0deg,rgba(14,23,18,.18),transparent 35%);
+}
 html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title{
-  position:absolute!important;inset:auto!important;top:auto!important;right:auto!important;
-  bottom:clamp(175px,21vh,225px)!important;left:max(6vw,calc((100vw - 1320px)/2))!important;
-  transform:none!important;float:none!important;display:block!important;order:initial!important;
-  align-self:auto!important;width:min(930px,calc(100% - 80px))!important;max-width:930px!important;
-  margin:0!important;padding:0!important;text-align:left!important;
-  color:#f6f1e7!important;font:500 clamp(54px,7.2vw,98px)/.98 Georgia,"Times New Roman",serif!important;
-  letter-spacing:-.055em!important;text-wrap:balance!important;text-shadow:0 5px 32px rgba(0,0,0,.2)!important;
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;float:none!important;display:block!important;grid-column:1!important;grid-row:1!important;
+  align-self:end!important;width:100%!important;max-width:650px!important;margin:0 0 30px!important;padding:0!important;
+  text-align:left!important;color:#f6f1e7!important;
+  font:500 clamp(48px,5.1vw,76px)/1.01 Georgia,"Times New Roman",serif!important;
+  letter-spacing:-.052em!important;text-wrap:balance!important;text-shadow:none!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title em{
   color:#e0c493!important;font-style:italic!important;-webkit-text-fill-color:#e0c493!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-banner-actions{
-  position:absolute!important;inset:auto!important;top:auto!important;right:auto!important;
-  bottom:54px!important;left:max(6vw,calc((100vw - 1320px)/2))!important;
-  transform:none!important;float:none!important;order:initial!important;align-self:auto!important;
-  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
-  gap:28px!important;width:min(1100px,calc(100% - 80px))!important;margin:0!important;padding:0!important;
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;float:none!important;display:flex!important;grid-column:1!important;grid-row:2!important;
+  flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+  gap:18px!important;width:100%!important;max-width:650px!important;margin:0!important;padding:0!important;
   background:transparent!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner .hero-overline{
-  flex:0 1 230px!important;max-width:230px!important;margin:0!important;text-align:left!important;
-  color:#eadfc9!important;font-size:10px!important;line-height:1.7!important;letter-spacing:.12em!important;
+  max-width:100%!important;margin:0!important;text-align:left!important;color:#eadfc9!important;
+  font-size:10px!important;line-height:1.7!important;letter-spacing:.12em!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner .hero-banner-actions .actions{
   display:flex!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:wrap!important;
@@ -49,47 +51,52 @@ html body main#home>section.hero.hero-reimagined.hero-banner .hero-banner-action
 }
 html body main#home>section.hero.hero-reimagined.hero-banner .hero-banner-actions .btn{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  min-height:52px!important;padding:15px 22px!important;border-radius:2px!important;
-  font-size:9px!important;letter-spacing:.12em!important;text-transform:uppercase!important;
+  min-height:52px!important;padding:15px 20px!important;border-radius:2px!important;
+  font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;
   text-decoration:none!important;box-shadow:none!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner .hero-primary{
   background:#d8c29b!important;border:1px solid #d8c29b!important;color:#172019!important;
 }
 html body main#home>section.hero.hero-reimagined.hero-banner .hero-secondary{
-  background:rgba(17,25,20,.18)!important;border:1px solid rgba(245,239,225,.72)!important;color:#f6f1e7!important;
+  background:transparent!important;border:1px solid rgba(245,239,225,.62)!important;color:#f6f1e7!important;
+}
+@media(max-width:1100px) and (min-width:901px){
+ html body main#home>section.hero.hero-reimagined.hero-banner{column-gap:30px!important;padding-inline:38px!important}
+ html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title{font-size:clamp(46px,5.3vw,62px)!important}
+ html body main#home>section.hero.hero-reimagined.hero-banner .hero-banner-actions .btn{padding-inline:14px!important;font-size:8px!important}
 }
 @media(max-width:900px){
- html body main#home>section.hero.hero-reimagined.hero-banner{height: min(790px,calc(100svh - 70px))!important;min-height:650px!important}
+ html body main#home>section.hero.hero-reimagined.hero-banner{
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  grid-template-columns:none!important;grid-template-rows:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;
+ }
+ html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual{
+  position:relative!important;inset:auto!important;order:0!important;flex:0 0 auto!important;
+  width:100%!important;height:auto!important;aspect-ratio:16/9!important;min-height:0!important;
+ }
+ html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;
+ }
  html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title{
-  left:28px!important;bottom:205px!important;width:calc(100% - 56px)!important;
-  font-size:clamp(50px,7.5vw,76px)!important;
+  position:relative!important;order:1!important;align-self:stretch!important;
+  width:auto!important;max-width:760px!important;margin:0!important;padding:34px 32px 0!important;
+  font-size:clamp(48px,7.4vw,72px)!important;line-height:1.02!important;
  }
  html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-banner-actions{
-  left:28px!important;bottom:42px!important;width:calc(100% - 56px)!important;
-  flex-direction:column!important;align-items:flex-start!important;gap:13px!important;
+  position:relative!important;order:2!important;align-self:stretch!important;
+  width:auto!important;max-width:none!important;padding:18px 32px 38px!important;gap:14px!important;
  }
- html body main#home>section.hero.hero-reimagined.hero-banner .hero-overline{max-width:100%!important;flex:auto!important}
 }
 @media(max-width:600px){
- html body main#home>section.hero.hero-reimagined.hero-banner{
-  height:min(760px,calc(100svh - 70px))!important;min-height:640px!important;
- }
+ html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual{aspect-ratio:16/10!important}
  html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual img{object-position:57% center!important}
- html body main#home>section.hero.hero-reimagined.hero-banner:before{
-  background:linear-gradient(90deg,rgba(9,18,14,.76),rgba(9,18,14,.28)),
-    linear-gradient(0deg,rgba(9,18,14,.78),rgba(9,18,14,.02) 82%);
- }
  html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title{
-  left:21px!important;bottom:190px!important;width:calc(100% - 42px)!important;
-  font-size:clamp(43px,11.8vw,64px)!important;line-height:1.02!important;letter-spacing:-.045em!important;
+  padding:27px 21px 0!important;font-size:clamp(42px,11.8vw,62px)!important;line-height:1.03!important;
  }
- html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-banner-actions{
-  left:21px!important;bottom:28px!important;width:calc(100% - 42px)!important;gap:12px!important;
- }
- html body main#home>section.hero.hero-reimagined.hero-banner .hero-overline{
-  font-size:9px!important;letter-spacing:.08em!important;
- }
+ html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-banner-actions{padding:15px 21px 30px!important;gap:12px!important}
+ html body main#home>section.hero.hero-reimagined.hero-banner .hero-overline{font-size:9px!important;letter-spacing:.08em!important}
  html body main#home>section.hero.hero-reimagined.hero-banner .hero-banner-actions .actions{
   display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important;gap:8px!important;
  }
