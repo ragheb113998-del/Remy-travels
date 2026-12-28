@@ -1,0 +1,35 @@
+/* REMY Studio — dark control-room surfaces with warm linen/brass accents */
+body:has(#dashboard){--bg:#101d20;--paper:#18282d;--ink:#e9e2d4;--muted:#a6b1aa;--line:#34484b;--green:#244a43;--gold:#c9a875;--red:#bd7666;background:#101d20!important;color:#e9e2d4!important}
+body:has(#dashboard) .main{background:#101d20}
+body:has(#dashboard) .topbar{background:#17282d!important;border-color:#34484b!important;color:#e9e2d4}
+body:has(#dashboard) .crumb{color:#b6b9ad}
+body:has(#dashboard) .avatar{background:#29413f;color:#e8d4ae}
+body:has(#dashboard) .content{color:#e9e2d4}
+body:has(#dashboard) .pagehead h1,body:has(#dashboard) .panel h2{color:#f1e9d9}
+body:has(#dashboard) .stat,body:has(#dashboard) .panel{background:#18282d!important;border-color:#34484b!important;color:#e9e2d4;box-shadow:0 14px 36px #06101455}
+body:has(#dashboard) .stat .label,body:has(#dashboard) .stat small,body:has(#dashboard) .muted{color:#a6b1aa}
+body:has(#dashboard) .stat strong{color:#f1e4c9}
+body:has(#dashboard) .field input,body:has(#dashboard) .field textarea,body:has(#dashboard) .field select,body:has(#dashboard) .search,body:has(#dashboard) input:not([type=checkbox]):not([type=radio]):not([type=file]),body:has(#dashboard) select,body:has(#dashboard) textarea{background:#102126!important;border-color:#40565a!important;color:#eee7da!important;color-scheme:dark}
+body:has(#dashboard) .field label{color:#c4b99f}
+body:has(#dashboard) .field input::placeholder,body:has(#dashboard) textarea::placeholder,body:has(#dashboard) .search::placeholder{color:#87958f}
+body:has(#dashboard) .tablewrap{border-color:#34484b}
+body:has(#dashboard) table{background:#18282d;color:#e9e2d4}
+body:has(#dashboard) th{background:#20363a!important;color:#d8c7a7!important;border-color:#34484b}
+body:has(#dashboard) td{border-color:#2d4145;color:#e0ded4}
+body:has(#dashboard) tbody tr:hover{background:#20363a!important}
+body:has(#dashboard) .notice{background:#27342f;color:#e4d8c2;border-left-color:#c9a875}
+body:has(#dashboard) .mini{background:#263a3e;color:#e7dfd0;border:1px solid #40565a}
+body:has(#dashboard) .btn.light{background:#293d40;color:#eee7da}
+body:has(#dashboard) .section .panel,body:has(#dashboard) .section .stat{color:#e9e2d4}
+body:has(#dashboard) .loginbox{background:#17282d!important;border:1px solid #40565a;color:#eee7da}
+body:has(#loginView) .loginbox h1,body:has(#loginView) .loginbox .logo{color:#f0e7d7}
+body:has(#loginView) .loginbox .field label{color:#d1c3a5}
+body:has(#loginView) .loginbox input{background:#102126!important;border-color:#40565a!important;color:#f3ecdf!important;color-scheme:dark}
+@media(max-width:700px){
+ body:has(#dashboard) .topbar{background:#17282d!important}
+ body:has(#dashboard) .panel{padding:13px 11px}
+ body:has(#dashboard) .pagehead{align-items:flex-start;flex-wrap:wrap}
+ body:has(#dashboard) .toolbar{gap:8px}
+ body:has(#dashboard) .toolbar>*{flex:1 1 140px}
+}
+@media(prefers-reduced-motion:reduce){body:has(#dashboard) *{scroll-behavior:auto!important;transition:none!important}}
