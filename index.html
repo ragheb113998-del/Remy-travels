@@ -1175,7 +1175,7 @@ tripInterestSelect?.addEventListener('change',updateTripRequestFields);
 updateTripRequestFields();
 
 async function saveEnquiry(form,type){
-  // Saving creates the booking reference; WhatsApp is the required customer handoff to complete the request.
+  // Saving completes the on-site request; WhatsApp is an optional follow-up channel.
   const data=Object.fromEntries(new FormData(form).entries());
   const isCustom=type==='custom';
   const interest=String(data.interest||'');
@@ -1240,14 +1240,14 @@ async function saveEnquiry(form,type){
       const waLink=document.getElementById('bookingWhatsAppLink');
       const whatsappUrl='https://wa.me/201554185751?text='+encodeURIComponent(bookingMessage);
       waLink.href=whatsappUrl;
-      waLink.textContent=lang==='ar'?'فتح واتساب وإرسال تفاصيل الحجز':'Continue on WhatsApp to complete your request';
+      waLink.textContent=lang==='ar'?'إرسال التفاصيل اختيارياً عبر واتساب':'Optional: send details on WhatsApp';
       const confirmationText=document.getElementById('bookingConfirmationText');
       confirmationText.textContent=lang==='ar'
-        ? 'تم حفظ طلبك وإنشاء رقم مرجعي. يرجى فتح واتساب وإرسال تفاصيل الحجز لاستكمال الطلب. لا يصبح الحجز مؤكداً إلا بعد مراجعة فريقنا وإرسال التأكيد الرسمي.'
-        : 'Your request is saved and has a booking reference. Please continue on WhatsApp and send the prepared booking details to complete your request. The reservation is not confirmed until our team reviews availability and issues official confirmation.';
+        ? 'تم حفظ طلبك وإنشاء رقم مرجعي. يمكنك متابعة حالته من الرابط أدناه، أو إرسال التفاصيل اختيارياً عبر واتساب. لا يصبح الحجز مؤكداً إلا بعد مراجعة فريقنا وإرسال التأكيد الرسمي.'
+        : 'Your request is saved on this website and has a booking reference. You can track its status below. WhatsApp is optional if you would like to share the prepared details there. The reservation is not confirmed until our team reviews availability and issues official confirmation.';
       confirmation.hidden=false;
       button.textContent=original;
-      // Keep the on-site reference visible; the customer must explicitly complete the WhatsApp handoff.
+      // Keep the on-site reference and tracking flow complete; WhatsApp remains optional.
       return;
     }
     if(isCustom){
@@ -1291,10 +1291,10 @@ async function saveEnquiry(form,type){
       whatsapp.href='https://wa.me/201554185751?text='+encodeURIComponent(requestMessage);
       whatsapp.target='_blank';
       whatsapp.rel='noopener noreferrer';
-      whatsapp.textContent=lang==='ar'?'إرسال تفاصيل الطلب عبر واتساب':'Continue on WhatsApp to complete your request';
+      whatsapp.textContent=lang==='ar'?'إرسال التفاصيل اختيارياً عبر واتساب':'Optional: send details on WhatsApp';
       whatsapp.setAttribute('aria-label',whatsapp.textContent);
       whatsapp.style.cssText='display:inline-block;margin-inline-start:8px;background:#123b3b;color:#fff;padding:12px 18px;text-decoration:none;font-size:13px';
-      description.textContent=lang==='ar'?'احتفظ بالرقم المرجعي. يرجى إرسال تفاصيل الطلب عبر واتساب لاستكماله. لا يصبح الطلب مؤكداً إلا بعد إرسال التأكيد الرسمي.':'Keep this reference and send the prepared details on WhatsApp to complete your request. It is not confirmed until our team issues official confirmation.';
+      description.textContent=lang==='ar'?'احتفظ بالرقم المرجعي لمتابعة حالة طلبك. يمكنك أيضاً إرسال التفاصيل اختيارياً عبر واتساب. لا يصبح الطلب مؤكداً إلا بعد إرسال التأكيد الرسمي.':'Keep this reference to track your request. You may also send the prepared details on WhatsApp if you prefer. The request is not confirmed until our team issues official confirmation.';
       panel.append(heading,description,code,link,whatsapp);
       form.insertAdjacentElement('afterend',panel);
     }
