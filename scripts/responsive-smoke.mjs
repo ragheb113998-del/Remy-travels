@@ -246,6 +246,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await serviceForm.locator('[name="interest"]').selectOption({label:'Airport transfer'});
     await serviceForm.locator('[name="length"]').selectOption({label:'Day trip'});
     await serviceForm.locator('[name="notes"]').fill('CI pickup: Dahab hotel; flight arrival details to follow.');
+    const serviceValidity=await serviceForm.evaluate(form=>({valid:form.checkValidity(),invalid:Array.from(form.elements).filter(el=>!el.checkValidity()).map(el=>({name:el.name,type:el.type,value:el.value,validationMessage:el.validationMessage}))}));
+    if(!serviceValidity.valid)errors.push('Service request form is blocked by native validation: '+JSON.stringify(serviceValidity.invalid));
     await serviceForm.locator('button[type="submit"]').click();
     const servicePanel=page.locator('#custom .service-request-confirmation');
     await servicePanel.waitFor({state:'visible',timeout:10000}).catch(()=>errors.push('Service request confirmation panel did not appear'));
