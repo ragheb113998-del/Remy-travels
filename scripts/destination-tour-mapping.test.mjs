@@ -119,9 +119,12 @@ test('destination directory links resolve to the ten dedicated destination pages
 
 test('destination structured data points to canonical destination landing pages',()=>{
  const directory=fs.readFileSync('tours/index.html','utf8');
- const match=directory.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
- assert.ok(match,'destination directory must publish its ItemList structured data');
- const data=JSON.parse(match[1]);
+ const marker='<script type="application/ld+json">';
+ const start=directory.indexOf(marker);
+ assert.notEqual(start,-1,'destination directory must publish its ItemList structured data');
+ const contentStart=start+marker.length;
+ const end=directory.indexOf('</script>',contentStart);
+ const data=JSON.parse(directory.slice(contentStart,end));
  assert.equal(data.itemListElement.length,map.destinations.length);
  for(const item of data.itemListElement){
   const slug=new URL(item.url).pathname.split('/').filter(Boolean).pop();
