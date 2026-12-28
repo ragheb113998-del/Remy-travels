@@ -648,6 +648,8 @@ jobs:
             throw new Error("Refusing static-route checks outside the immutable isolated staging host.");
           }
           const checks = [
+            ["/", "text/html", "<"],
+            ["/index.html", "text/html", "<"],
             ["/assets/remy-final-identity.css", "text/css", "--"],
             ["/assets/remy-logo.svg", "image/svg+xml", "<svg"],
             ["/tours/blue/", "text/html", "<"],
