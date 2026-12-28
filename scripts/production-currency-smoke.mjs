@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-const base = process.env.REMY_PRODUCTION_URL || 'https://remy-travels.pages.dev';
+const base = process.env.REMY_PRODUCTION_URL || 'https://remytravels.com';
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const report = [];
