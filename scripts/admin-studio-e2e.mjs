@@ -13,10 +13,19 @@ let tempImportedTourId=null;
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  page.on("pageerror",e=>failures.push("Browser error: "+e.message));
- const healthResponse=await page.request.get(base+"/api/health");
- if(!healthResponse.ok())throw new Error("Staging health endpoint failed.");
- const health=await healthResponse.json();
- if(health.databaseReachable!==true)throw new Error("Staging D1 is not reachable.");
+ let health=null;
+ let lastHealthDiagnostic="no response";
+ for(let attempt=1;attempt<=6;attempt++){
+  try{
+   const healthResponse=await page.request.get(base+"/api/health",{timeout:15000});
+   const healthBody=await healthResponse.text();
+   let candidate={};try{candidate=JSON.parse(healthBody)}catch{}
+   lastHealthDiagnostic="HTTP "+healthResponse.status()+" "+healthBody.slice(0,400);
+   if(healthResponse.ok()&&candidate.databaseConfigured===true&&candidate.databaseReachable===true){health=candidate;break;}
+  }catch(error){lastHealthDiagnostic=String(error?.message||error).slice(0,400);}
+  if(attempt<6)await page.waitForTimeout(1500);
+ }
+ if(!health)throw new Error("Staging health endpoint did not confirm reachable D1 after retries: "+lastHealthDiagnostic);
 
  await page.goto(base+"/admin.html",{waitUntil:"domcontentloaded"});
  await page.locator("#password").fill(password);
