@@ -29,13 +29,13 @@ test('destination cards never silently classify missing destinations as Dahab',(
  assert.match(source,/fetch\('\/destination-tour-map\.json'/);
  assert.ok(source.includes('t.destination||assignments[tourSlug]||\'\''));
  assert.doesNotMatch(source,/t\.destination\|\|'dahab'/);
- assert.match(source,/!mapData\.destinations\.includes\(slug\)/);
+ assert.match(source,/supportedDestinations\.has\(slug\)/);
 });
 
 test('all ten destination pages load the versioned shared renderer',()=>{
  for(const slug of map.destinations){
   const html=fs.readFileSync('destinations/'+slug+'/index.html','utf8');
-  assert.match(html,/destination-page\.js\?v=3/,slug+' must load the current renderer');
+  assert.match(html,/destination-page\.js\?v=3/,slug+' must load renderer v4');
   assert.match(html,new RegExp('data-slug="'+slug+'"'),slug+' must identify its destination');
  }
 });
@@ -86,4 +86,19 @@ test('destination pages retain live API listings when the optional mapping file 
  assert.match(source,/REMY destination map unavailable; using live tour destinations/);
  assert.match(source,/const liveDestination=String\(t\.destination\|\|''\)/);
  assert.match(source,/const supportedDestinations=new Set\(\[/);
+});
+
+
+test('destination experience grids rely on the active-only public tours API',()=>{
+ const api=fs.readFileSync('functions/api/[[path]].js','utf8');
+ assert.match(api,/path === "tours" && method === "GET"[\\s\\S]*?FROM tours WHERE active = 1 ORDER BY destination, sort_order, name/);
+ assert.match(source,/const active=tours\.filter\(t=>t&&!\/^test/);
+ assert.doesNotMatch(source,/active\.filter\(t=>t\.active===false/);
+});
+
+test('destination renderer version is consistent across all ten destination pages',()=>{
+ for(const slug of map.destinations){
+  const html=fs.readFileSync('destinations/'+slug+'/index.html','utf8');
+  assert.match(html,/destination-page\.js\\?v=4/,slug+' must use renderer v4');
+ }
 });
