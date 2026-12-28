@@ -213,3 +213,52 @@ html body:not(:has(#dashboard)):not(:has(#loginView)) .guest-proof::before{
     transition-duration:.01ms!important;
   }
 }
+
+/* Clear booking hierarchy without turning the request into a long, intimidating wizard. */
+html body:not(:has(#dashboard)):not(:has(#loginView)) .booking-form-section-title{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:10px 0 1px;
+  padding:15px 0 11px;
+  border-top:1px solid var(--remy-rule);
+}
+html body:not(:has(#dashboard)):not(:has(#loginView)) .booking-form-section-title>span{
+  display:grid;
+  place-items:center;
+  flex:0 0 31px;
+  width:31px;
+  height:31px;
+  border:1px solid rgba(43,133,130,.35);
+  border-radius:50%;
+  color:var(--remy-lagoon);
+  font:600 10px var(--remy-editorial-sans);
+}
+html body:not(:has(#dashboard)):not(:has(#loginView)) .booking-form-section-title>div{
+  display:grid;
+  gap:2px;
+}
+html body:not(:has(#dashboard)):not(:has(#loginView)) .booking-form-section-title strong{
+  color:var(--remy-pine);
+  font:500 22px/1.1 var(--remy-editorial-serif);
+}
+html body:not(:has(#dashboard)):not(:has(#loginView)) .booking-form-section-title small{
+  color:var(--remy-muted);
+  font-size:11px;
+  line-height:1.45;
+}
+html body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .field-hint{
+  display:block;
+  margin-top:6px;
+  color:#68766f;
+  font-size:10px;
+  line-height:1.55;
+}
+html body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .note{
+  display:block;
+  margin-top:10px;
+  color:#68766f;
+  font-size:10px;
+  line-height:1.6;
+}
