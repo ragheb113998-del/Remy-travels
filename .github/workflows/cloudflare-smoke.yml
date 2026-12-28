@@ -414,7 +414,7 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'feat/english-only-public-and-admin' || github.event.pull_request.head.ref == 'feat/admin-homepage-hero-image' || github.event.pull_request.head.ref == 'integration/remy-complete-2026-12-22')) ||
       (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul","refs/heads/fix/staging-pages-api-config-2026-12-27","refs/heads/security/raw-stream-media-uploads"]'), github.ref))
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -756,6 +756,21 @@ jobs:
         env:
           REMY_STAGING_ADMIN_PASSWORD: ${{ secrets.REMY_STAGING_ADMIN_PASSWORD }}
         run: node scripts/admin-studio-e2e.mjs
+      - name: Run all-pages performance and image diagnostics on the immutable live staging deployment
+        if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
+        timeout-minutes: 18
+        env:
+          REMY_BASE_URL: ${{ env.REMY_STAGING_URL }}
+          REMY_INCLUDE_EXTERNAL: '1'
+        run: node scripts/performance-audit.mjs
+      - name: Upload live staging performance and image diagnostic report
+        if: always() && env.REMY_STAGING_BROWSER_BLOCKED != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: remy-live-staging-performance-audit
+          path: artifacts/performance/performance-audit.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Record safe staging browser-test limitation
         if: env.REMY_STAGING_BROWSER_BLOCKED == '1'
         run: echo "Browser-based staging mutations were not run because the immutable isolated Pages preview redirected to the canonical site; production navigation remains blocked by the test guard."
