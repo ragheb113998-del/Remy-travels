@@ -136,7 +136,7 @@ body:has(#dashboard) .editor-note{background:#263B37!important;color:#D8DED6!imp
 body:has(#dashboard) :focus-visible,
 body:has(#loginView) :focus-visible{outline:3px solid var(--remy-teal)!important;outline-offset:3px}
 @media(max-width:700px){
-  body:has(#dashboard) .sidebar{background:var(--remy-pine)!important}
+  body:has(#dashboard) .sidebar{background:#101D1E!important}
   body:has(#dashboard) .content{min-width:0}
   body:has(#dashboard) .tablewrap{max-width:100%;overscroll-behavior-x:contain}
 }
