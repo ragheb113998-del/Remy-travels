@@ -249,6 +249,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await serviceForm.locator('button[type="submit"]').click();
     const servicePanel=page.locator('#custom .service-request-confirmation');
     await servicePanel.waitFor({state:'visible',timeout:10000}).catch(()=>errors.push('Service request confirmation panel did not appear'));
+    const serviceFormError=(await page.locator('#bookingFormError').textContent().catch(()=>'' )).trim();
+    if(serviceFormError)errors.push('Service request form error: '+serviceFormError);
     if(!capturedServiceRequest||capturedServiceRequest.requestType!=='airport'||capturedServiceRequest.name!=='CI Service Guest'||capturedServiceRequest.contact!=='ci-service@example.com'||capturedServiceRequest.details?.interest!=='Airport transfer'||capturedServiceRequest.details?.notes!=='CI pickup: Dahab hotel; flight arrival details to follow.')errors.push('Service request payload mismatch: '+JSON.stringify(capturedServiceRequest));
     const serviceReference=(await servicePanel.locator('strong').first().textContent().catch(()=>'' )).trim();
     if(serviceReference!=='RS-ABCDEF1234567890ABCDEF1234567890')errors.push('Service request confirmation reference is missing or incorrect: '+serviceReference);
