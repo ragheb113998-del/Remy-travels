@@ -354,3 +354,10 @@
 .tour-editorial-check-copy small{font-size:10px;line-height:1.45;color:#9daaa5}
 .tour-editorial-check.is-complete .tour-editorial-check-copy small{color:#8fb59a}
 @media(max-width:620px){.tour-editorial-checks{grid-template-columns:1fr}.tour-editorial-checklist{padding:13px}}
+
+/* Keyboard accessibility: keep a clear, high-contrast focus indicator across REMY Studio. */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+ outline:2px solid #e0c18a!important;
+ outline-offset:3px!important;
+ box-shadow:0 0 0 4px rgba(213,183,120,.2)!important;
+}
