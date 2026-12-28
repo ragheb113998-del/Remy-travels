@@ -238,7 +238,7 @@ for (const width of viewports) {
           const style=getComputedStyle(rail,'::after');
           return {position:style.position,right:style.right,content:style.content,display:style.display};
         });
-        if(cue.position!=='sticky'||cue.right!=='0px'||!cue.content.includes('SWIPE')) {
+        if(cue.position!=='sticky'||cue.right!=='0px'||!cue.content.includes('↔')) {
           failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-pinned',detail:JSON.stringify(cue)});
         }
       }
