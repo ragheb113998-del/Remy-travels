@@ -103,7 +103,12 @@ async function cleanTourDestination(db, value) {
     try {
       const destinations = JSON.parse(configured.setting_value);
       if (!Array.isArray(destinations)) return null;
-      return destinations.some(item => String(item?.slug || "") === slug) ? slug : null;
+      // An intentionally empty destination setting should not disable every
+      // destination in a fresh/partially initialized CMS. Use the canonical
+      // defaults until the operator configures a non-empty destination list.
+      if (destinations.length) {
+        return destinations.some(item => String(item?.slug || "") === slug) ? slug : null;
+      }
     } catch {
       return null;
     }
