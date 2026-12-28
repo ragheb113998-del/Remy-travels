@@ -615,7 +615,7 @@ jobs:
           node --input-type=module <<'NODE'
           const base = process.env.REMY_STAGING_URL;
           let canonicalRedirect = false;
-          for (const path of ["/", "/guides/", "/api/health"]) {
+          for (const path of ["/", "/guides/", "/api/health", "/api/bookings"]) {
             const response = await fetch(base + path, { redirect: "manual", cache: "no-store" });
             const location = response.headers.get("location") || "";
             console.log("Preview first-hop response:", JSON.stringify({
@@ -666,10 +666,12 @@ jobs:
             sessionSecretConfigured: health.sessionSecretConfigured,
             cloudflareR2Configured: health.cloudflareR2Configured
           }));
-          const protectedResponse = await fetch(base + "/api/bookings", { cache: "no-store" });
+          const protectedResponse = await fetch(base + "/api/bookings", { cache: "no-store", redirect: "manual" });
           if (protectedResponse.status !== 401) {
             const diagnosticBody = (await protectedResponse.text()).slice(0, 500);
             throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + protectedResponse.status +
+              "; finalURL=" + protectedResponse.url + "; redirected=" + protectedResponse.redirected +
+              "; location=" + (protectedResponse.headers.get("location") || "none") +
               "; content-type=" + (protectedResponse.headers.get("content-type") || "unknown") + "; body=" + diagnosticBody);
           }
           console.log("Staging D1 reachable; unauthenticated admin access blocked.");
