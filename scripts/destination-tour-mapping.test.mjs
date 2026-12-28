@@ -115,3 +115,17 @@ test('destination directory links resolve to the ten dedicated destination pages
  assert.ok(directory.includes("new URL('/destinations/'+encodeURIComponent(x.slug)+'/',location.origin).href"));
  assert.ok(!directory.includes('href="/?destination='));
 });
+
+
+test('destination structured data points to canonical destination landing pages',()=>{
+ const directory=fs.readFileSync('tours/index.html','utf8');
+ const match=directory.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+ assert.ok(match,'destination directory must publish its ItemList structured data');
+ const data=JSON.parse(match[1]);
+ assert.equal(data.itemListElement.length,map.destinations.length);
+ for(const item of data.itemListElement){
+  const slug=new URL(item.url).pathname.split('/').filter(Boolean).pop();
+  assert.ok(map.destinations.includes(slug),'structured-data URL must target a supported destination');
+  assert.equal(item.url,'https://remytravels.com/destinations/'+slug+'/');
+ }
+});
