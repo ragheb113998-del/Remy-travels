@@ -459,3 +459,38 @@ body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy p{
     height:auto!important;
   }
 }
+
+
+/* Destination card paint order: keep photography inside the card's stacking
+   context, above its background and below the contrast overlay and copy. */
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:linear-gradient(135deg,#263c39 0%,#36564c 58%,#9a7954 100%)!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card>img{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card:after{
+  z-index:1!important;
+  pointer-events:none!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card>span{
+  position:relative!important;
+  z-index:2!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card:nth-child(6),
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card:nth-child(8){
+  background:linear-gradient(125deg,#263c39 0%,#42675d 52%,#b08a5c 100%)!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card:nth-child(7),
+body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-card:nth-child(9){
+  background:linear-gradient(125deg,#1e3434 0%,#31534f 55%,#8b7157 100%)!important;
+}
