@@ -65,6 +65,26 @@ for (const width of viewports) {
       // Wait for the REMY identity stylesheet before evaluating responsive layout.
       await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')]
         .some(link => (link.href.includes('remy-home-identity.css') || link.href.includes('remy-identity.css')) && Boolean(link.sheet)), null, { timeout: 5000 }).catch(() => {});
+      if (path === '/') {
+        const heroImage = page.locator('main#home .hero-visual img');
+        if (await heroImage.count()) {
+          await page.waitForFunction(() => {
+            const image = document.querySelector('main#home .hero-visual img');
+            return !!image && image.complete && image.naturalWidth > 0;
+          }, null, { timeout: 12000 }).catch(async () => {
+            const imageState = await heroImage.evaluate(img => ({
+              src: img.currentSrc || img.src,
+              complete: img.complete,
+              naturalWidth: img.naturalWidth,
+              naturalHeight: img.naturalHeight,
+              fallbackApplied: img.dataset.remyFallbackApplied === 'true'
+            }));
+            failures.push({ width, page: path, issue: 'hero-image-load', detail: JSON.stringify(imageState) });
+          });
+        } else {
+          failures.push({ width, page: path, issue: 'hero-image-missing', detail: 'Homepage hero image element was not found' });
+        }
+      }
       if (!response || response.status() >= 400) failures.push({ width, page: path, issue: 'http', detail: response?.status() ?? 'no response' });
       const state = await page.evaluate(() => {
         const visible = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 && r.width > 0 && r.height > 0; };
