@@ -380,7 +380,7 @@
    if(mapResult.status==='fulfilled'&&mapResult.value.ok){
     try{
      const mapData=await mapResult.value.json();
-     if(mapData&&mapData.assignments&&typeof mapData.assignments==='object'&&!Array.isArray(mapData.assignments))destinationAssignments=mapData.assignments;
+     if(mapData&&mapData.assignments&&typeof mapData.assignments==='object'&&!Array.isArray(mapData.assignments)){const allowedDestinations=new Set(Array.isArray(mapData.destinations)?mapData.destinations.filter(value=>typeof value==='string'):[]);destinationAssignments=Object.fromEntries(Object.entries(mapData.assignments).filter(([key,value])=>typeof key==='string'&&(value===null||(typeof value==='string'&&allowedDestinations.has(value)))).map(([key,value])=>[key,value||'']));}
     }catch(error){console.warn('REMY destination map unavailable; using live tour destinations',error)}
    }else console.warn('REMY destination map unavailable; using live tour destinations');
    const tour=(data.tours||[]).find(item=>item.slug===slug);if(!tour){
