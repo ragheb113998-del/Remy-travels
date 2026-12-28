@@ -1634,18 +1634,26 @@ html, body { background:#101d1e !important; }
     box-shadow:inset -12px 0 10px -10px #d5b77888;
   }
   #dashboard .sidebar .nav button { scroll-snap-align:start !important; }
-  #dashboard .sidebar .nav::after {
-    content:"SWIPE FOR MORE";
+  #dashboard .sidebar { position:fixed !important; }
+  #dashboard .sidebar::after {
+    content:"SWIPE →";
+    position:absolute;
+    top:126px;
+    right:14px;
+    z-index:12;
+    width:104px;
+    height:100px;
     display:flex;
-    flex:0 0 auto;
     align-items:center;
-    align-self:stretch;
-    padding:0 10px;
+    justify-content:flex-end;
+    padding:0 10px 0 22px;
+    pointer-events:none;
     color:#d5b778;
-    font:600 9px/1.2 Inter,system-ui,sans-serif;
-    letter-spacing:.12em;
+    font:700 9px/1.2 Inter,system-ui,sans-serif;
+    letter-spacing:.1em;
     white-space:nowrap;
-    border-left:1px solid #d5b77855;
+    background:linear-gradient(90deg,transparent 0%,#102b2d 38%);
+    border-right:1px solid #d5b77855;
   }
 }
 </style>
