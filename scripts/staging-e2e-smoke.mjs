@@ -25,18 +25,6 @@ try {
       await route.abort("blockedbyclient");
       return;
     }
-    if (url.origin === baseOrigin && url.pathname.startsWith("/api/")) {
-      let response;
-      for (let attempt = 1; attempt <= 24; attempt++) {
-        response = await route.fetch();
-        const contentType = response.headers()["content-type"] || "";
-        if (response.status() !== 404 || !contentType.includes("text/html")) break;
-        browserEvents.push({ type: "staging-api-edge-propagation-retry", path: url.pathname, attempt, status: response.status() });
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      }
-      await route.fulfill({ response });
-      return;
-    }
     await route.continue();
   });
   async function gotoStaging(path, options = {}) {
@@ -76,13 +64,15 @@ try {
     }
   });
 
-  async function requestApiReady(path, expectedStatus = 200) {
+  async function requestApiReady(path, expectedStatus = 200, method = "GET", data) {
     let lastResponse = null;
     for (let attempt = 1; attempt <= 24; attempt++) {
-      lastResponse = await page.request.get(base + path, { headers: { "Cache-Control": "no-cache" } });
+      const options = { method, headers: { "Cache-Control": "no-cache" } };
+      if (data !== undefined) options.data = data;
+      lastResponse = await page.request.fetch(base + path, options);
       const contentType = lastResponse.headers()["content-type"] || "";
       console.log("Staging API propagation probe:", JSON.stringify({
-        path, attempt, status: lastResponse.status(), contentType,
+        path, method, attempt, status: lastResponse.status(), contentType,
         ray: lastResponse.headers()["cf-ray"] || null
       }));
       if (lastResponse.status() === expectedStatus && contentType.includes("application/json")) return lastResponse;
@@ -103,8 +93,12 @@ try {
   const coverage = await coverageResponse.json();
   const publicLocaleProbe = await requestApiReady("/api/pages?slug=home&lang=ar");
   await requestApiReady("/api/site-settings/public");
+  await requestApiReady("/api/tours");
   await requestApiReady("/api/bookings", 401);
+  await requestApiReady("/api/bookings", 400, "POST", {});
+  await requestApiReady("/api/service-requests", 400, "POST", {});
   const publicLocaleData = await publicLocaleProbe.json();
+  await page.waitForTimeout(5000);
   if (publicLocaleData.page && publicLocaleData.page.language !== "en") throw new Error("Public page API exposed a non-English page despite the English-only setting.");
   const expectedLocales = ["en"];
   if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the English locale.");
