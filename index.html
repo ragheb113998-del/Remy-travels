@@ -1403,7 +1403,8 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
         const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+' destination'+'" loading="lazy" decoding="async" data-image-fallback="hide">':'';
         const serviceInterest=({'hotel-booking':'Hotel & accommodation booking','intercity-transfers':'Intercity transfer / limousine','airport-transfers':'Airport transfer'})[slug]||'';
         const serviceCard=!!serviceInterest;
-        const servicePages={'hotel-booking':'/tours/hotel/','intercity-transfers':'/tours/limousine/','airport-transfers':'/tours/airport/'};\n        const cardHref=serviceCard?(servicePages[slug]||'/tours/'):'/destinations/'+encodeURIComponent(slug)+'/';
+        const servicePages={'hotel-booking':'/tours/hotel/','intercity-transfers':'/tours/limousine/','airport-transfers':'/tours/airport/'};
+        const cardHref=serviceCard?(servicePages[slug]||'/tours/'):'/destinations/'+encodeURIComponent(slug)+'/';
         const cardClass='destination-card'+(serviceCard?' destination-service-card':'');
         const cardLabel=serviceCard?'SERVICE BOOKING':(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION');
         const cardCta=serviceCard?'Request this service ↗':(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗');
