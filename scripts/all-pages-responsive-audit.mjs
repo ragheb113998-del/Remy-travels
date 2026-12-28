@@ -234,16 +234,16 @@ for (const width of viewports) {
       });
       await page.waitForTimeout(80);
       if(width<=700) {
-        const cue=await page.locator('.sidebar .nav').evaluate(rail=>{
-          const style=getComputedStyle(rail,'::after');
-          const railStyle=getComputedStyle(rail);
+        const cue=await page.locator('.sidebar').evaluate(sidebar=>{
+          const style=getComputedStyle(sidebar,'::after');
+          const rail=sidebar.querySelector('.nav');
           return {position:style.position,content:style.content,display:style.display,
-            edgeFade:railStyle.boxShadow,paddingRight:railStyle.paddingRight,
-            scrollable:rail.scrollWidth>rail.clientWidth+1};
+            pointerEvents:style.pointerEvents,background:style.backgroundImage,
+            scrollable:!!rail&&rail.scrollWidth>rail.clientWidth+1};
         });
-        // The cue is intentionally a trailing flex label; the inset edge fade remains
-        // fixed to the scroll rail and signals that more tabs are available.
-        if(!cue.content.includes('SWIPE FOR MORE')||!cue.edgeFade.includes('inset')||!cue.scrollable) {
+        // The cue is pinned to the sidebar edge, independent of the horizontally scrolling tab rail.
+        if(cue.position!=='absolute'||!cue.content.includes('SWIPE')||cue.display!=='flex'||
+           cue.pointerEvents!=='none'||!cue.scrollable) {
           failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-visible',detail:JSON.stringify(cue)});
         }
       }
