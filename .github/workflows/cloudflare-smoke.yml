@@ -596,7 +596,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging 2>&1)" || {
+          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging --skip-caching 2>&1)" || {
             printf '%s\n' "$DEPLOY_OUTPUT"
             exit 1
           }
