@@ -17,6 +17,14 @@ test('every catalogue tour has one explicit destination or is deliberately exclu
  assert.equal(new Set(keys).size,keys.length,'tour slugs must be unique');
 });
 
+
+test('public machine-readable catalogue publishes the same explicit destination assignments',()=>{
+ for(const tour of catalog){
+  assert.equal(tour.destination,map.assignments[tour.slug]??null,tour.slug+' catalogue destination must match the canonical mapping');
+  if(tour.destination!==null)assert.ok(valid.has(tour.destination),tour.slug+' must use a supported destination slug');
+ }
+});
+
 test('destination cards never silently classify missing destinations as Dahab',()=>{
  assert.match(source,/fetch\('\/destination-tour-map\.json'/);
  assert.ok(source.includes('t.destination||assignments[tourSlug]||\'\''));
