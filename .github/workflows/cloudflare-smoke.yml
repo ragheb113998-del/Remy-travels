@@ -752,7 +752,12 @@ jobs:
             throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + protectedResponse.status +
               "; finalURL=" + protectedResponse.url + "; redirected=" + protectedResponse.redirected +
               "; location=" + (protectedResponse.headers.get("location") || "none") +
-              "; content-type=" + (protectedResponse.headers.get("content-type") || "unknown") + "; body=" + diagnosticBody);
+              "; content-type=" + (protectedResponse.headers.get("content-type") || "unknown") +
+              "; cf-mitigated=" + (protectedResponse.headers.get("cf-mitigated") || "none") +
+              "; cf-ray=" + (protectedResponse.headers.get("cf-ray") || "none") +
+              "; server=" + (protectedResponse.headers.get("server") || "none") +
+              "; cache-status=" + (protectedResponse.headers.get("cf-cache-status") || "none") +
+              "; body=" + diagnosticBody);
           }
           console.log("Staging D1 reachable; unauthenticated admin access blocked.");
           NODE
