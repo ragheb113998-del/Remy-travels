@@ -224,8 +224,11 @@ try {
       if (result.status !== 200) throw new Error("Admin booking status update to '" + status + "' failed for " + booking.reference + ": HTTP " + result.status + " " + result.body.slice(0, 300));
       if (status === "confirmed") {
         const check = await desktop.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(booking.reference));
-        const checkData = await check.json();
-        if (checkData.booking?.status !== "confirmed") throw new Error("Customer tracking did not reflect admin confirmation for " + booking.reference);
+        const checkBody = await check.text();
+        let checkData;
+        try { checkData = JSON.parse(checkBody); }
+        catch { throw new Error("Customer tracking endpoint returned non-JSON: HTTP " + check.status() + " " + (check.headers()["content-type"] || "unknown content-type") + " " + checkBody.slice(0, 300)); }
+        if (!check.ok() || checkData.booking?.status !== "confirmed") throw new Error("Customer tracking did not reflect admin confirmation for " + booking.reference + ": HTTP " + check.status() + " " + checkBody.slice(0, 300));
       }
     }
   }
