@@ -94,7 +94,7 @@ body:has(#dashboard),body:has(#loginView){
   font-family:var(--remy-sans);
 }
 body:has(#dashboard) .sidebar{
-  background:var(--remy-pine)!important;border-right:1px solid var(--remy-admin-line)!important;
+  background:#101D1E!important;border-right:1px solid var(--remy-admin-line)!important;
 }
 body:has(#dashboard) .topbar,
 body:has(#dashboard) .stat,
