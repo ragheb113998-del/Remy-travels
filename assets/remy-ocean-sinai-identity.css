@@ -1,0 +1,215 @@
+/* REMY Ocean & Sinai identity system — shared public-facing design layer.
+   Visual language: Sinai sandstone/topography + Red Sea depth, reef life and modern editorial restraint. */
+:root{
+  --remy-linen:#f4f0e8;
+  --remy-chalk:#fbf9f4;
+  --remy-pine:#203b36;
+  --remy-deep-sea:#103d46;
+  --remy-lagoon:#2b8582;
+  --remy-reef:#c87555;
+  --remy-sand:#d4b98c;
+  --remy-ink:#202925;
+  --remy-muted:#69746e;
+  --remy-rule:#dcd6c9;
+  --remy-editorial-serif:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  --remy-editorial-sans:"DM Sans",Inter,system-ui,sans-serif;
+  --remy-editorial-ease:cubic-bezier(.2,.72,.18,1);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)){
+  background:var(--remy-linen);
+  color:var(--remy-ink);
+  font-family:var(--remy-editorial-sans);
+  -webkit-font-smoothing:antialiased;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(h1,h2,h3,.hero-title,.section-title){
+  font-family:var(--remy-editorial-serif);
+  font-weight:500;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(p,li){text-wrap:pretty}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--remy-lagoon)!important;
+  outline-offset:3px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.request,.submit,.button-primary){
+  min-height:46px;
+  border-radius:2px;
+  font-family:var(--remy-editorial-sans);
+  font-weight:700;
+  letter-spacing:.075em;
+  transition:background-color .22s var(--remy-editorial-ease),border-color .22s var(--remy-editorial-ease),color .22s var(--remy-editorial-ease),transform .22s var(--remy-editorial-ease);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn:not(.ghost),.request,.submit,.button-primary){
+  background:var(--remy-reef);
+  border-color:var(--remy-reef);
+  color:#fffaf2;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn:not(.ghost),.request,.submit,.button-primary):hover{
+  background:var(--remy-pine);
+  border-color:var(--remy-pine);
+  color:#fffaf2;
+  transform:translateY(-1px);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn.dark,.btn.alt,.button-secondary){
+  background:var(--remy-pine);
+  border-color:var(--remy-pine);
+  color:var(--remy-chalk);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(input,select,textarea){
+  border-color:var(--remy-rule);
+  background:var(--remy-chalk);
+  color:var(--remy-ink);
+  border-radius:2px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(input,select,textarea):focus{
+  border-color:var(--remy-lagoon)!important;
+  box-shadow:0 0 0 3px rgba(43,133,130,.13);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.eyebrow,.kicker,.section-kicker,.tour-editorial-kicker){
+  color:var(--remy-reef);
+  letter-spacing:.17em;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.nav,.navbar){
+  background:rgba(244,240,232,.94);
+  border-bottom-color:rgba(32,59,54,.14);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.nav a,.navbar a){color:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.hero-reimagined,.hero){
+  isolation:isolate;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero-reimagined .hero-visual img{
+  filter:saturate(.82) contrast(1.035);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero-reimagined .hero-overline,
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero-reimagined .hero-kicker{
+  color:#e2cda9;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero-reimagined h1 em{
+  color:#d9bd91!important;
+  -webkit-text-fill-color:#d9bd91!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.sectionhead h2,.introcopy h2,.customcopy h2,.faq h2,.proof-layout h2){
+  color:var(--remy-pine);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.sectionhead .kicker,.kicker){color:#a9684c}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.destination-card,.category-tile){
+  background-color:var(--remy-deep-sea);
+  border-color:rgba(212,185,140,.34);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.destination-card img,.category-tile img){
+  filter:saturate(.82) contrast(1.02);
+  transition:filter .7s ease,transform 1s var(--remy-editorial-ease);
+}
+@media(hover:hover) and (pointer:fine){
+  body:not(:has(#dashboard)):not(:has(#loginView)) :where(.destination-card,.category-tile):hover img{
+    filter:saturate(1.02) contrast(1.02);
+    transform:scale(1.045);
+  }
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.card,.booking-card,.booking-choice){
+  border-color:var(--remy-rule);
+  border-radius:2px;
+  box-shadow:0 10px 30px rgba(24,43,37,.055);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.card h3,.tour-region-cards .cardbody h3){
+  color:var(--remy-pine);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.price,.booking-summary-price){color:var(--remy-reef)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.tour-card-category,.tour-region-eyebrow){color:var(--remy-lagoon)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.footer,footer){
+  background:var(--remy-pine);
+  color:var(--remy-linen);
+  border-color:rgba(212,185,140,.22);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.footer a,footer a):hover{color:#e4c99b}
+body:not(:has(#dashboard)):not(:has(#loginView)) #modal .modalbox{
+  width:min(680px,100%);
+  max-height:min(90svh,900px);
+  padding:clamp(20px,4vw,38px);
+  border:1px solid rgba(43,133,130,.2);
+  background:var(--remy-chalk);
+  box-shadow:0 28px 90px rgba(8,31,30,.24);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #modal #modalTitle{
+  color:var(--remy-pine);
+  font:500 clamp(30px,5vw,43px)/1.05 var(--remy-editorial-serif);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .field label{
+  color:#56635d;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm :where(input,select,textarea){
+  width:100%;
+  min-height:48px;
+  padding:12px 13px;
+  font-size:16px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm textarea{min-height:94px}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .booking-experience-summary{
+  border:1px solid rgba(43,133,130,.25);
+  border-left:3px solid var(--remy-lagoon);
+  background:#edf3ee;
+  color:var(--remy-pine);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .private-booking-banner{
+  border-color:rgba(200,117,85,.35);
+  background:#f8eee7;
+  color:#654637;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .policy-consent{
+  padding:13px;
+  border:1px solid var(--remy-rule);
+  background:#f4f1e9;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm [type=submit]{
+  width:100%;
+  min-height:54px;
+  font-size:11px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .booking-whatsapp-cta{
+  background:#168b55!important;
+  border-color:#168b55!important;
+  color:#fff!important;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .booking-track-link{color:var(--remy-lagoon)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .remy-find-us,
+body:not(:has(#dashboard)):not(:has(#loginView)) .guest-proof{
+  position:relative;
+  isolation:isolate;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .remy-find-us::before,
+body:not(:has(#dashboard)):not(:has(#loginView)) .guest-proof::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:url("/assets/remy-sinai-reef-mark.svg") right center/ min(70vw,760px) auto no-repeat;
+  opacity:.18;
+}
+@media(max-width:760px){
+  body:not(:has(#dashboard)):not(:has(#loginView)) #modal .modalbox{
+    width:100%;
+    max-height:calc(100svh - 24px);
+    padding:22px 17px calc(20px + env(safe-area-inset-bottom));
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .field{min-width:0}
+  body:not(:has(#dashboard)):not(:has(#loginView)) #bookingForm .field.full{grid-column:1/-1}
+  body:not(:has(#dashboard)):not(:has(#loginView)) .remy-find-us::before,
+  body:not(:has(#dashboard)):not(:has(#loginView)) .guest-proof::before{
+    background-size:115vw auto;
+    opacity:.12;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(:has(#dashboard)):not(:has(#loginView)) :where(*,::before,::after){
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
