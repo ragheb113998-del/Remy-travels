@@ -308,7 +308,7 @@ tbody tr:hover{background:#29434a!important}
 <link rel="stylesheet" href="/assets/remy-admin-ocean.css?v=1">
 </head><body>
 <section id="loginView" class="loginwrap"><div class="loginbox"><div class="logo"><img src="/assets/remy-logo.svg?v=20261228-ocean1" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="eyebrow" style="margin-top:8px">Private website control</div><h1>Welcome back.</h1><p class="muted">Sign in to manage your travel business website.</p><form id="loginForm"><div class="field"><label>Administrator password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Enter control room</button></form><p id="loginMsg" class="muted"></p></div></section>
-<div id="dashboard" class="shell hidden"><aside class="sidebar"><div class="logo"><img src="/assets/remy-logo.svg?v=20261228-ocean1" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="sublogo">DAHAB · SOUTH SINAI · EGYPT</div><div class="navlabel">WORKSPACE</div><nav class="nav" aria-label="Admin sections"><button class="active" data-page="overview" aria-current="page"><span class="ico">◈</span><span>Overview</span></button><button data-page="tours"><span class="ico">⌁</span><span>Experiences</span></button><button data-page="bookings"><span class="ico">▤</span><span>Bookings</span></button><button data-page="services"><span class="ico">◇</span><span>Requests</span></button><div class="navlabel">WEBSITE</div><button data-page="settings"><span class="ico">⚙</span><span>Site settings</span></button><button data-page="pages"><span class="ico">文</span><span>Page content</span></button><div class="navlabel">ASSETS & TOOLS</div><button data-page="media"><span class="ico">▧</span><span>Media library</span></button><button data-page="ai"><span class="ico">✦</span><span>AI Studio</span></button><button data-page="appearance"><span class="ico">◐</span><span>Dashboard colors</span></button></nav><div class="sidefoot">REMY STUDIO · DAHAB, EGYPT<br><span style="color:#c4a36d">SECURE ADMINISTRATION</span></div></aside>
+<div id="dashboard" class="shell hidden"><aside class="sidebar"><div class="logo"><img src="/assets/remy-logo.svg?v=20261228-ocean1" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="sublogo">DAHAB · SOUTH SINAI · EGYPT</div><div class="navlabel">WORKSPACE</div><nav class="nav" aria-label="Admin sections"><button class="active" data-page="overview" aria-current="page"><span class="ico">◈</span><span>Overview</span></button><button data-page="tours"><span class="ico">⌁</span><span>Experiences</span></button><button data-page="bookings"><span class="ico">▤</span><span>Bookings</span></button><button data-page="services"><span class="ico">◇</span><span>Requests</span></button><div class="navlabel">WEBSITE</div><button data-page="settings"><span class="ico">⚙</span><span>Site settings</span></button><button data-page="pages"><span class="ico">文</span><span>Page content</span></button><div class="navlabel">ASSETS & TOOLS</div><button data-page="media"><span class="ico">▧</span><span>Media library</span></button><button data-page="ai"><span class="ico">✦</span><span>AI Studio</span></button><button data-page="appearance"><span class="ico">◐</span><span>Dashboard colors</span></button></nav><div class="mobile-nav-cue" aria-hidden="true">SWIPE →</div><div class="sidefoot">REMY STUDIO · DAHAB, EGYPT<br><span style="color:#c4a36d">SECURE ADMINISTRATION</span></div></aside>
 <main class="main"><header class="topbar"><div class="crumb" id="crumb">Workspace / Overview</div><div class="topright"><span class="muted" style="font-size:11px">Administrator</span><div class="avatar">R</div><button id="logout" class="btn light">Sign out</button></div></header><div class="content">
 <section id="page-overview" class="section active"><div class="pagehead"><div><div class="eyebrow">Your business at a glance</div><h1>Good to see you.</h1><div class="muted">Manage your website, tours and customer enquiries from one place.</div></div><button class="btn gold" onclick="go('tours')">Manage experiences ↗</button></div><div class="stats"><div class="stat"><div class="label">Total enquiries</div><strong id="statBookings">—</strong><small>All tour booking requests</small></div><div class="stat"><div class="label">New enquiries</div><strong id="statNew">—</strong><small>Awaiting your response</small></div><div class="stat"><div class="label">Published experiences</div><strong id="statTours">—</strong><small>Visible on the website</small></div><div class="stat"><div class="label">Service requests</div><strong id="statServices">—</strong><small>Hotels, transfers and more</small></div></div><div class="booking-alert-panel"><div><strong>New booking alerts</strong><p id="bookingAlertStatus">Live checks start when you sign in. Keep this dashboard open to receive instant in-dashboard alerts.</p></div><button class="btn gold" id="enableBookingAlerts" type="button">Enable browser notifications</button></div>
 <div class="panel booking-overview-panel"><div class="panelhead"><div><h2>Booking pipeline</h2><div class="muted">A live view of enquiry progress and your latest guests.</div></div><button class="mini" type="button" onclick="go('bookings')">All enquiries ↗</button></div><div id="bookingPipeline" class="booking-pipeline" aria-live="polite"><div class="booking-pipeline-loading">Loading booking overview…</div></div></div><div class="panel service-overview-panel"><div class="panelhead"><div><h2>Additional services</h2><div class="muted">A quick view of hotel, transfer and custom service requests.</div></div><button class="mini" type="button" onclick="go('services')">All service requests ↗</button></div><div id="serviceOverview" class="service-overview" aria-live="polite"><div class="booking-pipeline-loading">Loading service overview…</div></div></div><div class="notice">A tour marked <b>Hidden</b> is removed from the public tour catalogue. Its information remains saved in your manager and can be published again at any time.</div><div class="panel"><div class="panelhead"><h2>Quick actions</h2></div><div class="toolbar"><button class="btn" onclick="go('tours');newTour()">＋ Add an experience</button><button class="btn light" onclick="go('bookings')">Review bookings</button><button class="btn light" onclick="go('settings')">Edit website details</button></div></div></section>
@@ -1635,25 +1635,24 @@ html, body { background:#101d1e !important; }
   }
   #dashboard .sidebar .nav button { scroll-snap-align:start !important; }
   #dashboard .sidebar { position:fixed !important; }
-  #dashboard .sidebar::after {
-    content:"SWIPE →";
-    position:absolute;
-    top:126px;
-    right:14px;
-    z-index:12;
-    width:104px;
-    height:100px;
-    display:flex;
-    align-items:center;
-    justify-content:flex-end;
-    padding:0 10px 0 22px;
-    pointer-events:none;
-    color:#d5b778;
-    font:700 9px/1.2 Inter,system-ui,sans-serif;
-    letter-spacing:.1em;
-    white-space:nowrap;
-    background:linear-gradient(90deg,transparent 0%,#102b2d 38%);
-    border-right:1px solid #d5b77855;
+  #dashboard .sidebar .mobile-nav-cue {
+    position:absolute !important;
+    top:126px !important;
+    right:14px !important;
+    z-index:12 !important;
+    width:104px !important;
+    height:40px !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    padding:0 10px 0 22px !important;
+    pointer-events:none !important;
+    color:#d5b778 !important;
+    font:700 9px/1.2 Inter,system-ui,sans-serif !important;
+    letter-spacing:.1em !important;
+    white-space:nowrap !important;
+    background:linear-gradient(90deg,transparent 0%,#102b2d 38%) !important;
+    border-right:1px solid #d5b77855 !important;
   }
 }
 </style>
