@@ -9,7 +9,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
  let capturedBooking=null,capturedServiceRequest=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px PAGEERROR '+page.url()+': '+e.name+': '+e.message+' | '+String(e.stack||'')));
- page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')||r.url().includes('fonts.gstatic.com'))googleFontRequests.push({width,url:r.url()})});
+ page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')||r.url().includes('fonts.gstatic.com'))googleFontRequests.push({width,path:page.url(),url:r.url(),frameUrl:(()=>{try{return r.frame().url()}catch{return 'no-frame'}})(),resourceType:r.resourceType()})});
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)')&&!m.text().includes('503 (Service Unavailable)')){const loc=m.location();errors.push(width+'px CONSOLE '+page.url()+': '+m.text()+' @ '+(loc.url||'')+':'+(loc.lineNumber||0)+':'+(loc.columnNumber||0))}});
  await page.route('**/*',async route=>{
