@@ -219,8 +219,20 @@ try {
     if (await wa.evaluate(el => el.getBoundingClientRect().width) < 250) throw new Error("Mobile WhatsApp action too narrow.");
     const trackingHref = await page.locator("#bookingTrackLink").getAttribute("href");
     if (!trackingHref || !trackingHref.includes(encodeURIComponent(reference))) throw new Error(language + " tracking link missing reference.");
-    const tracking = await page.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(reference));
-    if (!tracking.ok()) throw new Error("Booking tracking lookup returned HTTP " + tracking.status());
+    // D1 writes can be briefly unavailable to the immediately following read while
+    // the isolated Pages preview is propagating. Retry only transient 404s, then
+    // fail with the exact reference and response body if the row remains missing.
+    let tracking;
+    let trackingBody = "";
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      tracking = await page.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(reference), { headers: { "Cache-Control": "no-cache" } });
+      if (tracking.ok()) break;
+      trackingBody = await tracking.text();
+      if (tracking.status() !== 404 || attempt === 6) {
+        throw new Error("Booking tracking lookup returned HTTP " + tracking.status() + " after " + attempt + " attempt(s); reference=" + reference + "; body=" + trackingBody.slice(0, 500));
+      }
+      await page.waitForTimeout(1000);
+    }
     const data = await tracking.json();
     if (data.booking?.reference !== reference || "contact" in (data.booking || {}) || "nationality" in (data.booking || {})) throw new Error("Tracking reference mismatch or private data exposure.");
     bookings.push({ language, reference, marker });

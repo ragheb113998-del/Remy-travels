@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" role="img" aria-labelledby="title desc">
 <title id="title">REMY TRAVELS — Sinai &amp; Beyond</title>
-<desc id="desc">A distinctive Sinai and Red Sea travel emblem with desert mountains, rising sun, palm, camel, hiker, sailboat and waves, paired with the REMY TRAVELS wordmark.</desc>
+<desc id="desc">A distinctive Sinai and Red Sea travel emblem with desert mountains, rising sun, palm, camel, hiker, sailboat, waves, reef coral and fish, paired with the REMY TRAVELS wordmark.</desc>
 <defs>
  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4d69a"/><stop offset="1" stop-color="#c98243"/></linearGradient>
  <linearGradient id="mount" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8a36d"/><stop offset="1" stop-color="#8d583d"/></linearGradient>
@@ -23,6 +23,16 @@
  <!-- sailboat -->
  <path d="M226 172h48q-8 13-25 13-16 0-23-13Z" fill="#f8f3e7"/>
  <path d="M249 120v51l-19-1Z" fill="#f8f3e7"/><path d="M253 129v42l20-1Z" fill="#d6b77d"/>
+ <!-- subtle reef life beneath the Red Sea surface -->
+ <g fill="#2d7776" opacity=".92">
+  <path d="M112 202q5-12 10-4l3 5 4-7 4 6q-1 10-10 10-9 0-11-10Z"/>
+  <path d="M142 202q8-8 17 0-9 8-17 0Zm17 0 7-5v10l-7-5Z"/>
+  <path d="M174 207q7-7 14 0-7 7-14 0Zm14 0 6-4v8l-6-4Z"/>
+ </g>
+ <g fill="none" stroke="#8ec1b7" stroke-width="2" stroke-linecap="round" opacity=".95">
+  <path d="M124 210v-11m0 6-5-5m5 2 5-6m-5 11-5 4m5-4 5 4"/>
+  <path d="M132 210v-7m0 4-4-4m4 1 4-5"/>
+ </g>
  <path d="M8 212H286" stroke="#c28a56" stroke-width="2" opacity=".8"/>
 </g>
 <g transform="translate(322 0)">

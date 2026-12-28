@@ -1,0 +1,47 @@
+/* REMY Studio — dark ocean workspace, warm sandstone and reef-coral actions. */
+:root{
+  --remy-studio-bg:#0e1c1c;
+  --remy-studio-panel:#172a29;
+  --remy-studio-panel-raised:#1d3432;
+  --remy-studio-line:#36514c;
+  --remy-studio-text:#f1ede3;
+  --remy-studio-muted:#a8b5ad;
+  --remy-studio-sand:#d4b98c;
+  --remy-studio-reef:#c87555;
+  --remy-studio-lagoon:#2b8582;
+}
+html,body{background:var(--remy-studio-bg)!important;color:var(--remy-studio-text)}
+#dashboard.shell,#dashboard .main,#dashboard .content,#dashboard .section{background:var(--remy-studio-bg)!important;color:var(--remy-studio-text)!important}
+#dashboard .sidebar{background:#102120!important;border-right:1px solid var(--remy-studio-line)!important;color:var(--remy-studio-text)!important}
+#dashboard .sidebar .logo,#dashboard .sidebar .sublogo,#dashboard .sidebar .navlabel{color:var(--remy-studio-sand)!important}
+#dashboard .sidebar .nav button{background:transparent!important;border:1px solid transparent!important;color:#d3ddd4!important;border-radius:6px!important}
+#dashboard .sidebar .nav button:hover{background:var(--remy-studio-panel-raised)!important;border-color:var(--remy-studio-line)!important;color:#fff!important}
+#dashboard .sidebar .nav button.active{background:#244844!important;border-color:var(--remy-studio-sand)!important;color:#fff!important}
+#dashboard .sidebar .nav button .ico{color:var(--remy-studio-sand)!important}
+#dashboard .topbar{background:#152827f5!important;border-color:var(--remy-studio-line)!important}
+#dashboard :where(.panel,.stat,.destination-editor-card,.section-card,.booking-detail-dialog){background:var(--remy-studio-panel)!important;border:1px solid var(--remy-studio-line)!important;color:var(--remy-studio-text)!important}
+#dashboard :where(.panelhead h2,.pagehead h1,.stat strong,.booking-alert-panel strong){color:var(--remy-studio-sand)!important}
+#dashboard :where(.muted,.label,.panel .muted){color:var(--remy-studio-muted)!important}
+#dashboard :where(input,select,textarea,.search){background:#102120!important;border:1px solid #3a5751!important;color:var(--remy-studio-text)!important;color-scheme:dark}
+#dashboard :where(input,select,textarea)::placeholder{color:#82958c!important}
+#dashboard :where(th){background:#213a37!important;color:var(--remy-studio-sand)!important}
+#dashboard :where(td){color:#e7e4d9!important;border-bottom-color:#344b46!important}
+#dashboard :where(.btn.gold,.btn:not(.light),button[type=submit]){background:var(--remy-studio-reef)!important;border-color:var(--remy-studio-reef)!important;color:#fff!important}
+#dashboard :where(.btn.gold,.btn:not(.light),button[type=submit]):hover{background:#a95f45!important;border-color:#a95f45!important}
+#dashboard :where(.btn.light,.mini,.track-link){background:#203a37!important;border:1px solid #42615a!important;color:#e9e4d8!important}
+#dashboard :where(.btn.light,.mini,.track-link):hover{background:#2a4944!important;border-color:var(--remy-studio-sand)!important}
+#dashboard :where(.pill.on,.status-confirmed){background:#21483f!important;color:#bde0c8!important}
+#dashboard :where(.pill.off,.status-cancelled){background:#51342e!important;color:#f0c0ad!important}
+#dashboard :where(.booking-pipeline-stat,.booking-recent-row){background:#142725!important;border-color:var(--remy-studio-line)!important}
+#dashboard :where(.booking-pipeline-stat strong,.booking-recent-heading){color:var(--remy-studio-sand)!important}
+#dashboard :where(.toast){background:#0b1918!important;border:1px solid var(--remy-studio-sand)!important;color:var(--remy-studio-text)!important}
+#dashboard :where(button,a,input,select,textarea,[tabindex]):focus-visible,#loginView :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #d4b98c!important;outline-offset:3px!important}
+#loginView{background:var(--remy-studio-bg)!important}
+#loginView .loginbox{background:var(--remy-studio-panel)!important;border:1px solid var(--remy-studio-sand)!important;color:var(--remy-studio-text)!important}
+#loginView .loginbox h1{color:var(--remy-studio-sand)!important}
+@media(max-width:700px){
+ #dashboard .sidebar{background:#102120!important;border-bottom:1px solid var(--remy-studio-line)!important}
+ #dashboard .sidebar .nav{scrollbar-color:var(--remy-studio-sand) #102120!important}
+ #dashboard .topbar,#dashboard .panel,#dashboard .stat{background:var(--remy-studio-panel)!important}
+}
+@media(prefers-reduced-motion:reduce){#dashboard *{scroll-behavior:auto!important;transition:none!important}}

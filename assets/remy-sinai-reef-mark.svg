@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" fill="none" role="img" aria-labelledby="t d">
+<title id="t">REMY Sinai and Red Sea linework</title>
+<desc id="d">An abstract line illustration combining Sinai mountain contours, Red Sea currents, a school of fish and branching coral.</desc>
+<g stroke="#2b8582" stroke-width="2" opacity=".62">
+<path d="M-40 188 95 88l80 54 110-115 92 126 92-70 115 105 90-58 112 71 105-38 120 79 130-63"/>
+<path d="M-35 216 95 116l80 54 110-115 92 126 92-70 115 105 90-58 112 71 105-38 120 79 130-63" opacity=".7"/>
+<path d="M-20 246q125-55 250 0t250 0 250 0 250 0 250 0"/>
+<path d="M-20 286q125-55 250 0t250 0 250 0 250 0 250 0"/>
+<path d="M-20 326q125-55 250 0t250 0 250 0 250 0 250 0"/>
+<path d="M-20 366q125-55 250 0t250 0 250 0 250 0 250 0"/>
+</g>
+<g stroke="#c87555" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7">
+<path d="M900 632v-88m0 36-25-24m25 9 22-26m-22 5-4-35m4 17 21-18"/>
+<path d="M980 632v-120m0 58-28-24m28 3 28-34m-28 15-4-42m4 22 26-21"/>
+<path d="M1060 632v-74m0 31-22-20m22 7 22-26"/>
+<path d="M850 632v-52m0 24-19-17m19 4 17-20"/>
+</g>
+<g fill="#2b8582" opacity=".72">
+<path d="M170 460c26-24 57-24 82 0-25 24-56 24-82 0Zm82 0 20-15v30l-20-15Zm-55-2h3v4h-3Z"/>
+<path d="M315 520c21-20 47-20 68 0-21 20-47 20-68 0Zm68 0 17-13v26l-17-13Z"/>
+<path d="M500 445c24-22 52-22 76 0-24 22-52 22-76 0Zm76 0 19-14v28l-19-14Z"/>
+<path d="M660 548c18-17 40-17 58 0-18 17-40 17-58 0Zm58 0 15-11v22l-15-11Z"/>
+</g>
+<g stroke="#d4b98c" stroke-width="2" opacity=".7">
+<path d="M0 410q150-30 300 0t300 0 300 0 300 0"/>
+<path d="M0 438q150-30 300 0t300 0 300 0 300 0"/>
+<path d="M0 466q150-30 300 0t300 0 300 0 300 0"/>
+</g>
+</svg>
