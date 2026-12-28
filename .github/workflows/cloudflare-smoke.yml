@@ -638,6 +638,40 @@ jobs:
             console.log("Immutable preview is directly reachable; isolated staging browser tests may proceed.");
           }
           NODE
+      - name: Verify previously failing static assets and content routes on immutable staging
+        if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.REMY_STAGING_URL;
+          if (!base || new URL(base).hostname === "staging.remy-travels-staging.pages.dev" ||
+              !new URL(base).hostname.endsWith(".remy-travels-staging.pages.dev")) {
+            throw new Error("Refusing static-route checks outside the immutable isolated staging host.");
+          }
+          const checks = [
+            ["/assets/remy-final-identity.css", "text/css", "--"],
+            ["/assets/remy-logo.svg", "image/svg+xml", "<svg"],
+            ["/tours/blue/", "text/html", "<"],
+            ["/tours/blue/index.html", "text/html", "<"],
+            ["/guides/", "text/html", "<"]
+          ];
+          const failures = [];
+          for (const [path, expectedType, bodyMarker] of checks) {
+            const response = await fetch(base + path, { redirect: "manual", cache: "no-store" });
+            const type = (response.headers.get("content-type") || "").toLowerCase();
+            const body = await response.text();
+            const ok = response.status === 200 && type.includes(expectedType) &&
+              (path.endsWith(".css") ? body.length > 100 :
+               path.endsWith(".svg") ? body.toLowerCase().includes(bodyMarker) :
+               body.length > 100);
+            console.log("Static route verification:", JSON.stringify({
+              path, status: response.status, contentType: type, bytes: body.length, ok
+            }));
+            if (!ok) failures.push({ path, status: response.status, contentType: type, bytes: body.length });
+          }
+          if (failures.length) throw new Error("Static asset/content route verification failed: " + JSON.stringify(failures));
+          console.log("All previously failing static assets and content routes returned expected content directly from immutable staging.");
+          NODE
+
       - name: Verify staging health and admin access boundaries
         if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
         run: |
