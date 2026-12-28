@@ -243,7 +243,7 @@ for (const width of viewports) {
             pointerEvents:style?.pointerEvents,visible:!!rect&&rect.width>0&&rect.height>0,
             scrollable:!!rail&&rail.scrollWidth>rail.clientWidth+1};
         });
-        if(cue.position!=='absolute'||!cue.content?.includes('SWIPE')||cue.display!=='flex'||
+        if(cue.position!=='static'||!cue.content?.includes('SWIPE')||cue.display!=='block'||
            cue.pointerEvents!=='none'||!cue.visible||!cue.scrollable) {
           failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-visible',detail:JSON.stringify(cue)});
         }
