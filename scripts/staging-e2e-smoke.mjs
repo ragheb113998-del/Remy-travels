@@ -64,16 +64,32 @@ try {
     }
   });
 
-  const healthResponse = await page.request.get(base + "/api/health");
-  if (!healthResponse.ok()) throw new Error("Staging health endpoint returned HTTP " + healthResponse.status());
+  async function requestApiReady(path, expectedStatus = 200) {
+    let lastResponse = null;
+    for (let attempt = 1; attempt <= 24; attempt++) {
+      lastResponse = await page.request.get(base + path, { headers: { "Cache-Control": "no-cache" } });
+      const contentType = lastResponse.headers()["content-type"] || "";
+      console.log("Staging API propagation probe:", JSON.stringify({
+        path, attempt, status: lastResponse.status(), contentType,
+        ray: lastResponse.headers()["cf-ray"] || null
+      }));
+      if (lastResponse.status() === expectedStatus && contentType.includes("application/json")) return lastResponse;
+      if (![404, 502, 503, 504].includes(lastResponse.status())) {
+        throw new Error(path + " returned HTTP " + lastResponse.status() + " instead of " + expectedStatus + ".");
+      }
+      await page.waitForTimeout(2000);
+    }
+    throw new Error(path + " did not become ready after 24 edge propagation probes; last status " +
+      (lastResponse?.status() || "no response") + " (" + (lastResponse?.headers()["content-type"] || "unknown content type") + ").");
+  }
+
+  const healthResponse = await requestApiReady("/api/health");
   const health = await healthResponse.json();
   if (health.databaseConfigured !== true || health.databaseReachable !== true) throw new Error("Staging D1 is not configured and reachable.");
 
-  const coverageResponse = await page.request.get(base + "/api/pages/coverage");
-  if (!coverageResponse.ok()) throw new Error("Staging translation coverage returned HTTP " + coverageResponse.status());
+  const coverageResponse = await requestApiReady("/api/pages/coverage");
   const coverage = await coverageResponse.json();
-  const publicLocaleProbe = await page.request.get(base + "/api/pages?slug=home&lang=ar");
-  if (!publicLocaleProbe.ok()) throw new Error("Public page API language fallback probe failed.");
+  const publicLocaleProbe = await requestApiReady("/api/pages?slug=home&lang=ar");
   const publicLocaleData = await publicLocaleProbe.json();
   if (publicLocaleData.page && publicLocaleData.page.language !== "en") throw new Error("Public page API exposed a non-English page despite the English-only setting.");
   const expectedLocales = ["en"];
