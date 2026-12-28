@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const catalog=JSON.parse(fs.readFileSync('tour-catalog.json','utf8'));
 
-test('every catalogue entry has a canonical TouristTrip page with complete core identity',()=>{
+test('every catalogue entry has a canonical detail page with complete core identity',()=>{
  assert.ok(Array.isArray(catalog)&&catalog.length>0,'tour catalogue must be populated');
  const seen=new Set();
  for(const tour of catalog){
