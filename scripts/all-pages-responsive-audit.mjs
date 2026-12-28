@@ -233,6 +233,15 @@ for (const width of viewports) {
         }
       });
       await page.waitForTimeout(80);
+      if(width<=700) {
+        const cue=await page.locator('.sidebar .nav').evaluate(rail=>{
+          const style=getComputedStyle(rail,'::after');
+          return {position:style.position,right:style.right,content:style.content,display:style.display};
+        });
+        if(cue.position!=='sticky'||cue.right!=='0px'||!cue.content.includes('SWIPE')) {
+          failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-pinned',detail:JSON.stringify(cue)});
+        }
+      }
       const bounds=await button.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}});
       if(bounds.left < -2 || bounds.right > width+2) failures.push({width,page:'/admin.html',issue:'admin-tab-offscreen',detail:tab+' '+JSON.stringify(bounds)});
     }
