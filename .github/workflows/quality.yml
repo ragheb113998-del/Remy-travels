@@ -1,7 +1,7 @@
 name: REMY website quality checks
 on:
   push:
-    branches: [main, feat/remy-admin-studio-overhaul, test/deep-responsive-audit]
+    branches: [main, feat/remy-admin-studio-overhaul, test/deep-responsive-audit, fix/admin-api-session-gate-2026-12-27, fix/staging-pages-api-config-2026-12-27]
   pull_request:
     branches: [main, feat/remy-tour-discovery-redesign]
   workflow_dispatch:
@@ -33,13 +33,19 @@ jobs:
           node --check functions/_shared/site-settings-routes.js
           node --check scripts/site-settings-routes.test.mjs scripts/admin-gallery-auth.test.mjs
           node --check scripts/admin-gallery-auth.test.mjs
+          node --check scripts/admin-api-session-gate.test.mjs
           node --check scripts/cms-content-routes.test.mjs
           node --check scripts/media-validation.test.mjs
           node --check scripts/media-r2-route.integration.test.mjs
           node --check scripts/admin-auth.test.mjs
+          node --check scripts/admin-csv-export.test.mjs
+          node --check scripts/admin-media-optimization.test.mjs
+          node --check scripts/admin-appearance-controls.test.mjs
+          node --check scripts/admin-status-controls.test.mjs
           node --check scripts/admin-service-request-routes.test.mjs
           node --check scripts/request-validation.test.mjs
           node --check scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs
+          node --check assets/destination-page.js
           node --check assets/remy-live-tour-sync.js
           node --check assets/remy-i18n.js
           node --check assets/remy-public-settings.js
@@ -50,7 +56,7 @@ jobs:
           node --check scripts/tour-image-optimization.test.mjs
           node --check scripts/live-image-resizing-probe.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
-        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs
+        run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/service-request-whatsapp-handoff.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/admin-csv-export.test.mjs scripts/admin-media-optimization.test.mjs scripts/admin-appearance-controls.test.mjs scripts/admin-status-controls.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs scripts/admin-api-session-gate.test.mjs
       - name: Test safe tour image resizing and fallback
         run: node scripts/tour-image-optimization.test.mjs
       - name: Probe live Cloudflare tour image resizing (read-only; warns if unavailable)
@@ -61,8 +67,20 @@ jobs:
           REMY_BASE_URL: https://remytravels.com
       - name: Check inline scripts, SEO metadata and sitemap coverage
         run: node scripts/quality-check.mjs
+      - name: Check public HTML stylesheet link integrity
+        run: node scripts/public-stylesheet-markup.test.mjs
+      - name: Check homepage document structure and responsive style placement
+        run: node --test scripts/homepage-document-structure.test.mjs
+      - name: Check booking confirmation notice coverage across tour pages
+        run: node --test scripts/tour-booking-confirmation-notice.test.mjs
+      - name: Check sitemap coverage and AI discovery consistency
+        run: node --test scripts/sitemap-discovery.test.mjs
+      - name: Test explicit destination-to-tour catalogue mapping
+        run: node --test scripts/destination-tour-mapping.test.mjs
+      - name: Validate structured data across all catalogue tour pages
+        run: node --test scripts/tour-structured-data.test.mjs
       - name: Install browser system dependencies and browsers
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         run: |
           # Remove only the optional Microsoft package source, which can intermittently return 403 on hosted runners.
           for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
@@ -74,41 +92,41 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server for browser audits
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
       - name: Responsive and interaction smoke suite (Chromium)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=chromium node scripts/responsive-smoke.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: Responsive and interaction smoke suite (Firefox)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=firefox node scripts/responsive-smoke.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: Responsive and interaction smoke suite (WebKit)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=webkit node scripts/responsive-smoke.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: All-pages responsive audit (Chromium)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
         run: REMY_BROWSER=chromium node scripts/all-pages-responsive-audit.mjs
         env:
           REMY_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && 'https://remytravels.com' || 'http://127.0.0.1:4173' }}
           REMY_INCLUDE_EXTERNAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - name: All-pages performance audit (Chromium)
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 15
         run: node scripts/performance-audit.mjs
         env:
@@ -124,7 +142,7 @@ jobs:
           retention-days: 7
 
   responsive-visual:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
