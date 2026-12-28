@@ -72,3 +72,10 @@ test('live tour sync keeps API data available when the optional destination map 
  assert.match(live,/destinationAssignments=\{\}/);
  assert.match(live,/REMY destination map unavailable; using live tour destinations/);
 });
+
+test('live tour sync rejects unsupported destination values from the optional map',()=>{
+ const live=fs.readFileSync('assets/remy-live-tour-sync.js','utf8');
+ assert.match(live,/new Set\(Array\.isArray\(mapData\.destinations\)/);
+ assert.match(live,/allowedDestinations\.has\(value\)/);
+ assert.match(live,/value===null\|\|\(typeof value==='string'/);
+});
