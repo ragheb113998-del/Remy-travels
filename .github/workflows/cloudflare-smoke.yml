@@ -622,7 +622,7 @@ jobs:
           }
           if (canonicalRedirect) {
             const fs = await import("node:fs");
-            fs.appendFileSync(process.env.GITHUB_ENV, "REMY_STAGING_BROWSER_BLOCKED=1\\n");
+            fs.appendFileSync(process.env.GITHUB_ENV, "REMY_STAGING_BROWSER_BLOCKED=1\n");
             console.log("Immutable preview redirects to the approved single canonical site URL. Staging browser mutations are safely skipped; the production-navigation guard remains unchanged.");
           } else {
             console.log("Immutable preview is directly reachable; isolated staging browser tests may proceed.");
@@ -653,6 +653,7 @@ jobs:
           console.log("Staging D1 reachable; unauthenticated admin access blocked.");
           NODE
       - name: Install Playwright for real staging browser checks
+        if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
         run: |
           npm install --no-save playwright@1.56.1
           npx playwright install chromium
