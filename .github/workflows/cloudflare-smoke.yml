@@ -647,6 +647,20 @@ jobs:
               !new URL(base).hostname.endsWith(".remy-travels-staging.pages.dev")) {
             throw new Error("Refusing static-route checks outside the immutable isolated staging host.");
           }
+          // Capture Cloudflare's exact root/index response metadata before deciding
+          // whether this is a Pages asset lookup, redirect, or edge-generated 404.
+          for (const path of ["/", "/index.html"]) {
+            const response = await fetch(base + path, { redirect: "manual", cache: "no-store" });
+            const body = await response.clone().text();
+            console.log("Root route diagnostic:", JSON.stringify({
+              path, status: response.status, location: response.headers.get("location"),
+              contentType: response.headers.get("content-type"),
+              cacheStatus: response.headers.get("cf-cache-status"),
+              ray: response.headers.get("cf-ray"),
+              server: response.headers.get("server"),
+              bytes: body.length, bodyStart: body.slice(0, 700).replace(/[\\r\\n\\t]+/g, " ")
+            }));
+          }
           const checks = [
             ["/", "text/html", "<"],
             ["/index.html", "text/html", "<"],
