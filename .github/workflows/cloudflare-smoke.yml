@@ -659,8 +659,19 @@ jobs:
             await new Promise(resolve => setTimeout(resolve, 5000));
           }
           if (!health) throw new Error("Staging did not report a reachable isolated D1 database.");
+          console.log("Staging runtime binding status:", JSON.stringify({
+            databaseConfigured: health.databaseConfigured,
+            databaseReachable: health.databaseReachable,
+            adminPasswordConfigured: health.adminPasswordConfigured,
+            sessionSecretConfigured: health.sessionSecretConfigured,
+            cloudflareR2Configured: health.cloudflareR2Configured
+          }));
           const protectedResponse = await fetch(base + "/api/bookings", { cache: "no-store" });
-          if (protectedResponse.status !== 401) throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + protectedResponse.status);
+          if (protectedResponse.status !== 401) {
+            const diagnosticBody = (await protectedResponse.text()).slice(0, 500);
+            throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + protectedResponse.status +
+              "; content-type=" + (protectedResponse.headers.get("content-type") || "unknown") + "; body=" + diagnosticBody);
+          }
           console.log("Staging D1 reachable; unauthenticated admin access blocked.");
           NODE
       - name: Install Playwright for real staging browser checks
