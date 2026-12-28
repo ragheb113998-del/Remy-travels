@@ -592,7 +592,7 @@ jobs:
           printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
           STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
           printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging --env preview
-      - name: Deploy the review branch to the existing Pages project's isolated preview environment
+      - name: Deploy the review branch to the separate staging-only Pages project
         shell: bash
         run: |
           set -euo pipefail
