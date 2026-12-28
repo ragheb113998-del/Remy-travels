@@ -8,6 +8,7 @@
     "/index.html",
     "/assets/*",
     "/tours/*",
-    "/guides/*"
+    "/guides/*",
+    "/tour-content.js"
   ]
 }
