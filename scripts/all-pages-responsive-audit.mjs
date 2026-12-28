@@ -192,14 +192,20 @@ for (const width of viewports) {
         while(rail && rail!==document.body){
           const style=getComputedStyle(rail);
           if((style.overflowX==='auto'||style.overflowX==='scroll')&&rail.scrollWidth>rail.clientWidth+1){
+            // Temporarily disable snap while bringing the selected tab fully into view.
+            // Snap-to-start can otherwise defer the final scroll position until a later frame.
+            const previousSnap=rail.style.scrollSnapType;
+            rail.style.scrollSnapType='none';
             const item=el.getBoundingClientRect(), viewport=rail.getBoundingClientRect();
-            if(item.right>viewport.right) rail.scrollLeft+=item.right-viewport.right+8;
-            else if(item.left<viewport.left) rail.scrollLeft-=viewport.left-item.left+8;
+            const delta=item.right>viewport.right ? item.right-viewport.right+12 : item.left<viewport.left ? item.left-viewport.left-12 : 0;
+            if(delta) rail.scrollLeft+=delta;
+            rail.style.scrollSnapType=previousSnap;
             break;
           }
           rail=rail.parentElement;
         }
       });
+      await page.waitForTimeout(80);
       const bounds=await button.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}});
       if(bounds.left < -2 || bounds.right > width+2) failures.push({width,page:'/admin.html',issue:'admin-tab-offscreen',detail:tab+' '+JSON.stringify(bounds)});
     }
