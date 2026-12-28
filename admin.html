@@ -1624,6 +1624,7 @@ html, body { background:#101d1e !important; }
 <style id="remy-mobile-admin-navigation-cue">
 @media (max-width:700px) {
   #dashboard .sidebar .nav {
+    position:relative !important;
     scrollbar-width:thin !important;
     scrollbar-color:#d5b778 #102f30 !important;
     overscroll-behavior-inline:contain !important;
@@ -1634,26 +1635,29 @@ html, body { background:#101d1e !important; }
     box-shadow:inset -12px 0 10px -10px #d5b77888;
   }
   #dashboard .sidebar .nav button { scroll-snap-align:start !important; }
-  #dashboard .sidebar { position:fixed !important; }
-  #dashboard .sidebar .mobile-nav-cue {
-    position:fixed !important;
-    top:68px !important;
-    right:14px !important;
-    z-index:12 !important;
-    width:104px !important;
-    height:40px !important;
+  #dashboard .sidebar .nav::after {
+    content:"SWIPE →" !important;
+    position:absolute !important;
+    right:7px !important;
+    top:50% !important;
+    transform:translateY(-50%) !important;
+    z-index:20 !important;
     display:flex !important;
     align-items:center !important;
     justify-content:flex-end !important;
-    padding:0 10px 0 22px !important;
+    width:76px !important;
+    height:38px !important;
+    padding-right:8px !important;
+    box-sizing:border-box !important;
     pointer-events:none !important;
     color:#d5b778 !important;
     font:700 9px/1.2 Inter,system-ui,sans-serif !important;
     letter-spacing:.1em !important;
     white-space:nowrap !important;
-    background:linear-gradient(90deg,transparent 0%,#102b2d 38%) !important;
+    background:linear-gradient(90deg,transparent 0%,#102b2d 42%) !important;
     border-right:1px solid #d5b77855 !important;
   }
+  #dashboard .sidebar .mobile-nav-cue { display:none !important; }
 }
 </style>
 
