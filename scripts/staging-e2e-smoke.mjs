@@ -42,12 +42,22 @@ try {
   page.on("close", () => browserEvents.push({ type: "page-close" }));
   page.on("framenavigated", frame => { if (frame === page.mainFrame()) browserEvents.push({ type: "navigation", url: frame.url() }); });
   page.on("requestfailed", request => browserEvents.push({ type: "requestfailed", url: request.url(), error: request.failure()?.errorText || "unknown" }));
+  page.on("response", response => {
+    if (response.status() !== 404) return;
+    const url = new URL(response.url());
+    if (url.pathname.startsWith("/api/media/")) {
+      browserEvents.push({ type: "optional-staging-media-not-seeded", url: url.href });
+    } else {
+      failures.push("Unexpected staging 404 resource: " + url.href);
+    }
+  });
   page.on("console", message => {
     const text = message.text();
     const isKnownOptionalWidgetNetworkFailure =
       text.includes("app.wewidget.app/widget.js") ||
       text.includes("[wewidget/track]");
     if (message.type() === "error" && !isKnownOptionalWidgetNetworkFailure &&
+        !text.includes("server responded with a status of 404") &&
         !text.includes("401 (Unauthorized)") &&
         !text.includes("503 (Service Unavailable)") && !text.includes("net::ERR_FAILED")) {
       failures.push("Browser console error: " + text);
@@ -95,12 +105,13 @@ try {
       }).length);
       if (visibleLanguageControls) throw new Error("Non-English public language controls must remain hidden.");
     }
-    const bookingHref = "/?book=blue&mode=" + mode + "#tours";
+    const bookingHref = "/?book=blue#tours";
     const bookingLink = page.locator('a[href="' + bookingHref + '"]').first();
     await bookingLink.waitFor({ state: "visible", timeout: 15000 });
     await bookingLink.click();
     const form = page.locator("#bookingForm");
     await form.waitFor({ state: "visible", timeout: 15000 });
+    await form.locator("#bookingModeChoice").selectOption(mode);
     await form.locator('[name="name"]').fill(marker);
     await form.locator('[name="contact"]').fill("staging-smoke@example.invalid");
     await form.locator('[name="nationality"]').selectOption("British");
