@@ -629,6 +629,7 @@ jobs:
           }
           NODE
       - name: Verify staging health and admin access boundaries
+        if: env.REMY_STAGING_BROWSER_BLOCKED != '1'
         run: |
           node --input-type=module <<'NODE'
           const base = process.env.REMY_STAGING_URL;
