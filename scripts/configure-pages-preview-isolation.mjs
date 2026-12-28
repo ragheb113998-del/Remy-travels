@@ -31,7 +31,7 @@ export function cloudflareProjectToWranglerConfig(project, database) {
   }
 
   const config = {
-    name: STAGING_PROJECT,
+    name: project.name,
     pages_build_output_dir: ".",
     compatibility_date: production.compatibility_date,
     d1_databases: [{
@@ -86,8 +86,8 @@ export function cloudflareProjectToWranglerConfig(project, database) {
 
 export function configurePagesPreview(config) {
   const result = structuredClone(config);
-  if (result.name !== STAGING_PROJECT) {
-    throw new Error("Downloaded Pages config does not identify the isolated staging project remy-travels-staging.");
+  if (result.name !== PROJECT) {
+    throw new Error("Downloaded Pages config does not identify the source production project remy-travels.");
   }
   const productionDatabases = result.d1_databases || [];
   const productionDb = productionDatabases.find(binding => binding.binding === "DB");
