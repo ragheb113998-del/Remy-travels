@@ -72,7 +72,7 @@ html body main#home>section.hero.hero-reimagined.hero-banner .hero-secondary{
  html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual{height:auto!important;aspect-ratio:16/9!important}
  html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual img{object-position:57% center!important}
  html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title{
-  width:calc(100% - 42px)!important;padding-top:25px!important;font-size:clamp(30px,9.2vw,38px)!important;line-height:1.08!important;
+  width:calc(100% - 42px)!important;padding-top:25px!important;font-size:clamp(29px,8.2vw,34px)!important;line-height:1.12!important;
  }
  html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-banner-actions{
   width:calc(100% - 42px)!important;padding:14px 0 28px!important;gap:11px!important;
