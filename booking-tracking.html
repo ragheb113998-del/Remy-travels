@@ -8,6 +8,7 @@
 <title>Track Your Booking | REMY TRAVELS</title>
 <link rel="icon" type="image/svg+xml" href="/assets/remy-logo.svg">
 <link rel="stylesheet" href="/assets/remy-identity.css?v=1">
+<link rel="stylesheet" href="/assets/remy-global-identity.css?v=1">
 <style>
 :root{--green:#123b3b;--ink:#17251e;--muted:#70776f;--sand:#c7a875;--paper:#f7f5ef;--line:#e5e0d5;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
@@ -19,8 +20,86 @@ main{width:min(760px,calc(100% - 32px));margin:58px auto 70px;flex:1}.eyebrow{fo
 .progress[hidden]{display:none}.tracking-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.text-action{border:0;background:transparent;padding:3px 0;color:var(--green);font:700 11px Arial,sans-serif;text-decoration:underline;cursor:pointer}.text-action:focus-visible{outline:2px solid var(--sand);outline-offset:3px}#trackingCopyStatus{font-size:11px;color:var(--muted)}.progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 12px}.progress-step{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);font-size:10px;line-height:1.4}.progress-dot{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:#fff;font-size:11px;font-weight:700}.progress-step.done{color:var(--green);font-weight:700}.progress-step.done .progress-dot{background:var(--green);border-color:var(--green);color:#fff}.progress-step.current .progress-dot{outline:3px solid #c7a87555;border-color:var(--sand)}.progress-step.current{color:var(--ink);font-weight:700}.progress-step.cancelled{color:#973f34}.support{font-size:12px;line-height:1.6;margin:18px 0 0;color:var(--muted)}.support a{color:var(--green);font-weight:700}footer{text-align:center;padding:22px;color:var(--muted);font-size:11px}footer a{color:var(--green);text-decoration:none}
 @media(max-width:540px){.top{padding:16px}.toplinks{gap:10px;font-size:12px}.toplinks a:first-child{display:none}.resulthead{display:block}.pill{margin-top:12px}.details{grid-template-columns:1fr 1fr;gap:14px}.progress{gap:3px}.progress-step{font-size:9px}.progress-dot{width:25px;height:25px}main{margin-top:38px}}
 /* Public booking tracking is temporarily English-only. */
+
+/* Small-screen tracking layout: preserve readable status steps and booking details. */
+@media(max-width:400px){
+  .progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  .progress-step{font-size:10px;min-height:58px}
+  .progress-dot{width:27px;height:27px}
+  .tracking-actions{gap:8px 12px}
+  .support{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  .details{grid-template-columns:minmax(0,1fr);gap:12px}
+  .detail{padding-bottom:10px;border-bottom:1px solid var(--remy-rule,#d9d4c9)}
+  .detail:last-child{border-bottom:0}
+  .top{flex-wrap:wrap}
+  .toplinks{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn{transition:none}
+  .btn:hover{transform:none}
+}
+
+
+/* REMY booking tracker — quiet editorial hierarchy and accessible states */
+:root{--green:var(--remy-pine,#263c39);--paper:var(--remy-linen,#f4f0e8);--line:var(--remy-rule,#d9d4c9);--sand:var(--remy-sand,#d2b995)}
+.top{background:var(--remy-pine,#263c39);padding-top:17px;padding-bottom:17px}
+.brand{font-family:Georgia,serif;letter-spacing:.16em}
+.intro h1{color:var(--remy-pine,#263c39);letter-spacing:-.025em}
+.panel,.result{border-radius:4px;border-color:var(--remy-rule,#d9d4c9);box-shadow:0 10px 28px rgba(38,60,57,.045)}
+.field input{background:#fffdf8;border-color:var(--remy-rule,#d9d4c9);border-radius:3px}
+.field input:focus-visible,.btn:focus-visible,.text-action:focus-visible,.toplinks a:focus-visible{outline:3px solid var(--remy-teal,#147f83);outline-offset:3px}
+.btn{background:var(--remy-terracotta,#b66d45);border-radius:3px;min-height:50px;transition:background .2s ease}
+.btn:hover:not(:disabled){background:var(--remy-pine,#263c39)}
+.statusbox{background:#f4f0e8;border-left-color:var(--remy-terracotta,#b66d45);border-radius:2px}
+.statusbox h3{color:var(--remy-pine,#263c39)}
+.pill{border-radius:3px;white-space:normal;text-align:center}
+.pill.confirmed,.pill.completed{background:#e8f0e8;color:#285c3c}
+.pill.cancelled{background:#f7eae5;color:#923f32}
+.progress-step.done .progress-dot{background:var(--remy-pine,#263c39);border-color:var(--remy-pine,#263c39)}
+.progress-step.current .progress-dot{outline-color:rgba(182,109,69,.22);border-color:var(--remy-terracotta,#b66d45)}
+.support a{color:var(--remy-terracotta,#b66d45)}
+@media(max-width:400px){
+ main{width:calc(100% - 28px);margin-top:28px}
+ .top{align-items:flex-start}
+ .brand{font-size:16px}
+ .toplinks{flex-wrap:wrap;justify-content:flex-end}
+ .resulthead{min-width:0}
+ .ref{letter-spacing:.04em}
+ .tracking-actions{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
-<link rel="stylesheet" href="/assets/remy-rebrand.css?v=1"></head>
+<link rel="stylesheet" href="/assets/remy-rebrand.css?v=1"><link rel="stylesheet" href="/assets/remy-final-identity.css?v=2">
+<style id="remy-tracking-editorial-finish">
+/* Booking tracking: bring this utility page into the public REMY identity. */
+:root{
+  --green:var(--remy-pine);
+  --paper:var(--remy-linen);
+  --line:var(--remy-rule);
+  --sand:var(--remy-terracotta);
+}
+body{background:var(--remy-linen);color:var(--remy-ink);font-family:"DM Sans",Inter,system-ui,sans-serif}
+.top{background:var(--remy-pine);border-bottom:1px solid rgba(210,185,149,.24)}
+.brand{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;letter-spacing:.12em}
+.panel,.result{background:var(--remy-chalk);border-color:var(--remy-rule);box-shadow:0 8px 26px rgba(38,60,57,.045)}
+.btn{background:var(--remy-terracotta);border-radius:3px;transition:background .2s ease,transform .2s ease}
+.btn:hover{background:var(--remy-pine);transform:translateY(-1px)}
+.eyebrow{color:var(--remy-terracotta)}
+.statusbox{background:#eee9df;border-left-color:var(--remy-terracotta)}
+.text-action,.support a,footer a{color:var(--remy-pine)}
+@media(max-width:540px){
+  .top{gap:12px;align-items:center}
+  .toplinks{flex-wrap:wrap;justify-content:flex-end}
+  main{width:calc(100% - 28px)}
+  .panel,.result{padding:20px 16px}
+  .resulthead{min-width:0}
+  .ref{overflow-wrap:anywhere}
+  .progress-step{min-width:0;overflow-wrap:anywhere}
+}
+</style>
+</head>
 <body>
 <header class="top"><a class="brand" href="/">REMY TRAVELS</a><div class="toplinks"><a href="/">Home</a><a href="/#tours">Explore tours</a></div></header>
 <main>

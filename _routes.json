@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/",
+    "/index.html",
+    "/assets/*",
+    "/tours/*",
+    "/guides/*",
+    "/booking-tracking",
+    "/booking-tracking/",
+    "/booking-tracking.html",
+    "/tour-content.js"
+  ]
+}

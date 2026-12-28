@@ -3,6 +3,8 @@ import { chromium } from "playwright";
 const base=String(process.env.REMY_STAGING_URL||"").replace(/\/$/,"");
 const password=String(process.env.REMY_STAGING_ADMIN_PASSWORD||"");
 if(!base||!password)throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PASSWORD are required.");
+const stagingUrl=new URL(base);
+if(stagingUrl.protocol!=="https:"||! /^[a-z0-9-]+\.remy-travels-staging\.pages\.dev$/.test(stagingUrl.hostname)||stagingUrl.hostname==="staging.remy-travels-staging.pages.dev")throw new Error("REMY_STAGING_URL must be an immutable isolated staging Pages deployment URL.");
 
 const browser=await chromium.launch({headless:true});
 const failures=[];
@@ -11,10 +13,19 @@ let tempImportedTourId=null;
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  page.on("pageerror",e=>failures.push("Browser error: "+e.message));
- const healthResponse=await page.request.get(base+"/api/health");
- if(!healthResponse.ok())throw new Error("Staging health endpoint failed.");
- const health=await healthResponse.json();
- if(health.databaseReachable!==true)throw new Error("Staging D1 is not reachable.");
+ let health=null;
+ let lastHealthDiagnostic="no response";
+ for(let attempt=1;attempt<=6;attempt++){
+  try{
+   const healthResponse=await page.request.get(base+"/api/health",{timeout:15000});
+   const healthBody=await healthResponse.text();
+   let candidate={};try{candidate=JSON.parse(healthBody)}catch{}
+   lastHealthDiagnostic="HTTP "+healthResponse.status()+" "+healthBody.slice(0,400);
+   if(healthResponse.ok()&&candidate.databaseConfigured===true&&candidate.databaseReachable===true){health=candidate;break;}
+  }catch(error){lastHealthDiagnostic=String(error?.message||error).slice(0,400);}
+  if(attempt<6)await page.waitForTimeout(1500);
+ }
+ if(!health)throw new Error("Staging health endpoint did not confirm reachable D1 after retries: "+lastHealthDiagnostic);
 
  await page.goto(base+"/admin.html",{waitUntil:"domcontentloaded"});
  await page.locator("#password").fill(password);
@@ -57,6 +68,7 @@ try{
 
  const originalSettingsResponse=await api("site-settings");
  if(originalSettingsResponse.status!==200)throw new Error("Could not read isolated staging site settings for video test.");
+ const testDestination=(originalSettingsResponse.data.settings?.destinations||[]).find(item=>item&&/^[a-z0-9-]{2,40}$/.test(String(item.slug||"")))?.slug||"dahab";
  const originalVideoSettings=Object.fromEntries(["homeVideoUrl","homeVideoTitle","homeVideoEnabled"].map(key=>[key,originalSettingsResponse.data.settings?.[key]??(key==="homeVideoEnabled"?false:"")]));
  try{
   const videoSave=await api("site-settings","PUT",{settings:{homeVideoUrl:"/api/media/remy-travels/videos/staging-test.mp4",homeVideoTitle:"REMY staging video control test",homeVideoEnabled:true}});
@@ -75,21 +87,21 @@ try{
  }
 
  const slug="studio-e2e-"+Date.now().toString(36);
- const created=await api("tours","POST",{slug,name:"REMY Studio Automated Test",description:"Temporary isolated staging test experience for admin CRUD validation.",price:"€1 / person",duration:"Test only",category:"quality-test",section:"safaris",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",video_enabled:false,private_pricing:[]});
+ const created=await api("tours","POST",{slug,name:"REMY Studio Automated Test",description:"Temporary isolated staging test experience for admin CRUD validation.",price:"€1 / person",duration:"Test only",category:"quality-test",section:"safaris",destination:testDestination,active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",video_enabled:false,private_pricing:[]});
  if(created.status!==201||!created.data.id)throw new Error("Tour create test failed: HTTP "+created.status+" "+JSON.stringify(created.data));
  tempTourId=created.data.id;
 
- const updated=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
+ const updated=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
  if(updated.status!==200)throw new Error("Tour update test failed: HTTP "+updated.status);
  const listed=await api("tours/manage");
  let testTour=listed.data.tours?.find(t=>t.id===tempTourId);
  if(!testTour||testTour.name!=="REMY Studio Automated Test Updated"||Number(testTour.video_enabled)!==0)throw new Error("Updated tour was not returned with its deliberately disabled video state.");
- const omittedVideoPatch=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",private_pricing:[]});
+ const omittedVideoPatch=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",private_pricing:[]});
  if(omittedVideoPatch.status!==200)throw new Error("Tour PATCH without video_enabled failed.");
  testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
  if(Number(testTour?.video_enabled)!==0)throw new Error("PATCH without video_enabled unexpectedly re-enabled a hidden video.");
  for(const [flag,expected] of [[true,1],[false,0]]){
-  const state=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",video_enabled:flag,private_pricing:[]});
+  const state=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:false,sort_order:9999,image_urls:[],video_url:"https://www.instagram.com/reel/REMY-OLD-VIDEO/",video_enabled:flag,private_pricing:[]});
   if(state.status!==200)throw new Error("Tour video_enabled PATCH failed for "+flag+".");
   testTour=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
   if(Number(testTour?.video_enabled)!==expected)throw new Error("Tour video_enabled state did not persist for "+flag+".");
@@ -126,7 +138,7 @@ try{
  const videoRead=await page.context().request.get(videoUploadData.url,{headers:{Range:"bytes=0-15"}});
  if(videoRead.status()!==206||!String(videoRead.headers()["content-type"]||"").includes("video/mp4"))throw new Error("Uploaded video did not support byte-range playback: HTTP "+videoRead.status());
  const instagramUrl="https://www.instagram.com/reel/REMY-STAGING-TEST/";
- const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:videoUploadData.url,video_enabled:false,private_pricing:[]});
+ const withMedia=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:true,sort_order:9999,image_urls:[uploadData.url],video_url:videoUploadData.url,video_enabled:false,private_pricing:[]});
  if(withMedia.status!==200)throw new Error("Attaching uploaded media to a tour failed.");
  const mediaList=await api("tours/manage");
  const savedMediaTour=mediaList.data.tours?.find(t=>t.id===tempTourId);
@@ -138,11 +150,11 @@ try{
  const replacementUpload=await page.context().request.post(base+"/api/media/upload",{data:replacementBytes,headers:{"Content-Type":"video/mp4"}});
  const replacementData=await replacementUpload.json().catch(()=>({}));
  if(replacementUpload.status()!==201||!replacementData.url)throw new Error("Replacement R2 video upload failed.");
- const replaceLink=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:replacementData.url,video_enabled:true,private_pricing:[]});
+ const replaceLink=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:true,sort_order:9999,image_urls:[uploadData.url],video_url:replacementData.url,video_enabled:true,private_pricing:[]});
  if(replaceLink.status!==200)throw new Error("Saving replacement video link failed.");
  const oldVideoStillStored=await page.context().request.get(videoUploadData.url,{headers:{Range:"bytes=0-15"}});
  if(oldVideoStillStored.status()!==206)throw new Error("Replacing the video link deleted the previous R2 object too early.");
- const removeLink=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",active:true,sort_order:9999,image_urls:[uploadData.url],video_url:"",video_enabled:false,private_pricing:[]});
+ const removeLink=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:true,sort_order:9999,image_urls:[uploadData.url],video_url:"",video_enabled:false,private_pricing:[]});
  if(removeLink.status!==200)throw new Error("Removing the tour video link failed.");
  const removedState=(await api("tours/manage")).data.tours?.find(t=>t.id===tempTourId);
  if(removedState?.video_url!==""||Number(removedState?.video_enabled)!==0)throw new Error("Removing video should clear the D1 link and preserve the disabled state.");

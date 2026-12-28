@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readJsonBody, validTravelDate } from "../functions/_shared/request-validation.js";
+import { cairoCalendarDate, readJsonBody, validTravelDate } from "../functions/_shared/request-validation.js";
+
+test("uses the Cairo calendar date when UTC is still on the previous day", () => {
+  const instant = new Date("2026-12-17T22:30:00.000Z");
+  assert.equal(instant.toISOString().slice(0, 10), "2026-12-17");
+  assert.equal(cairoCalendarDate(instant), "2026-12-18");
+  assert.equal(validTravelDate("2026-12-18", cairoCalendarDate(instant)), true);
+});
 
 test("accepts a valid future ISO calendar date", () => {
   assert.equal(validTravelDate("2027-01-10", "2026-12-18"), true);

@@ -96,14 +96,19 @@ function cleanPrivatePricing(data){
 }
 
 async function cleanTourDestination(db, value) {
-  const slug = String(value || "dahab").trim().toLowerCase();
+  const slug = String(value ?? "").trim().toLowerCase();
   if (!/^[a-z0-9-]{2,40}$/.test(slug)) return null;
   const configured = await db.prepare("SELECT setting_value FROM site_settings WHERE setting_key='destinations'").first();
   if (configured) {
     try {
       const destinations = JSON.parse(configured.setting_value);
       if (!Array.isArray(destinations)) return null;
-      return destinations.some(item => String(item?.slug || "") === slug) ? slug : null;
+      // An intentionally empty destination setting should not disable every
+      // destination in a fresh/partially initialized CMS. Use the canonical
+      // defaults until the operator configures a non-empty destination list.
+      if (destinations.length) {
+        return destinations.some(item => String(item?.slug || "") === slug) ? slug : null;
+      }
     } catch {
       return null;
     }
@@ -154,7 +159,7 @@ async function ensureTourMediaColumns(db) {
     ["video_enabled", "ALTER TABLE tours ADD COLUMN video_enabled INTEGER NOT NULL DEFAULT 1"],
     ["private_pricing", "ALTER TABLE tours ADD COLUMN private_pricing TEXT NOT NULL DEFAULT '[]'"],
     ["section", "ALTER TABLE tours ADD COLUMN section TEXT NOT NULL DEFAULT ''"],
-    ["destination", "ALTER TABLE tours ADD COLUMN destination TEXT NOT NULL DEFAULT 'dahab'"]
+    ["destination", "ALTER TABLE tours ADD COLUMN destination TEXT"]
   ];
   let info = await db.prepare("PRAGMA table_info(tours)").all();
   let columns = new Set((info.results || []).map(column => column.name));
@@ -202,7 +207,6 @@ async function ensureTourMediaColumns(db) {
       const placeholders = slugs.map(() => "?").join(",");
       await db.prepare(`UPDATE tours SET destination=? WHERE slug IN (${placeholders})`).bind(destination, ...slugs).run();
     }
-    await db.prepare("UPDATE tours SET destination='dahab' WHERE destination IS NULL OR destination=''").run();
     await db.prepare("INSERT OR IGNORE INTO site_settings (setting_key,setting_value) VALUES ('tour_destination_seed_v1','true')").run();
   }
 
@@ -365,6 +369,24 @@ function validPageKey(value) {
 }
 function validLanguage(value) { return ["en","ar","ru","pl","fr","es","de"].includes(value); }
 
+function isPublicApiRequest(path, method) {
+  if (method === "GET") {
+    const exactPublicReads = new Set([
+      "health", "exchange-rate", "tours", "tours/public", "booking-track",
+      "private-tour-quote", "pages", "pages/coverage", "gallery",
+      "site-settings/public", "hotels/see-breeze/media"
+    ]);
+    if (exactPublicReads.has(path)) return true;
+    if (/^media\/d1\/[0-9a-f-]{36}$/i.test(path)) return true;
+  }
+  if ((method === "GET" || method === "HEAD") &&
+      /^media\/(?!imagekit-auth(?:\/|$)|imagekit-check(?:\/|$)|d1(?:\/|$)|inventory(?:\/|$))(.+)$/.test(path)) {
+    return true;
+  }
+  if (method === "POST" && ["login", "logout", "bookings", "service-requests"].includes(path)) return true;
+  return false;
+}
+
 async function loadEurEgpRate(env) {
   if (env.CURRENCY_API_KEY) {
     try {
@@ -413,6 +435,13 @@ export async function onRequest({ request, env }) {
       try { if (new URL(origin).origin !== new URL(request.url).origin) return json({ error: "Cross-origin request rejected." }, 403, { "Cache-Control": "no-store" }); }
       catch { return json({ error: "Invalid request origin." }, 403, { "Cache-Control": "no-store" }); }
     }
+  }
+
+  // Default-deny API access: only explicitly documented public operations bypass
+  // the signed admin session. This runs before migrations, D1 reads/writes or R2 listing.
+  if (!isPublicApiRequest(path, method) &&
+      (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET)))) {
+    return json({ error: "Authentication required." }, 401, { "Cache-Control": "no-store" });
   }
   if (path === "exchange-rate" && method === "GET") {
     try {
@@ -468,7 +497,7 @@ export async function onRequest({ request, env }) {
   // Stream homepage and tour media directly from the configured R2 bucket.
   // This route intentionally runs before the D1 guard: media delivery must not
   // depend on database availability.
-  const mediaMatch = path.match(/^media\/(?!imagekit-auth(?:\/|$)|d1(?:\/|$)|inventory(?:\/|$))(.+)$/);
+  const mediaMatch = path.match(/^media\/(?!imagekit-auth(?:\/|$)|imagekit-check(?:\/|$)|d1(?:\/|$)|inventory(?:\/|$))(.+)$/);
   if (mediaMatch && (method === "GET" || method === "HEAD")) {
     if (!mediaBucket) return json({ error: "Media storage is not configured. Connect the FEATURED_MEDIA R2 binding." }, 503, { "Cache-Control": "no-store" });
     let key;
@@ -635,7 +664,7 @@ export async function onRequest({ request, env }) {
       price: normalizePublicTourPrice(t),
       duration: t.duration,
       category: t.category,
-      destination: t.destination || "dahab",
+      destination: t.destination || null,
       image_urls: t.image_urls,
       video_url: t.video_url,
       video_enabled: t.video_enabled
@@ -807,10 +836,6 @@ export async function onRequest({ request, env }) {
     }, 200, { "Cache-Control": "no-store" });
   }
 
-  if (!env.SESSION_SECRET || !(await validSession(request, env.SESSION_SECRET))) {
-    return json({ error: "Authentication required." }, 401);
-  }
-
 
 
   if (path === "gallery/manage" && method === "GET") {
@@ -912,7 +937,7 @@ export async function onRequest({ request, env }) {
   }
 
 
-  if (path === "me" && method === "GET") return json({ ok: true });
+  if (path === "me" && method === "GET") return json({ ok: true }, 200, { "Cache-Control": "no-store" });
 
   if (path === "site-settings" && method === "GET") {
     return getManagedSiteSettings({ env, json, prepareCmsStorage });

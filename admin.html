@@ -288,9 +288,26 @@ tbody tr:hover{background:#29434a!important}
   .loginbox .logo img{width:min(225px,100%);max-width:100%;min-width:0}
 }
 </style>
-<link rel="stylesheet" href="/assets/remy-admin-night.css?v=1"></head><body>
+<link rel="stylesheet" href="/assets/remy-hybrid-identity.css?v=1"><link rel="stylesheet" href="/assets/remy-admin-night.css?v=1"><style id="remy-admin-mobile-nav-viewport-fix">
+@media (max-width: 700px) {
+  #dashboard .sidebar { width: 100vw !important; max-width: 100vw !important; }
+  #dashboard .sidebar .nav {
+    display: flex !important;
+    width: calc(100vw - 28px) !important;
+    max-width: calc(100vw - 28px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-padding-inline: 8px;
+    overscroll-behavior-x: contain;
+  }
+  #dashboard .sidebar .nav button { flex: 0 0 auto !important; }
+}
+</style>
+</head><body>
 <section id="loginView" class="loginwrap"><div class="loginbox"><div class="logo"><img src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="eyebrow" style="margin-top:8px">Private website control</div><h1>Welcome back.</h1><p class="muted">Sign in to manage your travel business website.</p><form id="loginForm"><div class="field"><label>Administrator password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Enter control room</button></form><p id="loginMsg" class="muted"></p></div></section>
-<div id="dashboard" class="shell hidden"><aside class="sidebar"><div class="logo"><img src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="sublogo">DAHAB · SOUTH SINAI · EGYPT</div><div class="navlabel">WORKSPACE</div><nav class="nav"><button class="active" data-page="overview"><span class="ico">◈</span><span>Overview</span></button><button data-page="tours"><span class="ico">⌁</span><span>Experiences</span></button><button data-page="bookings"><span class="ico">▤</span><span>Bookings</span></button><button data-page="services"><span class="ico">◇</span><span>Requests</span></button><div class="navlabel">WEBSITE</div><button data-page="settings"><span class="ico">⚙</span><span>Site settings</span></button><button data-page="pages"><span class="ico">文</span><span>Page content</span></button><div class="navlabel">ASSETS & TOOLS</div><button data-page="media"><span class="ico">▧</span><span>Media library</span></button><button data-page="ai"><span class="ico">✦</span><span>AI Studio</span></button><button data-page="appearance"><span class="ico">◐</span><span>Dashboard colors</span></button></nav><div class="sidefoot">REMY STUDIO · DAHAB, EGYPT<br><span style="color:#c4a36d">SECURE ADMINISTRATION</span></div></aside>
+<div id="dashboard" class="shell hidden"><aside class="sidebar"><div class="logo"><img src="/assets/remy-logo.svg?v=20261211-brand2" alt="REMY TRAVELS — Sinai &amp; Beyond"></div><div class="sublogo">DAHAB · SOUTH SINAI · EGYPT</div><div class="navlabel">WORKSPACE</div><nav class="nav" aria-label="Admin sections"><button class="active" data-page="overview" aria-current="page"><span class="ico">◈</span><span>Overview</span></button><button data-page="tours"><span class="ico">⌁</span><span>Experiences</span></button><button data-page="bookings"><span class="ico">▤</span><span>Bookings</span></button><button data-page="services"><span class="ico">◇</span><span>Requests</span></button><div class="navlabel">WEBSITE</div><button data-page="settings"><span class="ico">⚙</span><span>Site settings</span></button><button data-page="pages"><span class="ico">文</span><span>Page content</span></button><div class="navlabel">ASSETS & TOOLS</div><button data-page="media"><span class="ico">▧</span><span>Media library</span></button><button data-page="ai"><span class="ico">✦</span><span>AI Studio</span></button><button data-page="appearance"><span class="ico">◐</span><span>Dashboard colors</span></button></nav><div class="sidefoot">REMY STUDIO · DAHAB, EGYPT<br><span style="color:#c4a36d">SECURE ADMINISTRATION</span></div></aside>
 <main class="main"><header class="topbar"><div class="crumb" id="crumb">Workspace / Overview</div><div class="topright"><span class="muted" style="font-size:11px">Administrator</span><div class="avatar">R</div><button id="logout" class="btn light">Sign out</button></div></header><div class="content">
 <section id="page-overview" class="section active"><div class="pagehead"><div><div class="eyebrow">Your business at a glance</div><h1>Good to see you.</h1><div class="muted">Manage your website, tours and customer enquiries from one place.</div></div><button class="btn gold" onclick="go('tours')">Manage experiences ↗</button></div><div class="stats"><div class="stat"><div class="label">Total enquiries</div><strong id="statBookings">—</strong><small>All tour booking requests</small></div><div class="stat"><div class="label">New enquiries</div><strong id="statNew">—</strong><small>Awaiting your response</small></div><div class="stat"><div class="label">Published experiences</div><strong id="statTours">—</strong><small>Visible on the website</small></div><div class="stat"><div class="label">Service requests</div><strong id="statServices">—</strong><small>Hotels, transfers and more</small></div></div><div class="booking-alert-panel"><div><strong>New booking alerts</strong><p id="bookingAlertStatus">Live checks start when you sign in. Keep this dashboard open to receive instant in-dashboard alerts.</p></div><button class="btn gold" id="enableBookingAlerts" type="button">Enable browser notifications</button></div>
 <div class="panel booking-overview-panel"><div class="panelhead"><div><h2>Booking pipeline</h2><div class="muted">A live view of enquiry progress and your latest guests.</div></div><button class="mini" type="button" onclick="go('bookings')">All enquiries ↗</button></div><div id="bookingPipeline" class="booking-pipeline" aria-live="polite"><div class="booking-pipeline-loading">Loading booking overview…</div></div></div><div class="panel service-overview-panel"><div class="panelhead"><div><h2>Additional services</h2><div class="muted">A quick view of hotel, transfer and custom service requests.</div></div><button class="mini" type="button" onclick="go('services')">All service requests ↗</button></div><div id="serviceOverview" class="service-overview" aria-live="polite"><div class="booking-pipeline-loading">Loading service overview…</div></div></div><div class="notice">A tour marked <b>Hidden</b> is removed from the public tour catalogue. Its information remains saved in your manager and can be published again at any time.</div><div class="panel"><div class="panelhead"><h2>Quick actions</h2></div><div class="toolbar"><button class="btn" onclick="go('tours');newTour()">＋ Add an experience</button><button class="btn light" onclick="go('bookings')">Review bookings</button><button class="btn light" onclick="go('settings')">Edit website details</button></div></div></section>
@@ -413,7 +430,7 @@ async function loadR2Inventory(cursor=null){
 }
 
 function toast(m){$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)}
-function go(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('crumb').textContent='Workspace / '+({overview:'Overview',tours:'Experiences',bookings:'Bookings',services:'Requests',settings:'Site settings',pages:'Page content',media:'Media library',ai:'AI Studio',appearance:'Dashboard appearance'}[page]||page);if(page==='tours')loadTours();if(page==='bookings')loadBookings();if(page==='services'){loadServices();loadSeeBreezePhotos();}if(page==='settings')loadSettings();if(page==='pages')loadPages();if(page==='media')loadMedia();if(page==='ai')loadAiStatus();if(page==='appearance')loadAppearance();window.scrollTo({top:0,behavior:'smooth'})}
+function go(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>{const active=x.dataset.page===page;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});const activeNav=document.querySelector('.sidebar .nav [data-page="'+page+'"]');if(activeNav&&window.matchMedia('(max-width:700px)').matches){const nav=activeNav.closest('.nav');if(nav){const navRect=nav.getBoundingClientRect(),tabRect=activeNav.getBoundingClientRect();if(tabRect.right>navRect.right)nav.scrollLeft+=tabRect.right-navRect.right+12;else if(tabRect.left<navRect.left)nav.scrollLeft-=navRect.left-tabRect.left+12;}}$('crumb').textContent='Workspace / '+({overview:'Overview',tours:'Experiences',bookings:'Bookings',services:'Requests',settings:'Site settings',pages:'Page content',media:'Media library',ai:'AI Studio',appearance:'Dashboard appearance'}[page]||page);if(page==='tours')loadTours();if(page==='bookings')loadBookings();if(page==='services'){loadServices();loadSeeBreezePhotos();}if(page==='settings')loadSettings();if(page==='pages')loadPages();if(page==='media')loadMedia();if(page==='ai')loadAiStatus();if(page==='appearance')loadAppearance();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 $('scanR2Inventory').onclick=()=>loadR2Inventory(null);$('r2InventoryMore').onclick=()=>loadR2Inventory(r2InventoryCursor);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -500,14 +517,14 @@ function renderTours(){renderSectionOverview();const list=getFilteredTours();con
 $('exportToursCsv')?.addEventListener('click',()=>{
  const rows=getFilteredTours();
  if(!rows.length){toast('There are no experiences in the current filtered view.');return}
- const csvCell=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const csvCell=csvEscapeCell;
  const header=['Experience','URL slug','Destination','Section','Category','Group price','Duration','Website status','Photos','Video','Video visibility'];
  const lines=[header,...rows.map(t=>{
   let photos=0;try{photos=(Array.isArray(t.image_urls)?t.image_urls:JSON.parse(t.image_urls||'[]')).length}catch{}
   const hasVideo=!!String(t.video_url||'').trim();
   return [t.name,t.slug,t.destination||'dahab',t.section||'Unassigned',t.category,t.price||'On request',t.duration,Number(t.active)===1?'Published':'Hidden',photos,hasVideo?'Yes':'No',hasVideo?(Number(t.video_enabled)!==0?'Visible':'Hidden'):'N/A'];
  })];
- const csv='\\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+ const csv='\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='remy-experiences-'+new Date().toISOString().slice(0,10)+'.csv';
@@ -667,6 +684,8 @@ async function optimizeTourImage(file){
   canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   const context=canvas.getContext('2d',{alpha:false});
   if(!context)throw Error('Could not prepare the photo for upload.');
+  context.fillStyle='#F4F0E8';
+  context.fillRect(0,0,canvas.width,canvas.height);
   context.drawImage(bitmap,0,0,canvas.width,canvas.height);
   let blob=null;
   for(const quality of [.82,.74,.66,.58]){
@@ -717,14 +736,14 @@ function getFilteredBookings(){
 }
 function renderBookings(){const rows=getFilteredBookings();
  const count=$('bookingResultCount');if(count)count.textContent='Showing '+rows.length+' of '+bookings.length+' booking enquiries';
- $('bookingList').innerHTML=rows.length?'<table><thead><tr><th>Reference</th><th>Guest</th><th>Nationality</th><th>Language</th><th>Experience</th><th>Travel details</th><th>Status</th><th>Details</th></tr></thead><tbody>'+rows.map(b=>{const options=['new','pending','confirmed','cancelled','completed'].map(s=>'<option '+(s===b.status?'selected':'')+'>'+s+'</option>').join('');return '<tr><td><b>'+esc(b.booking_code)+'</b><div class="tourmeta">'+esc(b.created_at)+'</div></td><td>'+esc(b.customer_name)+'<div class="tourmeta">'+esc(b.contact)+'</div></td><td>'+esc(b.nationality||'—')+'</td><td>'+esc(b.language||'en').toUpperCase()+'</td><td>'+esc(b.service_name)+'<div class="tourmeta">'+esc(b.service_type)+'</div></td><td>'+esc(b.travel_date||'Flexible')+' · '+esc(b.guests)+' guests<div class="tourmeta">'+esc(b.pickup_location||'')+'</div></td><td><select aria-label="Booking status" onchange="setStatus('+Number(b.id)+',this.value)">'+options+'</select></td><td><button class="btn light booking-details-trigger" type="button" onclick="openBookingDetails('+Number(b.id)+')">View details</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No booking enquiries match your filters.</div>';
+ $('bookingList').innerHTML=rows.length?'<table><thead><tr><th>Reference</th><th>Guest</th><th>Nationality</th><th>Language</th><th>Experience</th><th>Travel details</th><th>Status</th><th>Details</th></tr></thead><tbody>'+rows.map(b=>{const options=['new','pending','confirmed','cancelled','completed'].map(s=>'<option '+(s===b.status?'selected':'')+'>'+s+'</option>').join('');return '<tr><td><b>'+esc(b.booking_code)+'</b><div class="tourmeta">'+esc(b.created_at)+'</div></td><td>'+esc(b.customer_name)+'<div class="tourmeta">'+esc(b.contact)+'</div></td><td>'+esc(b.nationality||'—')+'</td><td>'+esc(b.language||'en').toUpperCase()+'</td><td>'+esc(b.service_name)+'<div class="tourmeta">'+esc(b.service_type)+'</div></td><td>'+esc(b.travel_date||'Flexible')+' · '+esc(b.guests)+' guests<div class="tourmeta">'+esc(b.pickup_location||'')+'</div></td><td><select aria-label="Booking status for '+esc(b.booking_code||('request '+b.id))+'" data-current-status="'+esc(b.status||'pending')+'" onchange="setStatus('+Number(b.id)+',this.value,this)">'+options+'</select></td><td><button class="btn light booking-details-trigger" type="button" onclick="openBookingDetails('+Number(b.id)+')">View details</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No booking enquiries match your filters.</div>';
 }
 
 ['bookingSearch','bookingStatusFilter','bookingDateFrom','bookingDateTo','bookingSort'].forEach(id=>$(id)?.addEventListener(id==='bookingSearch'?'input':'change',renderBookings));$('resetBookingFilters')?.addEventListener('click',()=>{['bookingSearch','bookingDateFrom','bookingDateTo'].forEach(id=>{if($(id))$(id).value=''});$('bookingStatusFilter').value='all';$('bookingSort').value='created-desc';renderBookings()});
 function csvEscapeCell(value){const text=String(value??'');const safe=/^\s*[=+\-@]/.test(text)?"'"+text:text;return '"'+safe.replace(/"/g,'""')+'"'}
-function exportBookings(){const selected=getFilteredBookings();const headers=['Reference','Created','Guest','Contact','Email','Nationality','Experience','Type','Travel date','Guests','Pickup','Status','Notes'];const rows=selected.map(b=>[b.booking_code,b.created_at,b.customer_name,b.contact,b.email,b.nationality,b.service_name,b.service_type,b.travel_date,b.guests,b.pickup_location,b.status,b.notes]);const csv=[headers,...rows].map(row=>row.map(csvEscapeCell).join(',')).join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='remy-bookings-filtered-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);toast(selected.length+' filtered booking(s) exported.')}
+function exportBookings(){const selected=getFilteredBookings();const headers=['Reference','Created','Guest','Contact','Email','Nationality','Experience','Type','Travel date','Guests','Pickup','Status','Notes'];const rows=selected.map(b=>[b.booking_code,b.created_at,b.customer_name,b.contact,b.email,b.nationality,b.service_name,b.service_type,b.travel_date,b.guests,b.pickup_location,b.status,b.notes]);const csv=[headers,...rows].map(row=>row.map(csvEscapeCell).join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='remy-bookings-filtered-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);toast(selected.length+' filtered booking(s) exported.')}
 window.openBookingDetails=id=>{const booking=bookings.find(item=>Number(item.id)===Number(id));if(!booking)return;const root=$('bookingDetailContent');const fields=[['Reference',booking.booking_code],['Submitted',booking.created_at],['Last updated',booking.updated_at],['Guest name',booking.customer_name],['Contact',booking.contact],['Email',booking.email],['Nationality',booking.nationality],['Preferred language',(booking.language||'en').toUpperCase()],['Experience',booking.service_name],['Experience type',booking.service_type],['Travel date',booking.travel_date||'Flexible'],['Travellers',booking.guests],['Pickup location',booking.pickup_location],['Current status',booking.status],['Guest notes',booking.notes]];root.replaceChildren();fields.forEach(([label,value])=>{if(value===undefined||value===null||String(value).trim()==='')return;const item=document.createElement('div');item.className='booking-detail-field';const name=document.createElement('span');name.textContent=label;const content=document.createElement('strong');content.textContent=String(value);item.append(name,content);root.append(item)});const actions=document.createElement('div');actions.className='booking-detail-actions';const track=document.createElement('a');track.className='btn light';track.href='/booking-tracking.html?reference='+encodeURIComponent(booking.booking_code||'');track.target='_blank';track.rel='noopener';track.textContent='Open customer tracking ↗';actions.append(track);root.append(actions);
-$('bookingDetailDialog').showModal()};window.closeBookingDetails=()=>{$('bookingDetailDialog').close()};$('bookingDetailDialog')?.addEventListener('click',event=>{if(event.target===$('bookingDetailDialog'))closeBookingDetails()});window.setStatus=async(id,status)=>{try{await api('bookings/'+id,{method:'PATCH',body:JSON.stringify({status})});toast('Booking status updated. Customer tracking is now refreshed.');await Promise.all([loadBookings(),loadOverview()])}catch(e){toast(e.message);loadBookings()}};
+$('bookingDetailDialog').showModal()};window.closeBookingDetails=()=>{$('bookingDetailDialog').close()};$('bookingDetailDialog')?.addEventListener('click',event=>{if(event.target===$('bookingDetailDialog'))closeBookingDetails()});window.setStatus=async(id,status,control)=>{const allowed=['new','pending','confirmed','cancelled','completed'];if(!allowed.includes(status)){if(control)control.value=control.dataset.currentStatus||'pending';return}const previous=control?.dataset.currentStatus||'pending';if(control)control.disabled=true;try{await api('bookings/'+id,{method:'PATCH',body:JSON.stringify({status})});if(control)control.dataset.currentStatus=status;toast('Booking status updated. Customer tracking is now refreshed.');try{await Promise.all([loadBookings(),loadOverview()])}catch{toast('Status saved, but the list could not refresh. Please refresh it.')}}catch(e){if(control)control.value=previous;toast(e.message);try{await loadBookings()}catch{}}finally{if(control?.isConnected)control.disabled=false}};
 async function loadServices(){try{const d=await api('service-requests');services=d.requests||[];$('statServices').textContent=services.length;renderServiceRequests()}catch(e){$('serviceList').textContent=e.message}}
 function getFilteredServiceRequests(){
  const query=($('serviceSearch')?.value||'').trim().toLowerCase(),status=$('serviceStatusFilter')?.value||'all';
@@ -737,8 +756,8 @@ function exportServiceRequests(){
  const selected=getFilteredServiceRequests();
  const headers=['Request type','Reference','Guest','Contact','Email','Property','Check-in','Check-out','Room type','Rate per night','Currency','Guests','Status','Request details','Notes'];
  const rows=selected.map(x=>{let d={};try{d=JSON.parse(x.details||'{}')}catch{}const requestDetails=d.requestDetails||d.details||(Object.keys(d).length?'':x.details);return[x.request_type,d.requestReference,x.customer_name,x.contact,d.email,d.property,d.checkin,d.checkout,d.roomType,d.ratePerNight,d.currency,d.guests,x.status,requestDetails,d.notes]});
- const csv=[headers,...rows].map(row=>row.map(csvEscapeCell).join(',')).join('\\r\\n');
- const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ const csv=[headers,...rows].map(row=>row.map(csvEscapeCell).join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='remy-service-requests-'+new Date().toISOString().slice(0,10)+'.csv';link.click();URL.revokeObjectURL(url);toast(selected.length+' service request(s) exported.');
 }
 window.openServiceDetails=id=>{
@@ -761,11 +780,11 @@ $('serviceDetailDialog')?.addEventListener('click',event=>{if(event.target===$('
 function renderServiceRequests(){
  const rows=getFilteredServiceRequests();
  const count=$('serviceResultCount');if(count)count.textContent='Showing '+rows.length+' of '+services.length+' service requests';
- $('serviceList').innerHTML=rows.length?'<table><thead><tr><th>Request type</th><th>Reference / tracking</th><th>Customer</th><th>Stay / request details</th><th>Status</th><th>Contact</th><th>Details</th></tr></thead><tbody>'+rows.map(x=>{let v={};try{v=JSON.parse(x.details||'{}')}catch{}const info=x.request_type==='hotel'?[v.property,v.checkin&&('Check-in: '+v.checkin),v.checkout&&('Check-out: '+v.checkout),v.roomType&&('Room: '+v.roomType),v.ratePerNight&&('Rate: '+v.ratePerNight+' '+(v.currency||'EUR')+' / night'),v.guests&&('Guests: '+v.guests),v.email&&('Email: '+v.email),v.notes].filter(Boolean).join(' · '):x.details;const rawPhone=String(x.contact||'').trim();let phone=rawPhone.replace(/[^0-9]/g,'');if(rawPhone.startsWith('00'))phone=phone.slice(2);else if(/^0?1[0125]\d{8}$/.test(phone))phone='20'+phone.replace(/^0/,'');else if(!rawPhone.startsWith('+'))phone='';if(!/^[1-9]\d{7,14}$/.test(phone))phone='';const guestMessage=x.request_type==='hotel'?['Dear '+(x.customer_name||'Valued Guest')+',','', 'Warm greetings from Remy Travels!','', 'Thank you for choosing to stay at '+(v.property||'our hotel')+'. We are delighted to receive your booking request and truly appreciate your trust.','', 'Your Booking Details','Hotel: '+(v.property||'Not specified'),'Booking Reference: '+(v.requestReference||'Unavailable'),'Check-in Date: '+(v.checkin||'Not specified'),'Check-out Date: '+(v.checkout||'Not specified'),'Room Type: '+(v.roomType||'Not specified'),'Rate per Night: '+(v.ratePerNight?String(v.ratePerNight)+' '+(v.currency||'EUR'):'As quoted'),'Number of Guests: '+(v.guests||'Not specified'),'','What Happens Next?','Our reservations team will carefully check room availability and review your request. We will then contact you to confirm availability and provide you with the next steps.','','Please note that your booking is currently a request and is not confirmed until you receive our official confirmation.','','At Remy Travels, we believe every journey should begin with comfort, confidence, and genuine hospitality.','We look forward to welcoming you and making your stay a wonderful experience.','','Warm regards,','Remy Travels','Come as a Guest, Leave as Family.'].join('\n'):'';const wa=phone?'https://wa.me/'+phone+(guestMessage?'?text='+encodeURIComponent(guestMessage):''):'';const ref=String(v.requestReference||'').trim();const tracking=/^RS-[A-F0-9]{32}$/i.test(ref)?'<a class="track-link" href="/booking-tracking.html?reference='+encodeURIComponent(ref)+'" target="_blank" rel="noopener">Open tracking ↗</a>':'<span class="tourmeta">Unavailable</span>';return '<tr><td>'+esc(x.request_type==='hotel'?(v.property||'Hotel reservation'):x.request_type)+'</td><td><b>'+esc(ref||'—')+'</b><div class="tourmeta">'+tracking+'</div></td><td>'+esc(x.customer_name)+'<div class="tourmeta">'+esc(x.contact)+'</div></td><td>'+esc(info)+'</td><td><select aria-label="Update service request status" onchange="setServiceStatus('+x.id+',this.value)">'+['new','pending','confirmed','cancelled','completed'].map(s=>'<option '+(s===x.status?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td>'+(wa?'<a class="track-link" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp ↗</a>':'<span class="tourmeta">No valid WhatsApp number</span>')+'</td><td><button class="btn light service-details-trigger" type="button" onclick="openServiceDetails('+Number(x.id)+')">View details</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No service requests match your filters.</div>';
+ $('serviceList').innerHTML=rows.length?'<table><thead><tr><th>Request type</th><th>Reference / tracking</th><th>Customer</th><th>Stay / request details</th><th>Status</th><th>Contact</th><th>Details</th></tr></thead><tbody>'+rows.map(x=>{let v={};try{v=JSON.parse(x.details||'{}')}catch{}const info=x.request_type==='hotel'?[v.property,v.checkin&&('Check-in: '+v.checkin),v.checkout&&('Check-out: '+v.checkout),v.roomType&&('Room: '+v.roomType),v.ratePerNight&&('Rate: '+v.ratePerNight+' '+(v.currency||'EUR')+' / night'),v.guests&&('Guests: '+v.guests),v.email&&('Email: '+v.email),v.notes].filter(Boolean).join(' · '):x.details;const rawPhone=String(x.contact||'').trim();let phone=rawPhone.replace(/[^0-9]/g,'');if(rawPhone.startsWith('00'))phone=phone.slice(2);else if(/^0?1[0125]\d{8}$/.test(phone))phone='20'+phone.replace(/^0/,'');else if(!rawPhone.startsWith('+'))phone='';if(!/^[1-9]\d{7,14}$/.test(phone))phone='';const guestMessage=x.request_type==='hotel'?['Dear '+(x.customer_name||'Valued Guest')+',','', 'Warm greetings from Remy Travels!','', 'Thank you for choosing to stay at '+(v.property||'our hotel')+'. We are delighted to receive your booking request and truly appreciate your trust.','', 'Your Booking Details','Hotel: '+(v.property||'Not specified'),'Booking Reference: '+(v.requestReference||'Unavailable'),'Check-in Date: '+(v.checkin||'Not specified'),'Check-out Date: '+(v.checkout||'Not specified'),'Room Type: '+(v.roomType||'Not specified'),'Rate per Night: '+(v.ratePerNight?String(v.ratePerNight)+' '+(v.currency||'EUR'):'As quoted'),'Number of Guests: '+(v.guests||'Not specified'),'','What Happens Next?','Our reservations team will carefully check room availability and review your request. We will then contact you to confirm availability and provide you with the next steps.','','Please note that your booking is currently a request and is not confirmed until you receive our official confirmation.','','At Remy Travels, we believe every journey should begin with comfort, confidence, and genuine hospitality.','We look forward to welcoming you and making your stay a wonderful experience.','','Warm regards,','Remy Travels','Come as a Guest, Leave as Family.'].join('\n'):'';const wa=phone?'https://wa.me/'+phone+(guestMessage?'?text='+encodeURIComponent(guestMessage):''):'';const ref=String(v.requestReference||'').trim();const tracking=/^RS-[A-F0-9]{32}$/i.test(ref)?'<a class="track-link" href="/booking-tracking.html?reference='+encodeURIComponent(ref)+'" target="_blank" rel="noopener">Open tracking ↗</a>':'<span class="tourmeta">Unavailable</span>';return '<tr><td>'+esc(x.request_type==='hotel'?(v.property||'Hotel reservation'):x.request_type)+'</td><td><b>'+esc(ref||'—')+'</b><div class="tourmeta">'+tracking+'</div></td><td>'+esc(x.customer_name)+'<div class="tourmeta">'+esc(x.contact)+'</div></td><td>'+esc(info)+'</td><td><select aria-label="Update status for service request '+esc(v.requestReference||('request '+x.id))+'" data-current-status="'+esc(x.status||'pending')+'" onchange="setServiceStatus('+Number(x.id)+',this.value,this)">'+['new','pending','confirmed','cancelled','completed'].map(s=>'<option '+(s===x.status?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td>'+(wa?'<a class="track-link" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp ↗</a>':'<span class="tourmeta">No valid WhatsApp number</span>')+'</td><td><button class="btn light service-details-trigger" type="button" onclick="openServiceDetails('+Number(x.id)+')">View details</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No service requests match your filters.</div>';
 }
 ['serviceSearch','serviceStatusFilter','serviceDateFrom','serviceDateTo','serviceSort'].forEach(id=>$(id)?.addEventListener(id==='serviceSearch'?'input':'change',renderServiceRequests));
 $('resetServiceFilters')?.addEventListener('click',()=>{['serviceSearch','serviceDateFrom','serviceDateTo'].forEach(id=>{if($(id))$(id).value=''});$('serviceStatusFilter').value='all';$('serviceSort').value='created-desc';renderServiceRequests()});
-window.setServiceStatus=async(id,status)=>{try{await api('service-requests/'+id,{method:'PATCH',body:JSON.stringify({status})});toast('Request status updated.');await loadServices()}catch(e){toast(e.message);loadServices()}};
+window.setServiceStatus=async(id,status,control)=>{const allowed=['new','pending','confirmed','cancelled','completed'];if(!allowed.includes(status)){if(control)control.value=control.dataset.currentStatus||'pending';return}const previous=control?.dataset.currentStatus||'pending';if(control)control.disabled=true;try{await api('service-requests/'+id,{method:'PATCH',body:JSON.stringify({status})});if(control)control.dataset.currentStatus=status;toast('Request status updated.');try{await loadServices()}catch{toast('Status saved, but the list could not refresh. Please refresh it.')}}catch(e){if(control)control.value=previous;toast(e.message);try{await loadServices()}catch{}}finally{if(control?.isConnected)control.disabled=false}};
 let seeBreezeMediaItems=[];
 async function loadSeeBreezePhotos(){
  const grid=$('seeBreezePhotoGrid');if(!grid)return;
@@ -1458,8 +1477,9 @@ check();
   --ink:#e8e2d5 !important;
   --muted:#a3aaa1 !important;
   --line:#344647 !important;
-  --green:#1d5552 !important;
-  --gold:#d5b778 !important;
+  /* Keep these two tokens user-adjustable through the Appearance controls. */
+  --green:#1d5552;
+  --gold:#d5b778;
   --red:#a64f45 !important;
   --shadow:0 18px 48px #0005 !important;
 }
@@ -1600,4 +1620,99 @@ html, body { background:#101d1e !important; }
 }
 </style>
 
+<style id="remy-mobile-admin-navigation-cue">
+@media (max-width:700px) {
+  #dashboard .sidebar .nav {
+    scrollbar-width:thin !important;
+    scrollbar-color:#d5b778 #102f30 !important;
+    overscroll-behavior-inline:contain !important;
+    scroll-padding-inline:10px !important;
+    scroll-snap-type:x proximity !important;
+    padding-bottom:8px !important;
+  }
+  #dashboard .sidebar .nav button { scroll-snap-align:start !important; }
+  #dashboard .sidebar .nav::after {
+    content:"SWIPE FOR MORE";
+    display:flex;
+    flex:0 0 auto;
+    align-items:center;
+    align-self:stretch;
+    padding:0 10px;
+    color:#d5b778;
+    font:600 9px/1.2 Inter,system-ui,sans-serif;
+    letter-spacing:.12em;
+    white-space:nowrap;
+    border-left:1px solid #d5b77855;
+  }
+}
+</style>
+
+<style id="remy-admin-brand-finish">
+/* Final REMY Studio finish: deep pine surfaces, warm sand accents, clear controls. */
+#dashboard .sidebar{
+  background:#101d1e!important;
+  color:#e8e2d5!important;
+  border-right:1px solid #344647!important;
+}
+#dashboard .sidebar .logo,
+#dashboard .sidebar .sublogo,
+#dashboard .sidebar .navlabel,
+#dashboard .sidebar .sidefoot{color:#d5b778!important}
+#dashboard .sidebar .nav button{
+  background:#172829!important;
+  color:#d9ded4!important;
+  border:1px solid #344647!important;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+#dashboard .sidebar .nav button:hover{
+  background:#203737!important;
+  border-color:#8c7951!important;
+  color:#f0e7d4!important;
+}
+#dashboard .sidebar .nav button.active{
+  background:#244844!important;
+  border-color:#d5b778!important;
+  color:#f3e8d0!important;
+}
+#dashboard .sidebar .nav button .ico{color:#d5b778!important}
+#dashboard .topbar{
+  background:#172829f5!important;
+  border-color:#344647!important;
+}
+#dashboard :where(button,a,input,select,textarea,[tabindex]):focus-visible,
+#loginView :where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #e0c78d!important;
+  outline-offset:3px!important;
+}
+#dashboard .btn:disabled,
+#dashboard button:disabled{
+  opacity:.55!important;
+  cursor:not-allowed!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sidebar .nav button{transition:none!important}
+}
+</style>
+
+<style id="remy-admin-mobile-nav-end-spacing">
+@media (max-width:700px) {
+  /* Leave a small scroll runway so the final navigation tab is fully visible
+     after keyboard focus or automated tab-by-tab responsive checks. */
+  #dashboard .sidebar .nav {
+    padding-right:14px !important;
+    scroll-padding-right:14px !important;
+  }
+}
+</style>
+
+<style id="remy-admin-mobile-nav-fit">
+@media (max-width:700px) {
+  /* Keep the full final tab reachable without changing the swipeable nav pattern. */
+  #dashboard .sidebar .nav { gap:4px !important; }
+  #dashboard .sidebar .nav button {
+    padding-left:8px !important;
+    padding-right:8px !important;
+  }
+}
+</style>
 </body></html>
