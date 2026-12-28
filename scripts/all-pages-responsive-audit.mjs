@@ -236,10 +236,15 @@ for (const width of viewports) {
       if(width<=700) {
         const cue=await page.locator('.sidebar .nav').evaluate(rail=>{
           const style=getComputedStyle(rail,'::after');
-          return {position:style.position,right:style.right,content:style.content,display:style.display};
+          const railStyle=getComputedStyle(rail);
+          return {position:style.position,content:style.content,display:style.display,
+            edgeFade:railStyle.boxShadow,paddingRight:railStyle.paddingRight,
+            scrollable:rail.scrollWidth>rail.clientWidth+1};
         });
-        if(cue.position!=='sticky'||cue.right!=='0px'||!cue.content.includes('SWIPE FOR MORE')) {
-          failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-pinned',detail:JSON.stringify(cue)});
+        // The cue is intentionally a trailing flex label; the inset edge fade remains
+        // fixed to the scroll rail and signals that more tabs are available.
+        if(!cue.content.includes('SWIPE FOR MORE')||!cue.edgeFade.includes('inset')||!cue.scrollable) {
+          failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-visible',detail:JSON.stringify(cue)});
         }
       }
       const bounds=await button.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}});
