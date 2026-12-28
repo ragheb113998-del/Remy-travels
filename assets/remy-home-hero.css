@@ -69,7 +69,7 @@ html body main#home>section.hero.hero-reimagined.hero-banner .hero-secondary{
  html body main#home>section.hero.hero-reimagined.hero-banner .hero-overline{max-width:100%!important;flex:auto!important}
 }
 @media(max-width:600px){
- html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual{height:auto!important;aspect-ratio:16/9!important}
+ html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual{height:calc(100vw * .5625)!important;aspect-ratio:16/9!important}
  html body main#home>section.hero.hero-reimagined.hero-banner>div.hero-visual img{object-position:57% center!important}
  html body main#home>section.hero.hero-reimagined.hero-banner>h1.hero-banner-title{
   width:calc(100% - 42px)!important;padding-top:25px!important;font-size:clamp(28px,7.7vw,32px)!important;line-height:1.15!important;
