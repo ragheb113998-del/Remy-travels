@@ -240,25 +240,54 @@ try {
   await desktop.locator("#password").fill(adminPassword);
   await desktop.locator('#loginForm button[type="submit"]').click();
   await desktop.waitForFunction(() => !document.getElementById("dashboard")?.classList.contains("hidden"), null, { timeout: 15000 });
-  const adminBookings = await desktop.evaluate(async () => { const r = await fetch("/api/bookings", { cache: "no-store" }); return { status: r.status, data: await r.json() }; });
-  if (adminBookings.status !== 200 || !Array.isArray(adminBookings.data.bookings)) throw new Error("Authenticated admin booking list did not load.");
+  const adminBookings = await desktop.evaluate(async () => {
+    let response, body = "";
+    for (let attempt = 1; attempt <= 24; attempt++) {
+      response = await fetch("/api/bookings", { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
+      const type = response.headers.get("content-type") || "";
+      if (response.status !== 404 || !type.includes("text/html")) {
+        body = await response.text();
+        return { status: response.status, body, contentType: type };
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    return { status: response?.status || 0, body, contentType: response?.headers.get("content-type") || "unknown" };
+  });
+  let adminBookingsData;
+  try { adminBookingsData = JSON.parse(adminBookings.body); }
+  catch { throw new Error("Authenticated admin booking list returned non-JSON after edge retries: HTTP " + adminBookings.status + " " + adminBookings.contentType + " " + adminBookings.body.slice(0, 300)); }
+  if (adminBookings.status !== 200 || !Array.isArray(adminBookingsData.bookings)) throw new Error("Authenticated admin booking list did not load.");
 
   for (const booking of bookings) {
-    const record = adminBookings.data.bookings.find(item => item.booking_code === booking.reference);
+    const record = adminBookingsData.bookings.find(item => item.booking_code === booking.reference);
     if (!record) throw new Error("Admin booking list missing staging test booking " + booking.reference);
     for (const status of ["confirmed", "new"]) {
       const result = await desktop.evaluate(async ({ id, status }) => {
-        const response = await fetch("/api/bookings/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
-        return { status: response.status, body: await response.text() };
+        let response, body = "";
+        for (let attempt = 1; attempt <= 24; attempt++) {
+          response = await fetch("/api/bookings/" + id, { method: "PATCH", headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" }, body: JSON.stringify({ status }) });
+          body = await response.text();
+          if (response.status !== 404 || !(response.headers.get("content-type") || "").includes("text/html")) return { status: response.status, body };
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+        return { status: response?.status || 0, body };
       }, { id: record.id, status });
       if (result.status !== 200) throw new Error("Admin booking status update to '" + status + "' failed for " + booking.reference + ": HTTP " + result.status + " " + result.body.slice(0, 300));
       if (status === "confirmed") {
-        const check = await desktop.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(booking.reference));
-        const checkBody = await check.text();
+        const check = await desktop.evaluate(async reference => {
+          let response, body = "";
+          for (let attempt = 1; attempt <= 24; attempt++) {
+            response = await fetch("/api/booking-track?reference=" + encodeURIComponent(reference), { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
+            body = await response.text();
+            if (response.status !== 404 || !(response.headers.get("content-type") || "").includes("text/html")) return { status: response.status, body, contentType: response.headers.get("content-type") || "unknown" };
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+          return { status: response?.status || 0, body, contentType: response?.headers.get("content-type") || "unknown" };
+        }, booking.reference);
         let checkData;
-        try { checkData = JSON.parse(checkBody); }
-        catch { throw new Error("Customer tracking endpoint returned non-JSON: HTTP " + check.status() + " " + (check.headers()["content-type"] || "unknown content-type") + " " + checkBody.slice(0, 300)); }
-        if (!check.ok() || checkData.booking?.status !== "confirmed") throw new Error("Customer tracking did not reflect admin confirmation for " + booking.reference + ": HTTP " + check.status() + " " + checkBody.slice(0, 300));
+        try { checkData = JSON.parse(check.body); }
+        catch { throw new Error("Customer tracking endpoint returned non-JSON after edge retries: HTTP " + check.status + " " + check.contentType + " " + check.body.slice(0, 300)); }
+        if (check.status !== 200 || checkData.booking?.status !== "confirmed") throw new Error("Customer tracking did not reflect admin confirmation for " + booking.reference + ": HTTP " + check.status + " " + check.body.slice(0, 300));
       }
     }
   }
