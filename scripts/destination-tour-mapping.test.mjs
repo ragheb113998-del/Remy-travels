@@ -102,3 +102,16 @@ test('destination renderer version is consistent across all ten destination page
   assert.match(html,/destination-page\\.js\\?v=4/,slug+' must use renderer v4');
  }
 });
+
+
+test('destination directory links resolve to the ten dedicated destination pages',()=>{
+ const directory=fs.readFileSync('tours/index.html','utf8');
+ for(const slug of map.destinations){
+  assert.ok(directory.includes('href="/destinations/'+slug+'/"'),slug+' must have a direct destination-page link');
+  const page=fs.readFileSync('destinations/'+slug+'/index.html','utf8');
+  assert.ok(page.includes('data-slug="'+slug+'"'),slug+' destination page must expose its matching slug');
+ }
+ assert.match(directory,/href="\\/destinations\\/'\\+encodeURIComponent\\(slug\\)\\+'\\/"/);
+ assert.ok(directory.includes("new URL('/destinations/'+encodeURIComponent(x.slug)+'/',location.origin).href"));
+ assert.doesNotMatch(directory,/href="\\/\\?destination=/);
+});
