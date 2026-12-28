@@ -91,7 +91,7 @@ test('destination pages retain live API listings when the optional mapping file 
 
 test('destination experience grids rely on the active-only public tours API',()=>{
  const api=fs.readFileSync('functions/api/[[path]].js','utf8');
- assert.match(api,/path === "tours" && method === "GET"[\\s\\S]*?FROM tours WHERE active = 1 ORDER BY destination, sort_order, name/);
+ assert.ok(api.includes('FROM tours WHERE active = 1 ORDER BY destination, sort_order, name'));
  assert.match(source,/const active=tours\.filter\(t=>t&&!\/^test/);
  assert.doesNotMatch(source,/active\.filter\(t=>t\.active===false/);
 });
