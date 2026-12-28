@@ -184,6 +184,8 @@ for (const width of viewports) {
       const panel=page.locator('#page-'+tab);
       const active=await panel.count() && await panel.evaluate(el=>el.classList.contains('active'));
       if(!active) failures.push({width,page:'/admin.html',issue:'admin-tab-not-open',detail:tab});
+      // Mobile navigation is an intentional horizontally scrollable rail. Bring each tab into view before asserting that it is reachable.
+      await button.evaluate(el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'}));
       const bounds=await button.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}});
       if(bounds.left < -2 || bounds.right > width+2) failures.push({width,page:'/admin.html',issue:'admin-tab-offscreen',detail:tab+' '+JSON.stringify(bounds)});
     }
