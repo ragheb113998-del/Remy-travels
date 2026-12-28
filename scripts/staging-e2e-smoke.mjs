@@ -25,6 +25,18 @@ try {
       await route.abort("blockedbyclient");
       return;
     }
+    if (url.origin === baseOrigin && url.pathname.startsWith("/api/")) {
+      let response;
+      for (let attempt = 1; attempt <= 24; attempt++) {
+        response = await route.fetch();
+        const contentType = response.headers()["content-type"] || "";
+        if (response.status() !== 404 || !contentType.includes("text/html")) break;
+        browserEvents.push({ type: "staging-api-edge-propagation-retry", path: url.pathname, attempt, status: response.status() });
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      await route.fulfill({ response });
+      return;
+    }
     await route.continue();
   });
   async function gotoStaging(path, options = {}) {
@@ -90,6 +102,8 @@ try {
   const coverageResponse = await requestApiReady("/api/pages/coverage");
   const coverage = await coverageResponse.json();
   const publicLocaleProbe = await requestApiReady("/api/pages?slug=home&lang=ar");
+  await requestApiReady("/api/site-settings/public");
+  await requestApiReady("/api/bookings", 401);
   const publicLocaleData = await publicLocaleProbe.json();
   if (publicLocaleData.page && publicLocaleData.page.language !== "en") throw new Error("Public page API exposed a non-English page despite the English-only setting.");
   const expectedLocales = ["en"];
