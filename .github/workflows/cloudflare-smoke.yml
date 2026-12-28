@@ -567,7 +567,7 @@ jobs:
         run: |
           set -euo pipefail
           PROJECT_LIST="$(npx --yes wrangler@4 pages project list)"
-          if printf '%s\\n' "$PROJECT_LIST" | grep -Fq "remy-travels-staging"; then
+          if echo "$PROJECT_LIST" | grep -Fq "remy-travels-staging"; then
             echo "Dedicated staging Pages project already exists."
           else
             npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main
@@ -603,7 +603,7 @@ jobs:
           printf '%s\n' "$DEPLOY_OUTPUT"
           # Test the immutable deployment URL, not the branch alias. The alias can be
           # redirected by zone-level canonical-host rules to the production domain.
-          DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.remy-travels\.pages\.dev' | head -n 1 || true)"
+          DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.remy-travels-staging\.pages\.dev' | head -n 1 || true)"
           if [ -z "$DEPLOYMENT_URL" ] || [ "$DEPLOYMENT_URL" = "https://staging.remy-travels-staging.pages.dev" ]; then
             echo "Could not extract the unique immutable Pages deployment URL; refusing to run browser tests against the branch alias."
             exit 1
