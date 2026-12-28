@@ -562,6 +562,16 @@ jobs:
           node --test scripts/*.test.mjs
       - name: Verify Cloudflare API token
         run: npx --yes wrangler@4 whoami
+      - name: Create or verify the separate staging-only Pages project
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_LIST="$(npx --yes wrangler@4 pages project list)"
+          if printf '%s\\n' "$PROJECT_LIST" | grep -Fq "remy-travels-staging"; then
+            echo "Dedicated staging Pages project already exists."
+          else
+            npx --yes wrangler@4 pages project create remy-travels-staging --production-branch main
+          fi
       - name: Create the isolated staging R2 media bucket if needed
         run: |
           set -euo pipefail
@@ -579,14 +589,14 @@ jobs:
         run: npx --yes wrangler@4 d1 execute 9abef412-0a80-4e32-9138-714330e3b214 --remote --file=./schema.sql --config=./wrangler.toml
       - name: Set staging-only admin credentials
         run: |
-          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels --env preview
+          printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
           STAGING_SESSION_SECRET="$(openssl rand -hex 32)"
-          printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels --env preview
+          printf '%s' "$STAGING_SESSION_SECRET" | npx --yes wrangler@4 pages secret put SESSION_SECRET --project-name remy-travels-staging --env preview
       - name: Deploy the review branch to the existing Pages project's isolated preview environment
         shell: bash
         run: |
           set -euo pipefail
-          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy . --project-name remy-travels --branch staging 2>&1)" || {
+          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy . --project-name remy-travels-staging --branch staging 2>&1)" || {
             printf '%s\n' "$DEPLOY_OUTPUT"
             exit 1
           }
@@ -594,7 +604,7 @@ jobs:
           # Test the immutable deployment URL, not the branch alias. The alias can be
           # redirected by zone-level canonical-host rules to the production domain.
           DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.remy-travels\.pages\.dev' | head -n 1 || true)"
-          if [ -z "$DEPLOYMENT_URL" ] || [ "$DEPLOYMENT_URL" = "https://staging.remy-travels.pages.dev" ]; then
+          if [ -z "$DEPLOYMENT_URL" ] || [ "$DEPLOYMENT_URL" = "https://staging.remy-travels-staging.pages.dev" ]; then
             echo "Could not extract the unique immutable Pages deployment URL; refusing to run browser tests against the branch alias."
             exit 1
           fi
@@ -633,7 +643,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const base = process.env.REMY_STAGING_URL;
-          if (!base || new URL(base).hostname === "remytravels.com" || new URL(base).hostname.endsWith(".remytravels.com")) throw new Error("Missing or unsafe immutable staging deployment URL.");
+          if (!base || !new URL(base).hostname.endsWith(".remy-travels-staging.pages.dev") || new URL(base).hostname === "staging.remy-travels-staging.pages.dev") throw new Error("Missing or unsafe immutable isolated staging deployment URL.");
           let health;
           for (let attempt = 1; attempt <= 24; attempt++) {
             try {
@@ -671,11 +681,11 @@ jobs:
         run: node scripts/admin-studio-e2e.mjs
       - name: Record safe staging browser-test limitation
         if: env.REMY_STAGING_BROWSER_BLOCKED == '1'
-        run: echo "Browser-based staging mutations were not run because the immutable preview redirects to the approved canonical site; production navigation remains blocked by the unchanged test guard."
+        run: echo "Browser-based staging mutations were not run because the immutable isolated Pages preview redirected to the canonical site; production navigation remains blocked by the test guard."
 
       - name: Report scope and safe limitations
         run: |
-          echo "Staging checks cover the existing Pages project's isolated Preview D1/R2 bindings, English-only public and admin interfaces, 57 English source pages, English group/private booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and English-only AI diagnostics."
-          echo "This job deploys only the staging Preview branch of the existing Pages project and uses isolated staging D1/R2 plus Preview-only secrets; it does not deploy the production branch or write to production resources."
+          echo "Staging checks cover the separate staging-only Pages project's isolated D1/R2 bindings, English-only public and admin interfaces, 57 English source pages, English group/private booking persistence, WhatsApp handoff link generation without sending, booking tracking privacy, mobile layout, authenticated admin booking visibility, tour CRUD/visibility, successful media upload and delivery, and English-only AI diagnostics."
+          echo "This job deploys only the separate remy-travels-staging Pages project, with staging-only D1/R2 bindings and Preview-only secrets; it does not attach the production domain, deploy the production project, or write to production resources."
           echo "Production runtime smoke checks run separately when target=production-smoke."
           echo "Multilingual AI draft generation is disabled in the English-only management studio; only AI service diagnostics remain. WhatsApp is customer-initiated through a prefilled wa.me link; no Meta delivery integration is used."
