@@ -9,6 +9,7 @@ on:
       - feat/remy-tour-discovery-redesign
       - feat/remy-admin-studio-overhaul # isolated Studio feature validation
       - fix/staging-pages-api-config-2026-12-27 # isolated REMY staging validation
+      - perf/remy-font-payload-optimization-2026-12-28 # isolated REMY typography performance validation
       - fix/remy-staging-routes-rebased-2026-12-28 # rebased isolated REMY staging validation
   pull_request:
     branches:
@@ -412,8 +413,8 @@ jobs:
   deploy-staging:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target == 'staging-deploy') ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'feat/english-only-public-and-admin' || github.event.pull_request.head.ref == 'feat/admin-homepage-hero-image' || github.event.pull_request.head.ref == 'integration/remy-complete-2026-12-22' || github.event.pull_request.head.ref == 'fix/remy-staging-routes-rebased-2026-12-28')) ||
-      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul","refs/heads/fix/staging-pages-api-config-2026-12-27","refs/heads/fix/remy-staging-routes-rebased-2026-12-28","refs/heads/security/raw-stream-media-uploads"]'), github.ref))
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'feat/english-only-public-and-admin' || github.event.pull_request.head.ref == 'feat/admin-homepage-hero-image' || github.event.pull_request.head.ref == 'integration/remy-complete-2026-12-22' || github.event.pull_request.head.ref == 'fix/remy-staging-routes-rebased-2026-12-28' || github.event.pull_request.head.ref == 'perf/remy-font-payload-optimization-2026-12-28')) ||
+      (github.event_name == 'push' && contains(fromJSON('["refs/heads/feat/remy-studio-redesign-booking-alerts","refs/heads/fix/tour-detail-booking-modal","refs/heads/feat/remy-tour-discovery-redesign","refs/heads/feat/remy-admin-studio-overhaul","refs/heads/fix/staging-pages-api-config-2026-12-27","refs/heads/fix/remy-staging-routes-rebased-2026-12-28","refs/heads/perf/remy-font-payload-optimization-2026-12-28","refs/heads/security/raw-stream-media-uploads"]'), github.ref))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
