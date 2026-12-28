@@ -1,8 +1,7 @@
 /* REMY TRAVELS — unified editorial identity; self-hosted type */
 @font-face{font-family:'DM Sans';src:url('/assets/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
-@font-face{font-family:'Manrope';src:url('/assets/fonts/manrope.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
-@font-face{font-family:'Playfair Display';src:url('/assets/fonts/playfair-display.woff2') format('woff2');font-style:normal;font-weight:400 900;font-display:swap}
-@font-face{font-family:'Playfair Display';src:url('/assets/fonts/playfair-display-italic.woff2') format('woff2');font-style:italic;font-weight:400 900;font-display:swap}
+@font-face{font-family:'Manrope';src:url('/assets/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
+@font-face{font-family:'Playfair Display';src:url('/assets/fonts/cormorant-garamond.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
 @font-face{font-family:'Cormorant Garamond';src:url('/assets/fonts/cormorant-garamond.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
 :root{--remy-linen:#F4F0E8;--remy-chalk:#FBF9F4;--remy-pine:#263C39;--remy-teal:#147F83;--remy-terracotta:#B66D45;--remy-sand:#D2B995;--remy-ink:#202725;--remy-muted:#68736F;--remy-rule:#D9D4C9;--remy-ease:cubic-bezier(.2,.72,.18,1)}
 html{scroll-behavior:smooth;scroll-padding-top:96px}
