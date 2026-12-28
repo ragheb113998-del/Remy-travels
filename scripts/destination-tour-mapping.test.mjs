@@ -27,7 +27,7 @@ test('public machine-readable catalogue publishes the same explicit destination 
 
 test('destination cards never silently classify missing destinations as Dahab',()=>{
  assert.match(source,/fetch\('\/destination-tour-map\.json'/);
- assert.ok(source.includes('t.destination||assignments[tourSlug]||\'\''));
+ assert.ok(source.includes("const mapped=liveDestination||assignments[tourSlug]||'';"));
  assert.doesNotMatch(source,/t\.destination\|\|'dahab'/);
  assert.match(source,/supportedDestinations\.has\(slug\)/);
 });
@@ -92,7 +92,7 @@ test('destination pages retain live API listings when the optional mapping file 
 test('destination experience grids rely on the active-only public tours API',()=>{
  const api=fs.readFileSync('functions/api/[[path]].js','utf8');
  assert.ok(api.includes('FROM tours WHERE active = 1 ORDER BY destination, sort_order, name'));
- assert.match(source,/const active=tours\.filter\(t=>t&&!\/^test/);
+ assert.ok(source.includes("!/^test(?:[-_ ]|$)/i.test(String(t.slug||''))"));
  assert.doesNotMatch(source,/active\.filter\(t=>t\.active===false/);
 });
 
