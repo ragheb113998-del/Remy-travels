@@ -3,7 +3,10 @@
 .destination-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(250px,auto);align-items:stretch}
 .destination-card{min-width:0;min-height:260px;isolation:isolate;overflow:hidden}
 .destination-card img{inset:0;width:100%;height:100%;object-fit:cover}
-.destination-card>span{position:relative;z-index:2;min-width:0}\n.destination-card .destination-title{display:block}\n.destination-card .destination-desc{max-width:440px}\n.destination-card .destination-cta{width:max-content;max-width:100%}
+.destination-card>span{position:relative;z-index:2;min-width:0}
+.destination-card .destination-title{display:block}
+.destination-card .destination-desc{max-width:440px}
+.destination-card .destination-cta{width:max-content;max-width:100%}
 .destination-card .destination-title,.destination-card h2,.destination-card h3{max-width:100%;color:#fff;overflow-wrap:anywhere;text-wrap:balance;line-height:1.12}
 .destination-card .card-meta,.destination-card .destination-cta,.destination-card .card-foot{position:relative;z-index:2}
 .destination-card:after{z-index:1}
