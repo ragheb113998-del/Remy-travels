@@ -4,6 +4,8 @@
     "/*"
   ],
   "exclude": [
+    "/",
+    "/index.html",
     "/assets/*",
     "/tours/*",
     "/guides/*"
