@@ -1,3 +1,4 @@
+@import url('/assets/remy-global-identity.css?v=1');
 /* Self-hosted variable fonts — SIL Open Font License 1.1; see assets/fonts/*-OFL.txt */
 @font-face{font-family:'DM Sans';src:url('/assets/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
 @font-face{font-family:'Manrope';src:url('/assets/fonts/manrope.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}

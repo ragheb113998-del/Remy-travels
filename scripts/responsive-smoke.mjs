@@ -3,13 +3,13 @@ const browserName=process.env.REMY_BROWSER||'chromium';
 const browserType={chromium,firefox,webkit}[browserName];
 if(!browserType) throw new Error('REMY_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserType.launch({headless:true});
-const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/admin.html'];
+const cases=['/','/guides/','/guides/blue-hole-abu-galum/','/tours/blue/','/destinations/dahab/','/booking-tracking.html?reference=RT-1234567890ABCDEF1234567890ABCDEF','/hotels/see-breeze/','/admin.html'];
 const errors=[],results=[],failedRequests=[],googleFontRequests=[];
 for(const width of [320,360,375,390,414,768,1024,1440]){
  const isMobile=width<=700;const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:isMobile?2:1,...(browserName==='firefox'?{}:{isMobile,hasTouch:isMobile})});const page=await context.newPage();await page.addInitScript(()=>{window.__REMY_TEST_WINDOW_ERRORS=[];window.addEventListener('error',event=>{window.__REMY_TEST_WINDOW_ERRORS.push({message:event.message,filename:event.filename,line:event.lineno,column:event.colno,stack:event.error?.stack||''})})});
- let capturedBooking=null,capturedPage=null,exchangeRateAttempts=0;
+ let capturedBooking=null,capturedServiceRequest=null,capturedPage=null,exchangeRateAttempts=0;
  page.on('pageerror',e=>errors.push(width+'px PAGEERROR '+page.url()+': '+e.name+': '+e.message+' | '+String(e.stack||'')));
- page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')||r.url().includes('fonts.gstatic.com'))googleFontRequests.push({width,url:r.url()})});
+ page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')||r.url().includes('fonts.gstatic.com'))googleFontRequests.push({width,path:page.url(),url:r.url(),frameUrl:(()=>{try{return r.frame().url()}catch{return 'no-frame'}})(),resourceType:r.resourceType()})});
  page.on('requestfailed',r=>{if(r.url().includes('/assets/remy-i18n.js'))failedRequests.push({url:r.url(),failure:r.failure()?.errorText||'unknown'})});
  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED')&&!m.text().includes('401 (Unauthorized)')&&!m.text().includes('503 (Service Unavailable)')){const loc=m.location();errors.push(width+'px CONSOLE '+page.url()+': '+m.text()+' @ '+(loc.url||'')+':'+(loc.lineNumber||0)+':'+(loc.columnNumber||0))}});
  await page.route('**/*',async route=>{
@@ -29,7 +29,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    else if(url.pathname==='/api/booking-track')data={ok:true,booking:{reference:'RT-1234567890ABCDEF1234567890ABCDEF',experience:'Blue Hole & Abu Galum',travelDate:'2027-01-10',travellers:2,status:'confirmed',submittedAt:'2026-12-10 10:00:00',updatedAt:'2026-12-10 10:30:00'}}
    else if(url.pathname==='/api/tours')data={tours:[{slug:'blue',name:'Blue Hole & Abu Galum',category:'sea',price:'€32',duration:'Full day',active:1,image_urls:JSON.stringify(['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23123b3b%22/%3E%3C/svg%3E','data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23d5b778%22/%3E%3C/svg%3E']),video_url:'',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'},{min:3,max:4,amount:160,currency:'EUR'}])}]};
    else if(url.pathname==='/api/tours/manage')data={tours:[{slug:'blue',name:'Blue Hole',category:'sea',price:'$35',duration:'8 hours',active:1,image_urls:'[]',private_pricing:JSON.stringify([{min:1,max:2,amount:120,currency:'EUR'}])}]};
-   else if(url.pathname==='/api/service-requests')data={requests:[]};
+   else if(url.pathname==='/api/service-requests'){if(route.request().method()==='POST'){capturedServiceRequest=JSON.parse(route.request().postData()||'{}');data={ok:true,requestCode:'RS-ABCDEF1234567890ABCDEF1234567890'}}else data={requests:[]}}
    else if(url.pathname==='/api/pages/coverage')data={languages:['en'],expected_page_count:57,expected_cell_count:57,cms_record_count:1,summary:{source:57},pages:[{page_key:'home',language:'en',coverage_status:'source',title_complete:true,description_complete:true,intro_complete:true,body_complete:true,cms_status:null}]};
    else if(url.pathname==='/api/pages/manage'){if(route.request().method()==='PUT'){capturedPage=JSON.parse(route.request().postData()||'{}');data={ok:true}}else data={pages:[{page_key:'home',language:'en',title:'English source page',description:'English source description',intro:'English source introduction',body:'English source content.',status:'published'}]}}
    else if(url.pathname==='/api/site-settings')data={settings:{defaultLanguage:'ar',siteTitle:'REMY TRAVELS'}};
@@ -48,6 +48,47 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
    const expectedTitles={'/guides/':'Dahab & South Sinai Travel Guides | REMY TRAVELS','/guides/blue-hole-abu-galum/':'Blue Hole & Abu Galum Guide from Dahab | REMY TRAVELS','/tours/blue/':'Blue Hole & Abu Galum | REMY TRAVELS'};
    if(expectedTitles[path]){const actualTitle=await page.title();const validTitle=path==='/tours/blue/'?actualTitle.startsWith('Blue Hole & Abu Galum')&&actualTitle.endsWith('| REMY TRAVELS'):actualTitle===expectedTitles[path];if(!validTitle)errors.push(width+'px '+path+' title mismatch: '+actualTitle);}
    if(path==='/tours/blue/')await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:5000}).catch(()=>errors.push(width+'px tour page did not stay in English'));
+   if(path==='/destinations/dahab/'){
+    await page.locator('#destinationTours .tour-card').first().waitFor({state:'visible',timeout:7000}).catch(()=>errors.push(width+'px destination catalogue did not render its mocked tour card'));
+    const catalogue=await page.evaluate(()=>({busy:document.querySelector('#destinationTours')?.getAttribute('aria-busy'),count:document.querySelector('#destinationCount')?.textContent,status:document.querySelector('#destinationStatus')?.textContent,cards:document.querySelectorAll('#destinationTours .tour-card').length,title:document.querySelector('#destinationTours .tour-card h2')?.textContent,price:document.querySelector('#destinationTours .tour-card .tour-meta strong')?.textContent,overflow:document.documentElement.scrollWidth>innerWidth}));
+    if(catalogue.busy!=='false')errors.push(width+'px destination catalogue loading state did not finish');
+    if(catalogue.cards!==1||catalogue.title!=='Blue Hole & Abu Galum')errors.push(width+'px destination catalogue card content mismatch: '+JSON.stringify(catalogue));
+    if(catalogue.price!=='€32')errors.push(width+'px destination catalogue price formatting mismatch: '+catalogue.price);
+    if(catalogue.overflow)errors.push(width+'px destination catalogue has horizontal overflow');
+   }
+
+   if(path==='/tours/blue/'&&width<=700){
+    const mobileLayout=await page.evaluate(()=>({bottomPadding:getComputedStyle(document.body).paddingBottom,bar:!!document.querySelector('.tour-mobile-actions'),heading:(()=>{const el=document.querySelector('main h1');if(!el)return null;const r=el.getBoundingClientRect();return {text:el.innerText,top:r.top,bottom:r.bottom,width:r.width,visible:r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth}})(),overflow:document.documentElement.scrollWidth>innerWidth}));
+    if(!mobileLayout.bar&&parseFloat(mobileLayout.bottomPadding)>2)errors.push(width+'px tour page reserves unused mobile booking footer space: '+mobileLayout.bottomPadding);
+    if(!mobileLayout.heading?.visible)errors.push(width+'px tour title is clipped or outside the viewport: '+JSON.stringify(mobileLayout.heading));
+    if(mobileLayout.overflow)errors.push(width+'px tour page has horizontal overflow');
+   }
+
+   if(path==='/hotels/see-breeze/'&&width===1440){
+    const hotelForm=page.locator('#hotelForm');
+    await hotelForm.locator('#checkin').fill('2027-01-10');
+    await hotelForm.locator('#checkout').fill('2027-01-13');
+    await hotelForm.locator('#room').selectOption('Double');
+    await hotelForm.locator('#guests').fill('2');
+    await hotelForm.locator('#name').fill('CI Hotel Guest');
+    await hotelForm.locator('#email').fill('ci-hotel@example.com');
+    await hotelForm.locator('#contact').fill('+201554185751');
+    await hotelForm.locator('#notes').fill('CI room request test');
+    const estimate=await page.locator('#stayEstimate').textContent();
+    if(!estimate.includes('€90')||!estimate.includes('3 nights'))errors.push('Hotel stay estimate did not calculate the expected 3-night total: '+estimate);
+    await hotelForm.locator('button[type="submit"]').click();
+    await page.locator('#stayConfirmation').waitFor({state:'visible',timeout:10000}).catch(()=>errors.push('Hotel reservation request confirmation did not appear'));
+    if(!capturedServiceRequest||capturedServiceRequest.requestType!=='hotel'||capturedServiceRequest.name!=='CI Hotel Guest'||capturedServiceRequest.details?.property!=='See Breeze Dahab'||capturedServiceRequest.details?.nights!==3||capturedServiceRequest.details?.roomType!=='Double'||capturedServiceRequest.details?.ratePerNight!==30||capturedServiceRequest.details?.guests!==2)errors.push('Hotel reservation request payload mismatch: '+JSON.stringify(capturedServiceRequest));
+    const hotelReference=(await page.locator('#stayConfirmation strong').textContent().catch(()=>'' )).replace('Request reference: ','').trim();
+    if(hotelReference!=='RS-ABCDEF1234567890ABCDEF1234567890')errors.push('Hotel request reference is missing or incorrect: '+hotelReference);
+    const hotelLinks=page.locator('#stayConfirmation a');
+    const trackingHref=await hotelLinks.nth(0).getAttribute('href').catch(()=> '');
+    if(!trackingHref.includes(encodeURIComponent(hotelReference))||!trackingHref.startsWith('/booking-tracking.html?reference='))errors.push('Hotel request tracking link is missing its reference: '+trackingHref);
+    const hotelWhatsAppHref=await hotelLinks.nth(1).getAttribute('href').catch(()=> '');
+    try{const parsed=new URL(hotelWhatsAppHref);const message=parsed.searchParams.get('text')||'';if(parsed.origin!=='https://wa.me'||parsed.pathname!=='/201554185751'||!message.includes(hotelReference)||!message.includes('See Breeze Dahab'))errors.push('Hotel WhatsApp handoff is invalid or missing request details');}catch{errors.push('Hotel WhatsApp URL is invalid: '+hotelWhatsAppHref)}
+    if(await page.locator('#stayConfirmation').textContent().then(v=>!v.includes('Request reference: '+hotelReference)))errors.push('Hotel confirmation did not show the reference');
+   }
+
    if(path==='/'&&width===320){
     const fontFiles=['dm-sans.woff2','manrope.woff2','playfair-display.woff2','playfair-display-italic.woff2','cormorant-garamond.woff2'];
     const fontResults=await page.evaluate(async files=>{await document.fonts.ready;const resources=await Promise.all(files.map(async file=>{const response=await fetch('/assets/fonts/'+file,{cache:'no-store'});return {file,ok:response.ok,status:response.status,bytes:Number(response.headers.get('content-length')||0)};}));const families=['DM Sans','Manrope','Playfair Display','Cormorant Garamond'];const loaded=await Promise.all(families.map(async family=>{await document.fonts.load('16px "'+family+'"');return {family,available:document.fonts.check('16px "'+family+'"')};}));await document.fonts.load('italic 16px "Playfair Display"');return {resources,loaded,italicPlayfair:document.fonts.check('italic 16px "Playfair Display"')};},fontFiles);
@@ -133,6 +174,24 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(publicLanguage.lang!=='en'||publicLanguage.dir==='rtl')errors.push('Public homepage must remain English-only: '+JSON.stringify(publicLanguage));
     if(await page.locator('#languageToggle:visible, #lang:visible, .remy-language-control select:visible').count())errors.push('Public language selector must remain hidden while English-only mode is active');
    }
+
+   if(width===390&&path==='/admin.html'){
+    await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
+    const loginLayout=await page.evaluate(()=>{const box=document.querySelector('.loginbox');const r=box.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right,viewport:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,background:getComputedStyle(box).backgroundColor}});
+    if(loginLayout.overflow||loginLayout.width>loginLayout.viewport||loginLayout.left<0)errors.push('390px admin login panel overflows: '+JSON.stringify(loginLayout));
+    await page.locator('#password').fill('ci-test-password');
+    await page.locator('#loginForm button[type="submit"]').click({force:true});
+    await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
+    const adminMobile=await page.evaluate(()=>{const nav=document.querySelector('#dashboard .sidebar .nav');const cue=getComputedStyle(nav,'::after').content;return {navOverflow:nav.scrollWidth>nav.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth,cue,sidebar:getComputedStyle(document.querySelector('#dashboard .sidebar')).backgroundColor,main:getComputedStyle(document.querySelector('#dashboard .main')).backgroundColor}});
+    if(!adminMobile.navOverflow||!adminMobile.cue.includes('SWIPE FOR MORE'))errors.push('390px admin navigation does not clearly indicate horizontal scrolling: '+JSON.stringify(adminMobile));
+    const initialCurrent=await page.locator('#dashboard .nav [data-page="overview"]').getAttribute('aria-current');
+    await page.locator('#dashboard .nav [data-page="bookings"]').click();
+    const navCurrent=await page.locator('#dashboard .nav [aria-current="page"]').getAttribute('data-page');
+    if(initialCurrent!=='page'||navCurrent!=='bookings')errors.push('390px admin navigation does not expose the active page to assistive technology: initial='+initialCurrent+', current='+navCurrent);
+    if(adminMobile.overflow)errors.push('390px admin dashboard has horizontal page overflow');
+    if(adminMobile.sidebar!=='rgb(16, 29, 30)'&&adminMobile.sidebar!=='rgba(0, 0, 0, 0)')errors.push('390px admin sidebar dark surface mismatch: '+adminMobile.sidebar);
+   }
+
    if(width===1440&&path==='/admin.html'){
     await page.waitForFunction(()=>!document.getElementById('loginView').classList.contains('hidden'));
     await page.locator('#password').fill('wrong-ci-password');
@@ -178,6 +237,34 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     if(await page.locator('#bookingConfirmation').isHidden()||!await page.locator('#bookingConfirmationCode').textContent())errors.push('On-site booking confirmation and reference were not displayed');
     await page.evaluate(()=>document.getElementById('modal').classList.remove('open'));
     if(await page.locator('#privateCards').isVisible().catch(()=>false))errors.push('Legacy private-tour catalogue must remain hidden on the section-only homepage');
+    // Exercise the separate service-request path and verify its saved-reference WhatsApp handoff.
+    const serviceForm=page.locator('#tripForm');
+    await serviceForm.locator('[name="name"]').fill('CI Service Guest');
+    await serviceForm.locator('[name="contact"]').fill('ci-service@example.com');
+    await serviceForm.locator('[name="date"]').fill('2027-01-12');
+    await serviceForm.locator('[name="travellers"]').selectOption('3');
+    await serviceForm.locator('[name="interest"]').selectOption({label:'Airport transfer'});
+    await serviceForm.locator('[name="length"]').selectOption({label:'Day trip'});
+    await serviceForm.locator('[name="notes"]').fill('CI pickup: Dahab hotel; flight arrival details to follow.');
+    const serviceValidity=await serviceForm.evaluate(form=>({valid:form.checkValidity(),invalid:Array.from(form.elements).filter(el=>!el.checkValidity()).map(el=>({name:el.name,type:el.type,value:el.value,validationMessage:el.validationMessage}))}));
+    if(!serviceValidity.valid)errors.push('Service request form is blocked by native validation: '+JSON.stringify(serviceValidity.invalid));
+    await serviceForm.locator('button[type="submit"]').click();
+    const servicePanel=page.locator('#custom .service-request-confirmation');
+    await servicePanel.waitFor({state:'visible',timeout:10000}).catch(()=>errors.push('Service request confirmation panel did not appear'));
+    const serviceFormError=(await page.locator('#bookingFormError').textContent().catch(()=>'' )).trim();
+    if(serviceFormError)errors.push('Service request form error: '+serviceFormError);
+    if(!capturedServiceRequest||capturedServiceRequest.requestType!=='airport'||capturedServiceRequest.name!=='CI Service Guest'||capturedServiceRequest.contact!=='ci-service@example.com'||capturedServiceRequest.details?.interest!=='Airport transfer'||capturedServiceRequest.details?.notes!=='CI pickup: Dahab hotel; flight arrival details to follow.')errors.push('Service request payload mismatch: '+JSON.stringify(capturedServiceRequest));
+    const serviceReference=(await servicePanel.locator('strong').first().textContent().catch(()=>'' )).trim();
+    if(serviceReference!=='RS-ABCDEF1234567890ABCDEF1234567890')errors.push('Service request confirmation reference is missing or incorrect: '+serviceReference);
+    const serviceTrack=await servicePanel.locator('a').first().getAttribute('href').catch(()=> '');
+    if(!serviceTrack.includes(encodeURIComponent(serviceReference))||!serviceTrack.startsWith('/booking-tracking.html?reference='))errors.push('Service request tracking link is missing its saved reference: '+serviceTrack);
+    const serviceWhatsApp=servicePanel.locator('a').nth(1);
+    const serviceWhatsAppHref=await serviceWhatsApp.getAttribute('href').catch(()=> '');
+    let serviceMessage='';
+    try{const parsed=new URL(serviceWhatsAppHref);serviceMessage=parsed.searchParams.get('text')||'';if(parsed.origin!=='https://wa.me'||parsed.pathname!=='/201554185751')errors.push('Service request WhatsApp destination is incorrect');}catch{errors.push('Service request WhatsApp URL is invalid: '+serviceWhatsAppHref)}
+    if(!serviceMessage.includes(serviceReference)||!serviceMessage.includes('CI Service Guest')||!serviceMessage.includes('ci-service@example.com')||!serviceMessage.includes('Airport transfer')||!serviceMessage.includes('CI pickup: Dahab hotel'))errors.push('Service request WhatsApp message is missing saved request details');
+    if(!serviceMessage.includes('not confirmed until your team issues official confirmation'))errors.push('Service request WhatsApp message does not explain pending confirmation');
+    if(await serviceWhatsApp.getAttribute('target')!=='_blank'||await serviceWhatsApp.getAttribute('rel')!=='noopener noreferrer')errors.push('Service request WhatsApp link must open safely in a new tab');
    }
    if(path==='/'&&width<=900){
     const menu=page.locator('#menu');if(width<=700&&browserName!=='firefox')await menu.tap();else await menu.click();
@@ -244,7 +331,7 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     }).length);
     if(headingCollisions)errors.push(width+'px '+headingCollisions+' section heading/description pairs overlap');
    }
-   const state=await page.evaluate(()=>{const viewportWidth=visualViewport?.width||innerWidth;const insideHorizontalScroller=el=>{for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if((s.overflowX==='auto'||s.overflowX==='scroll')&&p.scrollWidth>p.clientWidth+1)return true;}return false};return {width:innerWidth,visualWidth:viewportWidth,visualScale:visualViewport?.scale||null,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:[...document.querySelectorAll('#languageToggle,#lang,.remy-language-control select')].some(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0}),identityStylesheet:[...document.styleSheets].some(x=>{const href=x.href||'';return href.includes('remy-identity.css')||href.includes('remy-home-identity.css')}),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return !insideHorizontalScroller(e)&&(r.right>viewportWidth+1||r.left< -1)}).slice(0,20).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})),scrollingNodes:[...document.querySelectorAll('body *')].filter(e=>e.scrollWidth>e.clientWidth+8).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,overflowX:getComputedStyle(e).overflowX})),layoutChildren:[...document.querySelectorAll('.hero>*,.booking-options-unified,.booking-options-unified>*,.loginwrap,.loginbox,.loginbox .logo,.loginbox .logo img')].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {tag:e.tagName,cls:String(e.className).slice(0,90),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,minWidth:s.minWidth,maxWidth:s.maxWidth,whiteSpace:s.whiteSpace,display:s.display,gridTemplateColumns:s.gridTemplateColumns}}),tourEditorialStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-tour-editorial.css')),bookingOptions:[...document.querySelectorAll('.booking-options-unified')].map(e=>({display:getComputedStyle(e).display,gridTemplateColumns:getComputedStyle(e).gridTemplateColumns,width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})),heroOverflow:(()=>{const e=document.querySelector('.hero');if(!e)return null;const s=getComputedStyle(e),b=getComputedStyle(e,'::before'),a=getComputedStyle(e,'::after');return {overflowX:s.overflowX,overflowY:s.overflowY,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,before:{content:b.content,width:b.width,left:b.left,right:b.right,position:b.position,transform:b.transform},after:{content:a.content,width:a.width,left:a.left,right:a.right,position:a.position,transform:a.transform}}})(),rootOverflow:{html:getComputedStyle(document.documentElement).overflowX,body:getComputedStyle(document.body).overflowX,clientWidth:document.documentElement.clientWidth},windowErrors:window.__REMY_TEST_WINDOW_ERRORS||[],adminLoginState:document.querySelector('#loginForm')?{form:!!document.querySelector('#loginForm'),submitHandler:typeof document.querySelector('#loginForm').onsubmit,loginVisible:!document.querySelector('#loginView')?.classList.contains('hidden'),dashboardVisible:!document.querySelector('#dashboard')?.classList.contains('hidden')}:null}});
+   const state=await page.evaluate(()=>{const viewportWidth=visualViewport?.width||innerWidth;const insideHorizontalScroller=el=>{for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if((s.overflowX==='auto'||s.overflowX==='scroll')&&p.scrollWidth>p.clientWidth+1)return true;}return false};return {width:innerWidth,visualWidth:viewportWidth,visualScale:visualViewport?.scale||null,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,h1:!!document.querySelector('h1'),lang:document.documentElement.lang,title:document.title,readyState:document.readyState,languageControl:[...document.querySelectorAll('#languageToggle,#lang,.remy-language-control select')].some(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0}),identityStylesheet:[...document.styleSheets].some(x=>{const href=x.href||'';return href.includes('remy-identity.css')||href.includes('remy-home-identity.css')||href.includes('remy-hybrid-identity.css')||href.includes('remy-final-identity.css')}),scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),htmlTail:document.documentElement.outerHTML.slice(-500),overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return !insideHorizontalScroller(e)&&(r.right>viewportWidth+1||r.left< -1)}).slice(0,20).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})),scrollingNodes:[...document.querySelectorAll('body *')].filter(e=>e.scrollWidth>e.clientWidth+8).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,overflowX:getComputedStyle(e).overflowX})),layoutChildren:[...document.querySelectorAll('.hero>*,.booking-options-unified,.booking-options-unified>*,.loginwrap,.loginbox,.loginbox .logo,.loginbox .logo img')].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {tag:e.tagName,cls:String(e.className).slice(0,90),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,minWidth:s.minWidth,maxWidth:s.maxWidth,whiteSpace:s.whiteSpace,display:s.display,gridTemplateColumns:s.gridTemplateColumns}}),tourEditorialStylesheet:[...document.styleSheets].some(x=>(x.href||'').includes('remy-tour-editorial.css')),bookingOptions:[...document.querySelectorAll('.booking-options-unified')].map(e=>({display:getComputedStyle(e).display,gridTemplateColumns:getComputedStyle(e).gridTemplateColumns,width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})),heroOverflow:(()=>{const e=document.querySelector('.hero');if(!e)return null;const s=getComputedStyle(e),b=getComputedStyle(e,'::before'),a=getComputedStyle(e,'::after');return {overflowX:s.overflowX,overflowY:s.overflowY,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,before:{content:b.content,width:b.width,left:b.left,right:b.right,position:b.position,transform:b.transform},after:{content:a.content,width:a.width,left:a.left,right:a.right,position:a.position,transform:a.transform}}})(),rootOverflow:{html:getComputedStyle(document.documentElement).overflowX,body:getComputedStyle(document.body).overflowX,clientWidth:document.documentElement.clientWidth},windowErrors:window.__REMY_TEST_WINDOW_ERRORS||[],adminLoginState:document.querySelector('#loginForm')?{form:!!document.querySelector('#loginForm'),submitHandler:typeof document.querySelector('#loginForm').onsubmit,loginVisible:!document.querySelector('#loginView')?.classList.contains('hidden'),dashboardVisible:!document.querySelector('#dashboard')?.classList.contains('hidden')}:null}});
    const overflow=Math.max(state.scrollWidth,state.bodyWidth)-Math.min(state.width,state.visualWidth||state.width);
    if(!response||response.status()>=400)errors.push(path+' '+width+'px: HTTP '+(response?.status()||'no response'));
    if(overflow>8)errors.push(path+' '+width+'px: horizontal overflow '+overflow+'px');

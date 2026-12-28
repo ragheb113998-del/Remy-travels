@@ -658,7 +658,7 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
  }
 }
 </style>
-<link rel="stylesheet" href="/assets/remy-mobile-card-visibility-fix.css?v=20261226-1">
+
 <style id="remy-policy-consent-layout-fix">
 /* Keep the booking-policy consent row inside the booking form on every screen. */
 #bookingForm .policy-consent{min-width:0;width:100%;max-width:100%;overflow-wrap:anywhere}
@@ -690,6 +690,35 @@ html body main#home > section.hero.hero-reimagined.hero-banner > div.hero-banner
   }
 }
 </style>
+<link rel="stylesheet" href="/assets/remy-hybrid-identity.css?v=5"><link rel="stylesheet" href="/assets/remy-final-identity.css?v=3">
+
+<style id="remy-destination-grid-track-fix">
+/* Keep destination cards aligned with the actual CSS grid track height. */
+html body main#home .category-hub .destination-grid{
+  grid-auto-rows:minmax(310px,auto)!important;
+  align-items:stretch!important;
+}
+html body main#home .category-hub .destination-grid>.destination-card,
+html body main#home .category-hub .destination-grid>.destination-card:first-child,
+html body main#home .category-hub .destination-grid>.destination-card:nth-child(10){
+  min-height:0!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:700px){
+  html body main#home .category-hub .destination-grid{
+    grid-auto-rows:minmax(270px,auto)!important;
+  }
+  html body main#home .category-hub .destination-grid>.destination-card,
+  html body main#home .category-hub .destination-grid>.destination-card:first-child,
+  html body main#home .category-hub .destination-grid>.destination-card:nth-child(10){
+    min-height:0!important;
+    height:100%!important;
+  }
+}
+</style>
+
+<link rel="stylesheet" href="/assets/remy-mobile-card-visibility-fix.css?v=20261227-1">
 <link rel="stylesheet" href="/assets/remy-responsive-identity.css?v=1"><link rel="stylesheet" href="/assets/remy-home-hero.css?v=1"></head><body>
 <a class="skip-link" href="#home">Skip to main content</a>
 <div class="top"><div class="wrap"><span>ROOTED IN DAHAB · JOURNEYS ACROSS EGYPT &amp; BEYOND</span><span>DISCOVER MORE. TRAVEL DIFFERENT.</span></div></div>
@@ -1146,7 +1175,7 @@ tripInterestSelect?.addEventListener('change',updateTripRequestFields);
 updateTripRequestFields();
 
 async function saveEnquiry(form,type){
-  // Booking is completed on this website. WhatsApp remains an optional follow-up.
+  // Saving completes the on-site request; WhatsApp is an optional follow-up channel.
   const data=Object.fromEntries(new FormData(form).entries());
   const isCustom=type==='custom';
   const interest=String(data.interest||'');
@@ -1211,15 +1240,14 @@ async function saveEnquiry(form,type){
       const waLink=document.getElementById('bookingWhatsAppLink');
       const whatsappUrl='https://wa.me/201554185751?text='+encodeURIComponent(bookingMessage);
       waLink.href=whatsappUrl;
-      waLink.textContent=lang==='ar'?'فتح واتساب وإرسال تفاصيل الحجز':'Open WhatsApp to send booking details';
+      waLink.textContent=lang==='ar'?'إرسال التفاصيل اختيارياً عبر واتساب':'Optional: send details on WhatsApp';
       const confirmationText=document.getElementById('bookingConfirmationText');
       confirmationText.textContent=lang==='ar'
-        ? 'تم حفظ طلبك بنجاح على الموقع. يمكنك متابعة حالته من الرابط أدناه. الحجز غير مؤكد حتى نرسل لك التأكيد الرسمي. إذا احتجنا صورة جواز السفر، أرسلها عبر واتساب بعد استلام رسالة تأكيد الحجز الرسمية.'
-        : 'Your request has been saved securely on this website. You can track its status below. Your booking is not confirmed until we issue official confirmation. If a passport image is required, please send it via WhatsApp only after you receive our official booking confirmation.';
+        ? 'تم حفظ طلبك وإنشاء رقم مرجعي. يمكنك متابعة حالته من الرابط أدناه، أو إرسال التفاصيل اختيارياً عبر واتساب. لا يصبح الحجز مؤكداً إلا بعد مراجعة فريقنا وإرسال التأكيد الرسمي.'
+        : 'Your request is saved on this website and has a booking reference. You can track its status below. WhatsApp is optional if you would like to share the prepared details there. The reservation is not confirmed until our team reviews availability and issues official confirmation.';
       confirmation.hidden=false;
       button.textContent=original;
-      // On phones, save the booking request and open WhatsApp with the prepared trip details. The visitor still chooses whether to press Send in WhatsApp.
-      if(window.matchMedia&&window.matchMedia("(max-width:700px)").matches){window.location.assign(whatsappUrl);}
+      // Keep the on-site reference and tracking flow complete; WhatsApp remains optional.
       return;
     }
     if(isCustom){
@@ -1241,7 +1269,33 @@ async function saveEnquiry(form,type){
       link.href='/booking-tracking.html?reference='+encodeURIComponent(result.requestCode||'');
       link.textContent=lang==='ar'?'متابعة حالة الطلب':'Track your request status';
       link.style.cssText='display:inline-block;background:#123b3b;color:#fff;padding:12px 18px;text-decoration:none;font-size:13px';
-      panel.append(heading,description,code,link);
+      const requestTypeLabel=({hotel:'Hotel / accommodation',airport:'Airport transfer',transfer:'Intercity transfer',custom_trip:'Custom trip'})[requestType]||'Travel service';
+      const requestDetails=Object.entries(data)
+        .filter(([key,value])=>!['name','contact'].includes(key)&&String(value||'').trim())
+        .map(([key,value])=>key.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,letter=>letter.toUpperCase())+': '+String(value).trim())
+        .join('\n');
+      const requestMessage=[
+        lang==='ar'?'مرحباً فريق REMY TRAVELS،':'Hello REMY TRAVELS Team,',
+        '',
+        lang==='ar'?'أرسلت طلب خدمة عبر موقعكم. يرجى مراجعة التفاصيل التالية:':'I submitted a service request through your website. Please review the details:',
+        'Request reference: '+(result.requestCode||'Pending'),
+        'Service: '+requestTypeLabel,
+        'Name: '+(data.name||'Not provided'),
+        'Contact: '+(data.contact||'Not provided'),
+        requestDetails,
+        '',
+        lang==='ar'?'يرجى مراجعة الطلب وإفادتي بالتوافر والخطوات التالية. الطلب غير مؤكد حتى ترسلوا التأكيد الرسمي.':'Please review the request and advise availability and next steps. This request is not confirmed until your team issues official confirmation.',
+        lang==='ar'?'شكراً لكم.':'Thank you!'
+      ].filter(Boolean).join('\n');
+      const whatsapp=document.createElement('a');
+      whatsapp.href='https://wa.me/201554185751?text='+encodeURIComponent(requestMessage);
+      whatsapp.target='_blank';
+      whatsapp.rel='noopener noreferrer';
+      whatsapp.textContent=lang==='ar'?'إرسال التفاصيل اختيارياً عبر واتساب':'Optional: send details on WhatsApp';
+      whatsapp.setAttribute('aria-label',whatsapp.textContent);
+      whatsapp.style.cssText='display:inline-block;margin-inline-start:8px;background:#123b3b;color:#fff;padding:12px 18px;text-decoration:none;font-size:13px';
+      description.textContent=lang==='ar'?'احتفظ بالرقم المرجعي لمتابعة حالة طلبك. يمكنك أيضاً إرسال التفاصيل اختيارياً عبر واتساب. لا يصبح الطلب مؤكداً إلا بعد إرسال التأكيد الرسمي.':'Keep this reference to track your request. You may also send the prepared details on WhatsApp if you prefer. The request is not confirmed until our team issues official confirmation.';
+      panel.append(heading,description,code,link,whatsapp);
       form.insertAdjacentElement('afterend',panel);
     }
     button.textContent=lang==='ar'?'تم حفظ الطلب':'Request saved';
@@ -1287,7 +1341,7 @@ document.getElementById('bookingForm').onsubmit=e=>{
  let touchX=0;overlay.querySelector('.remy-gallery-stage').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});overlay.querySelector('.remy-gallery-stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45){const rtl=document.documentElement.dir==='rtl';show(index+((dx<0)!==rtl?1:-1))}},{passive:true});
 })();
 
-document.getElementById('year').textContent=new Date().getFullYear();render();loadPublicTours().then(()=>{const params=new URLSearchParams(window.location.search);const requestedSlug=params.get('book');if(requestedSlug){const requestedMode=params.get('mode')==='private'?'private':'group';if(tours.some(t=>t[0]===requestedSlug)){openBooking(requestedSlug,requestedMode)}else{console.warn('Requested tour is not available for booking:',requestedSlug)}}});
+document.getElementById('year').textContent=new Date().getFullYear();render();loadPublicTours().then(()=>{const params=new URLSearchParams(window.location.search);const requestedSlug=params.get('book');if(requestedSlug){const requestedMode=params.get('mode')==='private'?'private':'group';if(tours.some(t=>t[0]===requestedSlug)){openBooking(requestedSlug,requestedMode)}else{const interest=document.getElementById('trip-interest');const notes=document.getElementById('trip-notes');const key=requestedSlug.toLowerCase();const fallbackInterest=/airport/.test(key)?'Airport transfer':/hotel|stay|accommodation/.test(key)?'Hotel & accommodation booking':/transfer|limousine/.test(key)?'Intercity transfer / limousine':'Custom combination';if(interest){interest.value=fallbackInterest;updateTripRequestFields()}if(notes&&!notes.value.trim())notes.value='I am interested in the '+key.replace(/[-_]+/g,' ')+' experience. Please advise on availability and details.';document.getElementById('custom')?.scrollIntoView({behavior:'smooth',block:'start'});}}});
 </script><div id="google_translate_element" aria-hidden="true"></div><script>(function(){if(document.getElementById('remy-progress'))return;document.body.classList.add('reveal-ready');const p=document.createElement('div');p.id='remy-progress';p.setAttribute('aria-hidden','true');document.body.prepend(p);const skip=document.createElement('a');skip.className='skip-link';skip.href='#home';skip.textContent='Skip to content';document.body.prepend(skip);const main=document.querySelector('main');if(main&&!main.id)main.id='main-content';const dock=document.createElement('div');dock.className='mobile-booking';dock.innerHTML='<a class="mb-primary" href="#featured-experiences">Explore experiences</a><a class="mb-secondary" href="#custom">Plan a private trip</a>';document.body.appendChild(dock);let dockLastY=window.scrollY;let dockScrollTick=false;const setDockVisibility=()=>{const y=window.scrollY;const down=y>dockLastY+3;const nearTop=y<120;const focused=dock.contains(document.activeElement);dock.classList.toggle('dock-hidden',down&&!nearTop&&!focused);dockLastY=y;dockScrollTick=false};window.addEventListener('scroll',()=>{if(!dockScrollTick){window.requestAnimationFrame(setDockVisibility);dockScrollTick=true}},{passive:true});dock.addEventListener('focusin',()=>dock.classList.remove('dock-hidden'));const langSelect=document.getElementById('lang');const syncDock=()=>{const code=langSelect?.value||'en';const labels={ar:['رحلات الجروب','الرحلات الخاصة'],ru:['Групповые туры','Частные туры'],fr:['Excursions en groupe','Excursions privées'],de:['Gruppenreisen','Private Touren']};const pair=labels[code]||labels.en||['Explore experiences','Plan a private trip'];dock.children[0].textContent=pair[0];dock.children[1].textContent=pair[1]};if(langSelect){langSelect.addEventListener('change',syncDock);syncDock()}const update=()=>{const max=document.documentElement.scrollHeight-innerHeight;const progress=max>0?Math.min(1,Math.max(0,scrollY/max)):0;p.style.transform='scaleX('+progress+')'};addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();const items=document.querySelectorAll('.sectionhead,.introcopy,.introimg,.destination-card,.card,.service,.proof-card,.faq-item,.customcopy');items.forEach(el=>el.classList.add('reveal-up'));if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -30px 0px'});items.forEach(el=>io.observe(el))}else items.forEach(el=>el.classList.add('is-visible'))})();</script>
 <script id="remy-premium-motion">
 (function(){
@@ -1384,19 +1438,20 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     if(englishContent&&s.seoDescription){const m=document.querySelector('meta[name="description"]');if(m)m.content=s.seoDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=s.seoDescription}
     setText('.hero-overline',s.tagline);if(englishContent){setText('.hero h1',s.homeHeadline);setText('.hero-lead',s.homeIntro)}
     const heroImageUrl=typeof s.homeHeroImageUrl==='string'?s.homeHeroImageUrl.trim():'';
+    const heroImage=document.querySelector('.hero-visual img');
+    if(heroImage){
+      heroImage.addEventListener('error',()=>{
+        // A missing CMS upload must not leave the homepage hero image broken.
+        if(heroImage.dataset.remyFallbackApplied)return;
+        heroImage.dataset.remyFallbackApplied='true';
+        heroImage.src='/assets/remy-sinai-hero.webp';
+      },{once:true});
+    }
     if(heroImageUrl){
       try{
         const heroUrl=new URL(heroImageUrl,location.origin);
         if(heroUrl.origin===location.origin&&heroUrl.pathname.startsWith('/api/media/')&&!heroUrl.pathname.includes('..')){
-          const heroImage=document.querySelector('.hero-visual img');
           if(heroImage){
-            heroImage.addEventListener('error',()=>{
-              // If an administrator-managed image is unavailable, restore the
-              // bundled REMY hero asset instead of leaving a broken-image icon.
-              if(heroImage.dataset.remyFallbackApplied)return;
-              heroImage.dataset.remyFallbackApplied='true';
-              heroImage.src='/assets/remy-sinai-hero.webp';
-            },{once:true});
             heroImage.src=heroUrl.pathname+heroUrl.search;
             heroImage.removeAttribute('srcset');
           }
@@ -1499,73 +1554,30 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   }).catch(()=>{});
 })();
 </script>
-<script src="/assets/remy-immersive.js?v=3" defer></script><script src="/assets/remy-guest-gallery.js?v=2" defer></script><script src="/assets/remy-i18n.js" defer></script><script src="https://app.wewidget.app/widget.js" data-widget-id="2c912df9-7f52-4264-9d02-470f812e6117" defer></script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script>\n<style id="remy-mobile-booking-submit-dock">\n@media(max-width:700px){\n  #modal.open #bookingForm{padding-bottom:94px!important}\n  #modal.open #bookingForm button[type="submit"]{position:fixed!important;left:18px!important;right:18px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 36px)!important;min-height:58px!important;z-index:130!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important;font-size:11px!important;letter-spacing:.045em!important}\n}\n</style>\n</body></html>
+<script src="/assets/remy-immersive.js?v=3" defer></script><script src="/assets/remy-guest-gallery.js?v=2" defer></script><script src="/assets/remy-i18n.js" defer></script><script src="https://app.wewidget.app/widget.js" data-widget-id="2c912df9-7f52-4264-9d02-470f812e6117" defer></script><script src="/assets/remy-cinematic-motion.js?v=1" defer></script>
+<style id="remy-mobile-booking-submit-dock">
+@media(max-width:700px){
+  #modal.open #bookingForm{padding-bottom:94px!important}
+  #modal.open #bookingForm button[type="submit"]{position:fixed!important;left:18px!important;right:18px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 36px)!important;min-height:58px!important;z-index:130!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important;font-size:11px!important;letter-spacing:.045em!important}
+}
+</style>\n<style id="remy-destination-grid-row-separation">
+/* Give the destination grid enough vertical breathing room at tablet and desktop
+   widths; this also protects multi-row feature cards from touching the next row. */
+@media(min-width:701px){
+  html body main#home .category-hub .destination-grid{
+    row-gap:22px!important;
+  }
+}
+</style>
 
-
-<!-- REMY mobile sticky booking dock: reserve the full dock and safe-area height. -->
 <style id="remy-mobile-booking-safe-area">
 @media (max-width:700px) {
   body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
   .mobile-booking { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 </style>
-
 <style id="remy-mobile-booking-scroll-visibility">@media(max-width:700px){.mobile-booking{transition:transform .22s ease,visibility .22s ease}.mobile-booking.dock-hidden{transform:translateY(110%);visibility:hidden;pointer-events:none}}</style>
-
-
-<style id="remy-mobile-destination-card-visibility">
-/* Keep every destination card in a predictable single-column flow on narrow screens. */
-@media (max-width: 700px) {
-  .category-hub .destination-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-auto-rows: auto !important;
-    gap: 14px !important;
-    align-items: stretch !important;
-  }
-  .category-hub .destination-grid > .destination-card {
-    grid-column: 1 / -1 !important;
-    grid-row: auto !important;
-    position: relative !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-end !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: clamp(250px, 72vw, 320px) !important;
-    height: auto !important;
-    box-sizing: border-box !important;
-    padding: 20px !important;
-    overflow: hidden !important;
-  }
-  .category-hub .destination-grid > .destination-card .destination-index,
-  .category-hub .destination-grid > .destination-card .destination-title,
-  .category-hub .destination-grid > .destination-card .destination-desc,
-  .category-hub .destination-grid > .destination-card .destination-cta {
-    position: relative !important;
-    z-index: 1 !important;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    transform: none !important;
-    max-width: 100% !important;
-    overflow-wrap: anywhere !important;
-  }
-  .category-hub .destination-grid > .destination-card .destination-title {
-    margin: 9px 0 !important;
-    font-size: clamp(25px, 7vw, 32px) !important;
-    line-height: 1.12 !important;
-    color: #fff !important;
-  }
-  .category-hub .destination-grid > .destination-card .destination-desc {
-    font-size: 13px !important;
-    line-height: 1.55 !important;
-    margin: 0 0 12px !important;
-    color: #f4f0e8 !important;
-  }
-}
-</style>
-
+<style id="remy-tablet-destination-layout">
 /* Tablet destination bento grid: fixed tracks prevent intrinsic card heights
    from expanding grid rows and causing adjacent cards to overlap. */
 @media (min-width:701px) and (max-width:900px){
@@ -1597,3 +1609,5 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
   grid-row:auto!important;
  }
 }
+</style>
+</body></html>

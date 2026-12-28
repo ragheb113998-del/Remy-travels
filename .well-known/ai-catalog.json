@@ -24,6 +24,39 @@
         "TourCatalogueDiscovery",
         "BookingPolicyDiscovery"
       ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:remytravels.com:resource:tour-catalogue",
+      "displayName": "REMY TRAVELS Public Tour Catalogue",
+      "type": "application/json",
+      "url": "https://remytravels.com/tour-catalog.json",
+      "description": "Machine-readable catalogue of published REMY TRAVELS tours and experiences. Individual destination, price, duration and availability details should be verified against the live tour page and confirmed by the team.",
+      "representativeQueries": [
+        "Which tours and experiences does REMY TRAVELS publish?",
+        "What are the listed prices and durations for REMY TRAVELS tours?",
+        "Find the public tour catalogue for REMY TRAVELS."
+      ],
+      "capabilities": [
+        "TourCatalogueDiscovery",
+        "PublicTravelInformation"
+      ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:remytravels.com:resource:destination-index",
+      "displayName": "REMY TRAVELS Destination Directory",
+      "type": "text/html",
+      "url": "https://remytravels.com/destinations/",
+      "description": "Directory of destination pages covering Egypt and selected regional destinations, including curated tour packages.",
+      "representativeQueries": [
+        "Which destinations can I explore with REMY TRAVELS?",
+        "Find REMY TRAVELS destination pages."
+      ],
+      "capabilities": [
+        "DestinationDiscovery",
+        "PublicTravelInformation"
+      ]
     }
   ]
 }

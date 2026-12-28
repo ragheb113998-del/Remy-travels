@@ -74,3 +74,14 @@ test("returns not found when the service request does not exist", async () => {
   });
   assert.equal(response.status, 404);
 });
+
+test("rejects malformed or unsafe service request IDs before writing to D1", async () => {
+  for (const requestId of ["0", "-1", "1.5", "abc", "9007199254740992"]) {
+    const DB = mockDb();
+    const response = await updateServiceRequestStatus({
+      request: patchRequest("confirmed"), env: { DB }, json, body, requestId
+    });
+    assert.equal(response.status, 400, requestId);
+    assert.equal(DB.calls.length, 0, requestId);
+  }
+});;

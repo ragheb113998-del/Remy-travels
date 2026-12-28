@@ -1,0 +1,689 @@
+@import url('/assets/remy-global-identity.css?v=1');
+/* REMY — The Soul of Sinai | approved hybrid identity system */
+:root{
+  --remy-pine:#263C39;
+  --remy-teal:#147F83;
+  --remy-rock:#B66D45;
+  --remy-sand:#D2B995;
+  --remy-linen:#F4F0E8;
+  --remy-chalk:#FBF9F4;
+  --remy-ink:#202725;
+  --remy-muted:#68736F;
+  --remy-line:#D9D4C9;
+  --remy-admin-bg:#111B1A;
+  --remy-admin-panel:#1B2927;
+  --remy-admin-line:#344541;
+  --remy-admin-text:#F4F0E8;
+  --remy-admin-muted:#A9B3AC;
+  --remy-serif:'Cormorant Garamond','Playfair Display',Georgia,serif;
+  --remy-sans:'DM Sans',Inter,system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body:not(:has(#dashboard)):not(:has(#loginView)){
+  --ink:var(--remy-ink);
+  --paper:var(--remy-linen);
+  --white:var(--remy-chalk);
+  --muted:var(--remy-muted);
+  --line:var(--remy-line);
+  --accent:var(--remy-rock);
+  --olive:var(--remy-teal);
+  color:var(--remy-ink);
+  background:var(--remy-linen);
+  font-family:var(--remy-sans);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .nav{
+  background:rgba(244,240,232,.96);
+  border-bottom-color:rgba(38,60,57,.14);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .links a{color:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .links a:hover{color:var(--remy-teal)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .btn,
+body:not(:has(#dashboard)):not(:has(#loginView)) .request{
+  background:var(--remy-rock);border-color:var(--remy-rock);color:#fff;
+  border-radius:3px;box-shadow:none;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .btn:hover,
+body:not(:has(#dashboard)):not(:has(#loginView)) .request:hover{
+  background:var(--remy-pine);border-color:var(--remy-pine);color:#fff;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .btn.dark{
+  background:var(--remy-pine);border-color:var(--remy-pine);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero-reimagined h1,
+body:not(:has(#dashboard)):not(:has(#loginView)) .hero h1,
+body:not(:has(#dashboard)):not(:has(#loginView)) .sectionhead h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .intro h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .custom h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .faq h2,
+body:not(:has(#dashboard)):not(:has(#loginView)) .card h3{
+  font-family:var(--remy-serif);
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .kicker,
+body:not(:has(#dashboard)):not(:has(#loginView)) .eyebrow{color:var(--remy-teal)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .tag{background:var(--remy-rock)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .trustbar,
+body:not(:has(#dashboard)):not(:has(#loginView)) footer{background:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .section.dark{background:var(--remy-pine)}
+body:not(:has(#dashboard)):not(:has(#loginView)) .tour-tools,
+body:not(:has(#dashboard)):not(:has(#loginView)) .card,
+body:not(:has(#dashboard)):not(:has(#loginView)) .custom form,
+body:not(:has(#dashboard)):not(:has(#loginView)) .modalbox form{
+  background:var(--remy-chalk);border-color:var(--remy-line);box-shadow:none;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) .tour-search input,
+body:not(:has(#dashboard)):not(:has(#loginView)) .tour-filter select,
+body:not(:has(#dashboard)):not(:has(#loginView)) .field input,
+body:not(:has(#dashboard)):not(:has(#loginView)) .field select,
+body:not(:has(#dashboard)):not(:has(#loginView)) .field textarea{
+  background:#fff;border-color:var(--remy-line);color:var(--remy-ink);border-radius:2px;
+}
+body:not(:has(#dashboard)):not(:has(#loginView)) :focus-visible{
+  outline:3px solid var(--remy-teal);outline-offset:3px;
+}
+/* Admin remains dark and operational while sharing the same brand accents. */
+body:has(#dashboard),body:has(#loginView){
+  --bg:var(--remy-admin-bg);
+  --paper:var(--remy-admin-panel);
+  --ink:var(--remy-admin-text);
+  --muted:var(--remy-admin-muted);
+  --line:var(--remy-admin-line);
+  --green:var(--remy-teal);
+  --gold:var(--remy-sand);
+  background:var(--remy-admin-bg)!important;
+  color:var(--remy-admin-text)!important;
+  font-family:var(--remy-sans);
+}
+body:has(#dashboard) .sidebar{
+  background:#101D1E!important;border-right:1px solid var(--remy-admin-line)!important;
+}
+body:has(#dashboard) .topbar,
+body:has(#dashboard) .stat,
+body:has(#dashboard) .panel,
+body:has(#dashboard) .preview-card,
+body:has(#loginView) .loginbox{
+  background:var(--remy-admin-panel)!important;
+  color:var(--remy-admin-text)!important;
+  border-color:var(--remy-admin-line)!important;
+  box-shadow:none!important;
+}
+body:has(#dashboard) .pagehead h1,
+body:has(#dashboard) .panel h2,
+body:has(#dashboard) .stat strong,
+body:has(#loginView) .loginbox h1{color:var(--remy-linen)!important}
+body:has(#dashboard) .eyebrow,
+body:has(#dashboard) .crumb,
+body:has(#dashboard) .nav .ico{color:var(--remy-sand)!important}
+body:has(#dashboard) .nav button.active,
+body:has(#dashboard) .nav button:hover{background:#147F8330!important;border-color:#147F8366!important}
+body:has(#dashboard) .btn,
+body:has(#loginView) .btn{background:var(--remy-rock)!important;border-color:var(--remy-rock)!important;color:#fff!important}
+body:has(#dashboard) .btn.light,
+body:has(#dashboard) .mini{background:#263B37!important;border-color:var(--remy-admin-line)!important;color:var(--remy-linen)!important}
+body:has(#dashboard) .field input,
+body:has(#dashboard) .field textarea,
+body:has(#dashboard) .field select,
+body:has(#dashboard) .search,
+body:has(#dashboard) input,
+body:has(#dashboard) select,
+body:has(#dashboard) textarea{
+  background:#14211F!important;color:var(--remy-linen)!important;border-color:var(--remy-admin-line)!important;
+}
+body:has(#dashboard) th{background:#263B37!important;color:var(--remy-sand)!important}
+body:has(#dashboard) td{background:transparent!important;color:var(--remy-linen)!important;border-color:var(--remy-admin-line)!important}
+body:has(#dashboard) tbody tr:hover{background:#147F8318!important}
+body:has(#dashboard) .notice,
+body:has(#dashboard) .editor-note{background:#263B37!important;color:#D8DED6!important;border-color:#52645A!important}
+body:has(#dashboard) :focus-visible,
+body:has(#loginView) :focus-visible{outline:3px solid var(--remy-teal)!important;outline-offset:3px}
+@media(max-width:700px){
+  body:has(#dashboard) .sidebar{background:#101D1E!important}
+  body:has(#dashboard) .content{min-width:0}
+  body:has(#dashboard) .tablewrap{max-width:100%;overscroll-behavior-x:contain}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* Final admin polish — restrained, readable, and consistent across tools. */
+body:has(#dashboard) .logo:before,
+body:has(#loginView) .logo:before{
+  content:"";
+  width:7px;height:27px;flex:0 0 7px;
+  border:0;border-radius:0;
+  background:var(--remy-rock);
+  box-shadow:none;
+}
+body:has(#dashboard) .loginbox,
+body:has(#loginView) .loginbox{
+  border:1px solid var(--remy-admin-line)!important;
+  border-radius:4px!important;
+}
+body:has(#dashboard) .panel,
+body:has(#dashboard) .stat,
+body:has(#dashboard) .topbar{
+  border-radius:4px!important;
+}
+body:has(#dashboard) .panel{padding:clamp(15px,2vw,25px)}
+body:has(#dashboard) .pagehead h1,
+body:has(#dashboard) .panel h2{
+  letter-spacing:-.025em;
+}
+body:has(#dashboard) .btn,
+body:has(#dashboard) .mini,
+body:has(#dashboard) .nav button{
+  border-radius:3px!important;
+}
+body:has(#dashboard) .btn{
+  min-height:42px;
+  font-weight:650;
+  letter-spacing:.015em;
+}
+body:has(#dashboard) .btn:focus-visible,
+body:has(#dashboard) .mini:focus-visible,
+body:has(#dashboard) .nav button:focus-visible{
+  outline:2px solid var(--remy-sand)!important;
+  outline-offset:3px;
+}
+body:has(#dashboard) .tablewrap{
+  border-radius:4px!important;
+  background:#14211f;
+}
+body:has(#dashboard) table{border-collapse:separate;border-spacing:0}
+body:has(#dashboard) th{
+  position:sticky;top:0;z-index:1;
+  font-size:10px;letter-spacing:.11em;
+}
+body:has(#dashboard) td{line-height:1.55}
+body:has(#dashboard) .pill{
+  border:1px solid transparent;
+  border-radius:3px!important;
+  letter-spacing:.035em;
+}
+body:has(#dashboard) .booking-detail-dialog{
+  width:min(760px,calc(100vw - 32px));
+  max-width:none;
+  max-height:min(86vh,900px);
+  overflow:auto;
+  padding:clamp(18px,3vw,30px);
+  background:var(--remy-admin-panel);
+  color:var(--remy-admin-text);
+  border:1px solid var(--remy-admin-line);
+  border-radius:5px;
+  box-shadow:0 24px 80px #0008;
+}
+body:has(#dashboard) .booking-detail-dialog::backdrop{
+  background:#07110fe0;
+  backdrop-filter:blur(3px);
+}
+body:has(#dashboard) .booking-detail-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:16px;padding-bottom:16px;margin-bottom:18px;
+  border-bottom:1px solid var(--remy-admin-line);
+}
+body:has(#dashboard) .booking-detail-head h2{
+  margin:5px 0 0;color:var(--remy-linen);
+  font:500 27px/1.15 var(--remy-serif);
+}
+body:has(#dashboard) .booking-detail-content{
+  color:var(--remy-admin-text);line-height:1.7;
+}
+body:has(#dashboard) .toast{
+  right:18px;bottom:18px;max-width:min(390px,calc(100vw - 36px));
+  border-radius:4px!important;
+  border:1px solid #b66d4580!important;
+  background:#1b2927!important;color:var(--remy-linen)!important;
+  box-shadow:0 14px 40px #0005!important;
+}
+body:has(#dashboard) .empty,
+body:has(#dashboard) .empty-state{
+  border:1px dashed var(--remy-admin-line);
+  border-radius:4px;
+}
+body:has(#dashboard) input::placeholder,
+body:has(#dashboard) textarea::placeholder{color:#87958e}
+body:has(#dashboard) input:disabled,
+body:has(#dashboard) textarea:disabled,
+body:has(#dashboard) select:disabled{opacity:.62;cursor:not-allowed}
+@media(max-width:700px){
+  body:has(#dashboard) .sidebar{
+    padding:10px 10px 8px!important;
+  }
+  body:has(#dashboard) .nav{
+    padding-bottom:3px;
+    scrollbar-width:thin;
+    scrollbar-color:#b66d45 #263c39;
+  }
+  body:has(#dashboard) .nav button{
+    min-height:36px;
+    white-space:nowrap;
+  }
+  body:has(#dashboard) .booking-detail-dialog{
+    width:calc(100vw - 20px);
+    max-height:88vh;
+    padding:17px 14px;
+  }
+  body:has(#dashboard) .booking-detail-head{
+    align-items:flex-start;
+  }
+  body:has(#dashboard) .booking-detail-head .btn{flex:0 0 auto}
+  body:has(#dashboard) .toast{
+    right:10px;bottom:10px;max-width:calc(100vw - 20px);
+  }
+}
+
+
+/* Admin workspace: filter, editor and media layouts at compact widths. */
+body:has(#dashboard) .booking-filter-toolbar,
+body:has(#dashboard) .service-filter-toolbar,
+body:has(#dashboard) .tour-media-toolbar{
+  align-items:stretch;
+}
+body:has(#dashboard) .booking-date-filter{
+  display:flex;flex-direction:column;gap:5px;
+  min-width:145px;color:var(--remy-admin-muted);font-size:11px;
+}
+body:has(#dashboard) .booking-result-count,
+body:has(#dashboard) .tour-result-count{
+  color:var(--remy-admin-muted);font-size:11px;margin:8px 0 12px;
+}
+body:has(#dashboard) .media-grid,
+body:has(#dashboard) .remy-gallery-admin-grid{
+  align-items:start;
+}
+body:has(#dashboard) .editor-layout{
+  min-width:0;
+}
+body:has(#dashboard) .editor-layout > *,
+body:has(#dashboard) .formgrid > *,
+body:has(#dashboard) .destination-admin-list > *{
+  min-width:0;
+}
+@media(max-width:980px){
+  body:has(#dashboard) .booking-filter-toolbar > *,
+  body:has(#dashboard) .service-filter-toolbar > *{
+    flex:1 1 180px;min-width:0;max-width:none;
+  }
+  body:has(#dashboard) .booking-date-filter{flex:1 1 150px}
+  body:has(#dashboard) .booking-filter-toolbar .btn,
+  body:has(#dashboard) .service-filter-toolbar .btn{flex:0 0 auto}
+}
+@media(max-width:700px){
+  body:has(#dashboard) .booking-filter-toolbar,
+  body:has(#dashboard) .service-filter-toolbar,
+  body:has(#dashboard) .tour-media-toolbar{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  }
+  body:has(#dashboard) .booking-filter-toolbar > *,
+  body:has(#dashboard) .service-filter-toolbar > *,
+  body:has(#dashboard) .tour-media-toolbar > *{
+    width:100%;min-width:0;max-width:none;
+  }
+  body:has(#dashboard) .booking-filter-toolbar input[type="search"],
+  body:has(#dashboard) .service-filter-toolbar input[type="search"]{
+    grid-column:1/-1;
+  }
+  body:has(#dashboard) .booking-filter-toolbar .btn,
+  body:has(#dashboard) .service-filter-toolbar .btn{
+    min-width:0;padding-inline:9px;font-size:11px;
+  }
+  body:has(#dashboard) .booking-date-filter{min-width:0;font-size:10px}
+  body:has(#dashboard) .booking-date-filter input{font-size:16px}
+  body:has(#dashboard) .section-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#dashboard) .media-grid,
+  body:has(#dashboard) .remy-gallery-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#dashboard) .destination-admin-list{grid-template-columns:minmax(0,1fr)}
+  body:has(#dashboard) .formgrid{grid-template-columns:minmax(0,1fr)}
+  body:has(#dashboard) .formgrid .wide{grid-column:1}
+  body:has(#dashboard) .tablewrap{
+    max-width:100%;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  body:has(#dashboard) .tablewrap table{min-width:680px}
+  body:has(#dashboard) .actions{gap:5px}
+  body:has(#dashboard) .actions .mini{padding:7px 8px}
+}
+@media(max-width:380px){
+  body:has(#dashboard) .booking-filter-toolbar,
+  body:has(#dashboard) .service-filter-toolbar{grid-template-columns:minmax(0,1fr)}
+  body:has(#dashboard) .booking-filter-toolbar input[type="search"],
+  body:has(#dashboard) .service-filter-toolbar input[type="search"]{grid-column:auto}
+  body:has(#dashboard) .media-grid,
+  body:has(#dashboard) .remy-gallery-admin-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* Public tour-detail pages: replace legacy gold styling with the approved Sinai palette. */
+@supports selector(body:has(main .crumb)){
+  body:has(main .crumb){background:var(--remy-linen);color:var(--remy-ink)}
+  body:has(main .crumb) .nav{background:rgba(244,240,232,.96);border-bottom-color:#263C3924;box-shadow:none}
+  body:has(main .crumb) .crumb,
+  body:has(main .crumb) .hero>p,
+  body:has(main .crumb) .panel p,
+  body:has(main .crumb) .panel li,
+  body:has(main .crumb) .tour-editorial-card p,
+  body:has(main .crumb) .tour-editorial-card li,
+  body:has(main .crumb) .tour-editorial-faq p{color:var(--remy-muted)}
+  body:has(main .crumb) .hero .eyebrow,
+  body:has(main .crumb) .choice-label,
+  body:has(main .crumb) .tour-editorial-label,
+  body:has(main .crumb) .tour-editorial-kicker{color:var(--remy-teal)}
+  body:has(main .crumb) .hero h1,
+  body:has(main .crumb) .panel h2,
+  body:has(main .crumb) .tour-editorial-heading h2,
+  body:has(main .crumb) .tour-editorial-card h3,
+  body:has(main .crumb) .tour-editorial-faq h3{color:var(--remy-pine)}
+  body:has(main .crumb) .price{
+    background:var(--remy-sand);color:var(--remy-pine);
+    border:1px solid #263C3920;box-shadow:none;border-radius:3px;
+  }
+  body:has(main .crumb) .booking-choice,
+  body:has(main .crumb) .panel,
+  body:has(main .crumb) .tour-editorial-card,
+  body:has(main .crumb) .tour-editorial-faq-item{
+    background:var(--remy-chalk);border:1px solid var(--remy-line);
+    border-radius:3px;box-shadow:none;
+  }
+  body:has(main .crumb) .booking-choice.private-choice,
+  body:has(main .crumb) .tour-editorial-faq{
+    background:var(--remy-pine);color:var(--remy-linen);border-color:var(--remy-pine);
+  }
+  body:has(main .crumb) .booking-choice.private-choice h2,
+  body:has(main .crumb) .booking-choice.private-choice p,
+  body:has(main .crumb) .tour-editorial-faq h3,
+  body:has(main .crumb) .tour-editorial-faq p{color:var(--remy-linen)}
+  body:has(main .crumb) .booking-choice.private-choice .choice-label{color:var(--remy-sand)}
+  body:has(main .crumb) .btn{
+    background:var(--remy-rock);color:#fff;border:1px solid var(--remy-rock);
+    border-radius:3px;box-shadow:none;letter-spacing:.04em;
+  }
+  body:has(main .crumb) .btn:hover{background:var(--remy-pine);border-color:var(--remy-pine);color:#fff}
+  body:has(main .crumb) .btn.alt,
+  body:has(main .crumb) .booking-choice.private-choice .btn{
+    background:var(--remy-teal);border-color:var(--remy-teal);color:#fff;
+  }
+  body:has(main .crumb) .tour-editorial-kicker{color:var(--remy-teal)}
+  body:has(main .crumb) .tour-editorial-faq-item summary{color:var(--remy-pine)}
+  body:has(main .crumb) .tour-editorial-disclaimer{color:var(--remy-muted);border-color:var(--remy-line)}
+  body:has(main .crumb) :focus-visible{outline:3px solid var(--remy-teal);outline-offset:3px}
+}
+
+
+/* REMY GLOBAL IDENTITY OVERRIDES v1 */
+/* REMY TRAVELS — unified editorial identity */
+:root{--remy-linen:#F4F0E8;--remy-chalk:#FBF9F4;--remy-pine:#263C39;--remy-teal:#147F83;--remy-terracotta:#B66D45;--remy-sand:#D2B995;--remy-ink:#202725;--remy-muted:#68736F;--remy-rule:#D9D4C9;--remy-ease:cubic-bezier(.2,.72,.18,1)}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body:not(:has(#dashboard)):not(:has(#loginView)){background:var(--remy-linen);color:var(--remy-ink);font-family:"DM Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(h1,h2,h3,.hero-title,.section-title){font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.025em;text-wrap:balance}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--remy-teal);outline-offset:3px}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.nav,.header,.site-header){background:rgba(244,240,232,.96);border-bottom:1px solid rgba(38,60,57,.14);backdrop-filter:blur(14px)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.request,.submit,.cta a,.button-primary){background:var(--remy-terracotta);border-color:var(--remy-terracotta);color:#fff;border-radius:3px;box-shadow:none;transition:background .25s var(--remy-ease),transform .25s var(--remy-ease)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.request,.submit,.cta a,.button-primary):hover{background:var(--remy-pine);border-color:var(--remy-pine);transform:translateY(-1px)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn.alt,.btn.dark,.button-secondary){background:var(--remy-pine);border-color:var(--remy-pine);color:var(--remy-chalk)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(input,select,textarea){border-color:var(--remy-rule);background:var(--remy-chalk);color:var(--remy-ink);border-radius:3px}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.eyebrow,.kicker,.section-kicker,.tour-editorial-kicker){color:var(--remy-terracotta);letter-spacing:.16em;text-transform:uppercase}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.footer,footer){background:var(--remy-pine);color:#F4F0E8;border-color:rgba(210,185,149,.2)}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.footer,footer) a{color:#E8D9C4}
+body:not(:has(#dashboard)):not(:has(#loginView)) :where(.crumb,.breadcrumb){color:var(--remy-muted)}
+@media(max-width:760px){body:not(:has(#dashboard)):not(:has(#loginView)){overflow-x:hidden}body:not(:has(#dashboard)):not(:has(#loginView)) :where(.btn,.request,.submit){max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* REMY card system — destination directories and tour-detail editorial cards */
+body:has([data-destination-page]) .tour-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:clamp(14px,2vw,22px);
+}
+body:has([data-destination-page]) .tour-card{
+  min-width:0;
+  overflow:hidden;
+  background:var(--remy-chalk);
+  border:1px solid var(--remy-line);
+  border-radius:4px;
+  box-shadow:0 8px 24px rgba(38,60,57,.055);
+  transition:transform .28s var(--remy-ease),border-color .28s var(--remy-ease),box-shadow .28s var(--remy-ease);
+}
+body:has([data-destination-page]) .tour-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(182,109,69,.48);
+  box-shadow:0 16px 34px rgba(38,60,57,.10);
+}
+body:has([data-destination-page]) .tour-image{
+  aspect-ratio:16/10;
+  background:#d8d0c1;
+}
+body:has([data-destination-page]) .tour-image img{
+  width:100%;height:100%;object-fit:cover;
+}
+body:has([data-destination-page]) .tour-body{
+  min-width:0;
+  padding:clamp(16px,2vw,22px);
+}
+body:has([data-destination-page]) .tour-category{
+  color:var(--remy-terracotta);
+  letter-spacing:.16em;
+}
+body:has([data-destination-page]) .tour-body h2{
+  color:var(--remy-pine);
+  font:500 clamp(22px,2.2vw,27px)/1.16 var(--remy-serif);
+  overflow-wrap:anywhere;
+}
+body:has([data-destination-page]) .tour-body p{
+  color:var(--remy-muted);
+  font-size:12px;
+  line-height:1.75;
+}
+body:has([data-destination-page]) .tour-meta{
+  min-width:0;
+  flex-wrap:wrap;
+  border-top:1px solid var(--remy-line);
+  color:var(--remy-pine);
+}
+body:has([data-destination-page]) .tour-meta strong{color:var(--remy-pine)}
+body:has([data-destination-page]) .tour-meta span{color:var(--remy-muted)}
+body:has([data-destination-page]) .tour-link{
+  min-height:46px;
+  gap:10px;
+  background:var(--remy-terracotta);
+  color:#fff;
+  transition:background .2s ease;
+}
+body:has([data-destination-page]) .tour-link:hover{background:var(--remy-pine)}
+body:has([data-destination-page]) .tour-link span{color:#fff}
+body:has(main .crumb) .tour-editorial-grid{gap:16px}
+body:has(main .crumb) .tour-editorial-card{
+  background:var(--remy-chalk);
+  border:1px solid var(--remy-line);
+  border-radius:4px;
+  box-shadow:0 8px 24px rgba(38,60,57,.045);
+}
+body:has(main .crumb) .tour-editorial-card h3{color:var(--remy-pine)}
+body:has(main .crumb) .tour-editorial-label{color:var(--remy-terracotta)}
+@media(max-width:900px){
+  body:has([data-destination-page]) .tour-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  body:has([data-destination-page]) .tour-grid{grid-template-columns:minmax(0,1fr);gap:15px}
+  body:has([data-destination-page]) .tour-card{width:100%;min-width:0}
+  body:has([data-destination-page]) .tour-image{aspect-ratio:16/9}
+  body:has([data-destination-page]) .tour-body h2{font-size:25px;line-height:1.14}
+  body:has([data-destination-page]) .tour-meta{gap:8px}
+  body:has([data-destination-page]) .tour-link{width:100%;white-space:normal}
+  body:has(main .crumb) .tour-editorial-grid{grid-template-columns:minmax(0,1fr)}
+  body:has(main .crumb) .tour-editorial-card{min-width:0;padding:20px}
+}
+
+
+/* REMY tour detail refinement — consistent editorial hierarchy across experience pages */
+@supports selector(body:has(main .crumb)){
+ body:has(main .crumb) main.wrap{width:min(1160px,calc(100% - 48px))}
+ body:has(main .crumb) .crumb{padding:16px 0 18px;font-size:11px;letter-spacing:.025em}
+ body:has(main .crumb) .hero{
+   gap:14px 22px;padding:clamp(24px,4vw,46px);
+   background:var(--remy-chalk);border:1px solid var(--remy-rule);
+   border-radius:5px;box-shadow:0 14px 36px rgba(38,60,57,.055);
+ }
+ body:has(main .crumb) .hero .eyebrow{font-size:10px;line-height:1.6}
+ body:has(main .crumb) .hero h1{
+   max-width:760px;color:var(--remy-pine);
+   font-size:clamp(38px,5.2vw,64px);line-height:1.04;
+ }
+ body:has(main .crumb) .hero>p{max-width:690px;color:#596761;font-size:14px;line-height:1.85}
+ body:has(main .crumb) .hero .photo{
+   display:block;width:100%;height:auto;min-height:0;max-height:440px;
+   aspect-ratio:16/9;object-fit:cover;border-radius:4px;
+ }
+ body:has(main .crumb) .hero .price{
+   width:fit-content;max-width:100%;padding:10px 14px;
+   border:1px solid var(--remy-rule);border-radius:3px;
+   background:#f2eee5;color:var(--remy-pine);
+   font-size:12px;font-weight:700;letter-spacing:.015em;
+ }
+ body:has(main .crumb) .hero .booking-options{margin-top:4px}
+ body:has(main .crumb) .hero .booking-options>p:first-child{max-width:680px;color:var(--remy-muted);font-size:12px;line-height:1.8}
+ body:has(main .crumb) .content{gap:18px;margin-top:22px}
+ body:has(main .crumb) .content>.panel,
+ body:has(main .crumb) main>.panel{
+   min-width:0;padding:clamp(22px,3.5vw,38px);
+   border:1px solid var(--remy-rule);border-radius:4px;
+   background:var(--remy-chalk);box-shadow:0 8px 24px rgba(38,60,57,.035);
+ }
+ body:has(main .crumb) .content .panel h2,
+ body:has(main .crumb) main>.panel h2{color:var(--remy-pine);font-size:clamp(25px,3vw,32px);line-height:1.2}
+ body:has(main .crumb) .content .panel h3,
+ body:has(main .crumb) main>.panel h3{color:var(--remy-pine);font-size:19px}
+ body:has(main .crumb) .content .panel p,
+ body:has(main .crumb) .content .panel li,
+ body:has(main .crumb) main>.panel p,
+ body:has(main .crumb) main>.panel li{color:#596761;font-size:13px;line-height:1.85}
+ body:has(main .crumb) .content .panel li::marker,
+ body:has(main .crumb) main>.panel li::marker{color:var(--remy-terracotta)}
+ body:has(main .crumb) .content .panel a:not(.btn),
+ body:has(main .crumb) main>.panel a:not(.btn){color:#965a3b;text-underline-offset:4px}
+}
+@media(max-width:760px){
+ body:has(main .crumb) main.wrap{width:calc(100% - 30px)}
+ body:has(main .crumb) .hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:12px}
+ body:has(main .crumb) .hero h1{font-size:clamp(34px,9vw,46px)}
+ body:has(main .crumb) .hero .photo{height:auto;min-height:0;max-height:none;aspect-ratio:16/10}
+ body:has(main .crumb) .content{margin-top:16px;gap:13px}
+ body:has(main .crumb) .content>.panel,
+ body:has(main .crumb) main>.panel{padding:22px 18px}
+}
+@media(max-width:380px){
+ body:has(main .crumb) main.wrap{width:calc(100% - 24px)}
+ body:has(main .crumb) .hero{padding:18px 14px}
+ body:has(main .crumb) .content>.panel,
+ body:has(main .crumb) main>.panel{padding:19px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(main .crumb) .hero,body:has(main .crumb) .content>.panel{transition:none}
+}
+
+
+/* Destination directory refinement — stable dynamic cards and clearer page rhythm */
+body:has([data-destination-page]) .section-head{
+  align-items:flex-end;gap:18px;padding-bottom:17px;
+  border-bottom:1px solid var(--remy-line);
+}
+body:has([data-destination-page]) .section-head .eyebrow{
+  color:var(--remy-terracotta);letter-spacing:.17em;
+}
+body:has([data-destination-page]) .section-head h2{
+  color:var(--remy-pine);letter-spacing:-.025em;
+}
+body:has([data-destination-page]) #destinationCount{
+  flex:0 0 auto;padding:7px 10px;border:1px solid var(--remy-line);
+  border-radius:2px;background:#f4f0e8;color:var(--remy-pine);
+  font-size:10px;font-weight:700;letter-spacing:.04em;
+}
+body:has([data-destination-page]) #destinationStatus{
+  padding:13px 16px;border:1px solid var(--remy-line);
+  border-left:3px solid var(--remy-terracotta);
+  background:#f8f5ee;color:var(--remy-muted);
+  font-size:12px;line-height:1.75;
+}
+body:has([data-destination-page]) .tour-card{
+  display:flex;flex-direction:column;height:100%;
+}
+body:has([data-destination-page]) .tour-image{
+  display:block;flex:0 0 auto;overflow:hidden;
+}
+body:has([data-destination-page]) .tour-image img{
+  display:block;transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+body:has([data-destination-page]) .tour-card:hover .tour-image img{transform:scale(1.035)}
+body:has([data-destination-page]) .tour-body{
+  display:flex;flex:1;flex-direction:column;align-items:stretch;
+}
+body:has([data-destination-page]) .tour-body h2{
+  min-height:2.32em;margin:9px 0 8px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+body:has([data-destination-page]) .tour-body p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+  min-height:5.25em;margin:0 0 16px;
+}
+body:has([data-destination-page]) .tour-meta{margin-top:auto;padding:13px 0 12px}
+body:has([data-destination-page]) .tour-link{margin-top:2px;justify-content:center;text-align:center}
+@media(max-width:600px){
+ body:has([data-destination-page]) .section-head{align-items:flex-start;flex-direction:column;gap:9px}
+ body:has([data-destination-page]) #destinationCount{align-self:flex-start}
+ body:has([data-destination-page]) .tour-body h2{min-height:0;-webkit-line-clamp:unset}
+ body:has([data-destination-page]) .tour-body p{min-height:0;-webkit-line-clamp:unset}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has([data-destination-page]) .tour-image img{transition:none}
+}
+
+
+/* Tour detail mobile conversion: no reserved footer space unless the quick-action bar exists. */
+@media(max-width:700px){
+ body:has(main .crumb):not(:has(.tour-mobile-actions)){padding-bottom:0!important}
+ body:has(main .crumb):has(.tour-mobile-actions){padding-bottom:82px!important}
+ .tour-mobile-actions{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .tour-mobile-actions a{min-width:0;min-height:46px;padding:9px 8px;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .tour-mobile-actions{grid-template-columns:1fr;gap:6px}
+ .tour-mobile-actions a{min-height:42px}
+}
+
+
+/* Destination catalogue accessibility and image resilience */
+body:has([data-destination-page]) .tour-image{
+ display:block;overflow:hidden;
+}
+body:has([data-destination-page]) .tour-image:focus-visible,
+body:has([data-destination-page]) .tour-link:focus-visible{
+ outline:3px solid var(--remy-teal);
+ outline-offset:3px;
+ border-radius:3px;
+}
+body:has([data-destination-page]) .tour-image img{
+ display:block;transition:transform .45s var(--remy-ease);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:has([data-destination-page]) .tour-card:hover .tour-image img{transform:scale(1.025)}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has([data-destination-page]) .tour-card,
+ body:has([data-destination-page]) .tour-image img{transition:none!important}
+}
+
+/* Shared booking confirmation notice for every public tour detail page. */
+body:has(main .crumb) .remy-booking-confirmation-note{
+ display:grid;grid-template-columns:minmax(0,190px) 1fr;gap:8px 18px;align-items:start;
+ margin:-20px 0 30px;padding:15px 18px;border:1px solid #d8cfbd;border-left:3px solid #b9955e;
+ border-radius:5px;background:#f4f0e6;color:#25433e;
+}
+body:has(main .crumb) .remy-booking-confirmation-note strong{
+ font:600 12px/1.5 Arial,sans-serif;letter-spacing:.02em;color:#173b37;
+}
+body:has(main .crumb) .remy-booking-confirmation-note p{
+ margin:0;color:#66736b;font:12px/1.7 Arial,sans-serif;
+}
+@media(max-width:560px){
+ body:has(main .crumb) .remy-booking-confirmation-note{grid-template-columns:1fr;gap:5px;margin:-18px 0 24px;padding:13px 14px}
+}

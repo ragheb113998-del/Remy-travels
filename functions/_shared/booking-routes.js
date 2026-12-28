@@ -93,11 +93,13 @@ export async function listBookings({ env, json }) {
 }
 
 export async function updateBookingStatus({ request, env, json, body, bookingId }) {
+  const id = Number(bookingId);
+  if (!Number.isSafeInteger(id) || id < 1) return json({ error: "Invalid booking ID." }, 400);
   const data = await body(request);
   const allowed = ["new", "pending", "confirmed", "cancelled", "completed"];
   if (!data || !allowed.includes(data.status)) return json({ error: "Invalid booking status." }, 400);
   const result = await env.DB.prepare("UPDATE bookings SET status = ?, updated_at = datetime('now') WHERE id = ?")
-    .bind(data.status, Number(bookingId)).run();
+    .bind(data.status, id).run();
   if (!Number(result.meta?.changes || 0)) return json({ error: "Booking not found." }, 404);
   return json({ ok: true });
 }

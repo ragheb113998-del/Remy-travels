@@ -1,5 +1,5 @@
 import { chromium, firefox, webkit } from 'playwright';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const root = process.cwd();
@@ -29,6 +29,7 @@ for (const browserName of browserNames) {
     const page = await context.newPage();
     let pageError = null;
     const failedRequests = [];
+    const failedResponses = [];
     const responseMetadata = new Map();
     page.on('pageerror', error => { pageError ||= error.message; });
     page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' }));
@@ -93,6 +94,7 @@ for (const browserName of browserNames) {
       } catch {}
     });
     page.on('response', response => {
+      if (response.status() >= 400) failedResponses.push({ url: response.url(), status: response.status() });
       const headers = response.headers();
       responseMetadata.set(response.url(), {
         cacheControl: headers['cache-control'] || null,
@@ -191,12 +193,29 @@ for (const browserName of browserNames) {
           viewportHeight: innerHeight,
           documentHeight: document.documentElement.scrollHeight,
           imageCount: document.images.length,
-          incompleteImageCount: [...document.images].filter(img => !img.complete || img.naturalWidth === 0).length
+          incompleteImageCount: [...document.images].filter(img => !img.complete || img.naturalWidth === 0).length,
+          images: [...document.images].map(img => {
+            const src = img.currentSrc || img.src || '';
+            let origin = null;
+            try { origin = new URL(src, location.href).origin; } catch {}
+            const rect = img.getBoundingClientRect();
+            return {
+              src, origin, firstParty: origin === location.origin,
+              complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
+              loading: img.loading, alt: img.alt || null,
+              rect: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) }
+            };
+          })
         };
       }, initialVitals);
       metrics.resources = metrics.resources.map(item => ({ ...item, ...responseMetadata.get(item.url) }));
       metrics.largestResources = [...metrics.resources].sort((a, b) => b.transferBytes - a.transferBytes).slice(0, 15);
-      const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError, failedRequests };
+      const imageFailures = metrics.images.filter(img => !img.complete || img.naturalWidth === 0).map(img => {
+        const responseFailure = failedResponses.find(item => item.url === img.src);
+        const requestFailure = failedRequests.find(item => item.url === img.src);
+        return { ...img, failureReason: responseFailure ? 'http-' + responseFailure.status : requestFailure?.error || (img.complete ? 'image-decode-or-load-failed' : 'image-not-complete') };
+      });
+      const record = { browser: browserName, profile: target.profile, width: target.width, path: target.path, status: response?.status() ?? null, elapsedMs: Date.now() - started, ...metrics, imageFailures, failedResponses, budgetTransferBytes: metrics.firstPartyTransferBytes, pageError, failedRequests };
       results.push(record);
       if (!response || response.status() >= 400) failures.push({ ...record, issue: 'http-status' });
       if (pageError) failures.push({ ...record, issue: 'page-error' });
@@ -214,5 +233,8 @@ const summary = browserNames.flatMap(browser => ['desktop','mobile'].map(profile
   const percentile = (values, p) => values.length ? values[Math.min(values.length-1, Math.ceil(values.length*p)-1)] : null;
   return { browser, profile, pagesTested: rows.length, p75DomContentLoadedMs: percentile(sorted('domContentLoadedMs'), .75), p75LoadMs: percentile(sorted('loadMs'), .75), p75FcpMs: percentile(sorted('fcpMs'), .75), p75LcpMs: percentile(sorted('lcpMs'), .75), p75Cls: percentile(sorted('cls'), .75), p75TransferBytes: percentile(sorted('transferBytes'), .75), incompleteImages: rows.reduce((n, row) => n + row.incompleteImageCount, 0) };
 }));
-console.log(JSON.stringify({ measurementScope: includeExternal ? 'first-party and third-party resources' : 'first-party resources only', baseUrl: baseUrl.origin, firstPartyOrigin, includeExternal, budgets, pagesDiscovered: pages.length, summary, failures, results }, null, 2));
+const report = { measurementScope: includeExternal ? 'first-party and third-party resources' : 'first-party resources only', baseUrl: baseUrl.origin, firstPartyOrigin, includeExternal, budgets, pagesDiscovered: pages.length, summary, failures, results };
+mkdirSync(join(root, 'artifacts', 'performance'), { recursive: true });
+writeFileSync(join(root, 'artifacts', 'performance', 'performance-audit.json'), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report, null, 2));
 if (failures.length) process.exitCode = 1;

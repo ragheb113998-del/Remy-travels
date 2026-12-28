@@ -1,23 +1,63 @@
 import { chromium } from "playwright";
 
 const base = String(process.env.REMY_STAGING_URL || "").replace(/\/$/, "");
+const baseUrl = base ? new URL(base) : null;
+if (!baseUrl || baseUrl.protocol !== "https:" || !/^[a-z0-9-]+\.remy-travels-staging\.pages\.dev$/.test(baseUrl.hostname) || baseUrl.hostname === "staging.remy-travels-staging.pages.dev") {
+  throw new Error("REMY_STAGING_URL must be the immutable per-deployment *.remy-travels-staging.pages.dev URL, never the production domain or mutable branch alias.");
+}
+const baseOrigin = baseUrl.origin;
 const adminPassword = String(process.env.REMY_STAGING_ADMIN_PASSWORD || "");
 if (!base || !adminPassword) throw new Error("REMY_STAGING_URL and REMY_STAGING_ADMIN_PASSWORD are required.");
 
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const bookings = [];
+const browserEvents = [];
 const skipResponsiveChecks = process.env.REMY_SKIP_RESPONSIVE_CHECKS === "1";
 
 try {
   const page = await browser.newPage({ viewport: skipResponsiveChecks ? { width: 1440, height: 1000 } : { width: 390, height: 844 }, deviceScaleFactor: skipResponsiveChecks ? 1 : 2, isMobile: !skipResponsiveChecks, hasTouch: !skipResponsiveChecks });
-  page.on("pageerror", error => failures.push("Browser JavaScript error: " + error.message));
+  // Hard stop: no browser navigation or API request from this smoke test may reach production.
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === "remytravels.com" || url.hostname.endsWith(".remytravels.com")) {
+      browserEvents.push({ type: "blocked-production-request", url: url.href });
+      await route.abort("blockedbyclient");
+      return;
+    }
+    await route.continue();
+  });
+  async function gotoStaging(path, options = {}) {
+    const response = await page.goto(base + path, options);
+    if (new URL(page.url()).origin !== baseOrigin) {
+      throw new Error("Staging navigation escaped its immutable deployment origin: " + JSON.stringify({ requested: base + path, final: page.url(), status: response?.status() }));
+    }
+    return response;
+  }
+  // Keep the smoke test on the booking confirmation page: outbound WhatsApp handoff is verified by inspecting its generated URL, not by navigating to the external service.
+  await page.route("https://api.whatsapp.com/**", route => route.abort());
+  await page.route("https://wa.me/**", route => route.abort());
+  page.on("pageerror", error => { failures.push("Browser JavaScript error: " + error.message); browserEvents.push({ type: "pageerror", message: error.message }); });
+  page.on("crash", () => browserEvents.push({ type: "page-crash" }));
+  page.on("close", () => browserEvents.push({ type: "page-close" }));
+  page.on("framenavigated", frame => { if (frame === page.mainFrame()) browserEvents.push({ type: "navigation", url: frame.url() }); });
+  page.on("requestfailed", request => browserEvents.push({ type: "requestfailed", url: request.url(), error: request.failure()?.errorText || "unknown" }));
+  page.on("response", response => {
+    if (response.status() !== 404) return;
+    const url = new URL(response.url());
+    if (url.pathname.startsWith("/api/media/")) {
+      browserEvents.push({ type: "optional-staging-media-not-seeded", url: url.href });
+    } else {
+      failures.push("Unexpected staging 404 resource: " + url.href);
+    }
+  });
   page.on("console", message => {
     const text = message.text();
     const isKnownOptionalWidgetNetworkFailure =
       text.includes("app.wewidget.app/widget.js") ||
       text.includes("[wewidget/track]");
     if (message.type() === "error" && !isKnownOptionalWidgetNetworkFailure &&
+        !text.includes("server responded with a status of 404") &&
         !text.includes("401 (Unauthorized)") &&
         !text.includes("503 (Service Unavailable)") && !text.includes("net::ERR_FAILED")) {
       failures.push("Browser console error: " + text);
@@ -37,14 +77,14 @@ try {
   const publicLocaleData = await publicLocaleProbe.json();
   if (publicLocaleData.page && publicLocaleData.page.language !== "en") throw new Error("Public page API exposed a non-English page despite the English-only setting.");
   const expectedLocales = ["en"];
-  if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the seven supported locales in order.");
+  if (JSON.stringify(coverage.languages) !== JSON.stringify(expectedLocales)) throw new Error("Staging translation coverage must expose exactly the English locale.");
   if (coverage.expected_page_count !== 57 || coverage.expected_cell_count !== 57 || !Array.isArray(coverage.pages) || coverage.pages.length !== 57) throw new Error("Staging English coverage matrix must contain 57 pages.");
   for (const locale of expectedLocales) if (coverage.pages.filter(cell => cell.language === locale).length !== 57) throw new Error("Staging translation matrix has an incomplete page set for " + locale + ".");
   if (coverage.pages.some(cell => cell.language === "en" && cell.coverage_status !== "source")) throw new Error("English source pages must all be classified as source content.");
   const coverageStatusCounts = coverage.pages.reduce((counts, cell) => { counts[cell.coverage_status] = (counts[cell.coverage_status] || 0) + 1; return counts; }, {});
 
   for (const [path, expected] of [["/", "REMY TRAVELS"], ["/guides/", "Dahab"], ["/booking-tracking.html", "Track"]]) {
-    const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
+    const response = await gotoStaging(path, { waitUntil: "domcontentloaded" });
     if (!response?.ok()) throw new Error(path + " returned HTTP " + (response?.status() || "no response"));
     if (!(await page.locator("body").innerText()).toLowerCase().includes(expected.toLowerCase())) throw new Error(path + " did not render expected content.");
   }
@@ -55,7 +95,7 @@ try {
   else if (fxResponse.status() !== 503) throw new Error("/api/exchange-rate returned unexpected HTTP " + fxResponse.status());
 
   async function submitBooking(language, marker, mode = "group") {
-    await page.goto(base + "/tours/blue/", { waitUntil: "domcontentloaded" });
+    await gotoStaging("/tours/blue/", { waitUntil: "domcontentloaded" });
     if (language !== "en") throw new Error("Public booking smoke tests must use the temporary English-only release.");
     await page.waitForFunction(() => document.documentElement.lang === "en");
     if (await page.locator(".language-switcher, #lang, [data-language]").count()) {
@@ -65,27 +105,76 @@ try {
       }).length);
       if (visibleLanguageControls) throw new Error("Non-English public language controls must remain hidden.");
     }
-    const bookingHref = "/?book=blue&mode=" + mode + "#tours";
+    const bookingHref = "/?book=blue#tours";
     const bookingLink = page.locator('a[href="' + bookingHref + '"]').first();
     await bookingLink.waitFor({ state: "visible", timeout: 15000 });
     await bookingLink.click();
     const form = page.locator("#bookingForm");
     await form.waitFor({ state: "visible", timeout: 15000 });
+    await form.locator("#bookingModeChoice").selectOption(mode);
     await form.locator('[name="name"]').fill(marker);
     await form.locator('[name="contact"]').fill("staging-smoke@example.invalid");
     await form.locator('[name="nationality"]').selectOption("British");
     await form.locator('[name="date"]').fill("2030-01-15");
     await form.locator('[name="travellers"]').selectOption(mode === "private" ? "4" : "2");
     await form.locator('[name="notes"]').fill("Automated isolated staging verification. No customer action required.");
-    const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST");
+    await form.locator('[name="policyConsent"]').check();
+    const validity = await form.evaluate(node => ({
+      valid: node.checkValidity(),
+      invalid: Array.from(node.elements).filter(element => !element.disabled && !element.checkValidity()).map(element => ({
+        name: element.name || element.id || element.tagName,
+        type: element.type || "",
+        value: element.type === "checkbox" ? element.checked : String(element.value || "").slice(0, 80),
+        message: element.validationMessage
+      }))
+    }));
+    if (!validity.valid) throw new Error("Booking form has invalid required fields before submit: " + JSON.stringify(validity.invalid));
+    if (new URL(page.url()).origin !== baseOrigin) throw new Error("Refusing to submit a booking outside the immutable staging deployment: " + page.url());
+    const responsePromise = page.waitForResponse(r => r.url().includes("/api/bookings") && r.request().method() === "POST" && new URL(r.url()).origin === baseOrigin, { timeout: 30000 });
     await form.locator('button[type="submit"]').click();
-    const response = await responsePromise;
+    let response;
+    try {
+      response = await responsePromise;
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => ({
+        formError: document.getElementById("bookingFormError")?.innerText || "",
+        submitText: document.querySelector('#bookingForm button[type="submit"]')?.innerText || "",
+        formHidden: document.getElementById("bookingForm")?.hidden,
+        confirmationHidden: document.getElementById("bookingConfirmation")?.hidden,
+        invalid: Array.from(document.querySelectorAll("#bookingForm input, #bookingForm select, #bookingForm textarea"))
+          .filter(element => !element.disabled && !element.checkValidity())
+          .map(element => ({ name: element.name || element.id, message: element.validationMessage }))
+      }));
+      throw new Error("No booking POST response was observed. Browser form diagnostics: " + JSON.stringify(diagnostics) + ". Original wait error: " + error.message);
+    }
     if (response.status() !== 201) throw new Error(language + " booking save returned HTTP " + response.status());
-    const payload = await response.json();
-    if (!/^RT-[A-Z0-9]{32}$/.test(String(payload.bookingCode || ""))) throw new Error(language + " booking reference invalid.");
-    await page.locator("#bookingConfirmation").waitFor({ state: "visible", timeout: 10000 });
-    const reference = await page.locator("#bookingConfirmationCode").innerText();
-    if (reference !== payload.bookingCode) throw new Error(language + " confirmation reference mismatch.");
+    // Read the booking reference from the rendered confirmation instead of response.json().
+    // Chromium can discard the intercepted response body after navigation/network activity,
+    // even when the POST response itself completed successfully.
+    try {
+      await page.locator("#bookingConfirmation").waitFor({ state: "visible", timeout: 10000 });
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => ({
+        url: location.href,
+        title: document.title,
+        readyState: document.readyState,
+        bodyText: (document.body?.innerText || "").slice(0, 1200),
+        modalExists: Boolean(document.getElementById("modal")),
+        modalClass: document.getElementById("modal")?.className || "",
+        formError: document.getElementById("bookingFormError")?.innerText || "",
+        submitText: document.querySelector('#bookingForm button[type="submit"]')?.innerText || "",
+        formHidden: document.getElementById("bookingForm")?.hidden,
+        confirmationExists: Boolean(document.getElementById("bookingConfirmation")),
+        confirmationHidden: document.getElementById("bookingConfirmation")?.hidden,
+        confirmationDisplay: document.getElementById("bookingConfirmation") ? getComputedStyle(document.getElementById("bookingConfirmation")).display : null,
+        confirmationText: document.getElementById("bookingConfirmation")?.innerText || "",
+        bookingCode: document.getElementById("bookingConfirmationCode")?.innerText || ""
+      }));
+      diagnostics.browserEvents = browserEvents.slice(-40);
+      throw new Error("Booking POST returned HTTP " + response.status() + " but confirmation UI did not become visible. Browser confirmation diagnostics: " + JSON.stringify(diagnostics) + ". Original wait error: " + error.message);
+    }
+    const reference = (await page.locator("#bookingConfirmationCode").innerText()).trim();
+    if (!/^RT-[A-Z0-9]{32}$/.test(reference)) throw new Error(language + " booking confirmation reference invalid.");
     const wa = page.locator("#bookingWhatsAppLink");
     if (!(await wa.isVisible())) throw new Error(language + " WhatsApp action missing.");
     const parsed = new URL(await wa.getAttribute("href"));
@@ -115,7 +204,9 @@ try {
   if (protectedResponse.status() !== 401) throw new Error("Unauthenticated admin bookings API should return HTTP 401.");
 
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await desktop.route("**/*", async route => { const url = new URL(route.request().url()); if (url.hostname === "remytravels.com" || url.hostname.endsWith(".remytravels.com")) { browserEvents.push({ type: "blocked-production-request", url: url.href }); await route.abort("blockedbyclient"); return; } await route.continue(); });
   await desktop.goto(base + "/admin.html", { waitUntil: "domcontentloaded" });
+  if (new URL(desktop.url()).origin !== baseOrigin) throw new Error("Admin navigation escaped the immutable staging deployment: " + desktop.url());
   await desktop.locator("#password").fill(adminPassword);
   await desktop.locator('#loginForm button[type="submit"]').click();
   await desktop.waitForFunction(() => !document.getElementById("dashboard")?.classList.contains("hidden"), null, { timeout: 15000 });
@@ -133,15 +224,18 @@ try {
       if (result.status !== 200) throw new Error("Admin booking status update to '" + status + "' failed for " + booking.reference + ": HTTP " + result.status + " " + result.body.slice(0, 300));
       if (status === "confirmed") {
         const check = await desktop.request.get(base + "/api/booking-track?reference=" + encodeURIComponent(booking.reference));
-        const checkData = await check.json();
-        if (checkData.booking?.status !== "confirmed") throw new Error("Customer tracking did not reflect admin confirmation for " + booking.reference);
+        const checkBody = await check.text();
+        let checkData;
+        try { checkData = JSON.parse(checkBody); }
+        catch { throw new Error("Customer tracking endpoint returned non-JSON: HTTP " + check.status() + " " + (check.headers()["content-type"] || "unknown content-type") + " " + checkBody.slice(0, 300)); }
+        if (!check.ok() || checkData.booking?.status !== "confirmed") throw new Error("Customer tracking did not reflect admin confirmation for " + booking.reference + ": HTTP " + check.status() + " " + checkBody.slice(0, 300));
       }
     }
   }
 
   const checks = ["health and isolated D1","57-page English-only CMS coverage matrix","public pages and tour catalogue","EUR/EGP API shape when available","English-only group and private booking persistence","WhatsApp handoff link generation","booking tracking privacy","unknown-reference and unauthenticated-access boundaries","authenticated admin booking visibility and status updates"];
   if (!skipResponsiveChecks) {
-    const layout = await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    const layout = await gotoStaging("/", { waitUntil: "domcontentloaded" });
     if (!layout?.ok()) throw new Error("Final mobile homepage reload failed.");
     const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
     if (dimensions.document > dimensions.viewport + 8) throw new Error("Mobile homepage has horizontal overflow: " + JSON.stringify(dimensions));
