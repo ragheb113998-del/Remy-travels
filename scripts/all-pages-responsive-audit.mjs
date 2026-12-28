@@ -235,15 +235,16 @@ for (const width of viewports) {
       await page.waitForTimeout(80);
       if(width<=700) {
         const cue=await page.locator('.sidebar').evaluate(sidebar=>{
-          const style=getComputedStyle(sidebar,'::after');
+          const indicator=sidebar.querySelector('.mobile-nav-cue');
+          const style=indicator?getComputedStyle(indicator):null;
           const rail=sidebar.querySelector('.nav');
-          return {position:style.position,content:style.content,display:style.display,
-            pointerEvents:style.pointerEvents,background:style.backgroundImage,
+          const rect=indicator?.getBoundingClientRect();
+          return {position:style?.position,content:indicator?.textContent,display:style?.display,
+            pointerEvents:style?.pointerEvents,visible:!!rect&&rect.width>0&&rect.height>0,
             scrollable:!!rail&&rail.scrollWidth>rail.clientWidth+1};
         });
-        // The cue is pinned to the sidebar edge, independent of the horizontally scrolling tab rail.
-        if(cue.position!=='absolute'||!cue.content.includes('SWIPE')||cue.display!=='flex'||
-           cue.pointerEvents!=='none'||!cue.scrollable) {
+        if(cue.position!=='absolute'||!cue.content?.includes('SWIPE')||cue.display!=='flex'||
+           cue.pointerEvents!=='none'||!cue.visible||!cue.scrollable) {
           failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-visible',detail:JSON.stringify(cue)});
         }
       }
