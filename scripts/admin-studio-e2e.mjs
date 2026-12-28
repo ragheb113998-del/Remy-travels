@@ -82,7 +82,7 @@ try{
  if(created.status!==201||!created.data.id)throw new Error("Tour create test failed: HTTP "+created.status+" "+JSON.stringify(created.data));
  tempTourId=created.data.id;
 
- const updated=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
+ const updated=await api("tours/"+tempTourId,"PATCH",{slug,name:"REMY Studio Automated Test Updated",description:"Updated temporary test description.",price:"€2 / person",duration:"Test only · updated",category:"quality-test",section:"safaris",destination:testDestination,active:false,sort_order:9999,image_urls:[],video_url:"",private_pricing:[]});
  if(updated.status!==200)throw new Error("Tour update test failed: HTTP "+updated.status);
  const listed=await api("tours/manage");
  let testTour=listed.data.tours?.find(t=>t.id===tempTourId);
