@@ -603,6 +603,13 @@ jobs:
           echo "Homepage hero image copied and byte-for-byte verified in isolated staging R2."
       - name: Initialize only the staging D1 database
         run: npx --yes wrangler@4 d1 execute 9abef412-0a80-4e32-9138-714330e3b214 --remote --file=./schema.sql --config=./wrangler.toml
+      - name: Seed isolated staging catalogue for end-to-end tests
+        run: >-
+          npx --yes wrangler@4 d1 execute 9abef412-0a80-4e32-9138-714330e3b214
+          --remote --config=./wrangler.toml
+          --command="INSERT INTO tours (slug,name,description,price,duration,category,active,sort_order)
+          VALUES ('blue','Blue Hole and Abu Galum','Isolated staging smoke-test tour','55','Full day','sea',1,1)
+          ON CONFLICT(slug) DO UPDATE SET active=1;"
       - name: Set staging-only admin credentials
         run: |
           printf '%s' "$REMY_STAGING_ADMIN_PASSWORD" | npx --yes wrangler@4 pages secret put ADMIN_PASSWORD --project-name remy-travels-staging --env preview
