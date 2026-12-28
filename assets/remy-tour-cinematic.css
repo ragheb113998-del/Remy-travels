@@ -85,3 +85,23 @@
  body:has(main .crumb) .remy-tour-video .remy-video-poster,
  body:has(main .crumb) .remy-tour-video .remy-video-play{transition:none!important}
 }
+
+
+/* CLS hotfix: remove the oversized decorative hero pseudo-element and reserve
+   the tour photograph's final geometry before the image finishes loading. */
+@supports selector(body:has(main .crumb)) {
+ body:has(main .crumb) .hero:has(.photo)::before,
+ body:has(main .crumb) .hero:has(.photo)::after {
+  content:none!important;
+  display:none!important;
+ }
+ body:has(main .crumb) .hero .photo {
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:590px!important;
+  aspect-ratio:16/9!important;
+  object-fit:cover!important;
+ }
+}
