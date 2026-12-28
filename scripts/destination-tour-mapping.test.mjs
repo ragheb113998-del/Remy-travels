@@ -35,7 +35,7 @@ test('destination cards never silently classify missing destinations as Dahab',(
 test('all ten destination pages load the versioned shared renderer',()=>{
  for(const slug of map.destinations){
   const html=fs.readFileSync('destinations/'+slug+'/index.html','utf8');
-  assert.match(html,/destination-page\.js\?v=3/,slug+' must load renderer v4');
+  assert.match(html,/destination-page\\.js\\?v=4/,slug+' must load renderer v4');
   assert.match(html,new RegExp('data-slug="'+slug+'"'),slug+' must identify its destination');
  }
 });
@@ -99,6 +99,6 @@ test('destination experience grids rely on the active-only public tours API',()=
 test('destination renderer version is consistent across all ten destination pages',()=>{
  for(const slug of map.destinations){
   const html=fs.readFileSync('destinations/'+slug+'/index.html','utf8');
-  assert.match(html,/destination-page\.js\\?v=4/,slug+' must use renderer v4');
+  assert.match(html,/destination-page\\.js\\?v=4/,slug+' must use renderer v4');
  }
 });
