@@ -1441,12 +1441,16 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const heroImageUrl=typeof s.homeHeroImageUrl==='string'?s.homeHeroImageUrl.trim():'';
     const heroImage=document.querySelector('.hero-visual img');
     if(heroImage){
-      heroImage.addEventListener('error',()=>{
+      const applyHeroFallback=()=>{
         // A missing CMS upload must not leave the homepage hero image broken.
         if(heroImage.dataset.remyFallbackApplied)return;
         heroImage.dataset.remyFallbackApplied='true';
         heroImage.src='/assets/remy-sinai-hero.webp';
-      },{once:true});
+      };
+      heroImage.addEventListener('error',applyHeroFallback);
+      // The image request can fail before this deferred settings script attaches
+      // its listener. Detect that completed failure as well as future errors.
+      if(heroImage.complete&&heroImage.naturalWidth===0)applyHeroFallback();
     }
     if(heroImageUrl){
       try{
