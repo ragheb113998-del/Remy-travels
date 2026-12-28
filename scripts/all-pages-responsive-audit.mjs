@@ -114,6 +114,10 @@ for (const width of viewports) {
         return { title:document.title.trim(), h1:[...document.querySelectorAll('h1')].some(visible), width:innerWidth,
           scrollWidth:document.documentElement.scrollWidth, bodyWidth:document.body.scrollWidth,
           identity:[...document.styleSheets].some(s=>{const href=s.href||'';return href.includes('remy-home-identity.css')||href.includes('remy-identity.css')}),
+          tourIdentity:[...document.styleSheets].some(s=>(s.href||'').includes('remy-identity.css')),
+          tourHeroHasPhoto:Boolean(document.querySelector('main .hero .photo')),
+          tourHeroBeforeContent:(()=>{const hero=document.querySelector('main .hero:has(.photo)');return hero?getComputedStyle(hero,'::before').content:null})(),
+          tourHeroAfterContent:(()=>{const hero=document.querySelector('main .hero:has(.photo)');return hero?getComputedStyle(hero,'::after').content:null})(),
           controls, clippedControls, clippedHeadings, navItems, navOverlaps, cardCount:cards.length, cardOverlaps,
           destinationCardCount:destinationCards.length, destinationCardOverlaps, hiddenDestinationTitles,
           groupCards:document.querySelectorAll('#cards .card[data-tour-slug]').length,
@@ -124,6 +128,9 @@ for (const width of viewports) {
       if (path !== '/admin.html' && !state.h1) issue('missing-h1','No visible H1');
       // The homepage uses the shared REMY identity system. The new /tours/ directory and category pages intentionally use their own self-contained editorial stylesheets.
       if (path === '/' && !state.identity) issue('identity-css','REMY identity stylesheet not detected on homepage');
+      if(path.startsWith('/tours/') && state.tourIdentity && state.tourHeroHasPhoto){
+        if(state.tourHeroBeforeContent!=='none' || state.tourHeroAfterContent!=='none') issue('tour-hero-decoration-cls',`Tour hero pseudo-elements must be suppressed to prevent layout shifts (before=${state.tourHeroBeforeContent}, after=${state.tourHeroAfterContent})`);
+      }
       const overflow=Math.max(state.scrollWidth,state.bodyWidth)-width;
       if(overflow>2) issue('horizontal-overflow',overflow+'px');
       if(state.clippedControls.length) issue('offscreen-controls',JSON.stringify(state.clippedControls.slice(0,5)));
