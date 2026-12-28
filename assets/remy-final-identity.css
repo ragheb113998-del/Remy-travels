@@ -448,3 +448,14 @@ body:not(:has(#dashboard)):not(:has(#loginView)) #about .introcopy p{
     font-size:13px;
   }
 }
+
+/* Mobile destination cards: keep a stable, readable portrait tile on narrow phones. */
+@media(max-width:700px){
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-grid{
+    grid-auto-rows:minmax(230px,auto)!important;
+  }
+  body:not(:has(#dashboard)):not(:has(#loginView)) .category-hub .destination-grid>.destination-card{
+    min-height:230px!important;
+    height:auto!important;
+  }
+}
