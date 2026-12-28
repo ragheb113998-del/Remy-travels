@@ -1633,7 +1633,10 @@ html, body { background:#101d1e !important; }
   }
   #dashboard .sidebar .nav button { scroll-snap-align:start !important; }
   #dashboard .sidebar .nav::after {
-    content:"SWIPE FOR MORE";
+    content:"SWIPE →";
+    position:sticky;
+    right:0;
+    z-index:4;
     display:flex;
     flex:0 0 auto;
     align-items:center;
@@ -1643,7 +1646,9 @@ html, body { background:#101d1e !important; }
     font:600 9px/1.2 Inter,system-ui,sans-serif;
     letter-spacing:.12em;
     white-space:nowrap;
+    background:linear-gradient(90deg,rgba(16,47,48,0),#102f30 24%);
     border-left:1px solid #d5b77855;
+    pointer-events:none;
   }
 }
 </style>
