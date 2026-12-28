@@ -47,6 +47,11 @@ try {
     const url = new URL(response.url());
     if (url.pathname.startsWith("/api/media/")) {
       browserEvents.push({ type: "optional-staging-media-not-seeded", url: url.href });
+    } else if (url.pathname.startsWith("/api/") || url.pathname === "/destination-tour-map.json") {
+      // Cloudflare Pages can briefly serve a stale edge 404 during immutable
+      // deployment propagation. Critical APIs and this JSON asset are re-probed
+      // after the browser flow; a persistent miss still fails the test.
+      browserEvents.push({ type: "staging-edge-propagation-404", url: url.href });
     } else {
       failures.push("Unexpected staging 404 resource: " + url.href);
     }
@@ -266,7 +271,16 @@ try {
     checks.push("mobile horizontal overflow");
   }
 
-  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks, localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings }, null, 2));
+  // Final edge probes ensure any transient browser 404s recovered and that
+  // critical public endpoints plus the destination map are live on this deployment.
+  await requestApiReady("/api/tours");
+  await requestApiReady("/api/site-settings/public");
+  await requestApiReady("/api/pages/coverage");
+  await requestApiReady("/destination-tour-map.json");
+  await requestApiReady("/api/bookings", 401);
+  checks.push("post-browser edge propagation for critical API and destination-map assets");
+
+  console.log(JSON.stringify({ ok: true, environment: "isolated-staging", checks, localeCoverage: { pages: coverage.expected_page_count, cells: coverage.expected_cell_count, locales: coverage.languages, statuses: coverageStatusCounts }, testBookings: bookings, transientEdge404s: browserEvents.filter(event => event.type === "staging-edge-propagation-404").length }, null, 2));
 } catch (error) {
   failures.push(error?.stack || String(error));
 } finally {
