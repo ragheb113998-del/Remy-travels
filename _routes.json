@@ -9,6 +9,7 @@
     "/assets/*",
     "/tours/*",
     "/guides/*",
+    "/booking-tracking.html",
     "/tour-content.js"
   ]
 }
