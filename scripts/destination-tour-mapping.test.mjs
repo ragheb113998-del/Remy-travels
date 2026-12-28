@@ -79,3 +79,11 @@ test('live tour sync rejects unsupported destination values from the optional ma
  assert.match(live,/allowedDestinations\.has\(value\)/);
  assert.match(live,/value===null\|\|\(typeof value==='string'/);
 });
+
+test('destination pages retain live API listings when the optional mapping file is unavailable',()=>{
+ assert.match(source,/Promise\.allSettled\(\[/);
+ assert.match(source,/response\.status!=='fulfilled'\|\|!response\.value\.ok/);
+ assert.match(source,/REMY destination map unavailable; using live tour destinations/);
+ assert.match(source,/const liveDestination=String\(t\.destination\|\|''\)/);
+ assert.match(source,/const supportedDestinations=new Set\(\[/);
+});
