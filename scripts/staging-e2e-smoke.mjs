@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const base = String(process.env.REMY_STAGING_URL || "").replace(/\/$/, "");
 const baseUrl = base ? new URL(base) : null;
-if (!baseUrl || baseUrl.protocol !== "https:" || !/^[a-z0-9-]+\.remy-travels\.pages\.dev$/.test(baseUrl.hostname) || baseUrl.hostname === "staging.remy-travels.pages.dev") {
+if (!baseUrl || baseUrl.protocol !== "https:" || !/^[a-z0-9-]+\.remy-travels-staging\.pages\.dev$/.test(baseUrl.hostname) || baseUrl.hostname === "staging.remy-travels-staging.pages.dev") {
   throw new Error("REMY_STAGING_URL must be the immutable per-deployment *.remy-travels.pages.dev URL, never the production domain or mutable branch alias.");
 }
 const baseOrigin = baseUrl.origin;
