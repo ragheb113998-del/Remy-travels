@@ -17,4 +17,7 @@ test('saved service requests provide a WhatsApp handoff with the saved reference
   assert.match(branch, /whatsapp\.rel='noopener noreferrer'/);
   assert.match(branch, /panel\.append\(heading,description,code,link,whatsapp\)/);
   assert.match(branch, /not confirmed until our team issues official confirmation/i);
+  assert.match(branch, /Optional: send details on WhatsApp/);
+  assert.match(branch, /You may also send the prepared details on WhatsApp if you prefer/i);
+  assert.doesNotMatch(branch, /send the prepared details on WhatsApp to complete your request/i);
 });
