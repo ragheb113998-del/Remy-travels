@@ -22,11 +22,16 @@ function productionConfig(overrides = {}) {
   };
 }
 
-test("maps DB, MEDIA and FEATURED_MEDIA to isolated Preview resources and preserves production", () => {
+test("maps default and Preview resources exclusively to the isolated staging D1 and R2", () => {
   const source = productionConfig();
   const result = configurePagesPreview(source);
-  assert.equal(result.d1_databases[0].database_id, "11111111-2222-3333-4444-555555555555");
-  assert.deepEqual(result.r2_buckets.map(item => item.bucket_name), ["remy-travels-media", "remy-featured-media"]);
+  assert.equal(result.name, "remy-travels-staging");
+  assert.equal(result.d1_databases[0].database_id, "9abef412-0a80-4e32-9138-714330e3b214");
+  assert.equal(result.d1_databases[0].database_name, "remy-travels-staging");
+  assert.deepEqual(result.r2_buckets.map(item => item.bucket_name), ["remy-travels-staging-media", "remy-travels-staging-media"]);
+  assert.ok(!JSON.stringify(result).includes("11111111-2222-3333-4444-555555555555"));
+  assert.ok(!JSON.stringify(result).includes("remy-travels-media"));
+  assert.ok(!JSON.stringify(result).includes("remy-featured-media"));
   assert.equal(result.env.preview.d1_databases[0].database_id, "9abef412-0a80-4e32-9138-714330e3b214");
   assert.equal(result.env.preview.d1_databases[0].database_name, "remy-travels-staging");
   assert.deepEqual(result.env.preview.r2_buckets.map(item => item.binding).sort(), ["FEATURED_MEDIA", "MEDIA"]);
@@ -82,7 +87,7 @@ test("maps every production R2 binding name to the single isolated staging bucke
     item.preview_bucket_name === "remy-travels-staging-media"
   ));
   assert.deepEqual(result.r2_buckets.map(item => item.bucket_name), [
-    "remy-travels-media", "remy-featured-media", "remy-private-exports"
+    "remy-travels-staging-media", "remy-travels-staging-media", "remy-travels-staging-media"
   ]);
 });
 
