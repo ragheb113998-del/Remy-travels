@@ -594,10 +594,11 @@ jobs:
           VERIFY="/tmp/remy-homepage-hero-staging.webp"
           # Read the single public hero object from production; write only to the
           # isolated staging bucket. No production object or database is modified.
-          npx --yes wrangler@4 r2 object get "remy-travels-media/$KEY" --file "$SOURCE"
+          # Explicit --remote is essential: without it Wrangler targets a local R2 emulator.
+          npx --yes wrangler@4 r2 object get "remy-travels-media/$KEY" --remote --file "$SOURCE"
           test -s "$SOURCE"
-          npx --yes wrangler@4 r2 object put "remy-travels-staging-media/$KEY" --file "$SOURCE" --content-type "image/webp"
-          npx --yes wrangler@4 r2 object get "remy-travels-staging-media/$KEY" --file "$VERIFY"
+          npx --yes wrangler@4 r2 object put "remy-travels-staging-media/$KEY" --remote --file "$SOURCE" --content-type "image/webp"
+          npx --yes wrangler@4 r2 object get "remy-travels-staging-media/$KEY" --remote --file "$VERIFY"
           cmp --silent "$SOURCE" "$VERIFY"
           echo "Homepage hero image copied and byte-for-byte verified in isolated staging R2."
       - name: Initialize only the staging D1 database
