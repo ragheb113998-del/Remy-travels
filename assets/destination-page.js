@@ -32,19 +32,30 @@ async function load(){
  status.textContent='Loading available experiences…';
  try{
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug))throw new Error('Invalid destination');
-  const [response,mapResponse]=await Promise.all([
+  const supportedDestinations=new Set(['cairo','sharm','dahab','hurghada','st-catherine','north-coast','jordan','jerusalem','lebanon','tour-packages']);
+  if(!supportedDestinations.has(slug))throw new Error('Unknown destination');
+  const [response,mapResponse]=await Promise.allSettled([
    fetch('/api/tours',{cache:'no-store'}),
    fetch('/destination-tour-map.json',{cache:'no-cache'})
   ]);
-  if(!response.ok||!mapResponse.ok)throw new Error('Destination data unavailable');
-  const [result,mapData]=await Promise.all([response.json(),mapResponse.json()]);
-  const assignments=mapData&&mapData.assignments&&typeof mapData.assignments==='object'?mapData.assignments:{};
-  if(!Array.isArray(mapData.destinations)||!mapData.destinations.includes(slug))throw new Error('Unknown destination');
+  if(response.status!=='fulfilled'||!response.value.ok)throw new Error('Live tour data unavailable');
+  const result=await response.value.json();
+  let assignments={};
+  if(mapResponse.status==='fulfilled'&&mapResponse.value.ok){
+   try{
+    const mapData=await mapResponse.value.json();
+    const allowed=new Set(Array.isArray(mapData.destinations)?mapData.destinations.filter(value=>supportedDestinations.has(value)):[]);
+    if(mapData.assignments&&typeof mapData.assignments==='object'&&!Array.isArray(mapData.assignments)){
+     assignments=Object.fromEntries(Object.entries(mapData.assignments).filter(([key,value])=>typeof key==='string'&&(value===null||(typeof value==='string'&&allowed.has(value)))).map(([key,value])=>[key,value||'']));
+    }
+   }catch(error){console.warn('REMY destination map unavailable; using live tour destinations',error)}
+  }else console.warn('REMY destination map unavailable; using live tour destinations');
   const tours=Array.isArray(result.tours)?result.tours:[];
   const active=tours.filter(t=>t&&!/^test(?:[-_ ]|$)/i.test(String(t.slug||''))&&!/^test tour$/i.test(String(t.name||'')));
   const matches=active.filter(t=>{
    const tourSlug=String(t.slug||t.id||'').trim().toLowerCase();
-   const mapped=t.destination||assignments[tourSlug]||'';
+   const liveDestination=String(t.destination||'').trim().toLowerCase();
+   const mapped=liveDestination||assignments[tourSlug]||'';
    const destination=String(mapped||'').trim().toLowerCase();
    return destination===slug;
   });
