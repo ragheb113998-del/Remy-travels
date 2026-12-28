@@ -1630,26 +1630,22 @@ html, body { background:#101d1e !important; }
     scroll-padding-inline:10px !important;
     scroll-snap-type:x proximity !important;
     padding-bottom:8px !important;
+    padding-right:88px !important;
+    box-shadow:inset -12px 0 10px -10px #d5b77888;
   }
   #dashboard .sidebar .nav button { scroll-snap-align:start !important; }
   #dashboard .sidebar .nav::after {
-    content:"›";
-    position:sticky;
-    right:0;
-    z-index:4;
+    content:"SWIPE FOR MORE";
     display:flex;
-    flex:0 0 14px;
-    width:14px;
+    flex:0 0 auto;
     align-items:center;
-    justify-content:center;
     align-self:stretch;
-    padding:0;
+    padding:0 10px;
     color:#d5b778;
-    font:600 12px/1 Inter,system-ui,sans-serif;
+    font:600 9px/1.2 Inter,system-ui,sans-serif;
+    letter-spacing:.12em;
     white-space:nowrap;
-    background:linear-gradient(90deg,rgba(16,47,48,.35),#102f30 24%);
     border-left:1px solid #d5b77855;
-    pointer-events:none;
   }
 }
 </style>
