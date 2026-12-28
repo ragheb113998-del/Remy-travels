@@ -60,7 +60,8 @@ try {
     const text = message.text();
     const isKnownOptionalWidgetNetworkFailure =
       text.includes("app.wewidget.app/widget.js") ||
-      text.includes("[wewidget/track]");
+      text.includes("[wewidget/track]") ||
+      text.includes("[wewidget] initWidget error");
     if (message.type() === "error" && !isKnownOptionalWidgetNetworkFailure &&
         !text.includes("server responded with a status of 404") &&
         !text.includes("401 (Unauthorized)") &&
