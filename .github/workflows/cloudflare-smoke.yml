@@ -585,6 +585,21 @@ jobs:
           set -euo pipefail
           npm install --no-save @iarna/toml@2.2.5
           node scripts/configure-pages-preview-isolation.mjs
+      - name: Copy the public homepage hero image into isolated staging R2
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY="remy-travels/tours/my33bzfm-1df9961d-f6af-49c6-869f-31c0e0d4b31e.webp"
+          SOURCE="/tmp/remy-homepage-hero-source.webp"
+          VERIFY="/tmp/remy-homepage-hero-staging.webp"
+          # Read the single public hero object from production; write only to the
+          # isolated staging bucket. No production object or database is modified.
+          npx --yes wrangler@4 r2 object get "remy-travels-media/$KEY" --file "$SOURCE"
+          test -s "$SOURCE"
+          npx --yes wrangler@4 r2 object put "remy-travels-staging-media/$KEY" --file "$SOURCE" --content-type "image/webp"
+          npx --yes wrangler@4 r2 object get "remy-travels-staging-media/$KEY" --file "$VERIFY"
+          cmp --silent "$SOURCE" "$VERIFY"
+          echo "Homepage hero image copied and byte-for-byte verified in isolated staging R2."
       - name: Initialize only the staging D1 database
         run: npx --yes wrangler@4 d1 execute 9abef412-0a80-4e32-9138-714330e3b214 --remote --file=./schema.sql --config=./wrangler.toml
       - name: Set staging-only admin credentials
