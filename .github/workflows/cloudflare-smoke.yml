@@ -753,17 +753,33 @@ jobs:
             sessionSecretConfigured: health.sessionSecretConfigured,
             cloudflareR2Configured: health.cloudflareR2Configured
           }));
-          const protectedResponse = await fetch(base + "/api/bookings", { cache: "no-store", redirect: "manual" });
-          if (protectedResponse.status !== 401) {
-            const diagnosticBody = (await protectedResponse.text()).slice(0, 500);
-            throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + protectedResponse.status +
-              "; finalURL=" + protectedResponse.url + "; redirected=" + protectedResponse.redirected +
-              "; location=" + (protectedResponse.headers.get("location") || "none") +
-              "; content-type=" + (protectedResponse.headers.get("content-type") || "unknown") +
-              "; cf-mitigated=" + (protectedResponse.headers.get("cf-mitigated") || "none") +
-              "; cf-ray=" + (protectedResponse.headers.get("cf-ray") || "none") +
-              "; server=" + (protectedResponse.headers.get("server") || "none") +
-              "; cache-status=" + (protectedResponse.headers.get("cf-cache-status") || "none") +
+          // Pages deployments propagate across edge locations asynchronously. Health and
+          // protected API paths can briefly reach different POPs during rollout; retry
+          // transient 404/5xx responses before treating the route as missing.
+          let protectedResponse;
+          for (let attempt = 1; attempt <= 24; attempt++) {
+            try {
+              protectedResponse = await fetch(base + "/api/bookings", { cache: "no-store", redirect: "manual" });
+              console.log("Protected bookings route propagation probe:", JSON.stringify({
+                attempt, status: protectedResponse.status, ray: protectedResponse.headers.get("cf-ray"),
+                contentType: protectedResponse.headers.get("content-type")
+              }));
+              if (protectedResponse.status === 401 || (protectedResponse.status !== 404 && protectedResponse.status < 500)) break;
+            } catch (error) {
+              console.log("Protected bookings route probe failed transiently:", attempt, error?.message || "fetch failed");
+            }
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+          if (!protectedResponse || protectedResponse.status !== 401) {
+            const diagnosticBody = protectedResponse ? (await protectedResponse.text()).slice(0, 500) : "No response received";
+            throw new Error("Staging admin bookings endpoint must reject unauthenticated access; got " + (protectedResponse?.status || "no response") +
+              "; finalURL=" + (protectedResponse?.url || "none") + "; redirected=" + Boolean(protectedResponse?.redirected) +
+              "; location=" + (protectedResponse?.headers.get("location") || "none") +
+              "; content-type=" + (protectedResponse?.headers.get("content-type") || "unknown") +
+              "; cf-mitigated=" + (protectedResponse?.headers.get("cf-mitigated") || "none") +
+              "; cf-ray=" + (protectedResponse?.headers.get("cf-ray") || "none") +
+              "; server=" + (protectedResponse?.headers.get("server") || "none") +
+              "; cache-status=" + (protectedResponse?.headers.get("cf-cache-status") || "none") +
               "; body=" + diagnosticBody);
           }
           console.log("Staging D1 reachable; unauthenticated admin access blocked.");
