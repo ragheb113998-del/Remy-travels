@@ -1394,22 +1394,54 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     if(typeof applyTourFilters==='function')applyTourFilters();
     const destinationGrid=document.querySelector('.category-hub .category-grid');
     if(destinationGrid){
-      // Preserve the locally authored fallback photos when no admin photo has been uploaded yet.
+      // Reconcile cards in place: moving existing nodes preserves loaded images and avoids duplicate downloads.
       const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>{const url=new URL(card.href,location.origin);const pathMatch=url.pathname.match(/^\/destinations\/([^/]+)\/?$/);const slug=card.dataset.destination||url.searchParams.get('destination')||(pathMatch?decodeURIComponent(pathMatch[1]):'');return [slug,card.querySelector('img')?.getAttribute('src')||''];}).filter(([slug,url])=>slug&&url));
-      destinationGrid.className='destination-grid';
-      destinationGrid.innerHTML=destinationList.length?destinationList.map((d,index)=>{
+      const serviceInterests={'hotel-booking':'Hotel & accommodation booking','intercity-transfers':'Intercity transfer / limousine','airport-transfers':'Airport transfer'};
+      const servicePages={'hotel-booking':'/tours/hotel/','intercity-transfers':'/services/limousine/','airport-transfers':'/tours/airport/'};
+      const existingCards=Array.from(destinationGrid.querySelectorAll(':scope > .destination-card'));
+      const existingBySlug=new Map(existingCards.map(card=>{
+        const url=new URL(card.href,location.origin);
+        const pathMatch=url.pathname.match(/^\/destinations\/([^/]+)\/?$/);
+        const slug=card.dataset.destination||url.searchParams.get('destination')||(pathMatch?decodeURIComponent(pathMatch[1]):'');
+        return [slug,card];
+      }).filter(([slug])=>slug));
+      const desiredSlugs=new Set();
+      destinationGrid.classList.add('destination-grid');
+      destinationGrid.classList.add('category-grid');
+      destinationList.forEach((d,index)=>{
         const slug=String(d.slug||'').replace(/[^a-z0-9-]/gi,'');
+        if(!slug)return;
+        desiredSlugs.add(slug);
         const imageUrl=typeof d.imageUrl==='string'&&d.imageUrl.trim()?d.imageUrl:fallbackPhotos[slug]||'';
-        const image=imageUrl?'<img src="'+String(imageUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+escAttr(d.name)+' destination'+'" loading="lazy" decoding="async" data-image-fallback="hide">':'';
-        const serviceInterest=({'hotel-booking':'Hotel & accommodation booking','intercity-transfers':'Intercity transfer / limousine','airport-transfers':'Airport transfer'})[slug]||'';
+        const serviceInterest=serviceInterests[slug]||'';
         const serviceCard=!!serviceInterest;
-        const servicePages={'hotel-booking':'/tours/hotel/','intercity-transfers':'/services/limousine/','airport-transfers':'/tours/airport/'};
         const cardHref=serviceCard?(servicePages[slug]||'/tours/'):'/destinations/'+encodeURIComponent(slug)+'/';
-        const cardClass='destination-card'+(serviceCard?' destination-service-card':'');
-        const cardLabel=serviceCard?'SERVICE BOOKING':(d.slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION');
-        const cardCta=serviceCard?'Request this service ↗':(d.slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗');
-        return '<a class="'+cardClass+'" data-destination="'+slug+'" '+(serviceCard?'data-service-interest="'+serviceInterest+'" ':'')+'href="'+cardHref+'">'+image+'<span class="destination-index">'+String(index+1).padStart(2,'0')+' / '+cardLabel+'</span><span class="destination-title">'+String(d.name).replace(/</g,'&lt;')+'</span><span class="destination-desc">'+escAttr(d.description||'Explore experiences in '+d.name)+'</span><span class="destination-cta">'+cardCta+'</span></a>';
-      }).join(''):'<div class="destination-empty-state"><strong>No destination sections are currently available.</strong><p>Contact our team and we will help plan your journey.</p><a href="#contact">Contact REMY ↗</a></div>';
+        const cardLabel=serviceCard?'SERVICE BOOKING':(slug==='tour-packages'?'CURATED PACKAGES':'DESTINATION');
+        const cardCta=serviceCard?'Request this service ↗':(slug==='tour-packages'?'Explore packages ↗':'Explore destination ↗');
+        let card=existingBySlug.get(slug);
+        if(!card){card=document.createElement('a');card.className='destination-card';}
+        card.className='destination-card'+(serviceCard?' destination-service-card':'');
+        card.dataset.destination=slug;
+        card.href=cardHref;
+        if(serviceInterest)card.dataset.serviceInterest=serviceInterest;else delete card.dataset.serviceInterest;
+        let image=card.querySelector('img');
+        if(imageUrl){
+          if(!image){image=document.createElement('img');image.loading='lazy';image.decoding='async';image.dataset.imageFallback='hide';card.prepend(image);}
+          if(image.getAttribute('src')!==imageUrl){image.hidden=false;image.setAttribute('src',imageUrl);}
+          image.alt=String(d.name||slug)+' destination';
+        }else if(image){image.remove();}
+        const setCardText=(selector,className,value)=>{
+          let node=card.querySelector(selector);
+          if(!node){node=document.createElement('span');node.className=className;card.appendChild(node);}
+          node.textContent=value;
+        };
+        setCardText('.destination-index','destination-index',String(index+1).padStart(2,'0')+' / '+cardLabel);
+        setCardText('.destination-title','destination-title',String(d.name||slug));
+        setCardText('.destination-desc','destination-desc',String(d.description||'Explore experiences in '+(d.name||slug)));
+        setCardText('.destination-cta','destination-cta',cardCta);
+        destinationGrid.appendChild(card);
+      });
+      existingBySlug.forEach((card,slug)=>{if(!desiredSlugs.has(slug))card.remove();});
     }
 
     if(!document.documentElement.dataset.destinationImageFallbackBound){
