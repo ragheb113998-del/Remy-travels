@@ -1,0 +1,47 @@
+name: REMY destination thumbnail diagnostic
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/destination-thumbnail-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe-thumbnails:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe candidate Wikimedia thumbnail sizes
+        run: |
+          node <<'NODE'
+          const sources = [
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/North_Coast,_Egypt.jpg/1280px-North_Coast,_Egypt.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Petra,_Jordan_-The_Treasury.JPG/1280px-Petra,_Jordan_-The_Treasury.JPG",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Old_City_Jerusalem.jpg/1280px-Old_City_Jerusalem.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Lebanon_cedar_forest.jpg/1280px-Lebanon_cedar_forest.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Sinai,_Egypt,_Canyon_through_the_mountains.jpg/1280px-Sinai,_Egypt,_Canyon_through_the_mountains.jpg"
+          ];
+          let failures = 0;
+          for (const source of sources) {
+            for (const width of [640, 768, 1280]) {
+              const url = source.replace("1280px-", width + "px-");
+              try {
+                const response = await fetch(url, { redirect: "follow", headers: { "User-Agent": "REMY-Image-Diagnostic/1.0" } });
+                const bytes = Buffer.from(await response.arrayBuffer());
+                const type = (response.headers.get("content-type") || "").split(";")[0];
+                const validJpeg = bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+                const ok = response.status === 200 && type === "image/jpeg" && validJpeg;
+                console.log(JSON.stringify({ width, url, status: response.status, type, bytes: bytes.length, validJpeg, ok }));
+                if (!ok) failures++;
+              } catch (error) {
+                console.log(JSON.stringify({ width, url, error: String(error) }));
+                failures++;
+              }
+            }
+          }
+          if (failures) {
+            console.log("::warning::Some thumbnail candidates were unavailable; keep existing production images unchanged.");
+          }
+          NODE
