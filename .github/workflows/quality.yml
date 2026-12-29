@@ -99,6 +99,12 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+      - name: Test homepage destination reconciliation preserves image nodes
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
+        timeout-minutes: 3
+        run: node --test scripts/homepage-destination-reconciliation.test.mjs
+        env:
+          REMY_BASE_URL: http://127.0.0.1:4173
       - name: Test dedicated service detail pages and request flows
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 8
