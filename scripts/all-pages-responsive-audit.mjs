@@ -58,7 +58,15 @@ for (const width of viewports) {
       await page.waitForTimeout(180);
       // Bring homepage destination tiles into the viewport so reveal animations are exercised before visibility assertions.
       if (path === '/' && width <= 700) {
-        await page.locator('.destination-grid').scrollIntoViewIfNeeded();
+        // Wait for the destination hub to become layout-visible before scrolling; a hidden
+        // element makes Playwright's stability-based scroll helper time out on slow CI workers.
+        await page.waitForFunction(() => {
+          const grid = document.querySelector('.destination-grid');
+          if (!grid) return false;
+          const style = getComputedStyle(grid), rect = grid.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        }, null, { timeout: 10000 });
+        await page.locator('.destination-grid').evaluate(el => el.scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(750);
       }
       // External stylesheets can finish loading after DOMContentLoaded on slower CI workers.
@@ -176,6 +184,12 @@ for (const width of viewports) {
         await page.waitForTimeout(150);
         await page.screenshot({ path:join(root,'artifacts','responsive',`tour-detail-${path.split('/').filter(Boolean).pop()}-${browserName}-${width}.png`), fullPage:true, animations:'disabled' });
         if (width <= 700) {
+          // The quick-action bar is appended by a deferred script; wait for it rather than
+          // treating a slow script load as a layout failure.
+          await page.waitForFunction(() => {
+            const bar = document.querySelector('.tour-mobile-actions');
+            return !!bar && bar.querySelectorAll('a').length === 2;
+          }, null, { timeout: 5000 }).catch(() => {});
           const mobileActions = await page.locator('.tour-mobile-actions').evaluate(el => {
             const r=el.getBoundingClientRect(), s=getComputedStyle(el);
             return {display:s.display,position:s.position,left:r.left,right:r.right,bottom:r.bottom,height:r.height,links:[...el.querySelectorAll('a')].map(a=>({text:a.textContent.trim(),href:a.getAttribute('href'),rect:(()=>{const x=a.getBoundingClientRect();return {left:x.left,right:x.right,top:x.top,bottom:x.bottom}})()}))};
