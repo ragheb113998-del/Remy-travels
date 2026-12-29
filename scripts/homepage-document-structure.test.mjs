@@ -39,3 +39,11 @@ test('homepage Blue Hole tour fallback uses the published €55 price', () => {
   assert.match(html, /\['blue',[\s\S]*?'Blue Hole, Abu Galum & Blue Lagoon'[\s\S]*?'€55'/);
   assert.doesNotMatch(html, /\['blue',[\s\S]*?'Blue Hole, Abu Galum & Blue Lagoon'[\s\S]*?'€32'/);
 });
+
+test('homepage destination settings reconcile existing cards without replacing their image nodes', () => {
+  assert.match(html, /const existingBySlug=new Map\(existingCards\.map/);
+  assert.match(html, /destinationGrid\.appendChild\(card\)/);
+  assert.match(html, /if\(image\.getAttribute\('src'\)!==imageUrl\)image\.setAttribute\('src',imageUrl\)/);
+  assert.doesNotMatch(html, /destinationGrid\.innerHTML\s*=/);
+  assert.match(html, /existingBySlug\.forEach\(\(card,slug\)=>\{if\(!desiredSlugs\.has\(slug\)\)card\.remove\(\)\}/);
+});
