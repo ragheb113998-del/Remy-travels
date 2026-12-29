@@ -1,0 +1,76 @@
+name: REMY destination image variant verification
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - ".github/workflows/destination-card-image-variants.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-image-variants:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify responsive destination image variants
+        run: |
+          node <<'NODE'
+          const images = [
+            {
+              name: "Giza",
+              urls: [500, 960, 1280].map(width =>
+                `https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramid_of_Giza.jpg?width=${width}`)
+            },
+            {
+              name: "Sharm El Sheikh",
+              urls: [500, 960, 1280].map(width =>
+                `https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Straits_of_Tiran.jpg/${width}px-Straits_of_Tiran.jpg`)
+            },
+            {
+              name: "Dahab",
+              urls: [500, 900, 1200].map((width, index) =>
+                `https://images.pexels.com/photos/35192352/pexels-photo-35192352/free-photo-of-stunning-sunrise-over-dahab-beach.jpeg?auto=compress&cs=tinysrgb&w=${width}&q=${[72,75,78][index]}`)
+            },
+            {
+              name: "Hurghada",
+              urls: [500, 960, 1280].map(width =>
+                `https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/002_Hurghada_Red_See.jpg/${width}px-002_Hurghada_Red_See.jpg`)
+            },
+            {
+              name: "St Catherine",
+              urls: [500, 900, 1200].map((width, index) =>
+                `https://images.pexels.com/photos/35749881/pexels-photo-35749881/free-photo-of-hiker-exploring-rugged-sinai-mountains.jpeg?auto=compress&cs=tinysrgb&w=${width}&q=${[72,75,78][index]}`)
+            }
+          ];
+          let failures = 0;
+          for (const image of images) {
+            for (const url of image.urls) {
+              try {
+                const response = await fetch(url, {
+                  redirect: "follow",
+                  headers: { "User-Agent": "REMY-Destination-Image-Verification/1.0" }
+                });
+                const bytes = Buffer.from(await response.arrayBuffer());
+                const type = (response.headers.get("content-type") || "").split(";")[0];
+                const validImage = type.startsWith("image/") && bytes.length > 1000;
+                const ok = response.status === 200 && validImage;
+                console.log(JSON.stringify({
+                  image: image.name, url, status: response.status,
+                  type, bytes: bytes.length, ok
+                }));
+                if (!ok) failures++;
+              } catch (error) {
+                console.log(JSON.stringify({ image: image.name, url, error: String(error) }));
+                failures++;
+              }
+            }
+          }
+          if (failures) {
+            console.error(`::error::${failures} destination image variants failed verification.`);
+            process.exitCode = 1;
+          } else {
+            console.log("All responsive destination image variants returned valid image data.");
+          }
+          NODE
