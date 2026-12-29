@@ -1427,7 +1427,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
         let image=card.querySelector('img');
         if(imageUrl){
           if(!image){image=document.createElement('img');image.loading='lazy';image.decoding='async';image.dataset.imageFallback='hide';card.prepend(image);}
-          if(image.getAttribute('src')!==imageUrl)image.setAttribute('src',imageUrl);
+          if(image.getAttribute('src')!==imageUrl){image.hidden=false;image.setAttribute('src',imageUrl);}
           image.alt=String(d.name||slug)+' destination';
         }else if(image){image.remove();}
         const setCardText=(selector,className,value)=>{
