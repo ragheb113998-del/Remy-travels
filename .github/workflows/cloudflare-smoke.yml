@@ -180,7 +180,7 @@ jobs:
             console.log("Production homepage Instagram and Google Maps links: verified.");
             const [blueTourPage, comboTourPage] = await Promise.all([get("/tours/blue/"), get("/tours/combo/")]);
             const blueTourHtml = await blueTourPage.text(), comboTourHtml = await comboTourPage.text();
-            if (!blueTourHtml.includes("remy-live-tour-sync.js") || !blueTourHtml.includes("€32")) throw new Error("Blue Hole detail page is missing its EUR price or live price sync.");
+            if (!blueTourHtml.includes("remy-live-tour-sync.js") || !blueTourHtml.includes("€55")) throw new Error("Blue Hole detail page is missing its current €55 EUR price or live price sync.");
             if (!comboTourHtml.includes("remy-live-tour-sync.js") || !comboTourHtml.includes("€55")) throw new Error("Canyon & Blue Sea Combo detail page is missing its EUR price or live price sync.");
             console.log("Production tour detail pages: EUR price and dynamic EGP conversion loader verified.");
             console.log("Production robots.txt admin/API exclusions: verified.");
