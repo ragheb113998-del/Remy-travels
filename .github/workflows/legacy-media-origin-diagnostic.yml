@@ -1,0 +1,51 @@
+name: REMY legacy media origin diagnostic
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/legacy-media-origin-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-media-origins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare legacy Pages media URLs with production-origin paths
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const paths = [
+            "/api/media/d1/6a30af1c-a14a-4e7d-ab4c-c20ae2592143",
+            "/api/media/remy-travels/tours/mxxn4tvf-7749ba65-336e-4fa7-a0a3-f973ab066566.webp",
+            "/api/media/remy-travels/tours/mxxn4u7h-fedb278a-6661-4898-ac2b-8f9784d1608c.webp",
+            "/api/media/remy-travels/tours/mxxn4ukc-f6000265-73fc-46b6-8d0a-f62ac6007d25.webp",
+            "/api/media/remy-travels/tours/mxxn4uvw-cca60372-5e27-4031-ace5-e6291242b0fe.webp",
+            "/api/media/remy-travels/tours/mxxn4v7v-cf731511-9633-4d3b-8121-685b77f78d4d.webp",
+            "/api/media/remy-travels/tours/mxxn4vqr-0266dfc3-fd60-4895-987c-278aefcc1b5a.webp",
+            "/api/media/remy-travels/tours/mxxn4w1p-c6db09a0-a317-4129-b234-ef295edb31ca.webp"
+          ];
+          const origins = ["https://remy-travels.pages.dev", "https://remytravels.com"];
+          const results = await Promise.all(paths.flatMap(path => origins.map(async origin => {
+            const url = origin + path;
+            try {
+              const response = await fetch(url, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(20000) });
+              const bytes = new Uint8Array(await response.arrayBuffer());
+              const type = response.headers.get("content-type") || "";
+              return { path, origin, finalUrl: response.url, status: response.status, contentType: type, bytes: bytes.byteLength,
+                imageLike: type.toLowerCase().startsWith("image/") && bytes.byteLength > 0 };
+            } catch (error) {
+              return { path, origin, error: String(error) };
+            }
+          })));
+          console.log(JSON.stringify(results, null, 2));
+          const successfulImageCount = results.filter(item => item.imageLike).length;
+          console.log("Valid image responses: " + successfulImageCount + "/" + results.length);
+          // Diagnostic only: do not fail or mutate production based on missing legacy objects.
+          NODE
