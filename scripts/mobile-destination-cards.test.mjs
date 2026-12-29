@@ -14,6 +14,7 @@ test('mobile destination cards keep every label visible above the image overlay'
   assert.match(html, /@media\(max-width:430px\)\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
   assert.equal((html.match(/class="destination-card"/g) || []).length, 10); // static fallback destinations; service cards are appended from saved settings.
   assert.match(html, /slice\(0,13\)/);
+  assert.match(html, /pathname\.match\(\/\^\\\/destinations\\\/\(\[\^\/\]\+\)\\\/?\$\/\)/);
   for (const slug of ['hotel-booking','intercity-transfers','airport-transfers']) assert.match(html, new RegExp("slug:'"+slug+"'"));
   assert.match(html, /if\(destinationGrid&&!destinationGrid\.dataset\.serviceCardHandler\)/);
   assert.match(html, /data-service-interest/);

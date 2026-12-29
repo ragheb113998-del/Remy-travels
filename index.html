@@ -1395,7 +1395,7 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const destinationGrid=document.querySelector('.category-hub .category-grid');
     if(destinationGrid){
       // Preserve the locally authored fallback photos when no admin photo has been uploaded yet.
-      const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>[card.dataset.destination||new URL(card.href,location.origin).searchParams.get('destination'),card.querySelector('img')?.getAttribute('src')||'']).filter(([slug,url])=>slug&&url));
+      const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>{const url=new URL(card.href,location.origin);const pathMatch=url.pathname.match(/^\/destinations\/([^/]+)\/?$/);const slug=card.dataset.destination||url.searchParams.get('destination')||(pathMatch?decodeURIComponent(pathMatch[1]):'');return [slug,card.querySelector('img')?.getAttribute('src')||''];}).filter(([slug,url])=>slug&&url));
       destinationGrid.className='destination-grid';
       destinationGrid.innerHTML=destinationList.length?destinationList.map((d,index)=>{
         const slug=String(d.slug||'').replace(/[^a-z0-9-]/gi,'');
