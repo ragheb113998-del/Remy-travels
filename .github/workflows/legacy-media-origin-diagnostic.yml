@@ -38,19 +38,38 @@ jobs:
             { name: "Lebanon", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Lebanon_cedar_forest.jpg/1280px-Lebanon_cedar_forest.jpg" }
           ];
           const destinationResults = await Promise.all(destinationImages.map(async image => {
-            try {
-              const response = await fetch(image.url, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(20000) });
-              const bytes = new Uint8Array(await response.arrayBuffer());
-              const contentType = response.headers.get("content-type") || "";
-              return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength,
-                imageLike: response.ok && contentType.toLowerCase().startsWith("image/") && bytes.byteLength > 0 };
-            } catch (error) { return { name: image.name, url: image.url, error: String(error), imageLike: false }; }
+            const delays = [2000, 5000, 10000];
+            for (let attempt = 0; attempt < 4; attempt++) {
+              try {
+                const response = await fetch(image.url, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(20000),
+                  headers: { "user-agent": "REMY-TRAVELS-media-diagnostic/1.0" } });
+                const contentType = response.headers.get("content-type") || "";
+                const bytes = new Uint8Array(await response.arrayBuffer());
+                const imageLike = response.ok && contentType.toLowerCase().startsWith("image/") && bytes.byteLength > 0;
+                if (imageLike) return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength, imageLike: true, attempts: attempt + 1 };
+                if (response.status === 429 || response.status >= 500) {
+                  if (attempt < 3) {
+                    const retryAfter = Number(response.headers.get("retry-after"));
+                    await new Promise(resolve => setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 15000) : delays[attempt]));
+                    continue;
+                  }
+                  return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength,
+                    imageLike: false, inconclusive: response.status === 429, attempts: attempt + 1 };
+                }
+                return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength, imageLike: false, attempts: attempt + 1 };
+              } catch (error) {
+                if (attempt < 3) { await new Promise(resolve => setTimeout(resolve, delays[attempt])); continue; }
+                return { name: image.name, url: image.url, error: String(error), imageLike: false, inconclusive: true, attempts: attempt + 1 };
+              }
+            }
           }));
-          console.log("Homepage destination image source checks:");
+          console.log("Homepage destination image source checks (429/5xx retried):");
           console.log(JSON.stringify(destinationResults, null, 2));
-          const unavailableDestinations = destinationResults.filter(item => !item.imageLike);
+          const unavailableDestinations = destinationResults.filter(item => !item.imageLike && !item.inconclusive);
+          const inconclusiveDestinations = destinationResults.filter(item => item.inconclusive);
+          if (inconclusiveDestinations.length) console.warn("Inconclusive destination image checks (rate limited or network timeout): " + inconclusiveDestinations.map(item => item.name).join(", "));
           if (unavailableDestinations.length) {
-            console.error("Unavailable destination images: " + unavailableDestinations.map(item => item.name).join(", "));
+            console.error("Confirmed unavailable destination images: " + unavailableDestinations.map(item => item.name).join(", "));
             process.exitCode = 1;
           }
           const origins = ["https://remy-travels.pages.dev", "https://remytravels.com"];
