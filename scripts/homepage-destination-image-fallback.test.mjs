@@ -24,13 +24,14 @@ test('destination image fallback hides failures both before and after settings i
 
     const earlyFailure = page.locator('.destination-card img[data-image-fallback="hide"]').nth(0);
     await earlyFailure.evaluate(image => {
+      image.removeAttribute('srcset');
       image.loading = 'eager';
       image.src = '/forced-destination-image-failure.png';
     });
     await page.waitForFunction(() => {
       const image = document.querySelector('.destination-card img[data-image-fallback="hide"]');
-      return image?.complete && image.naturalWidth === 0;
-    }, { timeout: 10000 });
+      return image?.getAttribute('src')?.includes('forced-destination-image-failure.png') && image.complete && image.naturalWidth === 0;
+    }, null, { timeout: 10000 });
     assert.equal(await earlyFailure.evaluate(image => image.hidden), false, 'the controlled failure must occur before settings release');
 
     releaseSettings();
@@ -43,13 +44,14 @@ test('destination image fallback hides failures both before and after settings i
 
     const lateFailure = page.locator('.destination-card img[data-image-fallback="hide"]').nth(1);
     await lateFailure.evaluate(image => {
+      image.removeAttribute('srcset');
       image.loading = 'eager';
       image.src = '/forced-destination-image-failure.png?late=1';
     });
     await page.waitForFunction(() => {
       const image = document.querySelectorAll('.destination-card img[data-image-fallback="hide"]')[1];
       return image?.complete && image.naturalWidth === 0 && image.hidden;
-    }, { timeout: 10000 });
+    }, null, { timeout: 10000 });
     assert.equal(await lateFailure.evaluate(image => image.hidden), true, 'future image errors must continue to be hidden');
   } finally {
     await browser.close();
