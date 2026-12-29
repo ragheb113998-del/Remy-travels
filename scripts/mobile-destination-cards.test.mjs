@@ -25,4 +25,15 @@ test('mobile destination cards keep every label visible above the image overlay'
   assert.match(fs.readFileSync('admin.html', 'utf8'), /Manage up to 13 cards/);
   assert.match(html, /For accommodation requests, please enter a WhatsApp number in international format/);
   assert.match(html, /flight number, arrival \/ departure time and destination/);
+
+  const destinationMarkup = html.match(/<div class="destination-grid category-grid"[\\s\\S]*?<\\/div>/)?.[0] || '';
+  assert.ok(destinationMarkup, 'homepage destination grid exists');
+  assert.equal((destinationMarkup.match(/class="destination-card"/g) || []).length, 10);
+  assert.equal((destinationMarkup.match(/<img\\b/g) || []).length, 9, 'all photo-led destination cards have explicit image sources');
+  assert.doesNotMatch(destinationMarkup, /Special:FilePath/);
+  for (const slug of ['north-coast','jordan','jerusalem','lebanon']) {
+    const card = destinationMarkup.match(new RegExp('<a class="destination-card" href="/destinations/' + slug + '/">[\\s\\S]*?<\\/a>'))?.[0] || '';
+    assert.match(card, /<img[^>]+src="https:\\/\\/images\\.pexels\\.com\\//, slug + ' has a direct photo source');
+    assert.match(card, /alt="[^"]+"/, slug + ' image has descriptive alt text');
+  }
 });
