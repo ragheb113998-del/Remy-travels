@@ -162,6 +162,29 @@ for (const width of viewports) {
         if(state.destinationCardOverlaps.length) issue('destination-card-overlap',JSON.stringify(state.destinationCardOverlaps.slice(0,5)));
         if(state.hiddenDestinationTitles) issue('destination-title-visibility',`${state.hiddenDestinationTitles} destination titles are hidden, empty, or outside their cards`);
       }
+      // Capture real catalogue cards and representative tour detail pages at phone/tablet widths.
+      if (path === '/' && [390,768].includes(width)) {
+        const catalogue = page.locator('#cards');
+        if (await catalogue.count()) {
+          await catalogue.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(250);
+          await page.screenshot({ path:join(root,'artifacts','responsive',`home-tour-cards-${browserName}-${width}.png`), fullPage:false, animations:'disabled' });
+        }
+      }
+      if (path.startsWith('/tours/') && [390,768].includes(width) && await page.locator('.booking-options').count()) {
+        await page.locator('.hero').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(150);
+        await page.screenshot({ path:join(root,'artifacts','responsive',`tour-detail-${path.split('/').filter(Boolean).pop()}-${browserName}-${width}.png`), fullPage:true, animations:'disabled' });
+        if (width <= 700) {
+          const mobileActions = await page.locator('.tour-mobile-actions').evaluate(el => {
+            const r=el.getBoundingClientRect(), s=getComputedStyle(el);
+            return {display:s.display,position:s.position,left:r.left,right:r.right,bottom:r.bottom,height:r.height,links:[...el.querySelectorAll('a')].map(a=>({text:a.textContent.trim(),href:a.getAttribute('href'),rect:(()=>{const x=a.getBoundingClientRect();return {left:x.left,right:x.right,top:x.top,bottom:x.bottom}})()}))};
+          }).catch(()=>null);
+          if (!mobileActions || mobileActions.display==='none' || mobileActions.position!=='fixed' || mobileActions.left < -1 || mobileActions.right > width+1 || mobileActions.links.length !== 2 || mobileActions.links.some(a=>!a.href || a.rect.left < -1 || a.rect.right > width+1)) {
+            issue('tour-mobile-booking-actions', JSON.stringify(mobileActions));
+          }
+        }
+      }
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
         const sections = await page.locator('.destination-grid .destination-card:not([data-service-interest])').count();
