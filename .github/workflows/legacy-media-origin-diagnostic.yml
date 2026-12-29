@@ -49,36 +49,3 @@ jobs:
           console.log("Valid image responses: " + successfulImageCount + "/" + results.length);
           // Diagnostic only: do not fail or mutate production based on missing legacy objects.
           NODE
-      - name: Probe Cloudflare image resizing on production
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE'
-          const path = "/api/media/remy-travels/tours/my33bzfm-1df9961d-f6af-49c6-869f-31c0e0d4b31e.webp";
-          const origin = "https://remytravels.com";
-          const variants = [
-            { label: "original", url: origin + path },
-            { label: "resized-220", url: origin + "/cdn-cgi/image/format=auto,fit=scale-down,width=220,quality=72" + path },
-            { label: "resized-900", url: origin + "/cdn-cgi/image/format=auto,fit=scale-down,width=900,quality=78" + path }
-          ];
-          const results = [];
-          for (const item of variants) {
-            try {
-              const response = await fetch(item.url, {
-                redirect: "follow", cache: "no-store",
-                headers: { "User-Agent": "REMY-image-resizing-diagnostic/1.0", "Accept": "image/avif,image/webp,image/*,*/*;q=0.8" },
-                signal: AbortSignal.timeout(25000)
-              });
-              const bytes = new Uint8Array(await response.arrayBuffer());
-              const contentType = response.headers.get("content-type") || "";
-              results.push({ label: item.label, status: response.status, finalUrl: response.url, contentType, bytes: bytes.byteLength,
-                image: contentType.toLowerCase().startsWith("image/") && bytes.byteLength > 0 });
-            } catch (error) { results.push({ label: item.label, error: String(error), image: false }); }
-          }
-          console.log(JSON.stringify(results, null, 2));
-          const [original, small, medium] = results;
-          if (!original?.image) throw new Error("Original production image did not return a valid image.");
-          if (!small?.image || !medium?.image) throw new Error("Cloudflare image resizing endpoint did not return valid image responses.");
-          if (small.bytes >= original.bytes) throw new Error("220px image variant did not reduce transfer size.");
-          console.log("PASS: original and both transformed variants are valid images; 220px response is smaller.");
-          console.log("220px savings: " + Math.round((1 - small.bytes / original.bytes) * 100) + "%");
-          NODE
