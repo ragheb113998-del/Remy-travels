@@ -32,11 +32,13 @@ jobs:
             "/api/media/remy-travels/tours/mxxn4w1p-c6db09a0-a317-4129-b234-ef295edb31ca.webp"
           ];
           const destinationImages = [
-            { name: "North Coast", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/North_Coast,_Egypt.jpg/1280px-North_Coast,_Egypt.jpg" },
-            { name: "Jordan", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Petra,_Jordan_-The_Treasury.JPG/1280px-Petra,_Jordan_-The_Treasury.JPG" },
-            { name: "Jerusalem", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Old_City_Jerusalem.jpg/1280px-Old_City_Jerusalem.jpg" },
-            { name: "Lebanon", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Lebanon_cedar_forest.jpg/1280px-Lebanon_cedar_forest.jpg" }
-          ];
+            { name: "North Coast", base: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/North_Coast,_Egypt.jpg" },
+            { name: "Jordan", base: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Petra,_Jordan_-The_Treasury.JPG" },
+            { name: "Jerusalem", base: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Old_City_Jerusalem.jpg" },
+            { name: "Lebanon", base: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Lebanon_cedar_forest.jpg" }
+          ].flatMap(image => [500, 960, 1280].map(width => ({
+            name: image.name, width, url: image.base + "/" + width + "px-" + image.base.split("/").pop()
+          })));
           const destinationResults = await Promise.all(destinationImages.map(async image => {
             const delays = [2000, 5000, 10000];
             for (let attempt = 0; attempt < 4; attempt++) {
@@ -46,7 +48,7 @@ jobs:
                 const contentType = response.headers.get("content-type") || "";
                 const bytes = new Uint8Array(await response.arrayBuffer());
                 const imageLike = response.ok && contentType.toLowerCase().startsWith("image/") && bytes.byteLength > 0;
-                if (imageLike) return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength, imageLike: true, attempts: attempt + 1 };
+                if (imageLike) return { name: image.name, width: image.width, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength, imageLike: true, attempts: attempt + 1 };
                 if (response.status === 429 || response.status >= 500) {
                   if (attempt < 3) {
                     const retryAfter = Number(response.headers.get("retry-after"));
@@ -56,10 +58,10 @@ jobs:
                   return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength,
                     imageLike: false, inconclusive: response.status === 429, attempts: attempt + 1 };
                 }
-                return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength, imageLike: false, attempts: attempt + 1 };
+                return { name: image.name, width: image.width, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength, imageLike: false, attempts: attempt + 1 };
               } catch (error) {
                 if (attempt < 3) { await new Promise(resolve => setTimeout(resolve, delays[attempt])); continue; }
-                return { name: image.name, url: image.url, error: String(error), imageLike: false, inconclusive: true, attempts: attempt + 1 };
+                return { name: image.name, width: image.width, url: image.url, error: String(error), imageLike: false, inconclusive: true, attempts: attempt + 1 };
               }
             }
           }));
