@@ -50,6 +50,7 @@ jobs:
           node --check assets/remy-i18n.js
           node --check assets/remy-public-settings.js
           node --check scripts/responsive-smoke.mjs
+          node --check scripts/service-detail-pages.test.mjs
           node --check scripts/all-pages-responsive-audit.mjs
           node --check scripts/performance-audit.mjs
           node --check scripts/guest-gallery-visual-review.mjs
@@ -98,6 +99,12 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+      - name: Test dedicated service detail pages and request flows
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
+        timeout-minutes: 8
+        run: node scripts/service-detail-pages.test.mjs
+        env:
+          REMY_BASE_URL: http://127.0.0.1:4173
       - name: Responsive and interaction smoke suite (Chromium)
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 12
