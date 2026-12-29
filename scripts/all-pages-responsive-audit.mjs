@@ -58,7 +58,15 @@ for (const width of viewports) {
       await page.waitForTimeout(180);
       // Bring homepage destination tiles into the viewport so reveal animations are exercised before visibility assertions.
       if (path === '/' && width <= 700) {
-        await page.locator('.destination-grid').scrollIntoViewIfNeeded();
+        // Wait for the destination hub to become layout-visible before scrolling; a hidden
+        // element makes Playwright's stability-based scroll helper time out on slow CI workers.
+        await page.waitForFunction(() => {
+          const grid = document.querySelector('.destination-grid');
+          if (!grid) return false;
+          const style = getComputedStyle(grid), rect = grid.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        }, null, { timeout: 10000 });
+        await page.locator('.destination-grid').evaluate(el => el.scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(750);
       }
       // External stylesheets can finish loading after DOMContentLoaded on slower CI workers.
@@ -161,6 +169,54 @@ for (const width of viewports) {
         if(state.destinationCardCount!==10) issue('destination-card-count',`Expected 10 destination tiles, received ${state.destinationCardCount}`);
         if(state.destinationCardOverlaps.length) issue('destination-card-overlap',JSON.stringify(state.destinationCardOverlaps.slice(0,5)));
         if(state.hiddenDestinationTitles) issue('destination-title-visibility',`${state.hiddenDestinationTitles} destination titles are hidden, empty, or outside their cards`);
+      }
+      // Capture catalogue cards only when the destination-selection flow has exposed them.
+      // Some homepage states intentionally keep the catalogue collapsed until a destination is chosen.
+      if (path === '/' && [390,768].includes(width)) {
+        const catalogue = page.locator('#cards');
+        if (await catalogue.count()) {
+          const visible = await catalogue.evaluate(el => {
+            const r=el.getBoundingClientRect(), s=getComputedStyle(el);
+            return s.display!=='none' && s.visibility!=='hidden' && r.width>0 && r.height>0;
+          });
+          if (visible) {
+            await catalogue.evaluate(el => el.scrollIntoView({block:'center'}));
+            await page.waitForTimeout(250);
+            await page.screenshot({ path:join(root,'artifacts','responsive',`home-tour-cards-${browserName}-${width}.png`), fullPage:false, animations:'disabled' });
+          }
+        }
+      }
+      if (path.startsWith('/tours/') && [390,768].includes(width) && await page.locator('.booking-options').count()) {
+        await page.locator('.hero').evaluate(el => el.scrollIntoView({block:'start'}));
+        await page.waitForTimeout(150);
+        await page.screenshot({ path:join(root,'artifacts','responsive',`tour-detail-${path.split('/').filter(Boolean).pop()}-${browserName}-${width}.png`), fullPage:true, animations:'disabled' });
+        if (width <= 700) {
+          const unified = await page.locator('.booking-options-unified').count();
+          if (unified) {
+            // Unified request pages intentionally offer one in-page request action, not
+            // separate group/private links; validate that real primary action instead.
+            const requestLink = page.locator('.booking-options-unified a.btn').first();
+            const state = await requestLink.evaluate(el => {
+              const r=el.getBoundingClientRect(), s=getComputedStyle(el);
+              return {visible:s.display!=='none' && r.width>0 && r.height>0,href:el.getAttribute('href'),left:r.left,right:r.right};
+            }).catch(()=>null);
+            if (!state || !state.visible || !state.href || state.left < -1 || state.right > width+1) {
+              issue('unified-mobile-booking-action', JSON.stringify(state));
+            }
+          } else {
+            await page.waitForFunction(() => {
+              const bar = document.querySelector('.tour-mobile-actions');
+              return !!bar && bar.querySelectorAll('a').length === 2;
+            }, null, { timeout: 5000 }).catch(() => {});
+            const mobileActions = await page.locator('.tour-mobile-actions').evaluate(el => {
+              const r=el.getBoundingClientRect(), s=getComputedStyle(el);
+              return {display:s.display,position:s.position,left:r.left,right:r.right,bottom:r.bottom,height:r.height,links:[...el.querySelectorAll('a')].map(a=>({text:a.textContent.trim(),href:a.getAttribute('href'),rect:(()=>{const x=a.getBoundingClientRect();return {left:x.left,right:x.right,top:x.top,bottom:x.bottom}})()}))};
+            }).catch(()=>null);
+            if (!mobileActions || mobileActions.display==='none' || mobileActions.position!=='fixed' || mobileActions.left < -1 || mobileActions.right > width+1 || mobileActions.links.length !== 2 || mobileActions.links.some(a=>!a.href || a.rect.left < -1 || a.rect.right > width+1)) {
+              issue('tour-mobile-booking-actions', JSON.stringify(mobileActions));
+            }
+          }
+        }
       }
       if(path==='/' && width===320) samples.push({path,width,overflow,renderedCards:state.cardCount});
       if(path==='/') {
