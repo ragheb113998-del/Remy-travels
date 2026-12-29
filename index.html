@@ -1395,13 +1395,13 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
     const destinationGrid=document.querySelector('.category-hub .category-grid');
     if(destinationGrid){
       // Reconcile cards in place: moving existing nodes preserves loaded images and avoids duplicate downloads.
-      const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>{const url=new URL(card.href,location.origin);const pathMatch=url.pathname.match(/^\\/destinations\\/([^/]+)\\/?$/);const slug=card.dataset.destination||url.searchParams.get('destination')||(pathMatch?decodeURIComponent(pathMatch[1]):'');return [slug,card.querySelector('img')?.getAttribute('src')||''];}).filter(([slug,url])=>slug&&url));
+      const fallbackPhotos=Object.fromEntries(Array.from(destinationGrid.querySelectorAll('.destination-card')).map(card=>{const url=new URL(card.href,location.origin);const pathMatch=url.pathname.match(/^\/destinations\/([^/]+)\/?$/);const slug=card.dataset.destination||url.searchParams.get('destination')||(pathMatch?decodeURIComponent(pathMatch[1]):'');return [slug,card.querySelector('img')?.getAttribute('src')||''];}).filter(([slug,url])=>slug&&url));
       const serviceInterests={'hotel-booking':'Hotel & accommodation booking','intercity-transfers':'Intercity transfer / limousine','airport-transfers':'Airport transfer'};
       const servicePages={'hotel-booking':'/tours/hotel/','intercity-transfers':'/services/limousine/','airport-transfers':'/tours/airport/'};
       const existingCards=Array.from(destinationGrid.querySelectorAll(':scope > .destination-card'));
       const existingBySlug=new Map(existingCards.map(card=>{
         const url=new URL(card.href,location.origin);
-        const pathMatch=url.pathname.match(/^\\/destinations\\/([^/]+)\\/?$/);
+        const pathMatch=url.pathname.match(/^\/destinations\/([^/]+)\/?$/);
         const slug=card.dataset.destination||url.searchParams.get('destination')||(pathMatch?decodeURIComponent(pathMatch[1]):'');
         return [slug,card];
       }).filter(([slug])=>slug));
