@@ -31,6 +31,28 @@ jobs:
             "/api/media/remy-travels/tours/mxxn4vqr-0266dfc3-fd60-4895-987c-278aefcc1b5a.webp",
             "/api/media/remy-travels/tours/mxxn4w1p-c6db09a0-a317-4129-b234-ef295edb31ca.webp"
           ];
+          const destinationImages = [
+            { name: "North Coast", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/North_Coast,_Egypt.jpg/1280px-North_Coast,_Egypt.jpg" },
+            { name: "Jordan", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Petra,_Jordan_-The_Treasury.JPG/1280px-Petra,_Jordan_-The_Treasury.JPG" },
+            { name: "Jerusalem", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Old_City_Jerusalem.jpg/1280px-Old_City_Jerusalem.jpg" },
+            { name: "Lebanon", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Lebanon_cedar_forest.jpg/1280px-Lebanon_cedar_forest.jpg" }
+          ];
+          const destinationResults = await Promise.all(destinationImages.map(async image => {
+            try {
+              const response = await fetch(image.url, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(20000) });
+              const bytes = new Uint8Array(await response.arrayBuffer());
+              const contentType = response.headers.get("content-type") || "";
+              return { name: image.name, url: image.url, finalUrl: response.url, status: response.status, contentType, bytes: bytes.byteLength,
+                imageLike: response.ok && contentType.toLowerCase().startsWith("image/") && bytes.byteLength > 0 };
+            } catch (error) { return { name: image.name, url: image.url, error: String(error), imageLike: false }; }
+          }));
+          console.log("Homepage destination image source checks:");
+          console.log(JSON.stringify(destinationResults, null, 2));
+          const unavailableDestinations = destinationResults.filter(item => !item.imageLike);
+          if (unavailableDestinations.length) {
+            console.error("Unavailable destination images: " + unavailableDestinations.map(item => item.name).join(", "));
+            process.exitCode = 1;
+          }
           const origins = ["https://remy-travels.pages.dev", "https://remytravels.com"];
           const results = await Promise.all(paths.flatMap(path => origins.map(async origin => {
             const url = origin + path;
