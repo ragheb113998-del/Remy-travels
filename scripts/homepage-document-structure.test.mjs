@@ -45,5 +45,5 @@ test('homepage destination settings reconcile existing cards without replacing t
   assert.match(html, /destinationGrid\.appendChild\(card\)/);
   assert.match(html, /if\(image\.getAttribute\('src'\)!==imageUrl\)image\.setAttribute\('src',imageUrl\)/);
   assert.doesNotMatch(html, /destinationGrid\.innerHTML\s*=/);
-  assert.match(html, /existingBySlug\.forEach\(\(card,slug\)=>\{if\(!desiredSlugs\.has\(slug\)\)card\.remove\(\)\}/);
+  assert.match(html, /existingBySlug\.forEach\(\(card,slug\)=>\{if\(!desiredSlugs\.has\(slug\)\)card\.remove\(\);\}\);/);
 });
