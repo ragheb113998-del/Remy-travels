@@ -26,3 +26,24 @@ test('mobile destination cards keep every label visible above the image overlay'
   assert.match(html, /For accommodation requests, please enter a WhatsApp number in international format/);
   assert.match(html, /flight number, arrival \/ departure time and destination/);
 });
+
+test('all remaining static destination cards use responsive image candidates', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const cardImages = [
+    'Great Pyramid of Giza.jpg',
+    'Straits of Tiran.jpg',
+    '35192352',
+    '002_Hurghada_Red_See.jpg',
+    '35749881'
+  ];
+  for (const marker of cardImages) {
+    const position = html.indexOf(marker);
+    assert.ok(position >= 0, `destination image marker missing: ${marker}`);
+    const tagStart = html.lastIndexOf('<img', position);
+    const tagEnd = html.indexOf('>', position);
+    const tag = html.slice(tagStart, tagEnd + 1);
+    assert.match(tag, /srcset=/, `responsive srcset missing for ${marker}`);
+    assert.match(tag, /sizes=/, `responsive sizes missing for ${marker}`);
+    assert.match(tag, /loading="lazy"/, `lazy loading missing for ${marker}`);
+  }
+});
