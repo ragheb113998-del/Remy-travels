@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 const base = process.env.REMY_BASE_URL || 'http://127.0.0.1:4173';
 const cases = [
   { path: '/tours/hotel/', type: 'hotel', fields: { name: 'CI Hotel Guest', contact: '+201554185751', first: '2027-02-10', second: '2027-02-13', area: 'Dahab', guests: '2', notes: 'QA hotel request' }, expected: p => p.details?.checkIn === '2027-02-10' && p.details?.checkOut === '2027-02-13' && p.details?.preferredArea === 'Dahab' },
-  { path: '/tours/airport/', type: 'airport', fields: { name: 'CI Airport Guest', contact: 'ci-airport@example.com', first: 'Sharm El Sheikh Airport', second: 'Dahab / MS123', date: '2027-02-10', guests: '2', notes: 'QA airport request' }, expected: p => p.details?.pickup === 'Sharm El Sheikh Airport' && p.details?.destination === 'Dahab / MS123' },
+  { path: '/tours/airport/', type: 'airport', fields: { name: 'CI Airport Guest', contact: 'ci-airport@example.com', first: 'Sharm El Sheikh Airport', second: 'Dahab / MS123', date: '2027-02-10', guests: '2', notes: 'QA airport request' }, expected: p => p.details?.pickupOrRoute === 'Sharm El Sheikh Airport' && p.details?.destinationOrFlight === 'Dahab / MS123' },
   { path: '/services/limousine/', type: 'transfer', fields: { name: 'CI Transfer Guest', contact: 'ci-transfer@example.com', pickup: 'Dahab', destination: 'Sharm El Sheikh', date: '2027-02-10', guests: '3', notes: 'QA transfer request' }, expected: p => p.details?.pickup === 'Dahab' && p.details?.destination === 'Sharm El Sheikh' }
 ];
 const errors = [];
