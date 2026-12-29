@@ -182,8 +182,8 @@ for(const width of [320,360,375,390,414,768,1024,1440]){
     await page.locator('#password').fill('ci-test-password');
     await page.locator('#loginForm button[type="submit"]').click({force:true});
     await page.waitForFunction(()=>!document.getElementById('dashboard').classList.contains('hidden'));
-    const adminMobile=await page.evaluate(()=>{const nav=document.querySelector('#dashboard .sidebar .nav');const cue=getComputedStyle(nav,'::after').content;return {navOverflow:nav.scrollWidth>nav.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth,cue,sidebar:getComputedStyle(document.querySelector('#dashboard .sidebar')).backgroundColor,main:getComputedStyle(document.querySelector('#dashboard .main')).backgroundColor}});
-    if(!adminMobile.navOverflow||!adminMobile.cue.includes('SWIPE FOR MORE'))errors.push('390px admin navigation does not clearly indicate horizontal scrolling: '+JSON.stringify(adminMobile));
+    const adminMobile=await page.evaluate(()=>{const nav=document.querySelector('#dashboard .sidebar .nav');const cue=document.querySelector('#dashboard .sidebar .mobile-nav-cue');return {navOverflow:nav.scrollWidth>nav.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth,cue:cue?.textContent?.trim(),cueVisible:!!cue&&getComputedStyle(cue).display!=='none'&&cue.getBoundingClientRect().width>0,sidebar:getComputedStyle(document.querySelector('#dashboard .sidebar')).backgroundColor,main:getComputedStyle(document.querySelector('#dashboard .main')).backgroundColor}});
+    if(!adminMobile.navOverflow||!adminMobile.cueVisible||!adminMobile.cue.includes('SWIPE'))errors.push('390px admin navigation does not clearly indicate horizontal scrolling: '+JSON.stringify(adminMobile));
     const initialCurrent=await page.locator('#dashboard .nav [data-page="overview"]').getAttribute('aria-current');
     await page.locator('#dashboard .nav [data-page="bookings"]').click();
     const navCurrent=await page.locator('#dashboard .nav [aria-current="page"]').getAttribute('data-page');

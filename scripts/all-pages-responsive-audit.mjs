@@ -233,6 +233,21 @@ for (const width of viewports) {
         }
       });
       await page.waitForTimeout(80);
+      if(width<=700) {
+        const cue=await page.locator('.sidebar').evaluate(sidebar=>{
+          const indicator=sidebar.querySelector('.mobile-nav-cue');
+          const style=indicator?getComputedStyle(indicator):null;
+          const rail=sidebar.querySelector('.nav');
+          const rect=indicator?.getBoundingClientRect();
+          return {position:style?.position,content:indicator?.textContent,display:style?.display,
+            pointerEvents:style?.pointerEvents,visible:!!rect&&rect.width>0&&rect.height>0,
+            scrollable:!!rail&&rail.scrollWidth>rail.clientWidth+1};
+        });
+        if(cue.position!=='static'||!cue.content?.includes('SWIPE')||cue.display!=='block'||
+           cue.pointerEvents!=='none'||!cue.visible||!cue.scrollable) {
+          failures.push({width,page:'/admin.html',issue:'admin-swipe-cue-not-visible',detail:JSON.stringify(cue)});
+        }
+      }
       const bounds=await button.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}});
       if(bounds.left < -2 || bounds.right > width+2) failures.push({width,page:'/admin.html',issue:'admin-tab-offscreen',detail:tab+' '+JSON.stringify(bounds)});
     }
