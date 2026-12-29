@@ -1,6 +1,8 @@
 name: REMY legacy media origin diagnostic
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     paths:
