@@ -34,3 +34,8 @@ test('booking dock CSS has real line breaks and mobile guard is linked once', ()
   assert.equal(html.slice(start, end).includes('\\n'), false);
   assert.equal((html.match(/remy-mobile-card-visibility-fix\.css/g) || []).length, 1);
 });
+
+test('homepage Blue Hole tour fallback uses the published €55 price', () => {
+  assert.match(html, /\['blue',[\s\S]*?'Blue Hole, Abu Galum & Blue Lagoon'[\s\S]*?'€55'/);
+  assert.doesNotMatch(html, /\['blue',[\s\S]*?'Blue Hole, Abu Galum & Blue Lagoon'[\s\S]*?'€32'/);
+});
