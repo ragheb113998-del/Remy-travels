@@ -82,7 +82,7 @@ jobs:
         run: node --test scripts/tour-structured-data.test.mjs
       - name: Install browser system dependencies and browsers
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
-        timeout-minutes: 20
+        timeout-minutes: 40
         run: |
           # Remove only the optional Microsoft package source, which can intermittently return 403 on hosted runners.
           for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
