@@ -1444,13 +1444,19 @@ document.getElementById('year').textContent=new Date().getFullYear();render();lo
       existingBySlug.forEach((card,slug)=>{if(!desiredSlugs.has(slug))card.remove();});
     }
 
+    const isDestinationFallbackImage=image=>image instanceof HTMLImageElement&&image.matches('.destination-card img[data-image-fallback="hide"]');
     if(!document.documentElement.dataset.destinationImageFallbackBound){
       document.addEventListener('error',event=>{
         const image=event.target;
-        if(image instanceof HTMLImageElement&&image.matches('.destination-card img[data-image-fallback="hide"]'))image.hidden=true;
+        if(isDestinationFallbackImage(image))image.hidden=true;
       },true);
       document.documentElement.dataset.destinationImageFallbackBound='true';
     }
+    // Destination images may fail before public settings finish loading and this handler is installed.
+    // Reconcile already-completed failures as well as errors that occur from this point onward.
+    document.querySelectorAll('.destination-card img[data-image-fallback="hide"]').forEach(image=>{
+      if(image.complete&&image.naturalWidth===0)image.hidden=true;
+    });
     const savedLanguage=(()=>{try{return localStorage.getItem('remy-language')}catch{return null}})();
     const englishContent=(!savedLanguage||savedLanguage==='en')&&(!s.defaultLanguage||s.defaultLanguage==='en');
     const setText=(selector,value)=>{if(!value)return;const el=document.querySelector(selector);if(el)el.textContent=value};

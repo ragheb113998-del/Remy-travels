@@ -56,6 +56,7 @@ jobs:
           node --check scripts/guest-gallery-visual-review.mjs
           node --check scripts/tour-image-optimization.test.mjs
           node --check scripts/live-image-resizing-probe.mjs
+          node --check scripts/homepage-destination-image-fallback.test.mjs
       - name: Test EUR to EGP exchange-rate provider and fallback logic
         run: node --test scripts/exchange-rate.test.mjs scripts/booking-notification.test.mjs scripts/tour-translation.test.mjs scripts/request-validation.test.mjs scripts/request-rate-limit.test.mjs scripts/booking-routes.test.mjs scripts/service-request-whatsapp-handoff.test.mjs scripts/admin-service-request-routes.test.mjs scripts/admin-auth.test.mjs scripts/admin-csv-export.test.mjs scripts/admin-media-optimization.test.mjs scripts/admin-appearance-controls.test.mjs scripts/admin-status-controls.test.mjs scripts/media-validation.test.mjs scripts/media-r2-route.integration.test.mjs scripts/cms-content-routes.test.mjs scripts/site-settings-routes.test.mjs scripts/tour-video-management.test.mjs scripts/admin-api-session-gate.test.mjs
       - name: Test safe tour image resizing and fallback
@@ -99,6 +100,12 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/remy-static.log 2>&1 &
           sleep 2
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+      - name: Test destination image fallback handles early and late failures
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
+        timeout-minutes: 3
+        run: node --test scripts/homepage-destination-image-fallback.test.mjs
+        env:
+          REMY_BASE_URL: http://127.0.0.1:4173
       - name: Test homepage destination reconciliation preserves image nodes
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/staging-pages-api-config-2026-12-27'))
         timeout-minutes: 3
